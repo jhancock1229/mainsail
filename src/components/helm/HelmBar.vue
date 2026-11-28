@@ -202,6 +202,10 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
     align-items: center;
     gap: 4px;
     min-width: 0;
+    /* Anything too wide for the column is clipped here and never reaches the dock. */
+    overflow: hidden;
+    overflow: clip;
+    overflow-clip-margin: 4px;
     font-weight: 600;
     font-size: 15px;
 }
