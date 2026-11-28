@@ -24,3 +24,4 @@ Mainsail is a Vue 2.7 + TypeScript web interface for Klipper 3D printer firmware
 | Vuetify, icons, i18n              | [agent_docs/UI_I18N.md](agent_docs/UI_I18N.md)               |
 | Code review checklist             | [agent_docs/CODE_REVIEW.md](agent_docs/CODE_REVIEW.md)       |
 | Git workflow & PRs                | [agent_docs/CONTRIBUTING.md](agent_docs/CONTRIBUTING.md)     |
+| UX design decisions (Laws of UX)  | [agent_docs/UX_LAWS.md](agent_docs/UX_LAWS.md)               |
