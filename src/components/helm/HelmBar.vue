@@ -1,0 +1,374 @@
+<template>
+    <header class="helm-bar">
+        <div class="helm-bar__name">
+            <span class="helm-bar__name-text">{{ printerName }}</span>
+            <printer-selector v-if="countPrinters" />
+            <router-link v-if="jobChip" to="/" class="helm-bar__job" data-helm="job">
+                {{ jobChip }}
+            </router-link>
+        </div>
+        <nav class="helm-bar__dock" :aria-label="$t('Helm.Dock.Label')">
+            <router-link
+                v-for="page in pages"
+                :key="page.id"
+                :to="page.path"
+                class="helm-bar__link"
+                :class="{ 'helm-bar__link--active': page.id === shellLocation.page }"
+                :data-page="page.id"
+                :aria-current="page.id === shellLocation.page ? 'page' : null">
+                {{ page.title }}
+            </router-link>
+        </nav>
+        <div class="helm-bar__tools">
+            <the-command-palette ref="palette" class="helm-bar__palette" />
+            <button
+                v-if="paletteSettings.enabled"
+                type="button"
+                class="helm-bar__search"
+                :aria-label="$t('Shell.Rail.Search')"
+                @click="openPalette">
+                <span class="helm-bar__search-text">{{ $t('Shell.Rail.Search') }}</span>
+                <span class="helm-bar__keys">{{ paletteShortcutKeys.join('') }}</span>
+            </button>
+            <the-notification-menu />
+            <v-tooltip v-if="showModeToggle" bottom>
+                <template #activator="{ on, attrs }">
+                    <v-btn
+                        icon
+                        class="mode-toggle-button"
+                        :aria-label="modeToggleLabel"
+                        v-bind="attrs"
+                        v-on="on"
+                        @click="toggleMode">
+                        <v-icon>{{ $vuetify.theme.dark ? mdiWeatherSunny : mdiWeatherNight }}</v-icon>
+                    </v-btn>
+                </template>
+                <span>{{ modeToggleLabel }}</span>
+            </v-tooltip>
+            <the-top-corner-menu />
+            <router-link
+                to="/settings"
+                class="helm-bar__settings"
+                :class="{ 'helm-bar__settings--active': shellLocation.page === 'settings' }"
+                data-page="settings"
+                :aria-label="$t('Shell.Pages.settings')"
+                :aria-current="shellLocation.page === 'settings' ? 'page' : null">
+                <v-icon>{{ mdiCogOutline }}</v-icon>
+            </router-link>
+            <span class="helm-bar__about"><about-dialog /></span>
+        </div>
+        <button
+            v-if="klippyIsConnected"
+            type="button"
+            class="helm-bar__stop emergency-button"
+            :disabled="loadings.includes('topbarEmergencyStop')"
+            @click="btnEmergencyStop">
+            {{ $t('Shell.Rail.EmergencyStop') }}
+        </button>
+        <emergency-stop-dialog v-model="showEmergencyStopDialog" />
+        <div
+            v-if="showJob"
+            class="helm-bar__progress"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            :aria-valuenow="printPercent"
+            :aria-label="$t('Helm.Bar.Progress')">
+            <div class="helm-bar__fill" :style="{ width: printPercent + '%' }" />
+        </div>
+    </header>
+</template>
+
+<script lang="ts">
+import Component from 'vue-class-component'
+import { Mixins, Ref } from 'vue-property-decorator'
+import { mdiCogOutline, mdiWeatherNight, mdiWeatherSunny } from '@mdi/js'
+import ShellPrintMixin from '@/components/mixins/shellPrint'
+import CommandPaletteMixin from '@/components/mixins/commandPalette'
+import TheCommandPalette from '@/components/TheCommandPalette.vue'
+import TheNotificationMenu from '@/components/notifications/TheNotificationMenu.vue'
+import TheTopCornerMenu from '@/components/TheTopCornerMenu.vue'
+import AboutDialog from '@/components/dialogs/AboutDialog.vue'
+import EmergencyStopDialog from '@/components/dialogs/EmergencyStopDialog.vue'
+import PrinterSelector from '@/components/ui/PrinterSelector.vue'
+import { getShellPage, helmDockPages } from '@/plugins/shellNavigation'
+import { systemPrefersDarkQuery, toggledThemeMode } from '@/plugins/themeMode'
+
+@Component({
+    components: {
+        AboutDialog,
+        EmergencyStopDialog,
+        PrinterSelector,
+        TheCommandPalette,
+        TheNotificationMenu,
+        TheTopCornerMenu,
+    },
+})
+export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin) {
+    mdiCogOutline = mdiCogOutline
+    mdiWeatherNight = mdiWeatherNight
+    mdiWeatherSunny = mdiWeatherSunny
+
+    showEmergencyStopDialog = false
+
+    @Ref() readonly palette!: TheCommandPalette
+
+    get pages(): { id: string; path: string; title: string }[] {
+        return helmDockPages.map((id) => ({
+            id,
+            path: getShellPage(id).path,
+            title: this.$t(`Helm.Dock.${id}`).toString(),
+        }))
+    }
+
+    /** Goal-Gradient and Doherty: progress stays visible on every page, not only on Home. */
+    get showJob(): boolean {
+        return this.klipperState === 'ready' && ['printing', 'paused'].includes(this.shellHomeState)
+    }
+
+    get jobChip(): string | null {
+        if (!this.showJob) return null
+        if (this.printIsWarmingUp) return this.$t('Shell.States.' + this.shellHomeState).toString()
+
+        return this.$t('Helm.Bar.Job', {
+            state: this.$t('Shell.States.' + this.shellHomeState).toString(),
+            percent: this.printPercent,
+            time: this.printRemaining,
+        }).toString()
+    }
+
+    get printerName(): string {
+        const name: string = this.$store.state.gui.general.printername ?? ''
+
+        if (name.length) return name
+
+        return this.$store.state.printer.hostname ?? this.$store.state.socket.hostname ?? ''
+    }
+
+    get showModeToggle(): boolean {
+        return this.$store.state.gui.uiSettings.showModeToggle ?? true
+    }
+
+    get modeToggleLabel(): string {
+        const key = this.$vuetify.theme.dark ? 'App.TopBar.SwitchToLightMode' : 'App.TopBar.SwitchToDarkMode'
+
+        return this.$t(key).toString()
+    }
+
+    openPalette(): void {
+        this.palette.open()
+    }
+
+    toggleMode(): void {
+        const systemPrefersDark = window.matchMedia?.(systemPrefersDarkQuery).matches ?? true
+        const mode = toggledThemeMode(this.$store.state.gui.uiSettings.mode, systemPrefersDark)
+
+        this.$store.dispatch('gui/saveSetting', { name: 'uiSettings.mode', value: mode })
+    }
+
+    btnEmergencyStop(): void {
+        if (this.$store.state.gui.uiSettings.confirmOnEmergencyStop) {
+            this.showEmergencyStopDialog = true
+            return
+        }
+
+        this.$socket.emit('printer.emergency_stop', {}, { loading: 'topbarEmergencyStop' })
+    }
+}
+</script>
+
+<style scoped>
+.helm-bar {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+    padding: 6px 20px;
+    border-bottom: 1px solid var(--shell-line);
+    min-width: 0;
+}
+
+.helm-bar__name {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    font-weight: 600;
+    font-size: 15px;
+}
+
+.helm-bar__name-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.helm-bar__job {
+    margin-left: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--shell-active);
+    color: var(--shell-active-text);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.helm-bar__progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 3px;
+    background: transparent;
+}
+
+.helm-bar__fill {
+    height: 100%;
+    background: var(--shell-accent);
+    transition: width 0.4s ease;
+}
+
+.helm-bar__dock {
+    display: flex;
+    gap: 4px;
+}
+
+.helm-bar__link {
+    min-height: 44px;
+    min-width: 72px;
+    padding: 0 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--shell-radius);
+    text-decoration: none;
+    font-size: 15px;
+    color: var(--shell-text-2);
+}
+
+.helm-bar__link:hover {
+    background: var(--shell-hover);
+    color: var(--shell-text);
+}
+
+.helm-bar__link--active,
+.helm-bar__link--active:hover {
+    background: var(--shell-active);
+    color: var(--shell-active-text);
+    font-weight: 500;
+}
+
+.helm-bar__tools {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 2px;
+    min-width: 0;
+}
+
+.helm-bar__tools ::v-deep .v-btn,
+.helm-bar__settings,
+.helm-bar__about {
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: var(--shell-radius);
+    color: var(--shell-muted);
+}
+
+.helm-bar__tools ::v-deep .v-btn .v-icon,
+.helm-bar__settings .v-icon,
+.helm-bar__about ::v-deep .v-icon {
+    font-size: 20px;
+    height: 20px;
+    width: 20px;
+    color: var(--shell-muted);
+}
+
+.helm-bar__settings,
+.helm-bar__about {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.helm-bar__settings:hover {
+    background: var(--shell-hover);
+}
+
+.helm-bar__settings--active,
+.helm-bar__settings--active:hover {
+    background: var(--shell-active);
+}
+
+.helm-bar__settings--active .v-icon {
+    color: var(--shell-active-text);
+}
+
+.helm-bar__palette ::v-deep .command-palette-trigger,
+.helm-bar__palette ::v-deep .command-palette-trigger-icon {
+    display: none !important;
+}
+
+.helm-bar__search {
+    min-height: 44px;
+    white-space: nowrap;
+    margin-right: 8px;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: var(--shell-radius);
+    border: 1px solid var(--shell-border);
+    background: var(--shell-surface);
+    color: var(--shell-muted);
+    font: 400 14px var(--shell-font);
+    cursor: pointer;
+}
+
+.helm-bar__search:hover {
+    color: var(--shell-text);
+}
+
+.helm-bar__keys {
+    white-space: nowrap;
+}
+
+/* The emergency stop sits in the top right corner, the easiest place to hit (Fitts). */
+.helm-bar__stop {
+    min-height: 48px;
+    min-width: 96px;
+    padding: 0 16px;
+    border-radius: var(--shell-radius);
+    border: 1px solid var(--shell-danger);
+    background: transparent;
+    color: var(--shell-danger);
+    font: 600 14px var(--shell-font);
+    cursor: pointer;
+}
+
+.helm-bar__stop:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--shell-danger) 12%, transparent);
+}
+
+.helm-bar__stop:disabled {
+    opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .helm-bar__fill {
+        transition: none;
+    }
+}
+
+@media (max-width: 1180px) {
+    .helm-bar__search-text {
+        display: none;
+    }
+}
+</style>

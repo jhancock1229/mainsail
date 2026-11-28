@@ -537,6 +537,20 @@
         "TitleHomeAll": "Home all",
         "Wireframe": "Wireframe"
     },
+    "Helm": {
+        "Bar": {
+            "Job": "{state} · {percent}% · {time} left",
+            "Progress": "Print progress"
+        },
+        "Dock": {
+            "fix": "Fix",
+            "home": "Home",
+            "Label": "Main",
+            "machine": "Machine",
+            "print": "Print",
+            "tune": "Tune"
+        }
+    },
     "History": {
         "AddANote": "Add a note",
         "AddMaintenance": "Add Maintenance",
@@ -1971,7 +1985,8 @@
             "HideUpdateWarningsDescription": "This option will hide all update warnings in the update manager.",
             "InterfaceShell": "Interface",
             "InterfaceShellClassic": "Classic",
-            "InterfaceShellDescription": "New is the task-based layout that never scrolls. Classic is the stock Mainsail layout. Phone-width screens always use Classic.",
+            "InterfaceShellDescription": "New is the task-based layout that never scrolls. Helm has the same pages with a top bar that keeps print progress in view on every page. Classic is the stock Mainsail layout. Phone-width screens always use Classic.",
+            "InterfaceShellHelm": "Helm",
             "InterfaceShellNew": "New",
             "LockSliders": "Lock sliders on touchscreen devices",
             "LockSlidersDelay": "Slider lock delay",

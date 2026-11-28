@@ -1,6 +1,7 @@
 <template>
-    <div class="shell" :class="'shell--' + shellLocation.page">
-        <shell-rail />
+    <div class="shell" :class="['shell--' + shellLocation.page, { 'shell--helm': helm }]">
+        <helm-bar v-if="helm" />
+        <shell-rail v-else />
         <main class="shell__main">
             <component :is="pageComponent" :key="shellLocation.page" :tab="shellLocation.tab" />
         </main>
@@ -15,13 +16,14 @@
 
 <script lang="ts">
 import Component from 'vue-class-component'
-import { Mixins, Watch } from 'vue-property-decorator'
+import { Mixins, Prop, Watch } from 'vue-property-decorator'
 import ShellMixin from '@/components/mixins/shell'
 import SpoolTrackerMixin from '@/components/mixins/spoolTracker'
 import StartPrintDialog from '@/components/dialogs/StartPrintDialog.vue'
 import { shellUpload } from '@/plugins/shellUpload'
 import { SpoolUsage } from '@/plugins/spoolTracker'
 import ShellRail from '@/components/shell/ShellRail.vue'
+import HelmBar from '@/components/helm/HelmBar.vue'
 import ShellHomePage from '@/components/shell/ShellHomePage.vue'
 import ShellPrintPage from '@/components/shell/ShellPrintPage.vue'
 import ShellTunePage from '@/components/shell/ShellTunePage.vue'
@@ -35,6 +37,7 @@ import { shellPath } from '@/plugins/shellNavigation'
 
 @Component({
     components: {
+        HelmBar,
         ShellRail,
         ShellHomePage,
         ShellPrintPage,
@@ -46,6 +49,8 @@ import { shellPath } from '@/plugins/shellNavigation'
     },
 })
 export default class TheShell extends Mixins(ShellMixin, SpoolTrackerMixin) {
+    @Prop({ type: Boolean, default: false }) declare readonly helm: boolean
+
     get pageComponent(): string {
         return `shell-${this.shellLocation.page}-page`
     }

@@ -857,6 +857,7 @@ const controls = {
     },
     reconnect: () => wss.clients.forEach((client) => client.close()),
     classic: () => dbSet('mainsail', 'uiSettings.interfaceShell', 'classic'),
+    helm: () => dbSet('mainsail', 'uiSettings.interfaceShell', 'helm'),
     spool: () =>
         dbSet('mainsail', 'spoolTracker', {
             enabled: true,
