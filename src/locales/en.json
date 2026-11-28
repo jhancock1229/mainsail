@@ -540,7 +540,8 @@
     "Helm": {
         "Bar": {
             "Job": "{percent}% · {time} left",
-            "Progress": "Print progress"
+            "Progress": "Print progress",
+            "Stop": "Stop"
         },
         "Dock": {
             "fix": "Fix",
@@ -549,6 +550,9 @@
             "machine": "Machine",
             "print": "Print",
             "tune": "Tune"
+        },
+        "Sections": {
+            "Label": "Sections"
         }
     },
     "History": {

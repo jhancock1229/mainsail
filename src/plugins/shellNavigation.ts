@@ -169,12 +169,12 @@ export const classicPathFor = (path: string): string | null => {
 
 export const isClassicForced = (viewportWidth: number): boolean => viewportWidth < SHELL_MIN_WIDTH
 
+/** Helm has its own layout for narrow screens, so it is the one interface that is not forced to Classic. */
 export const resolveInterfaceShell = (setting: unknown, viewportWidth: number): InterfaceShell => {
+    if (setting === 'helm') return 'helm'
     if (isClassicForced(viewportWidth)) return 'classic'
 
-    if (setting === 'classic' || setting === 'helm') return setting
-
-    return DEFAULT_INTERFACE_SHELL
+    return setting === 'classic' ? 'classic' : DEFAULT_INTERFACE_SHELL
 }
 
 /** The new interfaces share the shell tokens, styles and page content. */

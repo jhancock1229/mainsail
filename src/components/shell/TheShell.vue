@@ -1,8 +1,11 @@
 <template>
-    <div class="shell" :class="['shell--' + shellLocation.page, { 'shell--helm': helm }]">
+    <div
+        class="shell"
+        :class="['shell--' + shellLocation.page, { 'shell--helm': helm, 'shell--compact': helm && compact }]">
         <helm-bar v-if="helm" />
         <shell-rail v-else />
         <main class="shell__main">
+            <helm-sections v-if="helm && compact" />
             <component :is="pageComponent" :key="shellLocation.page" :tab="shellLocation.tab" />
         </main>
         <start-print-dialog
@@ -24,6 +27,7 @@ import { shellUpload } from '@/plugins/shellUpload'
 import { SpoolUsage } from '@/plugins/spoolTracker'
 import ShellRail from '@/components/shell/ShellRail.vue'
 import HelmBar from '@/components/helm/HelmBar.vue'
+import HelmSections from '@/components/helm/HelmSections.vue'
 import ShellHomePage from '@/components/shell/ShellHomePage.vue'
 import ShellPrintPage from '@/components/shell/ShellPrintPage.vue'
 import ShellTunePage from '@/components/shell/ShellTunePage.vue'
@@ -33,11 +37,12 @@ import ShellSettingsPage from '@/components/shell/ShellSettingsPage.vue'
 import { buildShellSettingsTabs } from '@/components/shell/settingsTabs'
 import { commandPaletteBus, OPEN_SETTINGS_TAB, PaletteSettingsTab } from '@/plugins/commandPaletteBus'
 import { EventBus } from '@/plugins/eventBus'
-import { shellPath } from '@/plugins/shellNavigation'
+import { SHELL_MIN_WIDTH, shellPath } from '@/plugins/shellNavigation'
 
 @Component({
     components: {
         HelmBar,
+        HelmSections,
         ShellRail,
         ShellHomePage,
         ShellPrintPage,
@@ -50,6 +55,10 @@ import { shellPath } from '@/plugins/shellNavigation'
 })
 export default class TheShell extends Mixins(ShellMixin, SpoolTrackerMixin) {
     @Prop({ type: Boolean, default: false }) declare readonly helm: boolean
+
+    compact = false
+
+    private compactQuery: MediaQueryList | null = null
 
     get pageComponent(): string {
         return `shell-${this.shellLocation.page}-page`
@@ -97,10 +106,19 @@ export default class TheShell extends Mixins(ShellMixin, SpoolTrackerMixin) {
 
     mounted(): void {
         EventBus.$on(OPEN_SETTINGS_TAB, this.openSettingsTab)
+
+        this.compactQuery = window.matchMedia(`(max-width: ${SHELL_MIN_WIDTH - 1}px)`)
+        this.compact = this.compactQuery.matches
+        this.compactQuery.addEventListener('change', this.onCompactChange)
     }
 
     beforeDestroy(): void {
         EventBus.$off(OPEN_SETTINGS_TAB, this.openSettingsTab)
+        this.compactQuery?.removeEventListener('change', this.onCompactChange)
+    }
+
+    onCompactChange(event: MediaQueryListEvent): void {
+        this.compact = event.matches
     }
 
     closeUploadPrompt(): void {

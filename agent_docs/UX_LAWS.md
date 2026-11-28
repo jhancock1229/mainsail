@@ -282,3 +282,17 @@ The Helm interface (Settings > UI Settings > Interface) applies the laws above. 
 | Bar groups: name and state left, destinations centre, tools and stop right | Proximity, Common Region, Similarity |
 | Only the emergency stop is outlined in the danger colour                   | Von Restorff                         |
 | Same pages, tabs and tokens as New, so nothing has to be relearned         | Jakob, Mental Model                  |
+
+## Helm on Narrow Screens
+
+Below 960 px Helm keeps its own layout instead of falling back to Classic (phones, a 7" printer display, a portrait tablet). It is applied with CSS media queries and a live width query, so rotating a tablet switches layouts.
+
+| Decision                                                                                    | Law                            |
+| ------------------------------------------------------------------------------------------- | ------------------------------ |
+| The five destinations move to a bar at the bottom, where a thumb reaches them               | Fitts, Miller, Serial Position |
+| The emergency stop stays in the top corner, shortened to "Stop"                             | Fitts, Von Restorff            |
+| One column of a page at a time, chosen from a row of tabs, or with a swipe                  | Chunking, Cognitive Load, Hick |
+| The print chip and progress line stay in the top bar                                        | Goal-Gradient, Doherty         |
+| Controls are at least 44 px, and the chip's tap area is widened without growing it          | Fitts                          |
+| Search, the mode toggle and About are left out of the bar; they are keyboard or hover tools | Occam, Pareto                  |
+| A column that does not fit scrolls inside itself; the page never scrolls sideways           | Postel                         |

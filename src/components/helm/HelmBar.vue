@@ -30,7 +30,7 @@
             <button
                 v-if="paletteSettings.enabled"
                 type="button"
-                class="helm-bar__search"
+                class="helm-bar__search helm-bar__optional"
                 :aria-label="$t('Shell.Rail.Search')"
                 @click="openPalette">
                 <v-icon class="helm-bar__search-icon">{{ mdiMagnify }}</v-icon>
@@ -42,7 +42,7 @@
                 <template #activator="{ on, attrs }">
                     <v-btn
                         icon
-                        class="mode-toggle-button"
+                        class="mode-toggle-button helm-bar__optional"
                         :aria-label="modeToggleLabel"
                         v-bind="attrs"
                         v-on="on"
@@ -62,15 +62,17 @@
                 :aria-current="shellLocation.page === 'settings' ? 'page' : null">
                 <v-icon>{{ mdiCogOutline }}</v-icon>
             </router-link>
-            <span class="helm-bar__about"><about-dialog /></span>
+            <span class="helm-bar__about helm-bar__optional"><about-dialog /></span>
         </div>
         <button
             v-if="klippyIsConnected"
             type="button"
             class="helm-bar__stop emergency-button"
+            :aria-label="$t('Shell.Rail.EmergencyStop')"
             :disabled="loadings.includes('topbarEmergencyStop')"
             @click="btnEmergencyStop">
-            {{ $t('Shell.Rail.EmergencyStop') }}
+            <span class="helm-bar__stop-long">{{ $t('Shell.Rail.EmergencyStop') }}</span>
+            <span class="helm-bar__stop-short" aria-hidden="true">{{ $t('Helm.Bar.Stop') }}</span>
         </button>
         <emergency-stop-dialog v-model="showEmergencyStopDialog" />
         <div
@@ -359,6 +361,10 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
     white-space: nowrap;
 }
 
+.helm-bar__stop-short {
+    display: none;
+}
+
 .helm-bar__search-icon {
     display: none;
 }
@@ -382,6 +388,83 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
 
 .helm-bar__stop:disabled {
     opacity: 0.5;
+}
+
+/*
+ * Narrow screens: the destinations move to a bar at the bottom, where a thumb reaches them (Fitts), the
+ * emergency stop stays in the top corner, and the rarely used tools are left to Settings.
+ */
+@media (max-width: 959px) {
+    .helm-bar {
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        gap: 4px;
+        padding: 4px 12px;
+    }
+
+    .helm-bar__name {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+    }
+
+    .helm-bar__name-text {
+        max-width: 100%;
+        font-size: 14px;
+    }
+
+    /* In the stacked layout the chip cannot reach the dock, so it need not be clipped; this widens its tap area. */
+    .helm-bar__name {
+        overflow: visible;
+    }
+
+    .helm-bar__job {
+        margin-left: 0;
+        padding: 2px 10px;
+    }
+
+    .helm-bar__job::after {
+        content: '';
+        position: absolute;
+        inset: -10px -6px;
+    }
+
+    .helm-bar__optional {
+        display: none !important;
+    }
+
+    .helm-bar__dock {
+        position: fixed;
+        z-index: 6;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 2px;
+        padding: 4px 8px calc(4px + env(safe-area-inset-bottom, 0px));
+        background: var(--shell-bg);
+        border-top: 1px solid var(--shell-line);
+    }
+
+    .helm-bar__link {
+        min-width: 0;
+        min-height: 52px;
+        padding: 0 4px;
+        font-size: 14px;
+    }
+
+    .helm-bar__stop {
+        min-width: 56px;
+        padding: 0 10px;
+    }
+
+    .helm-bar__stop-long {
+        display: none;
+    }
+
+    .helm-bar__stop-short {
+        display: inline;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
