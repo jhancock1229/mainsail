@@ -3,7 +3,12 @@
         <div class="helm-bar__name">
             <span class="helm-bar__name-text">{{ printerName }}</span>
             <printer-selector v-if="countPrinters" />
-            <router-link v-if="showJob" to="/" class="helm-bar__job" data-helm="job">
+            <router-link
+                v-if="showJob"
+                to="/"
+                class="helm-bar__job"
+                :class="{ 'helm-bar__job--paused': shellHomeState === 'paused' }"
+                data-helm="job">
                 <span class="helm-bar__job-state">{{ jobState }}</span>
                 <span v-if="jobProgress">{{ jobProgress }}</span>
             </router-link>
@@ -208,6 +213,7 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
 }
 
 .helm-bar__job {
+    position: relative;
     margin-left: 8px;
     padding: 6px 12px;
     border-radius: 999px;
@@ -412,9 +418,18 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
     }
 
     .helm-bar__search-text,
-    .helm-bar__keys,
-    .helm-bar__job-state:not(:last-child) {
+    .helm-bar__keys {
         display: none;
+    }
+
+    /* Hidden visually but still read aloud; a paused print keeps its state word. */
+    .helm-bar__job:not(.helm-bar__job--paused) .helm-bar__job-state:not(:last-child) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
     }
 }
 </style>
