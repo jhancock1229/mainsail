@@ -1484,13 +1484,29 @@
             "Share": "Share theme",
             "ShareDescription": "Save the current theme to a file or load one. A theme file only contains the settings on this page.",
             "ShellPresets": {
+                "ember": {
+                    "Description": "Neutral grey with an orange accent.",
+                    "Name": "Ember"
+                },
                 "graphite": {
                     "Description": "Neutral grey, compact, with a green accent.",
                     "Name": "Graphite"
                 },
+                "harbor": {
+                    "Description": "Deep teal-blue with an amber accent.",
+                    "Name": "Harbor"
+                },
                 "ink": {
                     "Description": "Deep blue with a periwinkle accent and soft charts.",
                     "Name": "Ink"
+                },
+                "lagoon": {
+                    "Description": "Green-grey with a cyan accent and rounder corners.",
+                    "Name": "Lagoon"
+                },
+                "moss": {
+                    "Description": "Green with a lime accent and clear charts.",
+                    "Name": "Moss"
                 },
                 "pine": {
                     "Description": "Green-grey with a mint accent and tighter corners.",
@@ -1499,6 +1515,14 @@
                 "plum": {
                     "Description": "Violet-grey with a lilac accent and rounder corners.",
                     "Name": "Plum"
+                },
+                "rosewood": {
+                    "Description": "Violet-grey with a magenta-pink accent and a rounded font.",
+                    "Name": "Rosewood"
+                },
+                "signal": {
+                    "Description": "Neutral grey with a yellow accent, sharp and compact.",
+                    "Name": "Signal"
                 },
                 "slate": {
                     "Description": "The standard look: blue-grey with a blue accent.",
@@ -1523,7 +1547,9 @@
             "ToneDescription": "The color family of the backgrounds, lines and text, in light and dark mode.",
             "Tones": {
                 "graphite": "Graphite",
+                "harbor": "Harbor",
                 "ink": "Ink",
+                "moss": "Moss",
                 "pine": "Pine",
                 "plum": "Plum",
                 "slate": "Slate"

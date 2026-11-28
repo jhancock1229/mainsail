@@ -92,7 +92,7 @@ describe('Theming of the new interface', () => {
 
         currentTheme().should('contain', 'Slate')
         preset('slate').should('have.attr', 'aria-pressed', 'true')
-        cy.get(`${tab} .theme-preset-card`).should('have.length.within', 4, 6)
+        cy.get(`${tab} .theme-preset-card`).should('have.length', 11)
         cy.get(`${tab} .appearance-reset`).should('not.exist')
         cy.get(`${tab} .appearance-surface, ${tab} .appearance-tint`).should('not.exist')
         cy.get('.shell').should(($shell) => expect($shell.text()).not.to.match(rawKey))

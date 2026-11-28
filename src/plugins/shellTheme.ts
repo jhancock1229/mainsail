@@ -13,7 +13,7 @@ import {
     themeFonts,
 } from '@/plugins/themeTokens'
 
-export const shellTones = ['slate', 'graphite', 'ink', 'pine', 'plum'] as const
+export const shellTones = ['slate', 'graphite', 'ink', 'pine', 'plum', 'harbor', 'moss'] as const
 export type ShellTone = (typeof shellTones)[number]
 
 export const SHELL_DEFAULT_ACCENT = 'default'
@@ -140,6 +140,8 @@ const toneShifts: Record<Exclude<ShellTone, 'slate'>, { hue: number; saturation:
     ink: { hue: 230, saturation: 1.7 },
     pine: { hue: 168, saturation: 1 },
     plum: { hue: 278, saturation: 1 },
+    harbor: { hue: 198, saturation: 2.6 },
+    moss: { hue: 125, saturation: 1 },
 }
 
 const MAX_TONE_SATURATION = 0.45
@@ -295,6 +297,72 @@ export const shellThemePresets: ShellThemePreset[] = [
             density: 'compact',
             font: 'roboto',
             chartPalette: 'vivid',
+            tone: 'graphite',
+        },
+    },
+    {
+        id: 'harbor',
+        tokens: {
+            accent: '#ffb84d',
+            radius: 8,
+            density: 'comfortable',
+            font: 'manrope',
+            chartPalette: 'vivid',
+            tone: 'harbor',
+        },
+    },
+    {
+        id: 'ember',
+        tokens: {
+            accent: '#ff9b5e',
+            radius: 8,
+            density: 'comfortable',
+            font: 'system',
+            chartPalette: 'vivid',
+            tone: 'graphite',
+        },
+    },
+    {
+        id: 'rosewood',
+        tokens: {
+            accent: '#ff85c8',
+            radius: 12,
+            density: 'comfortable',
+            font: 'rounded',
+            chartPalette: 'soft',
+            tone: 'plum',
+        },
+    },
+    {
+        id: 'moss',
+        tokens: {
+            accent: '#b4d86a',
+            radius: 6,
+            density: 'comfortable',
+            font: 'humanist',
+            chartPalette: 'accessible',
+            tone: 'moss',
+        },
+    },
+    {
+        id: 'lagoon',
+        tokens: {
+            accent: '#4fd8e6',
+            radius: 10,
+            density: 'comfortable',
+            font: 'manrope',
+            chartPalette: 'classic',
+            tone: 'pine',
+        },
+    },
+    {
+        id: 'signal',
+        tokens: {
+            accent: '#ffd60a',
+            radius: 4,
+            density: 'compact',
+            font: 'roboto',
+            chartPalette: 'accessible',
             tone: 'graphite',
         },
     },
