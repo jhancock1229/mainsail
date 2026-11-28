@@ -22,6 +22,11 @@ import { defaultPrimaryColor } from '@/store/variables'
 
 const defaults: ShellTokens = defaultShellStoredTokens()
 const modes = [true, false]
+const MAX_SHELL_PRESETS = 12
+const MIN_DARK_TONE_DISTANCE = 8
+const rgbOf = (hex: string): number[] => [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16))
+const colorDistance = (first: string, second: string): number =>
+    Math.hypot(...rgbOf(first).map((value, index) => value - rgbOf(second)[index]))
 const shellCss = readFileSync(resolve(__dirname, '../../src/assets/styles/shell.css'), 'utf8')
 
 const cssBlock = (selector: string): Record<string, string> => {
@@ -124,6 +129,16 @@ describe('shellPalette', () => {
             expect(contrastRatio(palette['strong-text'], palette['strong-bg'])).toBeGreaterThanOrEqual(10)
             expect(contrastRatio(palette.border, palette.bg)).toBeGreaterThanOrEqual(1.4)
         })
+    })
+
+    it('keeps every pair of tones visibly apart in dark mode', () => {
+        shellTones.forEach((first, index) =>
+            shellTones.slice(index + 1).forEach((second) => {
+                const distance = colorDistance(shellPalette(first, true).bg, shellPalette(second, true).bg)
+
+                expect(distance, `${first} and ${second}`).toBeGreaterThanOrEqual(MIN_DARK_TONE_DISTANCE)
+            })
+        )
     })
 
     it('gives every tone its own background', () => {
@@ -252,13 +267,11 @@ describe('shellThemePresets', () => {
         expect(shellThemePresets[0]).toEqual({ id: 'slate', tokens: defaultShellStoredTokens() })
     })
 
-    it('offers presets that all differ in accent and in tone or accent', () => {
+    it('offers a handful of presets, each with its own id and accent', () => {
         expect(shellThemePresets.length).toBeGreaterThanOrEqual(4)
+        expect(shellThemePresets.length).toBeLessThanOrEqual(MAX_SHELL_PRESETS)
         expect(new Set(shellThemePresets.map((preset) => preset.id)).size).toBe(shellThemePresets.length)
         expect(new Set(shellThemePresets.map((preset) => preset.tokens.accent)).size).toBe(shellThemePresets.length)
-        expect(new Set(shellThemePresets.map((preset) => `${preset.tokens.tone}/${preset.tokens.accent}`)).size).toBe(
-            shellThemePresets.length
-        )
     })
 
     it('uses every tone in at least one preset', () => {

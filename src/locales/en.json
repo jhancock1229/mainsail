@@ -1493,7 +1493,7 @@
                     "Name": "Graphite"
                 },
                 "harbor": {
-                    "Description": "Deep navy-teal with an amber accent.",
+                    "Description": "Deep teal-blue with an amber accent.",
                     "Name": "Harbor"
                 },
                 "ink": {
@@ -1517,11 +1517,11 @@
                     "Name": "Plum"
                 },
                 "rosewood": {
-                    "Description": "Violet-grey with a pink accent and a rounded font.",
+                    "Description": "Violet-grey with a magenta-pink accent and a rounded font.",
                     "Name": "Rosewood"
                 },
                 "signal": {
-                    "Description": "High contrast: grey with a yellow accent.",
+                    "Description": "Neutral grey with a yellow accent, sharp and compact.",
                     "Name": "Signal"
                 },
                 "slate": {

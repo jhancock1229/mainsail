@@ -140,7 +140,7 @@ const toneShifts: Record<Exclude<ShellTone, 'slate'>, { hue: number; saturation:
     ink: { hue: 230, saturation: 1.7 },
     pine: { hue: 168, saturation: 1 },
     plum: { hue: 278, saturation: 1 },
-    harbor: { hue: 205, saturation: 1.4 },
+    harbor: { hue: 198, saturation: 2.6 },
     moss: { hue: 125, saturation: 1 },
 }
 
@@ -325,7 +325,7 @@ export const shellThemePresets: ShellThemePreset[] = [
     {
         id: 'rosewood',
         tokens: {
-            accent: '#ff8fab',
+            accent: '#ff85c8',
             radius: 12,
             density: 'comfortable',
             font: 'rounded',
