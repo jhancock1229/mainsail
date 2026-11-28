@@ -227,6 +227,17 @@ html.shell-new.theme--light ::-webkit-scrollbar-thumb {
     grid-template-columns: 208px minmax(0, 1fr);
 }
 
+/* Short screens (a 1024x600 printer display) get the compact spacing the Density setting offers. */
+@media (max-height: 640px) {
+    html.shell-new {
+        --shell-pad-x: 20px;
+        --shell-pad-y: 14px;
+        --shell-gap: 10px;
+        --shell-control: 44px;
+        --shell-control-large: 48px;
+    }
+}
+
 /* Helm: the bar moves to the top, so the page gets the full width. */
 .shell.shell--helm {
     grid-template-columns: minmax(0, 1fr);

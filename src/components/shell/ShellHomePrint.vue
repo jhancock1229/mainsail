@@ -342,6 +342,24 @@ export default class ShellHomePrint extends Mixins(ShellPrintMixin) {
     margin-top: 6px;
 }
 
+/* A 1024x600 printer display: a smaller percentage and tighter rows keep the print column on screen. */
+@media (max-height: 640px) {
+    .shell-job__percent {
+        font-size: 48px;
+    }
+
+    .shell-job__facts {
+        gap: 6px 20px;
+        font-size: 16px;
+        line-height: 1.35;
+    }
+
+    .shell-phases {
+        gap: 6px;
+        margin-top: 2px;
+    }
+}
+
 .shell-phases__bar {
     display: flex;
     gap: 2px;
