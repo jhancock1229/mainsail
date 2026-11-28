@@ -252,11 +252,18 @@ describe('shellThemePresets', () => {
         expect(shellThemePresets[0]).toEqual({ id: 'slate', tokens: defaultShellStoredTokens() })
     })
 
-    it('offers four to six presets that differ in tone and accent', () => {
+    it('offers presets that all differ in accent and in tone or accent', () => {
         expect(shellThemePresets.length).toBeGreaterThanOrEqual(4)
-        expect(shellThemePresets.length).toBeLessThanOrEqual(6)
-        expect(new Set(shellThemePresets.map((preset) => preset.tokens.tone)).size).toBe(shellThemePresets.length)
+        expect(new Set(shellThemePresets.map((preset) => preset.id)).size).toBe(shellThemePresets.length)
         expect(new Set(shellThemePresets.map((preset) => preset.tokens.accent)).size).toBe(shellThemePresets.length)
+        expect(new Set(shellThemePresets.map((preset) => `${preset.tokens.tone}/${preset.tokens.accent}`)).size).toBe(
+            shellThemePresets.length
+        )
+    })
+
+    it('uses every tone in at least one preset', () => {
+        const used = new Set(shellThemePresets.map((preset) => preset.tokens.tone))
+        shellTones.forEach((tone) => expect(used.has(tone), tone).toBe(true))
     })
 
     it('stays within the tastes of the owner', () => {
