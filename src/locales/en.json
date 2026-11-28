@@ -539,7 +539,7 @@
     },
     "Helm": {
         "Bar": {
-            "Job": "{state} · {percent}% · {time} left",
+            "Job": "{percent}% · {time} left",
             "Progress": "Print progress"
         },
         "Dock": {

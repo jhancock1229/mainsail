@@ -3,8 +3,9 @@
         <div class="helm-bar__name">
             <span class="helm-bar__name-text">{{ printerName }}</span>
             <printer-selector v-if="countPrinters" />
-            <router-link v-if="jobChip" to="/" class="helm-bar__job" data-helm="job">
-                {{ jobChip }}
+            <router-link v-if="showJob" to="/" class="helm-bar__job" data-helm="job">
+                <span class="helm-bar__job-state">{{ jobState }}</span>
+                <span v-if="jobProgress">{{ jobProgress }}</span>
             </router-link>
         </div>
         <nav class="helm-bar__dock" :aria-label="$t('Helm.Dock.Label')">
@@ -27,6 +28,7 @@
                 class="helm-bar__search"
                 :aria-label="$t('Shell.Rail.Search')"
                 @click="openPalette">
+                <v-icon class="helm-bar__search-icon">{{ mdiMagnify }}</v-icon>
                 <span class="helm-bar__search-text">{{ $t('Shell.Rail.Search') }}</span>
                 <span class="helm-bar__keys">{{ paletteShortcutKeys.join('') }}</span>
             </button>
@@ -82,7 +84,7 @@
 <script lang="ts">
 import Component from 'vue-class-component'
 import { Mixins, Ref } from 'vue-property-decorator'
-import { mdiCogOutline, mdiWeatherNight, mdiWeatherSunny } from '@mdi/js'
+import { mdiCogOutline, mdiMagnify, mdiWeatherNight, mdiWeatherSunny } from '@mdi/js'
 import ShellPrintMixin from '@/components/mixins/shellPrint'
 import CommandPaletteMixin from '@/components/mixins/commandPalette'
 import TheCommandPalette from '@/components/TheCommandPalette.vue'
@@ -106,6 +108,7 @@ import { systemPrefersDarkQuery, toggledThemeMode } from '@/plugins/themeMode'
 })
 export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin) {
     mdiCogOutline = mdiCogOutline
+    mdiMagnify = mdiMagnify
     mdiWeatherNight = mdiWeatherNight
     mdiWeatherSunny = mdiWeatherSunny
 
@@ -126,15 +129,15 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
         return this.klipperState === 'ready' && ['printing', 'paused'].includes(this.shellHomeState)
     }
 
-    get jobChip(): string | null {
-        if (!this.showJob) return null
-        if (this.printIsWarmingUp) return this.$t('Shell.States.' + this.shellHomeState).toString()
+    get jobState(): string {
+        return this.$t('Shell.States.' + this.shellHomeState).toString()
+    }
 
-        return this.$t('Helm.Bar.Job', {
-            state: this.$t('Shell.States.' + this.shellHomeState).toString(),
-            percent: this.printPercent,
-            time: this.printRemaining,
-        }).toString()
+    /** Empty while warming up, because there is no real progress or estimate yet. */
+    get jobProgress(): string {
+        if (this.printIsWarmingUp) return ''
+
+        return this.$t('Helm.Bar.Job', { percent: this.printPercent, time: this.printRemaining }).toString()
     }
 
     get printerName(): string {
@@ -214,8 +217,15 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
     font-weight: 500;
     text-decoration: none;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    flex: 0 0 auto;
+}
+
+.helm-bar__job-state::after {
+    content: ' · ';
+}
+
+.helm-bar__job-state:last-child::after {
+    content: '';
 }
 
 .helm-bar__progress {
@@ -339,6 +349,10 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
     white-space: nowrap;
 }
 
+.helm-bar__search-icon {
+    display: none;
+}
+
 /* The emergency stop sits in the top right corner, the easiest place to hit (Fitts). */
 .helm-bar__stop {
     min-height: 48px;
@@ -366,8 +380,40 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
     }
 }
 
+/* Narrow windows: the search shrinks to an icon and the chip drops the state word. */
 @media (max-width: 1180px) {
-    .helm-bar__search-text {
+    .helm-bar {
+        gap: 8px;
+        padding: 6px 12px;
+    }
+
+    .helm-bar__dock {
+        gap: 0;
+    }
+
+    .helm-bar__link {
+        min-width: 0;
+        padding: 0 10px;
+    }
+
+    .helm-bar__stop {
+        min-width: 0;
+        padding: 0 12px;
+    }
+
+    .helm-bar__search {
+        width: 44px;
+        padding: 0;
+        justify-content: center;
+    }
+
+    .helm-bar__search-icon {
+        display: inline-flex;
+    }
+
+    .helm-bar__search-text,
+    .helm-bar__keys,
+    .helm-bar__job-state:not(:last-child) {
         display: none;
     }
 }
