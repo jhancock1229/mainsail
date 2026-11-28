@@ -267,3 +267,18 @@ Source: https://lawsofux.com/ (definition and key takeaways of each law).
 - Invite content discovery by providing clear signifiers of additional content.
 - Providing artificial progress towards a goal will help to ensure users are more likely to have the motivation to complete that task.
 - Provide a clear indication of progress in order to motivate users to complete tasks.
+
+## Helm Interface Decisions
+
+The Helm interface (Settings > UI Settings > Interface) applies the laws above. It reuses the New interface's pages and tokens; only the frame changed.
+
+| Decision                                                                   | Law                                  |
+| -------------------------------------------------------------------------- | ------------------------------------ |
+| Five destinations in the bar (Home, Print, Tune, Fix, Machine)             | Miller, Hick, Working Memory         |
+| Home first, Machine last, Settings behind a gear at the far end            | Serial Position, Pareto              |
+| Emergency stop in the top right corner, 48 px, never hidden                | Fitts, Von Restorff                  |
+| Print state chip and a progress line in the bar, visible on every page     | Goal-Gradient, Zeigarnik, Doherty    |
+| Controls are at least 44 px high and spaced apart                          | Fitts                                |
+| Bar groups: name and state left, destinations centre, tools and stop right | Proximity, Common Region, Similarity |
+| Only the emergency stop is outlined in the danger colour                   | Von Restorff                         |
+| Same pages, tabs and tokens as New, so nothing has to be relearned         | Jakob, Mental Model                  |

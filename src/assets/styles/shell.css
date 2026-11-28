@@ -227,6 +227,12 @@ html.shell-new.theme--light ::-webkit-scrollbar-thumb {
     grid-template-columns: 208px minmax(0, 1fr);
 }
 
+/* Helm: the bar moves to the top, so the page gets the full width. */
+.shell.shell--helm {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+}
+
 .shell *,
 .shell *::before,
 .shell *::after {

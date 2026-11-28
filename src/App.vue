@@ -1,7 +1,7 @@
 <template>
     <v-app :style="cssVars">
         <template v-if="socketIsConnected && guiIsReady">
-            <the-shell v-if="interfaceShell === 'new'" />
+            <the-shell v-if="usesShell" :helm="interfaceShell === 'helm'" />
             <template v-else>
                 <the-sidebar />
                 <the-topbar />
@@ -71,7 +71,13 @@ import {
     ThemeTokens,
 } from '@/plugins/themeTokens'
 import TheShell from '@/components/shell/TheShell.vue'
-import { classicPathFor, InterfaceShell, isClassicForced, resolveInterfaceShell } from '@/plugins/shellNavigation'
+import {
+    classicPathFor,
+    InterfaceShell,
+    isClassicForced,
+    resolveInterfaceShell,
+    usesShellStyles,
+} from '@/plugins/shellNavigation'
 import { commandPaletteBus } from '@/plugins/commandPaletteBus'
 
 @Component({
@@ -167,6 +173,10 @@ export default class App extends Mixins(BaseMixin, ThemeMixin) {
         return resolveInterfaceShell(this.$store.state.gui.uiSettings.interfaceShell, this.widthAtLoad)
     }
 
+    get usesShell(): boolean {
+        return usesShellStyles(this.interfaceShell)
+    }
+
     get classicRedirect(): string | null {
         if (!this.interfaceReady || this.interfaceShell !== 'classic') return null
 
@@ -186,7 +196,7 @@ export default class App extends Mixins(BaseMixin, ThemeMixin) {
     }
 
     get appliedPrimary(): { dark: AppliedPrimary; light: AppliedPrimary } {
-        if (this.interfaceShell === 'new')
+        if (this.usesShell)
             return {
                 dark: shellPrimary(this.shellTokens, this.defaultAccent, true),
                 light: shellPrimary(this.shellTokens, this.defaultAccent, false),
@@ -210,7 +220,7 @@ export default class App extends Mixins(BaseMixin, ThemeMixin) {
     }
 
     get themeTokens(): ThemeTokens {
-        if (this.interfaceShell === 'new') return defaultThemeTokens(this.primaryColor)
+        if (this.usesShell) return defaultThemeTokens(this.primaryColor)
 
         return resolveThemeTokens(this.primaryColor, this.$store.state.gui.uiSettings.tokens, this.defaultAccent)
     }
@@ -224,13 +234,13 @@ export default class App extends Mixins(BaseMixin, ThemeMixin) {
     }
 
     get shellVariables(): Record<string, string> {
-        if (this.interfaceShell !== 'new') return {}
+        if (!this.usesShell) return {}
 
         return shellCssVariables(this.shellTokens, this.darkMode)
     }
 
     get chartPalette(): ThemeChartPalette {
-        return this.interfaceShell === 'new' ? this.shellTokens.chartPalette : this.themeTokens.chartPalette
+        return this.usesShell ? this.shellTokens.chartPalette : this.themeTokens.chartPalette
     }
 
     get chartPaletteState(): string {
@@ -350,8 +360,9 @@ export default class App extends Mixins(BaseMixin, ThemeMixin) {
 
     @Watch('interfaceShell', { immediate: true })
     interfaceShellChanged(shell: InterfaceShell): void {
-        document.documentElement.classList.toggle('shell-new', shell === 'new')
-        commandPaletteBus.switchableShell = isClassicForced(this.widthAtLoad) ? null : shell
+        document.documentElement.classList.toggle('shell-new', usesShellStyles(shell))
+        document.documentElement.classList.toggle('shell-helm', shell === 'helm')
+        commandPaletteBus.switchableShell = isClassicForced(this.widthAtLoad) ? null : shell === 'helm' ? 'new' : shell
     }
 
     @Watch('classicRedirect', { immediate: true })
