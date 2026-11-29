@@ -39,10 +39,13 @@ const whileActionLabels: Record<WhileActionId, string> = {
 }
 
 // A notice is said once per device, not once per page load: the keys that were said are kept in localStorage, so a repair
-// that was announced is not announced again until the user edits that column. A key is one column's change for one layout,
-// state and kind (a reset, or a repair), with a version prefix. A repair does not hide a later reset, and a repair of one
-// column does not hide a repair of another.
-const NOTICE_VERSION = 'v1'
+// that was announced is not announced again until the user edits that column. A key is one change for one layout, state
+// and kind (a reset, a repair of the action row, or a repair of one column), with a version prefix, and it includes a
+// fingerprint of what was stored. So a column that is broken in a new way, a repair with a block dropped, or the same
+// column broken again after it was read clean is said again. A repair does not hide a later reset, a repair of the action
+// row does not hide a repair of a column, and a repair of one column does not hide a repair of another. The version is
+// bumped when what a notice says changes (for example, a new block catalogue), so every device says it again once.
+const NOTICE_VERSION = 'v2'
 const NOTICE_STORAGE_KEY = 'mainsail.shellHome.notices'
 
 // The keys said on this device. Storage can be unavailable (a private window, blocked site data), so every access is
@@ -69,14 +72,27 @@ const writeSavedNotices = (keys: Set<string>): void => {
 // notice from repeating within the page either way.
 const pageNotices = new WeakMap<object, Set<string>>()
 
-// The keys of one change to a stored state, one for each column that was adjusted. A reset, or a repair that changed no
-// column (the action row, or an extra column), has one key of its own.
+// The keys of one change to a stored state: one for each column that was adjusted, or one for a reset, or one for the action
+// row. Each key carries a fingerprint of what was stored, and a column that had a block dropped to read it also carries
+// the dropped block. Fingerprints and block ids contain no colon, so the layout id is the second part of a key.
 const repairKeys = (repair: HomeLayoutRepair & { layoutId: string }): { key: string; column: number | null }[] => {
     const base = `${NOTICE_VERSION}:${repair.layoutId}:${repair.state}`
-    if (repair.reset) return [{ key: `${base}:reset`, column: null }]
-    if (repair.columns.length === 0) return [{ key: `${base}:repaired`, column: null }]
+    if (repair.reset) return [{ key: `${base}:reset:${repair.fingerprint ?? ''}`, column: null }]
+    if (repair.actions === true) return [{ key: `${base}:actions:${repair.fingerprint ?? ''}`, column: null }]
 
-    return repair.columns.map((column) => ({ key: `${base}:repaired:${column}`, column }))
+    return repair.columns.map((column) => {
+        const dropped = repair.dropped?.column === column ? `:dropped:${repair.dropped.id}` : ''
+        const fingerprint = repair.fingerprints?.[column] ?? ''
+
+        return { key: `${base}:repaired:${column}:${fingerprint}${dropped}`, column }
+    })
+}
+
+// A key that can still be said: one of the current version, for a layout that exists. Any other key is removed.
+const isLiveNoticeKey = (key: string, layoutIds: Set<string>): boolean => {
+    const [version, layoutId] = key.split(':')
+
+    return version === NOTICE_VERSION && layoutIds.has(layoutId)
 }
 
 @Component
@@ -157,6 +173,28 @@ export default class ShellHomeLayoutsMixin extends Mixins(ShellMixin) {
         })
 
         if (changed) writeSavedNotices(saved)
+    }
+
+    // Removes the notice keys that can no longer match a notice: those of a layout that was deleted, and those of an earlier
+    // version. Runs on each mount, here and on the device. Storage that cannot be read or written is left as it is.
+    pruneHomeNotices(): void {
+        const layoutIds = new Set(this.homeLayoutStore.layouts.map((entry) => entry.id))
+        const saved = readSavedNotices()
+        const shown = pageNotices.get(this) ?? new Set<string>()
+        pageNotices.set(this, shown)
+
+        const stale = [...saved, ...shown].filter((key) => !isLiveNoticeKey(key, layoutIds))
+        if (stale.length === 0) return
+
+        stale.forEach((key) => {
+            saved.delete(key)
+            shown.delete(key)
+        })
+        writeSavedNotices(saved)
+    }
+
+    mounted(): void {
+        this.pruneHomeNotices()
     }
 
     // Runs on every change to the Home layouts, not only when the active layout changes: a repair can arrive with an edit,

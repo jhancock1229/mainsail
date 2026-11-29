@@ -19,6 +19,10 @@ export const readStoredSetting = async (key: string): Promise<{ value: unknown }
     }
 }
 
+// A write is sent only while the socket is open: emit drops it silently otherwise. Layout actions check this before a write,
+// after every await, so an offline write is refused and not lost.
+export const isConnected = (): boolean => Vue.$socket.isConnected()
+
 export const withStoredValues = <T>(defaults: T, stored: unknown): T => {
     setDataDeep(defaults, isRecord(stored) ? stored : {})
 

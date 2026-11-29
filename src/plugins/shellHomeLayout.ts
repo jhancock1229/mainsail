@@ -533,8 +533,9 @@ const placeRequired = (state: HomeLayoutState, columns: HomeArrangement, id: Hom
 
 export interface HomeArrangementRepair {
     columns: HomeArrangement
-    // True when the stored value was changed to read the arrangement: a column was repaired, dropped or moved, or the
-    // stored columns did not match the three columns of the screen. False for a state that was never stored.
+    // True when the stored value was changed to read the arrangement: a column of the screen was repaired, dropped or
+    // moved. A stored column past the screen's three columns is not part of the arrangement and is not a repair. False
+    // for a state that was never stored.
     repaired: boolean
     // True when nothing usable was stored for this state and the default arrangement is used instead.
     reset: boolean
@@ -589,7 +590,8 @@ export const repairArrangement = (state: HomeLayoutState, raw: unknown): HomeArr
     if (!Array.isArray(raw)) return resetArrangement(state)
 
     const used = new Set<HomeBlockId>()
-    // Only the three columns of the screen are read; a stored column past them is dropped and reported as a repair.
+    // Only the three columns of the screen are read. A stored column past them is not returned here; the edit path keeps
+    // it as it is stored, and it is not reported as a repair.
     const kept = Array.from({ length: HOME_COLUMNS }, (_, index): HomeColumn | null => {
         const parsed = readColumn(raw[index])
         const blocks = parsed.blocks.filter((id) => !used.has(id) && getHomeBlock(id).states.includes(state))
@@ -626,9 +628,9 @@ export const repairArrangement = (state: HomeLayoutState, raw: unknown): HomeArr
     // in tests/plugins/shellHomeLayout.spec.ts found that case in 10 of 60,000 arrangements. The single-drop rule is kept
     // because it is predictable and every drop is reported to the user, so a reset is the only other outcome.
     if (placed === null) {
-        // The check of each drop is defensive. It only chooses between candidates, and the last check below is the one that
-        // guarantees the result. In 30,000 seeded arrangements, removing it changed no result, so no test fails without it.
-        // It is kept so that a drop never returns an arrangement that is not valid.
+        // The check of each drop is defensive. It only chooses between candidates, and the final check below decides what is
+        // returned. Over 1.28 million random stored arrangements it never rejected a drop, so those results do not depend on
+        // it. It is kept so that a drop is never taken on an arrangement that fails checkArrangement.
         for (const { column, id } of dropCandidates(state, columns)) {
             const blocks = columns[column].blocks.filter((block) => block !== id)
             const mode: HomeColumnMode = blocks.length < 2 ? 'split' : columns[column].mode
@@ -642,15 +644,17 @@ export const repairArrangement = (state: HomeLayoutState, raw: unknown): HomeArr
     }
 
     // checkArrangement is the single source of truth for validity. The placed arrangement is checked against it here, as
-    // the last assertion, so an invalid result is reset and never returned, whichever step produced it. The checks inside
-    // the drop and the placement are there to choose between candidates; this one decides what is returned.
+    // the last assertion, so an invalid result is reset and never returned, whichever step produced it. This is a backstop,
+    // not a path that inputs reach: the kept and repaired columns already pass checkColumn, and the duplicate and required
+    // rules hold by construction. No input found by a fuzz of 1.28 million random stored arrangements reached it. It stays
+    // so that a later change to one of the steps cannot save an invalid arrangement.
     if (placed === null || checkArrangement(state, placed) !== null) return resetArrangement(state)
 
     const changed = placed.flatMap((entry, index) => (readsAsStored(raw[index], entry) ? [] : [index]))
 
     return {
         columns: placed,
-        repaired: changed.length > 0 || raw.length !== HOME_COLUMNS,
+        repaired: changed.length > 0,
         reset: false,
         changed,
         ...(dropped === null ? {} : { dropped }),
@@ -681,10 +685,30 @@ export interface HomeLayoutRepair {
     columns: number[]
     // Set when an optional block was dropped to read the state: the block, and the screen column (1 to 3) it was in.
     dropped?: { column: number; id: HomeBlockId }
+    // Set for a repair of the action row (printing only). It is a repair of its own, never the same notice as a column's.
+    actions?: boolean
+    // A short fingerprint of what was stored: the stored state for a reset, the stored row for an action row. A notice
+    // is keyed by it, so the same breakage stored in a new way is said again.
+    fingerprint?: string
+    // A short fingerprint of what was stored in each changed column, keyed by the screen column (1 to 3).
+    fingerprints?: Record<number, string>
+}
+
+// A short hash of a stored value, for a notice key. Two different values only need to differ; this is not a security
+// measure, so a fast hash is enough.
+export const storedFingerprint = (value: unknown): string => {
+    const text = String(JSON.stringify(value))
+    let hash = 0x811c9dc5
+    for (let index = 0; index < text.length; index++) {
+        hash ^= text.charCodeAt(index)
+        hash = Math.imul(hash, 0x01000193)
+    }
+
+    return (hash >>> 0).toString(36)
 }
 
 // Reads a stored layout and reports every state whose stored value was changed to read it. The action row is shown
-// while printing, so a repaired action row is reported under printing.
+// while printing, so a repaired action row is reported under printing, as a repair of its own.
 export const normalizeHomeLayoutReport = (raw: unknown): { layout: HomeLayout; repairs: HomeLayoutRepair[] } => {
     const record = isRecord(raw) ? raw : {}
     const states = record.states
@@ -693,14 +717,23 @@ export const normalizeHomeLayoutReport = (raw: unknown): { layout: HomeLayout; r
     const repairs: HomeLayoutRepair[] = []
 
     const arrangement = (state: HomeLayoutState): HomeArrangement => {
+        const stored: unknown = unusable ? raw : isRecord(states) ? states[state] : undefined
         const repair = unusable
             ? resetArrangement(state)
             : repairArrangement(state, isRecord(states) ? states[state] : undefined)
-        if (repair.repaired) {
+        if (repair.reset) {
+            repairs.push({ state, reset: true, columns: [], fingerprint: storedFingerprint(stored) })
+        } else if (repair.repaired) {
+            const fingerprints: Record<number, string> = {}
+            repair.changed.forEach((index) => {
+                const column = Array.isArray(stored) ? stored[index] : undefined
+                fingerprints[index + 1] = storedFingerprint(column)
+            })
             repairs.push({
                 state,
-                reset: repair.reset,
+                reset: false,
                 columns: repair.changed.map((index) => index + 1),
+                fingerprints,
                 ...(repair.dropped === undefined
                     ? {}
                     : { dropped: { column: repair.dropped.column + 1, id: repair.dropped.id } }),
@@ -724,8 +757,14 @@ export const normalizeHomeLayoutReport = (raw: unknown): { layout: HomeLayout; r
     const actionsRepaired =
         !isMissing(storedActions) &&
         (!Array.isArray(storedActions) || normalizeWhileActions(storedActions).join() !== storedActions.join())
-    if (actionsRepaired && !repairs.some((repair) => repair.state === 'printing')) {
-        repairs.push({ state: 'printing', reset: false, columns: [] })
+    if (actionsRepaired) {
+        repairs.push({
+            state: 'printing',
+            reset: false,
+            columns: [],
+            actions: true,
+            fingerprint: storedFingerprint(storedActions),
+        })
     }
 
     return { layout, repairs }
@@ -920,6 +959,11 @@ export const parseHomeLayoutImport = (text: string): HomeImportResult => {
 
         states[state] = repair.columns
         if (repair.repaired) repairs.push({ state, reset: false, columns: repair.changed.map((index) => index + 1) })
+        // An import has no stored copy to keep an extra column in, so a column past the screen's three is dropped here, and
+        // that is said, as a repair that names no column.
+        else if (Array.isArray(layout.states[state]) && layout.states[state].length > HOME_COLUMNS) {
+            repairs.push({ state, reset: false, columns: [] })
+        }
     }
 
     const actions = normalizeWhileActions(layout.actions)

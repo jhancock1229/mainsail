@@ -7,6 +7,7 @@ import {
     LayoutCreateResult,
     LayoutSaveResult,
     inOrder,
+    isConnected,
     isSameSetting,
     readStoredSetting,
     withStoredValues,
@@ -50,10 +51,14 @@ export type HomeSaveResult = LayoutSaveResult
 
 type HomeSync = 'current' | 'changed-elsewhere' | 'unavailable'
 
-// A failed read is not the same as an empty database: the caller must not write over a copy it could not see.
+// A failed read is not the same as an empty database: the caller must not write over a copy it could not see. Every Home
+// change starts here, so the connection is checked here: before the read, and again after it, since the read waits on the
+// socket. A write is refused, not lost, while the socket is closed.
 const syncHome = async ({ commit, state }: Context): Promise<HomeSync> => {
+    if (!isConnected()) return 'unavailable'
+
     const stored = await readStoredSetting('shellHome')
-    if (stored === null) return 'unavailable'
+    if (stored === null || !isConnected()) return 'unavailable'
 
     const fresh = withStoredValues(getDefaultState().shellHome, stored.value)
     if (isSameSetting(fresh, state.shellHome)) return 'current'

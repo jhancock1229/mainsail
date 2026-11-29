@@ -269,7 +269,7 @@ describe('normalizeArrangement', () => {
                 { mode: 'split', blocks: ['start'] },
                 { mode: 'split', blocks: ['camera'] },
             ],
-            repaired: true,
+            repaired: false,
             reset: false,
             changed: [],
         })
@@ -310,24 +310,80 @@ describe('normalizeArrangement', () => {
 
         // idle keeps its first column; the second and third were missing and are filled in
         expect(report.repairs).toEqual([
-            { state: 'idle', reset: false, columns: [2, 3] },
-            { state: 'printing', reset: true, columns: [] },
+            {
+                state: 'idle',
+                reset: false,
+                columns: [2, 3],
+                fingerprints: { 2: expect.any(String), 3: expect.any(String) },
+            },
+            { state: 'printing', reset: true, columns: [], fingerprint: expect.any(String) },
         ])
         expect(normalizeHomeLayoutReport(undefined).repairs).toEqual([])
     })
 
     it('reports a stored layout that is not an object as every state reset', () => {
         expect(normalizeHomeLayoutReport('broken').repairs).toEqual(
-            homeLayoutStates.map((state) => ({ state, reset: true, columns: [] }))
+            homeLayoutStates.map((state) => ({ state, reset: true, columns: [], fingerprint: expect.any(String) }))
         )
     })
 
     it('reports a stored action row that is repaired under printing, and one that is not stored as nothing', () => {
         expect(normalizeHomeLayoutReport({ actions: ['macros', 'macros'] }).repairs).toEqual([
-            { state: 'printing', reset: false, columns: [] },
+            { state: 'printing', reset: false, columns: [], actions: true, fingerprint: expect.any(String) },
         ])
         expect(normalizeHomeLayoutReport({ actions: ['macros', 'speed', 'console', 'limits'] }).repairs).toEqual([])
         expect(normalizeHomeLayoutReport({}).repairs).toEqual([])
+    })
+
+    it('does not report a stored column past the screen as a repair, and still reports a column of the screen that is broken', () => {
+        const start = { mode: 'split', blocks: ['start'] }
+        const valid = [
+            start,
+            { mode: 'split', blocks: ['ready'] },
+            { mode: 'split', blocks: ['camera', 'spool', 'last'] },
+            { mode: 'split', blocks: ['heat'] },
+        ]
+        expect(normalizeHomeLayoutReport({ states: { idle: valid } }).repairs).toEqual([])
+
+        const broken = [start, { mode: 'split', blocks: ['start', 'ready'] }, valid[2], valid[3]]
+        expect(normalizeHomeLayoutReport({ states: { idle: broken } }).repairs).toEqual([
+            { state: 'idle', reset: false, columns: [2], fingerprints: { 2: expect.any(String) } },
+        ])
+    })
+
+    it('reports the action row and a column of the same state as two repairs, so neither hides the other', () => {
+        const report = normalizeHomeLayoutReport({
+            states: {
+                printing: [
+                    { mode: 'split', blocks: ['job'] },
+                    { mode: 'split', blocks: ['camera', 'console'] },
+                    { mode: 'split', blocks: ['junk'] },
+                ],
+            },
+            actions: ['macros', 'macros'],
+        })
+
+        expect(report.repairs).toEqual([
+            { state: 'printing', reset: false, columns: [3], fingerprints: { 3: expect.any(String) } },
+            { state: 'printing', reset: false, columns: [], actions: true, fingerprint: expect.any(String) },
+        ])
+    })
+
+    it('fingerprints what was stored, so the same column stored in another way has another fingerprint', () => {
+        const stored = (block: string) =>
+            normalizeHomeLayoutReport({
+                states: {
+                    idle: [
+                        { mode: 'split', blocks: ['start'] },
+                        { mode: 'split', blocks: ['ready'] },
+                        { mode: 'split', blocks: [block] },
+                    ],
+                },
+            }).repairs[0].fingerprints?.[3]
+
+        expect(stored('junk')).toEqual(expect.any(String))
+        expect(stored('junk')).toBe(stored('junk'))
+        expect(stored('junk')).not.toBe(stored('nonsense'))
     })
 
     it('places a required block by moving an optional block out of the way when no column has room', () => {
@@ -584,7 +640,13 @@ describe('making room for a required block on read', () => {
         expect(checkArrangement('printing', result.columns)).toBeNull()
         expect(result.changed).toEqual([1, 2])
         expect(normalizeHomeLayoutReport({ states: { printing: review } }).repairs).toEqual([
-            { state: 'printing', reset: false, columns: [2, 3], dropped: { column: 3, id: 'events' } },
+            {
+                state: 'printing',
+                reset: false,
+                columns: [2, 3],
+                fingerprints: { 2: expect.any(String), 3: expect.any(String) },
+                dropped: { column: 3, id: 'events' },
+            },
         ])
     })
 })
@@ -650,7 +712,12 @@ describe('the placement search', () => {
 })
 
 describe('a stored value that is an array where an object is expected', () => {
-    const everyReset = homeLayoutStates.map((state) => ({ state, reset: true, columns: [] }))
+    const everyReset = homeLayoutStates.map((state) => ({
+        state,
+        reset: true,
+        columns: [],
+        fingerprint: expect.any(String),
+    }))
 
     it('resets every state of a layout that is an array', () => {
         const report = normalizeHomeLayoutReport([])
@@ -991,6 +1058,13 @@ describe('export and import', () => {
         const data2 = exported()
         delete data2.layout.states.error
         expect(importOf(data2)).toMatchObject({ error: 'invalid-structure', detail: 'layout.states' })
+    })
+
+    it('says an import that drops a column past the screen, as a repair that names no column', () => {
+        const extra = exported()
+        extra.layout.states.idle.push({ mode: 'split', blocks: ['macros'] })
+
+        expect(importOf(extra)).toMatchObject({ ok: true, repairs: [{ state: 'idle', reset: false, columns: [] }] })
     })
 
     it('imports an arrangement the way the screen reads it: what can be shown is kept and the rest is repaired', () => {

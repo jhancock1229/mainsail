@@ -18,6 +18,8 @@ Vue.use(Vuex)
 type GuiStore = Store<{ gui: GuiState }>
 
 let emit: ReturnType<typeof vi.fn>
+// Whether the fake socket is open. While it is not, emit does nothing, as the real client's does.
+let connected = true
 // The store the test is using: reads from the socket answer with what it holds, as the server would.
 let mounted: GuiStore | null = null
 
@@ -45,6 +47,7 @@ const customIdle: HomeArrangement = [
 ]
 
 beforeEach(() => {
+    connected = true
     emit = vi.fn()
     const emitAndWait = vi.fn(async (_method: string, params: { key: string }) => {
         const value = (mounted?.state.gui as unknown as Record<string, unknown> | undefined)?.[params.key]
@@ -52,7 +55,13 @@ beforeEach(() => {
 
         return { value: JSON.parse(JSON.stringify(value)) }
     })
-    ;(Vue as unknown as { $socket: unknown }).$socket = { emit, emitAndWait }
+    ;(Vue as unknown as { $socket: unknown }).$socket = {
+        emit: vi.fn((...args: unknown[]) => {
+            if (connected) (emit as unknown as (...params: unknown[]) => void)(...args)
+        }),
+        emitAndWait,
+        isConnected: () => connected,
+    }
 })
 
 describe('Home layouts in the store', () => {
@@ -126,6 +135,31 @@ describe('Home layouts in the store', () => {
 
         await store.dispatch('gui/switchHomeLayout', 'gone')
         expect(home(store).activeId).toBe(id)
+    })
+
+    it('refuses each Home change while the socket is closed, and writes nothing', async () => {
+        const store = createStore()
+        const other = idOf(await store.dispatch('gui/createHomeLayout', { name: 'Other' }))
+        await store.dispatch('gui/switchHomeLayout', 'default')
+        const mark = emit.mock.calls.length
+        connected = false
+
+        expect(await store.dispatch('gui/createHomeLayout', { name: 'Calibration' })).toEqual({
+            refused: 'unavailable',
+        })
+        expect(await store.dispatch('gui/switchHomeLayout', other)).toBe('unavailable')
+        expect(await store.dispatch('gui/renameHomeLayout', { id: 'default', name: 'Renamed' })).toBe('unavailable')
+        expect(await store.dispatch('gui/deleteHomeLayout', other)).toBe('unavailable')
+        expect(await store.dispatch('gui/saveHomeArrangement', { state: 'idle', columns: customIdle })).toBe(
+            'unavailable'
+        )
+        expect(await store.dispatch('gui/saveHomeActions', ['macros', 'console', 'limits', 'speed'])).toBe(
+            'unavailable'
+        )
+
+        expect(emit.mock.calls.slice(mark)).toEqual([])
+        expect(layoutNames(store)).toEqual(['', 'Other'])
+        expect(home(store).activeId).toBe('default')
     })
 
     it('duplicates another layout without switching, numbers a used name and refuses an empty one', async () => {

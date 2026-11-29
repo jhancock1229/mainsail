@@ -15,6 +15,8 @@ type AnyFn = (...args: unknown[]) => unknown
 const panel = (name: string, visible = true): GuiStateLayoutoption => ({ name, visible })
 
 let emit: ReturnType<typeof vi.fn>
+// Whether the fake socket is open. While it is not, emit does nothing, as the real client's does.
+let connected = true
 // The store the test is using: reads from the socket answer with what it holds, as the server would.
 let mounted: Store<{ gui: GuiState }> | null = null
 
@@ -58,6 +60,7 @@ const activeId = (store: Store<{ gui: GuiState }>) =>
     resolveNamedLayouts(store.state.gui.dashboard.namedLayouts).activeId
 
 beforeEach(() => {
+    connected = true
     emit = vi.fn()
     const emitAndWait = vi.fn(async (_method: string, params: { key: string }) => {
         const value = (mounted?.state.gui as unknown as Record<string, unknown> | undefined)?.[params.key]
@@ -65,7 +68,13 @@ beforeEach(() => {
 
         return { value: JSON.parse(JSON.stringify(value)) }
     })
-    ;(Vue as unknown as { $socket: unknown }).$socket = { emit, emitAndWait }
+    ;(Vue as unknown as { $socket: unknown }).$socket = {
+        emit: vi.fn((...args: unknown[]) => {
+            if (connected) (emit as unknown as (...params: unknown[]) => void)(...args)
+        }),
+        emitAndWait,
+        isConnected: () => connected,
+    }
 })
 
 describe('named dashboard layouts', () => {
@@ -324,7 +333,7 @@ describe('named dashboard layouts', () => {
         )
     })
 
-    it('lets an error that is not a socket failure surface, rather than turning it into a refusal', async () => {
+    it('removes the new entry, then lets a store bug surface as a rejection', async () => {
         let armed = false
         const store = new Vuex.Store({
             modules: {
@@ -351,7 +360,54 @@ describe('named dashboard layouts', () => {
         const mark = emit.mock.calls.length
 
         await expect(store.dispatch('gui/createDashboardLayout', { name: 'Calibration' })).rejects.toThrow('store bug')
-        expect(emit.mock.calls.slice(mark).some(([method]) => method === 'server.database.delete_item')).toBe(false)
+        // The entry the failed create wrote is removed even though the error is a bug, so it is not left orphaned.
+        const deleted = emit.mock.calls.slice(mark).filter(([method]) => method === 'server.database.delete_item')
+        expect(deleted).toHaveLength(1)
+        expect(String((deleted[0][1] as { key: string }).key)).toMatch(/^dashboard\.namedLayouts\.items\.(?!default$)/)
+    })
+
+    it('refuses each layout change while the socket is closed, and writes nothing', async () => {
+        const store = createStore((state) => (state.dashboard.desktopLayout1 = [panel('macros')]))
+        const other = idOf(await store.dispatch('gui/createDashboardLayout', { name: 'Other' }))
+        await store.dispatch('gui/switchDashboardLayout', 'default')
+        const mark = emit.mock.calls.length
+        connected = false
+
+        expect(await store.dispatch('gui/createDashboardLayout', { name: 'Calibration' })).toEqual({
+            refused: 'unavailable',
+        })
+        expect(await store.dispatch('gui/switchDashboardLayout', other)).toBe('unavailable')
+        expect(await store.dispatch('gui/renameDashboardLayout', { id: 'default', name: 'Renamed' })).toBe(
+            'unavailable'
+        )
+        expect(await store.dispatch('gui/deleteDashboardLayout', other)).toBe('unavailable')
+
+        expect(emit.mock.calls.slice(mark)).toEqual([])
+        expect(layoutNames(store)).toEqual(['', 'Other'])
+        expect(activeId(store)).toBe('default')
+    })
+
+    it('puts back the panels of the active layout when a copy fails part way through its switch', async () => {
+        const store = createStore((state) => (state.dashboard.desktopLayout1 = [panel('macros')]))
+        const other = idOf(await store.dispatch('gui/createDashboardLayout', { name: 'Other' }))
+        await store.dispatch('gui/replaceSetting', { name: 'dashboard.desktopLayout1', value: [panel('console')] })
+        await store.dispatch('gui/switchDashboardLayout', 'default')
+        expect(store.state.gui.dashboard.desktopLayout1).toEqual([panel('macros')])
+
+        // The panels are written, then the column count fails on the socket: the switch is part way through.
+        emit.mockImplementation((method: string, params: { key: string }) => {
+            if (method === 'server.database.post_item' && params.key === 'dashboard.columns') {
+                throw new Error('socket closed')
+            }
+        })
+
+        expect(await store.dispatch('gui/createDashboardLayout', { name: 'Copy', sourceId: other })).toEqual({
+            refused: 'unavailable',
+        })
+        expect(store.state.gui.dashboard.desktopLayout1).toEqual([panel('macros')])
+        expect(stored('dashboard.desktopLayout1')).toEqual([panel('macros')])
+        expect(activeId(store)).toBe('default')
+        expect(stored('dashboard.namedLayouts.active')).toBe('default')
     })
 
     it('numbers a new name that another layout already has', async () => {

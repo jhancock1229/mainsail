@@ -48,7 +48,7 @@ const connect = (): void => {
 
         return { namespace: 'mainsail', key: params.key, value: clone(value) }
     })
-    ;(Vue as unknown as { $socket: unknown }).$socket = { emit, emitAndWait }
+    ;(Vue as unknown as { $socket: unknown }).$socket = { emit, emitAndWait, isConnected: () => true }
 }
 
 const createStore = (prepare: (state: GuiState) => void = () => {}): GuiStore => {
@@ -65,7 +65,7 @@ const failingReads = (): void => {
     const emitAndWait = vi.fn(async () => {
         throw { code: 500, message: 'connection lost' }
     })
-    ;(Vue as unknown as { $socket: unknown }).$socket = { emit, emitAndWait }
+    ;(Vue as unknown as { $socket: unknown }).$socket = { emit, emitAndWait, isConnected: () => true }
 }
 
 const writes = (): string[] =>
@@ -182,7 +182,7 @@ describe('dashboard layouts with a second session', () => {
     })
 
     it('refuses to write when the stored copy cannot be read', async () => {
-        ;(Vue as unknown as { $socket: unknown }).$socket = { emit }
+        ;(Vue as unknown as { $socket: unknown }).$socket = { emit, isConnected: () => true }
         const store = staleStore()
 
         expect(
@@ -435,7 +435,7 @@ describe('layout refusals when the stored copy cannot be read', () => {
 
             return { namespace: 'mainsail', key: params.key, value: clone(value) }
         })
-        ;(Vue as unknown as { $socket: unknown }).$socket = { emit, emitAndWait }
+        ;(Vue as unknown as { $socket: unknown }).$socket = { emit, emitAndWait, isConnected: () => true }
         const store = createStore()
 
         expect(await store.dispatch('gui/createDashboardLayout', { name: 'Calibration' })).toEqual({
@@ -454,7 +454,7 @@ describe('layout refusals when the stored copy cannot be read', () => {
 
             throw { code: 404, message: 'not found' }
         })
-        ;(Vue as unknown as { $socket: unknown }).$socket = { emit, emitAndWait }
+        ;(Vue as unknown as { $socket: unknown }).$socket = { emit, emitAndWait, isConnected: () => true }
         const store = createStore()
 
         expect(await store.dispatch('gui/createDashboardLayout', { name: 'Calibration' })).toEqual({

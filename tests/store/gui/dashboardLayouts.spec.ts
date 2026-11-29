@@ -300,7 +300,7 @@ describe('gui/resetStateLayout', () => {
         const dispatch = vi.fn()
         const commit = vi.fn()
         const emit = vi.fn()
-        ;(Vue as unknown as { $socket: unknown }).$socket = { emit }
+        ;(Vue as unknown as { $socket: unknown }).$socket = { emit, isConnected: () => true }
         ;(actions.resetStateLayout as AnyFn)({ dispatch, commit, state }, payload)
 
         return { dispatch, commit, emit }

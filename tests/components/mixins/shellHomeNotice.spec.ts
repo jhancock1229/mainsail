@@ -279,6 +279,117 @@ describe('noticing a repair that arrives while Home is open', () => {
     })
 })
 
+describe('keying the notices by what was repaired', () => {
+    const start = { mode: 'split', blocks: ['start'] }
+    const ready = { mode: 'split', blocks: ['ready'] }
+    const withColumn3 = (column: unknown) => ({ states: { idle: [start, ready, column] } })
+    // Printing with column 3 unusable: a plain repair of that column, with no block dropped.
+    const plainPrinting = {
+        states: {
+            printing: [
+                { mode: 'split', blocks: ['job'] },
+                { mode: 'split', blocks: ['camera', 'console'] },
+                { mode: 'split', blocks: ['junk'] },
+            ],
+        },
+    }
+    // The same printing layout read with a block dropped from column 3 to make room for job: columns 2 and 3 change.
+    const droppedPrinting = {
+        states: {
+            printing: [
+                { mode: 'split', blocks: ['camera', 'console'] },
+                { mode: 'split', blocks: ['heat', 'spool'] },
+                { mode: 'split', blocks: ['macros', 'events'] },
+            ],
+        },
+    }
+    const savedNotices = (): string[] =>
+        JSON.parse(String(localStorage.getItem('mainsail.shellHome.notices'))) as string[]
+
+    it('announces a drop after a plain repair of the same column, and names the block that was dropped', () => {
+        const first = instanceWith(shellHome('drop-a', { 'drop-a': { name: 'A', order: 0, layout: plainPrinting } }))
+        first.instance.noticeHomeResets()
+        const second = instanceWith(shellHome('drop-a', { 'drop-a': { name: 'A', order: 0, layout: droppedPrinting } }))
+        second.instance.noticeHomeResets()
+
+        expect(toast.info).toHaveBeenCalledTimes(2)
+        expect(toast.info).toHaveBeenLastCalledWith(
+            'Printing: columns 2, 3 were adjusted, and What happened was left out to fit the screen. Other screens were kept.'
+        )
+    })
+
+    it('announces a repair of the same column with different content, though an earlier repair of it was said', () => {
+        const first = instanceWith(
+            shellHome('content-a', { 'content-a': { name: 'A', order: 0, layout: withColumn3(undefined) } })
+        )
+        first.instance.noticeHomeResets()
+        const second = instanceWith(
+            shellHome('content-a', {
+                'content-a': { name: 'A', order: 0, layout: withColumn3({ mode: 'split', blocks: ['junk'] }) },
+            })
+        )
+        second.instance.noticeHomeResets()
+
+        expect(toast.info).toHaveBeenCalledTimes(2)
+        expect(toast.info).toHaveBeenLastCalledWith(
+            'Idle: column 3 was adjusted to what can be shown. Other screens were kept.'
+        )
+    })
+
+    it('says a repair again when the version of the notices changed, so an app update that changes the catalogue is said', () => {
+        localStorage.setItem('mainsail.shellHome.notices', JSON.stringify(['v1:bump-b:idle:repaired:3']))
+        const { instance } = instanceWith(shellHome('bump-b', { 'bump-b': { name: 'A', order: 0, layout: partial } }))
+
+        instance.noticeHomeResets()
+
+        expect(toast.info).toHaveBeenCalledTimes(1)
+        expect(savedNotices().some((key) => /^v2:bump-b:idle:repaired:3:[0-9a-z]+$/.test(key))).toBe(true)
+    })
+
+    it('removes the keys of a layout that was deleted, and the keys of an earlier version, when the page mounts', () => {
+        localStorage.setItem(
+            'mainsail.shellHome.notices',
+            JSON.stringify(['v2:kept-p:idle:repaired:3:abc', 'v2:gone-q:idle:reset:abc', 'v1:kept-p:idle:repaired:3'])
+        )
+        const { instance } = instanceWith(shellHome('kept-p', { 'kept-p': { name: 'A', order: 0 } }))
+
+        instance.pruneHomeNotices()
+
+        expect(savedNotices()).toEqual(['v2:kept-p:idle:repaired:3:abc'])
+    })
+
+    it('says a state that has a column past the screen, and nothing else wrong, on no device', () => {
+        const extra = {
+            states: {
+                idle: [
+                    start,
+                    ready,
+                    { mode: 'split', blocks: ['camera', 'spool', 'last'] },
+                    { mode: 'split', blocks: ['heat'] },
+                ],
+            },
+        }
+        const { instance } = instanceWith(shellHome('extra-a', { 'extra-a': { name: 'A', order: 0, layout: extra } }))
+
+        instance.noticeHomeResets()
+
+        expect(toast.info).not.toHaveBeenCalled()
+    })
+
+    it('says the action row when a column of the same state was said, because the two are different notices', () => {
+        const layout = { states: plainPrinting.states, actions: ['macros', 'macros'] }
+        const { instance } = instanceWith(shellHome('row-a', { 'row-a': { name: 'A', order: 0, layout } }))
+
+        instance.noticeHomeResets()
+
+        expect(toast.info).toHaveBeenCalledTimes(2)
+        expect(toast.info.mock.calls.map(([text]) => text)).toEqual([
+            'Printing: column 3 was adjusted to what can be shown. Other screens were kept.',
+            'Printing: the saved arrangement was adjusted to what can be shown. Other screens were kept.',
+        ])
+    })
+})
+
 describe('keeping the notices on the device', () => {
     const repaired = (id: string) => shellHome(id, { [id]: { name: 'A', order: 0, layout: partial } })
     const valid = (id: string) => shellHome(id, { [id]: { name: 'A', order: 0, layout: { states: {} } } })
@@ -291,7 +402,8 @@ describe('keeping the notices on the device', () => {
 
         expect(toast.info).toHaveBeenCalledTimes(1)
         const saved = JSON.parse(String(localStorage.getItem('mainsail.shellHome.notices'))) as string[]
-        expect(saved).toEqual(['v1:device-a:idle:repaired:3'])
+        expect(saved).toHaveLength(1)
+        expect(saved[0]).toMatch(/^v2:device-a:idle:repaired:3:[0-9a-z]+$/)
     })
 
     it('announces a repair again once its column has been edited back to read as it should and is then repaired again', () => {
@@ -308,7 +420,8 @@ describe('keeping the notices on the device', () => {
         expect(toast.info).toHaveBeenCalledTimes(2)
     })
 
-    it('still says a repair once per mount when storage throws, and the page keeps working', () => {
+    it('renders, says a repair once per mount, and lets no error escape when storage is blocked', async () => {
+        const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
         vi.stubGlobal('localStorage', {
             getItem: () => {
                 throw new Error('storage is blocked')
@@ -316,16 +429,32 @@ describe('keeping the notices on the device', () => {
             setItem: () => {
                 throw new Error('storage is blocked')
             },
+            removeItem: () => {
+                throw new Error('storage is blocked')
+            },
         })
 
         const first = instanceWith(repaired('blocked-a'))
+        expect(() => first.instance.pruneHomeNotices()).not.toThrow()
         expect(() => first.instance.noticeHomeResets()).not.toThrow()
-        first.instance.noticeHomeResets()
+        expect(() => first.instance.noticeHomeResets()).not.toThrow()
+        // The page still renders: the active layout reads as its stored states, with the repaired one included.
+        expect(first.instance.activeHomeLayout.states.idle).toHaveLength(3)
         expect(toast.info).toHaveBeenCalledTimes(1)
 
+        // A change to the stored layouts while the page is open goes through the same guarded path.
+        first.store.state.gui.shellHome = repaired('blocked-a')
+        await Vue.nextTick()
+        expect(toast.info).toHaveBeenCalledTimes(1)
+
+        // A second mount says the repair once more, since nothing could be saved on the device.
         const second = instanceWith(repaired('blocked-a'))
+        expect(() => second.instance.pruneHomeNotices()).not.toThrow()
         expect(() => second.instance.noticeHomeResets()).not.toThrow()
         expect(toast.info).toHaveBeenCalledTimes(2)
+
+        expect(errors).not.toHaveBeenCalled()
+        errors.mockRestore()
     })
 
     it('names the block that was dropped, and the columns, when a drop was made to read the state', () => {

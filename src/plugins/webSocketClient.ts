@@ -183,6 +183,12 @@ export class WebSocketClient {
         this.waits.splice(index, 1)
     }
 
+    // True only while the socket is open. emit drops a message silently when it is not, so a caller that must not lose a
+    // write checks this first.
+    isConnected(): boolean {
+        return this.instance?.readyState === WebSocket.OPEN
+    }
+
     emit(method: string, params: Params, options: EmitOptions = {}): void {
         if (this.instance?.readyState !== WebSocket.OPEN) return
 

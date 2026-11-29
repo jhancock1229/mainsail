@@ -9,6 +9,7 @@ import {
     LayoutCreateResult,
     LayoutSaveResult,
     inOrder,
+    isConnected,
     isSameSetting,
     readStoredSetting,
     withStoredValues,
@@ -90,18 +91,38 @@ export const editRefusal = (action: string): 'queued' | 'unknown' | null => {
 
 const isSame = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b)
 
+// Every dashboard.* setting a snapshot holds, as the writes that store it.
+const snapshotWrites = (snapshot: DashboardLayoutSnapshot): { name: string; value: unknown }[] => [
+    ...Object.keys(snapshot.panels).map((key) => ({ name: `dashboard.${key}`, value: snapshot.panels[key] })),
+    ...customLayoutStates.map((layoutState) => ({
+        name: `dashboard.stateLayouts.${layoutState}`,
+        value: snapshot.stateLayouts[layoutState],
+    })),
+    { name: 'dashboard.columns', value: snapshot.columns },
+    { name: 'dashboard.panelDensity', value: snapshot.density },
+]
+
 const applySnapshot = ({ dispatch }: Context, snapshot: DashboardLayoutSnapshot): void => {
-    Object.keys(snapshot.panels).forEach((key) => {
-        dispatch('replaceSetting', { name: `dashboard.${key}`, value: snapshot.panels[key] })
+    snapshotWrites(snapshot).forEach(({ name, value }) => dispatch('replaceSetting', { name, value }))
+}
+
+// Puts a switch that failed part way back: the active pointer and every dashboard setting the switch had replaced, both
+// locally and on the server. Each write is tried on its own, so one that fails does not stop the others. A write that
+// fails is not retried; the error that made the switch fail is what the caller sees.
+const restoreAfterFailedSwitch = (
+    { dispatch }: Context,
+    previousActive: string,
+    previous: DashboardLayoutSnapshot
+): void => {
+    const writes = [{ name: 'dashboard.namedLayouts.active', value: previousActive }, ...snapshotWrites(previous)]
+    writes.forEach(({ name, value }) => {
+        try {
+            dispatch('replaceSetting', { name, value })
+        } catch {
+            // The commit runs before the socket write, so the local value is restored even when the write throws. The write is
+            // not retried, and the error that made the switch fail is the one the caller sees.
+        }
     })
-    customLayoutStates.forEach((layoutState) => {
-        dispatch('replaceSetting', {
-            name: `dashboard.stateLayouts.${layoutState}`,
-            value: snapshot.stateLayouts[layoutState],
-        })
-    })
-    dispatch('replaceSetting', { name: 'dashboard.columns', value: snapshot.columns })
-    dispatch('replaceSetting', { name: 'dashboard.panelDensity', value: snapshot.density })
 }
 
 // A dashboard that never had a second layout has no stored entry for its only layout.
@@ -133,7 +154,10 @@ const syncDashboard = async ({ commit, state }: Context): Promise<SyncResult> =>
 }
 
 const switchLayout = async (context: Context, id: string): Promise<LayoutSaveResult> => {
+    if (!isConnected()) return 'unavailable'
     if ((await syncDashboard(context)) === 'unavailable') return 'unavailable'
+    // The sync waits on the socket, which may have closed since the check above: checked again before the first write.
+    if (!isConnected()) return 'unavailable'
 
     const { dispatch, state } = context
     const named = resolveNamedLayouts(state.dashboard.namedLayouts)
@@ -145,33 +169,38 @@ const switchLayout = async (context: Context, id: string): Promise<LayoutSaveRes
     // full on a switch. Rename does not do this; it writes only the name.
     const fallback = getDefaultSnapshot()
     const outgoing = named.layouts.find((layout) => layout.id === named.activeId)
-    dispatch('replaceSetting', {
-        name: `${ITEMS_KEY}.${named.activeId}`,
-        value: {
-            name: outgoing?.name ?? '',
-            order: outgoing?.order ?? 0,
-            snapshot: captureSnapshot(state.dashboard, fallback),
-        },
-    })
+    // The dashboard settings as they are before the switch writes anything: a switch that fails part way is put back to
+    // them, locally and on the server, so the panels shown are always those of the active layout.
+    const previous = captureSnapshot(state.dashboard, fallback)
+    try {
+        dispatch('replaceSetting', {
+            name: `${ITEMS_KEY}.${named.activeId}`,
+            value: {
+                name: outgoing?.name ?? '',
+                order: outgoing?.order ?? 0,
+                snapshot: previous,
+            },
+        })
 
-    const incoming = getStoredSnapshot(state.dashboard.namedLayouts, id, fallback)
-    dispatch('replaceSetting', { name: 'dashboard.namedLayouts.active', value: id })
-    applySnapshot(context, incoming)
+        const incoming = getStoredSnapshot(state.dashboard.namedLayouts, id, fallback)
+        dispatch('replaceSetting', { name: 'dashboard.namedLayouts.active', value: id })
+        applySnapshot(context, incoming)
+    } catch (error) {
+        restoreAfterFailedSwitch(context, named.activeId, previous)
+        throw error
+    }
 
     return 'saved'
 }
 
-// Puts the active pointer back to the previous layout when the failed switch had moved it to the new one, then removes the
-// new entry. The removal runs even when the restore write fails: a pointer that names a removed layout is worse than a
-// pointer that is restored later. The removal is an unacknowledged socket message: a server that fails to delete it
-// leaves the entry stored but not active, and it is listed again on the next read.
-const removeFailedCreate = ({ dispatch, state }: Context, id: string, previousActive: string): void => {
+// Removes the entry of a create that did not take effect. The removal is an unacknowledged socket message: a server that
+// fails to delete it leaves the entry stored but not active, and it is listed again on the next read. A failed socket
+// write during the removal is not raised again; any other error is a bug and surfaces.
+const removeFailedCreate = ({ dispatch }: Context, id: string): void => {
     try {
-        if (resolveNamedLayouts(state.dashboard.namedLayouts).activeId === id) {
-            dispatch('replaceSetting', { name: 'dashboard.namedLayouts.active', value: previousActive })
-        }
-    } finally {
         dispatch('deleteSettingKey', `${ITEMS_KEY}.${id}`)
+    } catch (error) {
+        if (!isSocketWriteError(error)) throw error
     }
 }
 
@@ -179,12 +208,14 @@ const removeFailedCreate = ({ dispatch, state }: Context, id: string, previousAc
 // dashboard never had a stored layout, the entry and the active pointer of its only layout (materializeActiveLayout). When
 // it is activated, the switch also writes the outgoing layout's whole snapshot, the active pointer and the incoming
 // snapshot's settings. A refused create that wrote nothing returns before any write. A create that fails after it wrote
-// removes the new entry under items.<id>, and first puts the active pointer back to the previous layout when the switch
-// had already pointed it at the new one, so the pointer never names a layout that was removed.
+// removes the new entry under items.<id>, whatever the error. The switch puts the active pointer and the panels back
+// itself when it fails, so the pointer never names a layout that was removed. A programming error is rethrown after the
+// removal; a failed socket write is turned into a refusal.
 const createLayout = async (
     context: Context,
     payload: { name: string; snapshot?: DashboardLayoutSnapshot; sourceId?: string; activate?: boolean }
 ): Promise<LayoutCreateResult> => {
+    if (!isConnected()) return { refused: 'unavailable' }
     if ((await syncDashboard(context)) === 'unavailable') return { refused: 'unavailable' }
 
     const { dispatch, state } = context
@@ -197,8 +228,9 @@ const createLayout = async (
     // refuses the create with nothing written.
     const activate = payload.activate ?? true
     if (activate && (await readStoredSetting('dashboard')) === null) return { refused: 'unavailable' }
+    // The awaits above wait on the socket, which may have closed since the check at the top: checked before the first write.
+    if (!isConnected()) return { refused: 'unavailable' }
 
-    const previousActive = named.activeId
     materializeActiveLayout(context, named)
 
     const fallback = getDefaultSnapshot()
@@ -223,34 +255,29 @@ const createLayout = async (
     })
 
     if (activate) {
-        // The switch reads the stored copy again. Its result is 'saved' only after it has written the active pointer, so
-        // the switch is judged by its result alone. When it is refused, the switch wrote nothing, and the writes of
-        // materializeActiveLayout still describe the active layout, so they are kept. When a socket write fails inside
-        // it, the pointer may already name the new layout, which is why the rollback below checks it. Any other error is
-        // not expected and is not caught here.
-        let switched: LayoutSaveResult
+        // The switch is judged by its result. When it is refused, it wrote nothing, and the writes of materializeActiveLayout
+        // still describe the active layout, so they are kept. A failed socket write inside the switch is a refusal; the
+        // switch has already put the pointer and the panels back. Any other error is a bug: the new entry is still removed,
+        // and the error is rethrown.
+        let saved = false
         try {
-            switched = await switchLayout(context, id)
+            saved = (await switchLayout(context, id)) === 'saved'
         } catch (error) {
             if (!isSocketWriteError(error)) throw error
-            switched = 'unavailable'
-        }
-        if (switched === 'saved') return { id }
-
-        try {
-            removeFailedCreate(context, id, previousActive)
-        } catch (error) {
-            if (!isSocketWriteError(error)) throw error
+        } finally {
+            if (!saved) removeFailedCreate(context, id)
         }
 
-        return { refused: 'unavailable' }
+        return saved ? { id } : { refused: 'unavailable' }
     }
 
     return { id }
 }
 
 const renameLayout = async (context: Context, payload: { id: string; name: string }): Promise<LayoutSaveResult> => {
+    if (!isConnected()) return 'unavailable'
     if ((await syncDashboard(context)) === 'unavailable') return 'unavailable'
+    if (!isConnected()) return 'unavailable'
 
     const { dispatch, state } = context
     const named = resolveNamedLayouts(state.dashboard.namedLayouts)
@@ -270,7 +297,9 @@ const renameLayout = async (context: Context, payload: { id: string; name: strin
 }
 
 const deleteLayout = async (context: Context, id: string): Promise<LayoutSaveResult> => {
+    if (!isConnected()) return 'unavailable'
     if ((await syncDashboard(context)) === 'unavailable') return 'unavailable'
+    if (!isConnected()) return 'unavailable'
 
     const { dispatch, state } = context
     const named = resolveNamedLayouts(state.dashboard.namedLayouts)
@@ -283,6 +312,8 @@ const deleteLayout = async (context: Context, id: string): Promise<LayoutSaveRes
         if (switched !== 'saved') return switched
     }
 
+    // The switch above waits on the socket: checked again before the delete is written.
+    if (!isConnected()) return 'unavailable'
     dispatch('deleteSettingKey', `${ITEMS_KEY}.${id}`)
 
     return 'saved'
