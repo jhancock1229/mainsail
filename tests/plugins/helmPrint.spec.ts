@@ -55,6 +55,28 @@ describe('resolveHelmToggles', () => {
         expect(resolveHelmToggles(['output_pin beeper', 'output_pin PSU'])).toEqual([])
     })
 
+    it('never offers a pin that switches power, even when its name contains "led"', () => {
+        const objects = [
+            'output_pin psu_enabled',
+            'output_pin motors_disabled',
+            'output_pin stepper_enabled',
+            'output_pin power_light',
+        ]
+
+        expect(resolveHelmToggles(objects)).toEqual([])
+    })
+
+    it('finds LED strips by whole word and lights by substring', () => {
+        expect(resolveHelmToggles(['output_pin led']).map((toggle) => toggle.id)).toEqual(['light'])
+        expect(resolveHelmToggles(['output_pin case_led']).map((toggle) => toggle.id)).toEqual(['light'])
+        expect(resolveHelmToggles(['output_pin CaseLight']).map((toggle) => toggle.id)).toEqual(['light'])
+        expect(resolveHelmToggles(['output_pin enabled']).map((toggle) => toggle.id)).toEqual([])
+    })
+
+    it('does not treat an auxiliary part-cooling fan as a chamber fan', () => {
+        expect(resolveHelmToggles(['fan_generic aux_fan'])).toEqual([])
+    })
+
     it('finds a chamber fan among generic fans', () => {
         const toggles = resolveHelmToggles(['fan', 'fan_generic nevermore', 'fan_generic chamber_fan'])
         const chamber = toggles.find((toggle) => toggle.id === 'chamberFan')

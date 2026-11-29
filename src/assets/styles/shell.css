@@ -283,12 +283,16 @@ html.shell-new.theme--light ::-webkit-scrollbar-thumb {
         grid-template-rows: minmax(0, 1fr);
     }
 
-    .shell.shell--helm .sh-col {
+    .shell.shell--helm .sh-columns > * {
+        min-height: 0;
         overflow-y: auto;
+    }
+
+    .shell.shell--helm .sh-col {
         padding: 12px var(--shell-pad-x);
     }
 
-    .shell.shell--helm .sh-col[data-helm-hidden] {
+    .shell.shell--helm .sh-columns > [data-helm-hidden] {
         display: none;
     }
 
@@ -342,6 +346,12 @@ html.shell-new.theme--light ::-webkit-scrollbar-thumb {
 @media (max-width: 959px) and (max-height: 400px) {
     .shell.shell--kiosk .shell__main {
         padding-bottom: calc(53px + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+@media (max-width: 959px) and (max-height: 300px) {
+    .shell.shell--kiosk .shell__main {
+        padding-bottom: calc(46px + env(safe-area-inset-bottom, 0px));
     }
 }
 

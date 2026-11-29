@@ -1,16 +1,16 @@
 <template>
     <div
         class="helm-print"
-        :class="[`helm-print--${state}`, { 'helm-print--tiny': tiny }, `helm-print--tab-${tab}`]"
+        :class="[`helm-print--${state}`, { 'helm-print--tiny': tiny }, `helm-print--tab-${activeTab}`]"
         :data-state="state">
-        <div v-if="tiny && isActive" class="helm-print__tabs" role="tablist">
+        <div v-if="tiny && isActive" class="helm-print__tabs" role="tablist" :aria-label="$t('Helm.Print.TabsLabel')">
             <button
                 v-for="entry in tabs"
                 :key="entry.id"
                 type="button"
                 role="tab"
                 class="helm-print__tab"
-                :aria-selected="tab === entry.id ? 'true' : 'false'"
+                :aria-selected="activeTab === entry.id ? 'true' : 'false'"
                 @click="tab = entry.id">
                 {{ entry.label }}
             </button>
@@ -20,7 +20,7 @@
             <section class="helm-print__preview" :aria-label="$t('Helm.Print.Preview')">
                 <helm-model-preview
                     :percent="printPercent"
-                    :finished="state === 'finished'"
+                    :finished="completed"
                     :thumbnail="thumbnailUrl"
                     :label="layerLabel"
                     :alt-text="$t('Helm.Print.PreviewAlt', { percent: shownPercent })" />
@@ -45,7 +45,7 @@
                 <section class="helm-print__card helm-print__progress" :aria-label="$t('Shell.Print.Title')">
                     <div class="helm-print__file">{{ printShortFilename }}</div>
                     <template v-if="state === 'finished'">
-                        <h2 class="helm-print__done">{{ $t('Helm.Print.Finished') }}</h2>
+                        <h2 class="helm-print__done">{{ doneTitle }}</h2>
                         <div class="helm-print__eta">{{ finishedLine }}</div>
                     </template>
                     <template v-else>
@@ -133,6 +133,7 @@
                             type="button"
                             class="helm-print__button helm-print__button--main"
                             data-action="pause"
+                            :disabled="loadings.includes('statusPrintPause')"
                             @click="pauseJob">
                             {{ $t('Shell.Print.Pause') }}
                         </button>
@@ -141,6 +142,7 @@
                             type="button"
                             class="helm-print__button helm-print__button--accent"
                             data-action="resume"
+                            :disabled="loadings.includes('statusPrintResume')"
                             @click="resumeJob">
                             {{ $t('Shell.Print.Resume') }}
                         </button>
@@ -170,6 +172,7 @@ import { mdiStopCircleOutline } from '@mdi/js'
 import ShellPrintMixin from '@/components/mixins/shellPrint'
 import ConfirmationDialog from '@/components/dialogs/ConfirmationDialog.vue'
 import { escapePath } from '@/plugins/helpers'
+import { listenToMedia } from '@/plugins/mediaQuery'
 import {
     HelmSpeedMode,
     helmSpeedModes,
@@ -205,7 +208,7 @@ export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
     tiny = false
     showCancelJobDialog = false
 
-    private tinyQuery: MediaQueryList | null = null
+    private stopListening: (() => void) | null = null
 
     get state(): 'printing' | 'paused' | 'finished' {
         const state = this.shellHomeState
@@ -217,6 +220,24 @@ export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
         return this.state !== 'finished'
     }
 
+    /** A cancelled print also counts as finished for the page, but it is not a completed print. */
+    get cancelled(): boolean {
+        return this.state === 'finished' && this.printer_state === 'cancelled'
+    }
+
+    get completed(): boolean {
+        return this.state === 'finished' && !this.cancelled
+    }
+
+    /** After the print ends only the result is shown, whichever tab was open. */
+    get activeTab(): HelmTab {
+        return this.isActive ? this.tab : 'progress'
+    }
+
+    get doneTitle(): string {
+        return this.$t(this.cancelled ? 'Helm.Print.Cancelled' : 'Helm.Print.Finished').toString()
+    }
+
     get tabs(): { id: HelmTab; label: string }[] {
         return (['progress', 'preview', 'controls'] as HelmTab[]).map((id) => ({
             id,
@@ -225,11 +246,12 @@ export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
     }
 
     get shownPercent(): number {
-        return this.state === 'finished' ? 100 : this.printPercent
+        return this.completed ? 100 : this.printPercent
     }
 
     get layerLabel(): string {
-        if (this.state === 'finished') return this.$t('Helm.Print.AllLayers').toString()
+        if (this.completed) return this.$t('Helm.Print.AllLayers').toString()
+        if (this.cancelled) return this.$t('Shell.Print.Results.cancelled').toString()
 
         return this.$t('Helm.Print.Layer', { layer: this.printLayer }).toString()
     }
@@ -245,10 +267,10 @@ export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
     }
 
     get finishedLine(): string {
-        return [
-            this.$t('Shell.Print.Facts.took').toString() + ' ' + this.printTotalDuration,
-            this.printFilamentUsed,
-        ].join(' · ')
+        const took = this.$t('Shell.Print.Facts.took').toString() + ' ' + this.printTotalDuration
+
+        // Klipper resets its progress when a print is cancelled, so no percentage is shown for it.
+        return this.cancelled ? took : [took, this.printFilamentUsed].join(' · ')
     }
 
     get thumbnailUrl(): string {
@@ -313,17 +335,11 @@ export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
     }
 
     mounted(): void {
-        this.tinyQuery = window.matchMedia('(max-height: 400px)')
-        this.tiny = this.tinyQuery.matches
-        this.tinyQuery.addEventListener('change', this.onTinyChange)
+        this.stopListening = listenToMedia('(max-height: 400px)', (matches) => (this.tiny = matches))
     }
 
     beforeDestroy(): void {
-        this.tinyQuery?.removeEventListener('change', this.onTinyChange)
-    }
-
-    onTinyChange(event: MediaQueryListEvent): void {
-        this.tiny = event.matches
+        this.stopListening?.()
     }
 
     pauseJob(): void {
@@ -596,6 +612,7 @@ export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
 }
 
 .helm-print__tab {
+    position: relative;
     min-height: 36px;
     padding: 0 14px;
     border: 0;
@@ -604,6 +621,13 @@ export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
     color: var(--shell-text-2);
     font: 500 13px var(--shell-font);
     cursor: pointer;
+}
+
+/* Looks 36 px high, but the tap area is 44 px (Fitts). */
+.helm-print__tab::after {
+    content: '';
+    position: absolute;
+    inset: -4px 0;
 }
 
 .helm-print__tab[aria-selected='true'] {
@@ -645,6 +669,10 @@ export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
     min-height: 50px;
 }
 
+.helm-print--tiny .helm-print__grid {
+    overflow-y: auto;
+}
+
 .helm-print--tiny .helm-print__preview,
 .helm-print--tiny .helm-print__side {
     display: none;
@@ -652,6 +680,20 @@ export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
 
 .helm-print--tiny.helm-print--tab-preview .helm-print__preview {
     display: grid;
+}
+
+/* The Preview tab keeps Pause and Cancel under the picture. */
+.helm-print--tiny.helm-print--tab-preview .helm-print__grid {
+    grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.helm-print--tiny.helm-print--tab-preview .helm-print__side {
+    display: flex;
+}
+
+.helm-print--tiny.helm-print--tab-preview .helm-print__progress,
+.helm-print--tiny.helm-print--tab-preview .helm-print__controls {
+    display: none;
 }
 
 .helm-print--tiny.helm-print--tab-progress .helm-print__side,
@@ -675,6 +717,45 @@ export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
 
 .helm-print--tiny.helm-print--finished .helm-print__side {
     display: flex;
+}
+
+/* A 320 x 240 display: drop the file name, shrink the numbers and put Pause first so it stays on screen. */
+@media (max-height: 300px) {
+    .helm-print__tabs {
+        padding-top: 2px;
+    }
+
+    .helm-print__tab {
+        min-height: 32px;
+    }
+
+    .helm-print--tiny .helm-print__grid {
+        padding-top: 4px;
+    }
+
+    .helm-print--tiny .helm-print__actions {
+        order: -1;
+    }
+
+    .helm-print--tiny .helm-print__file {
+        display: none;
+    }
+
+    .helm-print--tiny .helm-print__percent {
+        font-size: 26px;
+    }
+
+    .helm-print--tiny .helm-print__card {
+        padding: 6px 12px;
+    }
+
+    .helm-print--tiny .helm-print__track {
+        margin-top: 4px;
+    }
+
+    .helm-print--tiny .helm-print__button {
+        min-height: 44px;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

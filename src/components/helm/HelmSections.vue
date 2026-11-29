@@ -18,7 +18,8 @@ import Vue from 'vue'
 import Component from 'vue-class-component'
 import { Watch } from 'vue-property-decorator'
 
-const COLUMN_SELECTOR = '.sh-columns > .sh-col'
+const COLUMN_SELECTOR = '.sh-columns > *'
+const HEADING_SELECTOR = 'h2, h3, .sh-h2, .subheading, .v-toolbar__title'
 const SWIPE_DISTANCE = 60
 const SWIPE_TILT = 40
 
@@ -45,7 +46,12 @@ export default class HelmSections extends Vue {
         if (main === null) return
 
         this.observer = new MutationObserver(this.scheduleScan)
-        this.observer.observe(main, { childList: true, subtree: true })
+        this.observer.observe(main, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['aria-label'],
+        })
         main.addEventListener('touchstart', this.onTouchStart, { passive: true })
         main.addEventListener('touchend', this.onTouchEnd, { passive: true })
         this.scan()
@@ -81,11 +87,22 @@ export default class HelmSections extends Vue {
 
     scan(): void {
         const columns = this.columns()
-        const labels = columns.length > 1 ? columns.map((column) => column.getAttribute('aria-label') ?? '') : []
+        const labels = columns.length > 1 ? columns.map((column, index) => this.labelOf(column, index)) : []
 
         if (labels.join('\n') !== this.labels.join('\n')) this.labels = labels
         if (this.active >= labels.length) this.active = 0
         this.apply()
+    }
+
+    /** The column's own label, else its first heading, else a number, so a tab never has an empty name. */
+    labelOf(column: HTMLElement, index: number): string {
+        const label = column.getAttribute('aria-label')?.trim()
+        if (label) return label
+
+        const heading = column.querySelector(HEADING_SELECTOR)?.textContent?.trim()
+        if (heading) return heading
+
+        return this.$t('Helm.Sections.Part', { number: index + 1 }).toString()
     }
 
     apply(): void {
@@ -101,8 +118,9 @@ export default class HelmSections extends Vue {
     }
 
     onTouchStart(event: TouchEvent): void {
+        const inColumns = event.target instanceof Element && event.target.closest('.sh-columns') !== null
         const touch = event.changedTouches[0]
-        this.touchStart = { x: touch.clientX, y: touch.clientY }
+        this.touchStart = inColumns ? { x: touch.clientX, y: touch.clientY } : null
     }
 
     onTouchEnd(event: TouchEvent): void {

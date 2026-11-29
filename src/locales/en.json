@@ -554,6 +554,7 @@
         "Print": {
             "AllLayers": "All layers",
             "Bed": "Bed",
+            "Cancelled": "Print cancelled",
             "CustomSpeed": "Custom speed: {percent}%",
             "Finished": "Print finished",
             "Layer": "Layer {layer}",
@@ -574,6 +575,7 @@
                 "preview": "Preview",
                 "progress": "Progress"
             },
+            "TabsLabel": "Print views",
             "TimeLeft": "{time} left",
             "Toggles": {
                 "chamberFan": "Chamber fan",
@@ -582,7 +584,8 @@
             }
         },
         "Sections": {
-            "Label": "Sections"
+            "Label": "Sections",
+            "Part": "Part {number}"
         }
     },
     "History": {

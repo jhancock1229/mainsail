@@ -549,6 +549,27 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
     }
 }
 
+/* A 320 x 240 or 480 x 272 display: every pixel of height counts, so the bars give back a few more. */
+@media (max-width: 959px) and (max-height: 300px) {
+    .helm-bar__tools ::v-deep .v-btn,
+    .helm-bar__settings {
+        width: 40px !important;
+        height: 40px !important;
+    }
+
+    .helm-bar__stop {
+        min-height: 36px;
+    }
+
+    .helm-bar__link {
+        min-height: 40px;
+    }
+
+    .helm-bar__name-text {
+        font-size: 13px;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .helm-bar__fill {
         transition: none;

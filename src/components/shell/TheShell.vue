@@ -42,6 +42,7 @@ import ShellSettingsPage from '@/components/shell/ShellSettingsPage.vue'
 import { buildShellSettingsTabs } from '@/components/shell/settingsTabs'
 import { commandPaletteBus, OPEN_SETTINGS_TAB, PaletteSettingsTab } from '@/plugins/commandPaletteBus'
 import { EventBus } from '@/plugins/eventBus'
+import { listenToMedia } from '@/plugins/mediaQuery'
 import { SHELL_MIN_WIDTH, shellPath } from '@/plugins/shellNavigation'
 
 @Component({
@@ -65,8 +66,7 @@ export default class TheShell extends Mixins(ShellMixin, SpoolTrackerMixin) {
     compact = false
     kiosk = false
 
-    private compactQuery: MediaQueryList | null = null
-    private kioskQuery: MediaQueryList | null = null
+    private stopListening: (() => void)[] = []
 
     /** A small landscape display (a 5 in or 3.5 in touchscreen) shows the dedicated print screen while a print runs. */
     get showPrintScreen(): boolean {
@@ -125,27 +125,17 @@ export default class TheShell extends Mixins(ShellMixin, SpoolTrackerMixin) {
     mounted(): void {
         EventBus.$on(OPEN_SETTINGS_TAB, this.openSettingsTab)
 
-        this.compactQuery = window.matchMedia(`(max-width: ${SHELL_MIN_WIDTH - 1}px)`)
-        this.compact = this.compactQuery.matches
-        this.compactQuery.addEventListener('change', this.onCompactChange)
-
-        this.kioskQuery = window.matchMedia(`(max-width: ${SHELL_MIN_WIDTH - 1}px) and (orientation: landscape)`)
-        this.kiosk = this.kioskQuery.matches
-        this.kioskQuery.addEventListener('change', this.onKioskChange)
+        this.stopListening = [
+            listenToMedia(`(max-width: ${SHELL_MIN_WIDTH - 1}px)`, (matches) => (this.compact = matches)),
+            listenToMedia(`(max-width: ${SHELL_MIN_WIDTH - 1}px) and (orientation: landscape)`, (matches) => {
+                this.kiosk = matches
+            }),
+        ]
     }
 
     beforeDestroy(): void {
         EventBus.$off(OPEN_SETTINGS_TAB, this.openSettingsTab)
-        this.compactQuery?.removeEventListener('change', this.onCompactChange)
-        this.kioskQuery?.removeEventListener('change', this.onKioskChange)
-    }
-
-    onKioskChange(event: MediaQueryListEvent): void {
-        this.kiosk = event.matches
-    }
-
-    onCompactChange(event: MediaQueryListEvent): void {
-        this.compact = event.matches
+        this.stopListening.forEach((stop) => stop())
     }
 
     closeUploadPrompt(): void {

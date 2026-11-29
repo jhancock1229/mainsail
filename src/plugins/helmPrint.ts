@@ -39,8 +39,13 @@ export interface HelmToggle {
     offScript: string
 }
 
-const LIGHT_NAME = /light|lamp|led/i
-const CHAMBER_FAN_NAME = /chamber|exhaust|filter|aux/i
+/**
+ * A light is an output pin named for one. "led" only counts as a whole word, because names such as
+ * "psu_enabled" or "motors_disabled" contain it, and pins that switch power are never offered.
+ */
+const LIGHT_NAME = /light|lamp|(^|[_\-\s])leds?($|[_\-\s])/i
+const POWER_NAME = /enable|psu|power|relay|motor|stepper|heater|pump|supply|ssr/i
+const CHAMBER_FAN_NAME = /chamber|exhaust|filter/i
 
 const nameOf = (object: string, prefix: string): string | null => {
     return object.startsWith(`${prefix} `) ? object.slice(prefix.length + 1) : null
@@ -53,7 +58,11 @@ const nameOf = (object: string, prefix: string): string | null => {
 export const resolveHelmToggles = (objects: string[]): HelmToggle[] => {
     const toggles: HelmToggle[] = []
 
-    const light = objects.find((object) => LIGHT_NAME.test(nameOf(object, 'output_pin') ?? ''))
+    const light = objects.find((object) => {
+        const name = nameOf(object, 'output_pin') ?? ''
+
+        return LIGHT_NAME.test(name) && !POWER_NAME.test(name)
+    })
     if (light) {
         const pin = nameOf(light, 'output_pin') as string
         toggles.push({
