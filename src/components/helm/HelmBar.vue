@@ -620,7 +620,8 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
     }
 }
 
-.helm-bar__link-icon {
+.v-icon.helm-bar__link-icon {
+    color: inherit;
     flex: none;
     height: 20px;
     width: 20px;
@@ -634,7 +635,8 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
     gap: 6px;
 }
 
-.helm-bar__stop-icon {
+.v-icon.helm-bar__stop-icon {
+    color: inherit;
     flex: none;
     height: 20px;
     width: 20px;
@@ -667,7 +669,7 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
     height: 20px;
 }
 
-/* On the smallest screens (320 px wide) the speed buttons keep their words and lose their pictures. */
+/* On the smallest screens (320 px wide) the Stop button keeps its word and loses its picture, so it fits. */
 @media (max-width: 359px) {
     .helm-bar__stop-icon {
         display: none;

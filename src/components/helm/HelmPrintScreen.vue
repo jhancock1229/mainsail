@@ -829,26 +829,30 @@ export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
     }
 }
 
-.helm-print__icon {
+.v-icon.helm-print__icon {
+    color: inherit;
     flex: none;
     height: 20px;
     width: 20px;
     font-size: 20px;
 }
 
-.helm-print__mode-icon {
+.v-icon.helm-print__mode-icon {
+    color: inherit;
     flex: none;
     height: 18px;
     width: 18px;
     font-size: 18px;
 }
 
-.helm-print__toggle-icon {
+.v-icon.helm-print__toggle-icon {
+    color: inherit;
     height: 22px;
     width: 22px;
     font-size: 22px;
 }
 
+/* On the smallest screens (320 px wide) the speed buttons keep their words and lose their pictures, so the words fit. */
 @media (max-width: 359px) {
     .helm-print__mode-icon {
         display: none;
