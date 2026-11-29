@@ -219,7 +219,7 @@ export default class App extends Mixins(BaseMixin, ThemeMixin) {
     // The keys of deleted Home layouts are removed once, when the store has been read.
     @Watch('guiIsReady', { immediate: true })
     pruneHomeNotices(ready: boolean): void {
-        if (ready) pruneHomeNoticesOnce(this.$store.state.gui.shellHome)
+        if (ready) pruneHomeNoticesOnce(this.$store.state.gui.shellHome, String(this.$store.getters['socket/getUrl']))
     }
 
     @Watch('title', { immediate: true })

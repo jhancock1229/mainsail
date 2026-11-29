@@ -69,10 +69,4 @@ export const mutations: MutationTree<GuiMacrosState> = {
 
         Vue.set(state.macrogroups[payload.id], 'macros', macros)
     },
-
-    groupDelete(state, payload) {
-        if (payload in state.macrogroups) {
-            Vue.delete(state.macrogroups, payload)
-        }
-    },
 }

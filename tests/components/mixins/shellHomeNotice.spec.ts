@@ -43,8 +43,14 @@ const tallColumn = {
     },
 }
 
-const instanceWith = (home: unknown) => {
-    const store = new Vuex.Store({ state: { gui: { shellHome: home } } })
+const PRINTER = '//printer-a:7125'
+const noticeKey = (printer = PRINTER): string => `mainsail.shellHome.notices:${printer}`
+
+const instanceWith = (home: unknown, printer = PRINTER) => {
+    const store = new Vuex.Store({
+        state: { gui: { shellHome: home } },
+        getters: { 'socket/getUrl': () => printer },
+    })
     // The mixin is a Vue component: constructing it with the store gives it the same $store a mounted page has.
     const instance = new ShellHomeLayoutsMixin({ store } as never)
 
@@ -303,8 +309,7 @@ describe('keying the notices by what was repaired', () => {
             ],
         },
     }
-    const savedNotices = (): string[] =>
-        JSON.parse(String(localStorage.getItem('mainsail.shellHome.notices'))) as string[]
+    const savedNotices = (): string[] => JSON.parse(String(localStorage.getItem(noticeKey()))) as string[]
 
     it('announces a drop after a plain repair of the same column, and names the block that was dropped', () => {
         const first = instanceWith(shellHome('drop-a', { 'drop-a': { name: 'A', order: 0, layout: plainPrinting } }))
@@ -337,7 +342,7 @@ describe('keying the notices by what was repaired', () => {
     })
 
     it('says a repair again when the version of the notices changed, so an app update that changes the catalogue is said', () => {
-        localStorage.setItem('mainsail.shellHome.notices', JSON.stringify(['v1:bump-b:idle:repaired:3']))
+        localStorage.setItem(noticeKey(), JSON.stringify(['v1:bump-b:idle:repaired:3']))
         const { instance } = instanceWith(shellHome('bump-b', { 'bump-b': { name: 'A', order: 0, layout: partial } }))
 
         instance.noticeHomeResets()
@@ -348,11 +353,11 @@ describe('keying the notices by what was repaired', () => {
 
     it('removes the keys of a layout that was deleted, and the keys of an earlier version, when they are pruned', () => {
         localStorage.setItem(
-            'mainsail.shellHome.notices',
+            noticeKey(),
             JSON.stringify(['v2:kept-p:idle:repaired:3:abc', 'v2:gone-q:idle:reset:abc', 'v1:kept-p:idle:repaired:3'])
         )
 
-        pruneSavedHomeNotices(new Set(['kept-p']))
+        pruneSavedHomeNotices(new Set(['kept-p']), PRINTER)
 
         expect(savedNotices()).toEqual(['v2:kept-p:idle:repaired:3:abc'])
     })
@@ -362,42 +367,36 @@ describe('keying the notices by what was repaired', () => {
         const { pruneHomeNoticesOnce } = await import('@/components/mixins/shellHomeLayouts')
         const stored = shellHome('kept-p', { 'kept-p': { name: 'A', order: 0 }, 'other-r': { name: 'B', order: 1 } })
         localStorage.setItem(
-            'mainsail.shellHome.notices',
+            noticeKey(),
             JSON.stringify(['v2:kept-p:idle:repaired:3:abc', 'v2:gone-q:idle:reset:abc', 'v2:other-r:idle:reset:abc'])
         )
 
-        pruneHomeNoticesOnce(stored)
+        pruneHomeNoticesOnce(stored, PRINTER)
         expect(savedNotices()).toEqual(['v2:kept-p:idle:repaired:3:abc', 'v2:other-r:idle:reset:abc'])
 
         // A key for a deleted layout that appears later is not removed: the prune has already run for this app load.
-        localStorage.setItem('mainsail.shellHome.notices', JSON.stringify(['v2:gone-s:idle:reset:abc']))
-        pruneHomeNoticesOnce(stored)
+        localStorage.setItem(noticeKey(), JSON.stringify(['v2:gone-s:idle:reset:abc']))
+        pruneHomeNoticesOnce(stored, PRINTER)
         expect(savedNotices()).toEqual(['v2:gone-s:idle:reset:abc'])
     })
 
     it('prunes the store that is read again, so a second printer in the same page load is pruned too', async () => {
         vi.resetModules()
         const { pruneHomeNoticesOnce } = await import('@/components/mixins/shellHomeLayouts')
-        localStorage.setItem(
-            'mainsail.shellHome.notices',
-            JSON.stringify(['v2:kept-p:idle:repaired:3:abc', 'v2:gone-q:idle:reset:abc'])
-        )
-        pruneHomeNoticesOnce(shellHome('kept-p', { 'kept-p': { name: 'A', order: 0 } }))
+        localStorage.setItem(noticeKey(), JSON.stringify(['v2:kept-p:idle:repaired:3:abc', 'v2:gone-q:idle:reset:abc']))
+        pruneHomeNoticesOnce(shellHome('kept-p', { 'kept-p': { name: 'A', order: 0 } }), PRINTER)
         expect(savedNotices()).toEqual(['v2:kept-p:idle:repaired:3:abc'])
 
         // Another printer is read: its layouts do not include kept-p, so its key for kept-p is a deleted layout's.
-        localStorage.setItem(
-            'mainsail.shellHome.notices',
-            JSON.stringify(['v2:kept-p:idle:reset:abc', 'v2:other-s:idle:reset:abc'])
-        )
-        pruneHomeNoticesOnce(shellHome('other-s', { 'other-s': { name: 'B', order: 0 } }))
+        localStorage.setItem(noticeKey(), JSON.stringify(['v2:kept-p:idle:reset:abc', 'v2:other-s:idle:reset:abc']))
+        pruneHomeNoticesOnce(shellHome('other-s', { 'other-s': { name: 'B', order: 0 } }), PRINTER)
         expect(savedNotices()).toEqual(['v2:other-s:idle:reset:abc'])
 
         // The same store is not pruned twice: a key that appears later for a deleted layout is kept.
         const same = shellHome('other-s', { 'other-s': { name: 'B', order: 0 } })
-        pruneHomeNoticesOnce(same)
-        localStorage.setItem('mainsail.shellHome.notices', JSON.stringify(['v2:gone-t:idle:reset:abc']))
-        pruneHomeNoticesOnce(same)
+        pruneHomeNoticesOnce(same, PRINTER)
+        localStorage.setItem(noticeKey(), JSON.stringify(['v2:gone-t:idle:reset:abc']))
+        pruneHomeNoticesOnce(same, PRINTER)
         expect(savedNotices()).toEqual(['v2:gone-t:idle:reset:abc'])
     })
 
@@ -437,6 +436,30 @@ describe('keeping the notices on the device', () => {
     const repaired = (id: string) => shellHome(id, { [id]: { name: 'A', order: 0, layout: partial } })
     const valid = (id: string) => shellHome(id, { [id]: { name: 'A', order: 0, layout: { states: {} } } })
 
+    it('keeps the notices of another printer when this printer is pruned, and says nothing again when the page shows this printer', () => {
+        const first = instanceWith(repaired('default'), 'printer-a')
+        first.instance.noticeHomeResets()
+        expect(toast.info).toHaveBeenCalledTimes(1)
+
+        // Printer B has no layout 'default' in its own list, so pruning it removes only its own keys.
+        pruneSavedHomeNotices(new Set(['b-only']), 'printer-b')
+        const back = instanceWith(repaired('default'), 'printer-a')
+        back.instance.noticeHomeResets()
+
+        expect(toast.info).toHaveBeenCalledTimes(1)
+        expect(JSON.parse(String(localStorage.getItem(noticeKey('printer-a'))))).toHaveLength(1)
+    })
+
+    it('keeps the notices of each printer apart, so a notice said on one printer is said on another', () => {
+        const a = instanceWith(repaired('default'), 'printer-a')
+        a.instance.noticeHomeResets()
+        const b = instanceWith(repaired('default'), 'printer-b')
+        b.instance.noticeHomeResets()
+
+        expect(toast.info).toHaveBeenCalledTimes(2)
+        expect(JSON.parse(String(localStorage.getItem(noticeKey('printer-b'))))).toHaveLength(1)
+    })
+
     it('announces a repair once across two mounts, because the first mount saved it on the device', () => {
         const first = instanceWith(repaired('device-a'))
         first.instance.noticeHomeResets()
@@ -444,7 +467,7 @@ describe('keeping the notices on the device', () => {
         second.instance.noticeHomeResets()
 
         expect(toast.info).toHaveBeenCalledTimes(1)
-        const saved = JSON.parse(String(localStorage.getItem('mainsail.shellHome.notices'))) as string[]
+        const saved = JSON.parse(String(localStorage.getItem(noticeKey()))) as string[]
         expect(saved).toHaveLength(1)
         expect(saved[0]).toMatch(/^v2:device-a:idle:repaired:3:[0-9a-z]+$/)
     })
@@ -478,7 +501,7 @@ describe('keeping the notices on the device', () => {
         })
 
         const first = instanceWith(repaired('blocked-a'))
-        expect(() => pruneSavedHomeNotices(new Set(['blocked-a']))).not.toThrow()
+        expect(() => pruneSavedHomeNotices(new Set(['blocked-a']), PRINTER)).not.toThrow()
         expect(() => first.instance.noticeHomeResets()).not.toThrow()
         expect(() => first.instance.noticeHomeResets()).not.toThrow()
         // The page still renders: the active layout reads as its stored states, with the repaired one included.

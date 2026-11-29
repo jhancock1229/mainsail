@@ -1,8 +1,11 @@
 import { vi, type Mock } from 'vitest'
 import { ReplyTimeoutError } from '@/plugins/replyTimeout'
+import { isRecord } from '@/plugins/helpers'
 
 // A stand-in for the socket with the behaviour of the real client, so a test can drop what the real client would drop.
 //  - emit sends silently: a message is dropped without a sign when the socket is closed or the test drops it.
+//  - Like Moonraker, a delete of a nested key that is not stored is answered with 404, and a delete of a top-level key that is
+//    not stored succeeds. A get of a missing key is answered with 404 too.
 //  - emitAndWait rejects at once when the socket is closed. When the test drops a request, or loses its reply, it never settles
 //    on its own: it rejects with a ReplyTimeoutError only when the caller's timeout runs out, as the real client does. Such a
 //    test uses fake timers.
@@ -28,6 +31,13 @@ export interface LayoutSocket {
 
 // Applies a write that got through, to whatever stands in for the database. Local state is changed by the store itself.
 export type WriteApplier = (method: string, params: LayoutWrite) => void
+
+// The value stored at a dotted key: the first part is read as `read` reads a top-level key, and the rest is walked in it.
+const storedAt = (read: (key: string) => unknown, key: string): unknown => {
+    const [root, ...rest] = key.split('.')
+
+    return rest.reduce<unknown>((node, part) => (isRecord(node) ? node[part] : undefined), read(root))
+}
 
 export const layoutSocket = (read: (key: string) => unknown, apply: WriteApplier = () => {}): LayoutSocket => {
     const socket: LayoutSocket = {
@@ -60,10 +70,14 @@ export const layoutSocket = (read: (key: string) => unknown, apply: WriteApplier
             if (socket.closed) throw new Error('WebSocket is not connected')
 
             if (method === 'server.database.get_item') {
-                const value = read(params.key)
-                if (value === undefined) throw { code: 404, message: 'not found' }
+                const value = storedAt(read, params.key)
+                if (value === undefined) throw { code: 404, message: 'Key not found' }
 
                 return { namespace: 'mainsail', key: params.key, value: JSON.parse(JSON.stringify(value)) }
+            }
+
+            if (method === 'server.database.delete_item' && params.key.includes('.')) {
+                if (storedAt(read, params.key) === undefined) throw { code: 404, message: 'Key not found' }
             }
 
             const applied = transmit(method, params)

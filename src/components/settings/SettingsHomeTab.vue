@@ -83,7 +83,7 @@ export default class SettingsHomeTab extends Mixins(ShellHomeLayoutsMixin) {
         if (swapWith !== -1) actions[swapWith] = actions[position]
         actions[position] = action
 
-        this.saveHomeChange('saveHomeActions', actions)
+        this.saveHomeChange('saveHomeActions', this.activeHomeEdit(actions))
     }
 }
 </script>

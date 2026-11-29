@@ -1,7 +1,7 @@
 import Vue from 'vue'
 import { getDefaultState } from './index'
 import { MutationTree } from 'vuex'
-import { GuiState, GuiStateDashboardLayoutKey } from '@/store/gui/types'
+import { GuiState } from '@/store/gui/types'
 import { isRecord, setDataDeep } from '@/plugins/helpers'
 
 export const mutations: MutationTree<GuiState> = {
@@ -92,11 +92,6 @@ export const mutations: MutationTree<GuiState> = {
             target = isRecord(target) ? target[key] : undefined
         })
         if (isRecord(target)) Vue.delete(target, keys[keys.length - 1])
-    },
-
-    deleteStateLayout(state, payload: { layoutState: 'printing' | 'error'; layoutKey: GuiStateDashboardLayoutKey }) {
-        const stateLayouts = state.dashboard.stateLayouts?.[payload.layoutState]
-        if (stateLayouts) Vue.delete(stateLayouts, payload.layoutKey)
     },
 
     setChartDatasetStatus(state, payload: { objectName: string; dataset: string; value: boolean }) {

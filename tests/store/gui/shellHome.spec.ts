@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import Vue from 'vue'
 import Vuex, { Store } from 'vuex'
+import type { HomeEditIntent } from '@/store/gui/shellHomeActions'
 import { actions } from '@/store/gui/actions'
 import { mutations } from '@/store/gui/mutations'
 import { getDefaultState } from '@/store/gui'
@@ -40,10 +41,12 @@ const active = (store: GuiStore) => home(store).layouts.find((entry) => entry.id
 const layoutNames = (store: GuiStore) => home(store).layouts.map((entry) => entry.name)
 const idOf = (result: unknown): string => (result as { id: string }).id
 
+// The idle arrangement after the user removes 'last' from the default one: the edit every test below makes.
+const trimIdle: HomeEditIntent = { kind: 'remove', state: 'idle', index: 2, id: 'last' }
 const customIdle: HomeArrangement = [
+    { mode: 'split', blocks: ['start'] },
     { mode: 'split', blocks: ['ready'] },
-    { mode: 'tabs', blocks: ['start', 'macros'] },
-    { mode: 'split', blocks: ['camera', 'heat'] },
+    { mode: 'split', blocks: ['camera', 'spool'] },
 ]
 
 beforeEach(() => {
@@ -63,7 +66,7 @@ describe('Home layouts in the store', () => {
 
     it('saves an arrangement into the active layout', async () => {
         const store = createStore()
-        const saved = await store.dispatch('gui/saveHomeArrangement', { state: 'idle', columns: customIdle })
+        const saved = await store.dispatch('gui/saveHomeEdit', { layoutId: home(store).activeId, edit: trimIdle })
 
         expect(saved).toBe('saved')
         expect(active(store)?.layout.states.idle).toEqual(customIdle)
@@ -76,34 +79,50 @@ describe('Home layouts in the store', () => {
 
     it('refuses an arrangement that would scroll or lose required controls', async () => {
         const store = createStore()
-        const tooTall = [customIdle[0], { mode: 'split', blocks: ['start', 'macros', 'spool'] }, customIdle[2]]
-        const noJob = defaultHomeArrangement('idle')
+        // A block that is already in the arrangement, and a printing state without its job, are refused.
+        const duplicate = { kind: 'add', state: 'idle', index: 2, id: 'start' } as const
+        const noJob = { kind: 'remove', state: 'printing', index: 0, id: 'job' } as const
 
-        expect(await store.dispatch('gui/saveHomeArrangement', { state: 'idle', columns: tooTall })).toBe('invalid')
-        expect(await store.dispatch('gui/saveHomeArrangement', { state: 'printing', columns: noJob })).toBe('invalid')
+        expect(await store.dispatch('gui/saveHomeEdit', { layoutId: 'default', edit: duplicate })).toBe('invalid')
+        expect(await store.dispatch('gui/saveHomeEdit', { layoutId: 'default', edit: noJob })).toBe('invalid')
         expect(emit).not.toHaveBeenCalled()
     })
 
     it('saves four different actions and refuses anything else', async () => {
         const store = createStore()
 
-        expect(await store.dispatch('gui/saveHomeActions', ['macros', 'speed', 'console', 'limits'])).toBe('saved')
+        expect(
+            await store.dispatch('gui/saveHomeActions', {
+                layoutId: home(store).activeId,
+                edit: ['macros', 'speed', 'console', 'limits'],
+            })
+        ).toBe('saved')
         expect(active(store)?.layout.actions).toEqual(['macros', 'speed', 'console', 'limits'])
-        expect(await store.dispatch('gui/saveHomeActions', ['macros', 'macros', 'console', 'limits'])).toBe('invalid')
-        expect(await store.dispatch('gui/saveHomeActions', ['macros'])).toBe('invalid')
+        expect(
+            await store.dispatch('gui/saveHomeActions', {
+                layoutId: home(store).activeId,
+                edit: ['macros', 'macros', 'console', 'limits'],
+            })
+        ).toBe('invalid')
+        expect(await store.dispatch('gui/saveHomeActions', { layoutId: home(store).activeId, edit: ['macros'] })).toBe(
+            'invalid'
+        )
         expect(active(store)?.layout.actions).toEqual(['macros', 'speed', 'console', 'limits'])
     })
 
     it('resets one state to the approved default, and the action row with the printing state', async () => {
         const store = createStore()
-        await store.dispatch('gui/saveHomeArrangement', { state: 'idle', columns: customIdle })
-        await store.dispatch('gui/saveHomeActions', ['macros', 'speed', 'console', 'limits'])
+        await store.dispatch('gui/saveHomeEdit', { layoutId: home(store).activeId, edit: trimIdle })
+        await store.dispatch('gui/saveHomeActions', {
+            layoutId: home(store).activeId,
+            edit: ['macros', 'speed', 'console', 'limits'],
+        })
 
-        await store.dispatch('gui/resetHomeArrangement', 'idle')
+        await store.dispatch('gui/resetHomeArrangement', { layoutId: home(store).activeId, edit: 'idle' })
         expect(active(store)?.layout.states.idle).toEqual(defaultHomeArrangement('idle'))
         expect(active(store)?.layout.actions).toEqual(['macros', 'speed', 'console', 'limits'])
 
-        await store.dispatch('gui/resetHomeArrangement', 'printing')
+        await store.dispatch('gui/resetHomeArrangement', { layoutId: home(store).activeId, edit: 'printing' })
         expect(active(store)?.layout.actions).toEqual(defaultWhileActions)
     })
 
@@ -114,7 +133,7 @@ describe('Home layouts in the store', () => {
         expect(layoutNames(store)).toEqual(['', 'Calibration'])
         expect(home(store).activeId).toBe(id)
 
-        await store.dispatch('gui/saveHomeArrangement', { state: 'idle', columns: customIdle })
+        await store.dispatch('gui/saveHomeEdit', { layoutId: home(store).activeId, edit: trimIdle })
         await store.dispatch('gui/switchHomeLayout', 'default')
         expect(active(store)?.layout.states.idle).toEqual(defaultHomeArrangement('idle'))
 
@@ -138,13 +157,18 @@ describe('Home layouts in the store', () => {
         expect(await store.dispatch('gui/switchHomeLayout', other)).toBe('unavailable')
         expect(await store.dispatch('gui/renameHomeLayout', { id: 'default', name: 'Renamed' })).toBe('unavailable')
         expect(await store.dispatch('gui/deleteHomeLayout', other)).toBe('unavailable')
-        expect(await store.dispatch('gui/saveHomeArrangement', { state: 'idle', columns: customIdle })).toBe(
+        expect(await store.dispatch('gui/saveHomeEdit', { layoutId: home(store).activeId, edit: trimIdle })).toBe(
             'unavailable'
         )
-        expect(await store.dispatch('gui/saveHomeActions', ['macros', 'console', 'limits', 'speed'])).toBe(
+        expect(
+            await store.dispatch('gui/saveHomeActions', {
+                layoutId: home(store).activeId,
+                edit: ['macros', 'console', 'limits', 'speed'],
+            })
+        ).toBe('unavailable')
+        expect(await store.dispatch('gui/resetHomeArrangement', { layoutId: home(store).activeId, edit: 'idle' })).toBe(
             'unavailable'
         )
-        expect(await store.dispatch('gui/resetHomeArrangement', 'idle')).toBe('unavailable')
 
         expect(emit.mock.calls.slice(mark)).toEqual([])
         expect(layoutNames(store)).toEqual(['', 'Other'])
@@ -167,7 +191,7 @@ describe('Home layouts in the store', () => {
         const result = store.dispatch('gui/createHomeLayout', { name: 'Calibration' })
         await vi.runAllTimersAsync()
 
-        expect(await result).toEqual({ refused: 'unknown' })
+        expect(await result).toEqual({ refused: 'unavailable' })
         expect(layoutNames(store)).toEqual([''])
         expect(home(store).activeId).toBe('default')
         const deleted = socket.emitAndWait.mock.calls
@@ -189,10 +213,10 @@ describe('Home layouts in the store', () => {
             return sent === 2
         }
 
-        const result = store.dispatch('gui/saveHomeArrangement', { state: 'idle', columns: customIdle })
+        const result = store.dispatch('gui/saveHomeEdit', { layoutId: home(store).activeId, edit: trimIdle })
         await vi.runAllTimersAsync()
 
-        expect(await result).toBe('unknown')
+        expect(await result).toBe('unavailable')
         expect(store.state.gui.shellHome).toEqual(before)
         expect(home(store).layouts[0].layout.states.idle).toEqual(defaultHomeArrangement('idle'))
         vi.useRealTimers()
@@ -200,9 +224,9 @@ describe('Home layouts in the store', () => {
 
     it('duplicates another layout without switching, numbers a used name and refuses an empty one', async () => {
         const store = createStore()
-        await store.dispatch('gui/saveHomeArrangement', { state: 'idle', columns: customIdle })
+        await store.dispatch('gui/saveHomeEdit', { layoutId: home(store).activeId, edit: trimIdle })
         const first = idOf(await store.dispatch('gui/createHomeLayout', { name: 'Calibration' }))
-        await store.dispatch('gui/resetHomeArrangement', 'idle')
+        await store.dispatch('gui/resetHomeArrangement', { layoutId: home(store).activeId, edit: 'idle' })
         const copy = idOf(
             await store.dispatch('gui/createHomeLayout', {
                 name: 'calibration',
@@ -269,8 +293,15 @@ describe('Home layouts in the store', () => {
         })
 
         expect(active(store)?.layout).toEqual(defaultHomeLayout())
-        expect(await store.dispatch('gui/saveHomeArrangement', { state: 'idle', columns: customIdle })).toBe('saved')
-        expect(await store.dispatch('gui/saveHomeActions', ['macros', 'speed', 'console', 'limits'])).toBe('saved')
+        expect(await store.dispatch('gui/saveHomeEdit', { layoutId: home(store).activeId, edit: trimIdle })).toBe(
+            'saved'
+        )
+        expect(
+            await store.dispatch('gui/saveHomeActions', {
+                layoutId: home(store).activeId,
+                edit: ['macros', 'speed', 'console', 'limits'],
+            })
+        ).toBe('saved')
         expect(active(store)?.layout.states.idle).toEqual(customIdle)
         expect(active(store)?.layout.actions).toEqual(['macros', 'speed', 'console', 'limits'])
     })
@@ -284,10 +315,7 @@ describe('Home layouts in the store', () => {
         })
 
         expect(
-            await store.dispatch('gui/saveHomeArrangement', {
-                state: 'printing',
-                columns: defaultHomeArrangement('printing'),
-            })
+            await store.dispatch('gui/resetHomeArrangement', { layoutId: home(store).activeId, edit: 'printing' })
         ).toBe('saved')
         expect(active(store)?.layout.states.printing).toEqual(defaultHomeArrangement('printing'))
         expect(active(store)?.layout.states.idle).toEqual(defaultHomeArrangement('idle'))
@@ -318,9 +346,9 @@ describe('Home layouts in the store', () => {
 
         expect(read[1]).toEqual({ mode: 'split', blocks: ['start'] })
         expect(
-            await store.dispatch('gui/saveHomeArrangement', {
-                state: 'idle',
-                columns: [read[0], read[1], { mode: 'split', blocks: ['camera', 'spool'] }],
+            await store.dispatch('gui/saveHomeEdit', {
+                layoutId: home(store).activeId,
+                edit: { kind: 'add', state: 'idle', index: 2, id: 'spool' },
             })
         ).toBe('saved')
     })
@@ -358,7 +386,12 @@ describe('saving over a repaired column', () => {
         expect(shown[2]).toEqual({ mode: 'tabs', blocks: ['heat', 'spool', 'camera'] })
 
         const edited = [shown[0], { mode: 'split' as const, blocks: ['events'] }, shown[2]]
-        expect(await store.dispatch('gui/saveHomeArrangement', { state: 'printing', columns: edited })).toBe('saved')
+        expect(
+            await store.dispatch('gui/saveHomeEdit', {
+                layoutId: home(store).activeId,
+                edit: { kind: 'replace', state: 'printing', index: 1, from: 'macros', to: 'events' },
+            })
+        ).toBe('saved')
 
         const written = storedStates(store).printing
         expect(written[1]).toEqual({ mode: 'split', blocks: ['events'] })
@@ -370,9 +403,12 @@ describe('saving over a repaired column', () => {
     it('keeps a stored column past the screen as it is stored when the state is edited', async () => {
         const extra = { mode: 'split', blocks: ['console'] }
         const store = createStore(withPrinting([...storedPrinting, extra]))
-        const shown = active(store)?.layout.states.printing ?? []
-        const edited = [shown[0], { mode: 'split' as const, blocks: ['events'] }, shown[2]]
-        expect(await store.dispatch('gui/saveHomeArrangement', { state: 'printing', columns: edited })).toBe('saved')
+        expect(
+            await store.dispatch('gui/saveHomeEdit', {
+                layoutId: home(store).activeId,
+                edit: { kind: 'replace', state: 'printing', index: 1, from: 'macros', to: 'events' },
+            })
+        ).toBe('saved')
 
         const written = storedStates(store).printing
         expect(written).toHaveLength(4)
@@ -406,8 +442,13 @@ describe('saving over a repaired column', () => {
         const shown = active(store)?.layout.states.idle ?? []
         expect(shown[2]).toEqual({ mode: 'split', blocks: ['heat'] })
 
-        const edited = [{ mode: 'split' as const, blocks: ['camera', 'last'] }, shown[1], shown[2]]
-        expect(await store.dispatch('gui/saveHomeArrangement', { state: 'idle', columns: edited })).toBe('saved')
+        const edited = [{ mode: 'split' as const, blocks: ['last', 'camera'] }, shown[1], shown[2]]
+        expect(
+            await store.dispatch('gui/saveHomeEdit', {
+                layoutId: home(store).activeId,
+                edit: { kind: 'replace', state: 'idle', index: 0, from: 'start', to: 'last' },
+            })
+        ).toBe('saved')
 
         expect(storedStates(store).idle).toEqual(edited)
         expect(active(store)?.layout.states.idle).toEqual(edited)

@@ -1,10 +1,11 @@
 import { ActionTree } from 'vuex'
 import { RootState } from '@/store/types'
-import { panelRemovalWrites } from '@/store/gui/dashboardLayoutActions'
-import { LayoutSaveResult, inOrder, writePlan } from '@/store/gui/layoutSync'
+import { panelRemovalWrites, planInOrder } from '@/store/gui/dashboardLayoutActions'
+import { LayoutSaveResult } from '@/store/gui/layoutSync'
 import { v4 as uuidv4 } from 'uuid'
 import Vue from 'vue'
 import { GuiMacrosState } from '@/store/gui/macros/types'
+import { GuiState } from '@/store/gui/types'
 
 export const actions: ActionTree<GuiMacrosState, RootState> = {
     reset({ commit }) {
@@ -60,23 +61,18 @@ export const actions: ActionTree<GuiMacrosState, RootState> = {
         dispatch('groupUpload', payload.id)
     },
 
-    // The dashboard panels that hold the group are removed first, as one acknowledged operation. The group itself is removed
-    // only when that operation is acknowledged: a write that was not acknowledged leaves the group and the dashboard as they were,
-    // and the caller shows the result.
-    async groupDelete({ commit, rootState }, id: string): Promise<LayoutSaveResult> {
-        const gui = rootState.gui
-        const writes = gui?.dashboard ? panelRemovalWrites(gui, 'macrogroup_' + id) : []
+    // The panels that hold the group are removed from the dashboard, and the group is removed, as one acknowledged plan. The
+    // plan runs in the dashboard queue, after the dashboard is synced, so it is planned from what is stored when it runs. A write
+    // that is not acknowledged puts every write back, the group included, and the caller shows the result.
+    groupDelete({ commit, rootState }, id: string): Promise<LayoutSaveResult> {
         const context = {
-            state: gui,
+            state: rootState.gui as GuiState,
             commit: (type: string, payload?: unknown) => commit(`gui/${type}`, payload, { root: true }),
         }
 
-        const result = await inOrder(() => writePlan(context, writes))
-        if (result !== 'saved') return result
-
-        commit('groupDelete', id)
-        Vue.$socket.emit('server.database.delete_item', { namespace: 'mainsail', key: 'macros.macrogroups.' + id })
-
-        return 'saved'
+        return planInOrder(context, (gui) => [
+            ...(gui.dashboard ? panelRemovalWrites(gui, 'macrogroup_' + id) : []),
+            { name: 'macros.macrogroups.' + id },
+        ])
     },
 }

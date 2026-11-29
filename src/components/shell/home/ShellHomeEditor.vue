@@ -319,7 +319,7 @@ export default class ShellHomeEditor extends Mixins(ShellHomeLayoutsMixin) {
     }
 
     reset(): void {
-        this.saveHomeChange('resetHomeArrangement', this.editState)
+        this.saveHomeChange('resetHomeArrangement', this.activeHomeEdit(this.editState))
     }
 
     done(): void {

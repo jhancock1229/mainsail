@@ -109,21 +109,16 @@ describe('a write that the server refuses after it was sent', () => {
             (state) => (state.shellHome = { active: 'a', showMenu: true, items: { a: { name: 'A', order: 0 } } })
         )
         // The first write of the reset is refused. Its state was not stored, so putting it back is a delete of a nested key that
-        // is missing: the server answers that with 404, which is the state the rollback wants.
+        // is missing: the socket answers that with 404, as Moonraker does, which is the state the rollback wants.
         const refused = 'shellHome.items.a.layout.states.printing'
         answerWhen(
             (method, params) => method === 'server.database.post_item' && params.key === refused,
             () => Promise.reject(new Error('WebSocket connection lost'))
         )
-        answerWhen(
-            (method, params) =>
-                method === 'server.database.delete_item' && params.key.includes('.') && read(params.key) === undefined,
-            () => Promise.reject({ code: 404, message: 'Key not found' })
-        )
         const errors = vi.fn()
         vi.stubGlobal('window', { console: { error: errors } })
 
-        const result = await store.dispatch('gui/resetHomeArrangement', 'printing')
+        const result = await store.dispatch('gui/resetHomeArrangement', { layoutId: 'a', edit: 'printing' })
 
         expect(result).toBe('unavailable')
         expect(errors).not.toHaveBeenCalled()
@@ -164,8 +159,14 @@ describe('two Home changes made before the first is saved', () => {
         // The first write of the first change is held, so the second change is made before it is acknowledged.
         const release = holdFirst((key) => key.startsWith('shellHome.'))
 
-        const first = store.dispatch('gui/saveHomeEdit', { kind: 'remove', state: 'printing', index: 2, id: 'spool' })
-        const second = store.dispatch('gui/saveHomeEdit', { kind: 'remove', state: 'printing', index: 2, id: 'events' })
+        const first = store.dispatch('gui/saveHomeEdit', {
+            layoutId: 'default',
+            edit: { kind: 'remove', state: 'printing', index: 2, id: 'spool' },
+        })
+        const second = store.dispatch('gui/saveHomeEdit', {
+            layoutId: 'default',
+            edit: { kind: 'remove', state: 'printing', index: 2, id: 'events' },
+        })
         await settle()
         release()
 
@@ -182,11 +183,8 @@ describe('two Home changes made before the first is saved', () => {
 
         expect(
             await store.dispatch('gui/saveHomeEdit', {
-                kind: 'replace',
-                state: 'printing',
-                index: 0,
-                from: 'job',
-                to: 'heat',
+                layoutId: 'default',
+                edit: { kind: 'replace', state: 'printing', index: 0, from: 'job', to: 'heat' },
             })
         ).toBe('invalid')
         expect(read('shellHome')).toBeUndefined()
@@ -202,7 +200,7 @@ describe('dashboard edits report what the server acknowledged', () => {
         const result = store.dispatch('gui/editDashboardLayout', DENSITY_EDIT)
         await vi.runAllTimersAsync()
 
-        expect(await result).toBe('unknown')
+        expect(await result).toBe('unavailable')
         expect(store.state.gui.dashboard.panelDensity?.webcam).toBeUndefined()
     })
 
@@ -219,7 +217,7 @@ describe('dashboard edits report what the server acknowledged', () => {
         })
         await vi.runAllTimersAsync()
 
-        expect(await result).toBe('unknown')
+        expect(await result).toBe('unavailable')
         expect(store.state.gui.dashboard.columns?.desktop).toEqual(before)
     })
 
@@ -274,7 +272,7 @@ describe('a write whose reply comes too late', () => {
         expect(store.state.gui.dashboard.panelDensity?.webcam).toBeUndefined()
     })
 
-    it('finds that the server holds the old value, and reports unknown instead of saved or inconsistent', async () => {
+    it('finds that the server holds the old value, puts the write back, and reports unavailable', async () => {
         vi.useFakeTimers()
         const store = createStore()
         let dropped = false
@@ -288,7 +286,7 @@ describe('a write whose reply comes too late', () => {
         const result = store.dispatch('gui/editDashboardLayout', DENSITY_EDIT)
         await vi.runAllTimersAsync()
 
-        expect(await result).toBe('unknown')
+        expect(await result).toBe('unavailable')
         expect(read(KEY)).toBeUndefined()
         expect(store.state.gui.dashboard.panelDensity?.webcam).toBeUndefined()
     })
@@ -318,5 +316,38 @@ describe('a write whose reply comes too late', () => {
     it('shows an unknown result as a failure to confirm, in the layout notices', () => {
         expect(layoutNotice('unknown')).toEqual({ level: 'error', key: 'Dashboard.Layouts.Unknown' })
         expect(layoutNotice({ refused: 'unknown' })).toEqual({ level: 'error', key: 'Dashboard.Layouts.Unknown' })
+    })
+})
+
+describe('a Home edit is written to the layout it was made on', () => {
+    it('refuses the edits made on a layout that another device deleted and replaced as active, and writes nothing to the active one', async () => {
+        database.shellHome = { active: 'x', items: { x: { name: 'X', order: 0 }, y: { name: 'Y', order: 1 } } }
+        const store = createStore(
+            (state) =>
+                (state.shellHome = {
+                    active: 'x',
+                    showMenu: true,
+                    items: { x: { name: 'X', order: 0 }, y: { name: 'Y', order: 1 } },
+                }) as unknown as GuiState['shellHome']
+        )
+
+        // Two edits are made on X before either is applied.
+        const first = store.dispatch('gui/saveHomeEdit', {
+            layoutId: 'x',
+            edit: { kind: 'remove', state: 'idle', index: 2, id: 'last' },
+        })
+        const second = store.dispatch('gui/saveHomeEdit', {
+            layoutId: 'x',
+            edit: { kind: 'remove', state: 'idle', index: 2, id: 'spool' },
+        })
+        // Another device deletes X and makes Y active before the edits are applied.
+        database.shellHome = { active: 'y', items: { y: { name: 'Y', order: 1 } } }
+
+        expect(await first).toBe('stale')
+        expect(await second).toBe('stale')
+        expect(
+            socket.sent.mock.calls.filter(([, params]) => String(params.key).startsWith('shellHome.items.y'))
+        ).toEqual([])
+        expect(read('shellHome.items.y.layout')).toBeUndefined()
     })
 })

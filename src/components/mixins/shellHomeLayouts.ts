@@ -2,7 +2,7 @@ import Component from 'vue-class-component'
 import { Mixins, Watch } from 'vue-property-decorator'
 import ShellMixin from '@/components/mixins/shell'
 import type { LayoutCreateResult, LayoutSaveResult } from '@/store/gui/layoutSync'
-import type { HomeEditIntent } from '@/store/gui/shellHomeActions'
+import type { HomeEditIntent, HomeLayoutEdit } from '@/store/gui/shellHomeActions'
 import { isRecord } from '@/plugins/helpers'
 import { uniqueLayoutName } from '@/plugins/layoutNames'
 import { startShellHomeEdit } from '@/plugins/shellHomeEdit'
@@ -47,13 +47,17 @@ const whileActionLabels: Record<WhileActionId, string> = {
 // row does not hide a repair of a column, and a repair of one column does not hide a repair of another. The version is
 // bumped when what a notice says changes (for example, a new block catalogue), so every device says it again once.
 const NOTICE_VERSION = 'v2'
-const NOTICE_STORAGE_KEY = 'mainsail.shellHome.notices'
 
-// The keys said on this device. Storage can be unavailable (a private window, blocked site data), so every access is
-// guarded, and an empty set is read when it cannot be read.
-const readSavedNotices = (): Set<string> => {
+// The notices of each printer are kept under its own key: the layout ids are the same on every printer (the default layout
+// is 'default' on all of them), so one shared list would let a printer's layouts remove the notices of another printer's. The
+// printer is named by its address (socket/getUrl), the one identifier the store has for it.
+const noticeStorageKey = (printer: string): string => `mainsail.shellHome.notices:${printer}`
+
+// The keys said on this device for one printer. Storage can be unavailable (a private window, blocked site data), so every
+// access is guarded, and an empty set is read when it cannot be read.
+const readSavedNotices = (printer: string): Set<string> => {
     try {
-        const parsed: unknown = JSON.parse(localStorage.getItem(NOTICE_STORAGE_KEY) ?? '[]')
+        const parsed: unknown = JSON.parse(localStorage.getItem(noticeStorageKey(printer)) ?? '[]')
 
         return new Set(Array.isArray(parsed) ? parsed.filter((key): key is string => typeof key === 'string') : [])
     } catch {
@@ -61,9 +65,9 @@ const readSavedNotices = (): Set<string> => {
     }
 }
 
-const writeSavedNotices = (keys: Set<string>): void => {
+const writeSavedNotices = (printer: string, keys: Set<string>): void => {
     try {
-        localStorage.setItem(NOTICE_STORAGE_KEY, JSON.stringify([...keys]))
+        localStorage.setItem(noticeStorageKey(printer), JSON.stringify([...keys]))
     } catch {
         // Not saved: the notices of this page are still kept for this page, in pageNotices, so none repeats on this page.
     }
@@ -96,15 +100,16 @@ const isLiveNoticeKey = (key: string, layoutIds: Set<string>): boolean => {
     return version === NOTICE_VERSION && layoutIds.has(layoutId)
 }
 
-// Removes the saved notice keys that can no longer match a notice: those of a layout that was deleted, and those of an
-// earlier version. Storage that cannot be read or written is left as it is.
-export const pruneSavedHomeNotices = (layoutIds: Set<string>): void => {
-    const saved = readSavedNotices()
+// Removes the saved notice keys of one printer that can no longer match a notice: those of a layout that was deleted, and
+// those of an earlier version. The layout ids are those of that printer, so only its keys are pruned. Storage that cannot be
+// read or written is left as it is.
+export const pruneSavedHomeNotices = (layoutIds: Set<string>, printer: string): void => {
+    const saved = readSavedNotices(printer)
     const stale = [...saved].filter((key) => !isLiveNoticeKey(key, layoutIds))
     if (stale.length === 0) return
 
     stale.forEach((key) => saved.delete(key))
-    writeSavedNotices(saved)
+    writeSavedNotices(printer, saved)
 }
 
 // The Home layout store objects that were pruned. A store that is read again is a new object, so a second printer in the
@@ -113,11 +118,11 @@ const prunedStores = new WeakSet<object>()
 
 // Runs once per store, from the App once the layout store has been read. The layouts must be the stored ones: before that,
 // the store holds only the defaults, and a prune against them would remove the keys of layouts that exist.
-export const pruneHomeNoticesOnce = (shellHome: unknown): void => {
+export const pruneHomeNoticesOnce = (shellHome: unknown, printer: string): void => {
     if (!isRecord(shellHome) || prunedStores.has(shellHome)) return
     prunedStores.add(shellHome)
 
-    pruneSavedHomeNotices(new Set(resolveHomeLayouts(shellHome).layouts.map((entry) => entry.id)))
+    pruneSavedHomeNotices(new Set(resolveHomeLayouts(shellHome).layouts.map((entry) => entry.id)), printer)
 }
 
 @Component
@@ -162,13 +167,14 @@ export default class ShellHomeLayoutsMixin extends Mixins(ShellMixin) {
     // usable was stored, or one whose stored value was adjusted. A state that was never stored is not reported.
     noticeHomeResets(): void {
         const home = this.homeLayoutStore
+        const printer = this.noticePrinter
         const pending = home.repairs.filter((repair) => repair.layoutId === home.activeId)
         const current = new Set(pending.flatMap((repair) => repairKeys(repair).map(({ key }) => key)))
         const activePrefix = `${NOTICE_VERSION}:${home.activeId}:`
 
         const shown = pageNotices.get(this) ?? new Set<string>()
         pageNotices.set(this, shown)
-        const saved = readSavedNotices()
+        const saved = readSavedNotices(printer)
 
         // A column that reads as it should again is forgotten, here and on the device. An edit is what makes it read
         // so, and a later repair of that column is then said again.
@@ -197,7 +203,12 @@ export default class ShellHomeLayoutsMixin extends Mixins(ShellMixin) {
             this.$toast.info(this.homeRepairText({ state: repair.state, reset: repair.reset, columns, dropped }))
         })
 
-        if (changed) writeSavedNotices(saved)
+        if (changed) writeSavedNotices(printer, saved)
+    }
+
+    // The address of the printer the page shows: its notices are kept apart from those of the other printers.
+    get noticePrinter(): string {
+        return String(this.$store.getters['socket/getUrl'] ?? '')
     }
 
     // Runs on every change to the Home layouts, not only when the active layout changes: a repair can arrive with an edit,
@@ -258,10 +269,16 @@ export default class ShellHomeLayoutsMixin extends Mixins(ShellMixin) {
         this.notifyLayoutResult(result, MAX_HOME_LAYOUTS)
     }
 
+    // The layout an edit is made on is the active one when the user makes it. The store writes the edit to that layout only,
+    // and refuses it as stale when another layout is active by the time the edit is applied.
+    activeHomeEdit<T>(edit: T): HomeLayoutEdit<T> {
+        return { layoutId: this.homeLayoutStore.activeId, edit }
+    }
+
     // The editor names the change. The store works out the arrangement from the layout as it is when the change is applied,
     // so changes made before an earlier one is acknowledged are not lost.
     saveHomeEdit(intent: HomeEditIntent): void {
-        this.saveHomeChange('saveHomeEdit', intent)
+        this.saveHomeChange('saveHomeEdit', this.activeHomeEdit(intent))
     }
 
     async renameHomeLayout(payload: { id: string; name: string }): Promise<void> {

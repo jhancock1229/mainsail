@@ -55,7 +55,6 @@ const queuedActions = [
     'switchHomeLayout',
     'renameHomeLayout',
     'deleteHomeLayout',
-    'saveHomeArrangement',
     'saveHomeEdit',
     'saveHomeActions',
     'resetHomeArrangement',
@@ -110,7 +109,7 @@ const materializeActiveLayout = async (log: LayoutWrites, { state }: Context, na
 // 'unavailable': the stored copy could not be read, so the caller must not write over it.
 type SyncResult = 'unchanged' | 'updated' | 'active-changed' | 'unavailable'
 
-const syncDashboard = async ({ commit, state }: Context): Promise<SyncResult> => {
+const syncDashboard = async ({ commit, state }: Pick<Context, 'commit' | 'state'>): Promise<SyncResult> => {
     const stored = await readStoredSetting('dashboard')
     if (stored === null) return 'unavailable'
 
@@ -323,6 +322,19 @@ export const panelRemovalWrites = (state: GuiState, panelName: string): PlannedW
 
     return writes
 }
+
+// Runs a plan of writes in the queue, for an action outside the dashboard edits (a macro group's removal). The dashboard is
+// synced first, and `plan` is called after the sync, so the writes are planned from the state as it is then: never from a copy
+// read before an earlier edit in the queue was acknowledged.
+export const planInOrder = (
+    context: { commit: Context['commit']; state: GuiState },
+    plan: (state: GuiState) => PlannedWrite[]
+): Promise<LayoutSaveResult> =>
+    inOrder(async (): Promise<LayoutSaveResult> => {
+        if ((await syncDashboard(context)) === 'unavailable') return 'unavailable'
+
+        return writePlan(context, plan(context.state))
+    })
 
 export const dashboardLayoutActions: ActionTree<GuiState, RootState> = {
     // Every edit runs in the queue. Its writes are acknowledged one by one; the outcome is the one the edit reports, so a

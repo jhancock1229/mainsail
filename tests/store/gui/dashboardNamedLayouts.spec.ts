@@ -226,7 +226,7 @@ describe('named dashboard layouts', () => {
         const result = store.dispatch('gui/createDashboardLayout', { name: 'Calibration' })
         await vi.runAllTimersAsync()
 
-        expect(await result).toEqual({ refused: 'unknown' })
+        expect(await result).toEqual({ refused: 'unavailable' })
         expect(layoutNames(store)).toEqual([''])
         expect(activeId(store)).toBe('default')
         // The materialized entry of the default layout is put back too, so it is deleted as well: the new entry is one of them.
@@ -261,7 +261,7 @@ describe('named dashboard layouts', () => {
         const result = store.dispatch('gui/createDashboardLayout', { name: 'Calibration' })
         await vi.runAllTimersAsync()
 
-        expect(await result).toEqual({ refused: 'unknown' })
+        expect(await result).toEqual({ refused: 'unavailable' })
         expect(activeId(store)).toBe(everyday)
         expect(layoutNames(store)).toEqual(['', 'Everyday'])
 
@@ -321,7 +321,7 @@ describe('named dashboard layouts', () => {
         const result = store.dispatch('gui/switchDashboardLayout', other)
         await vi.runAllTimersAsync()
 
-        expect(await result).toBe('unknown')
+        expect(await result).toBe('unavailable')
         expect(store.state.gui.dashboard.namedLayouts).toEqual(before.namedLayouts)
         expect(store.state.gui.dashboard.desktopLayout1).toEqual([panel('macros')])
         // The result is 'unavailable', not 'inconsistent': every put-back was acknowledged, the last pointer write included.
@@ -407,7 +407,7 @@ describe('named dashboard layouts', () => {
         const result = store.dispatch('gui/createDashboardLayout', { name: 'Copy', sourceId: other })
         await vi.runAllTimersAsync()
 
-        expect(await result).toEqual({ refused: 'unknown' })
+        expect(await result).toEqual({ refused: 'unavailable' })
         expect(store.state.gui.dashboard.desktopLayout1).toEqual([panel('macros')])
         expect(stored('dashboard.desktopLayout1')).toEqual([panel('macros')])
         expect(activeId(store)).toBe('default')
@@ -637,7 +637,7 @@ describe('deleting a macro group', () => {
         expect(stored('dashboard.namedLayouts.items.b.snapshot')).toEqual({
             panels: { widescreenLayout4: [panel('macros')] },
         })
-        expect(socket.emit).toHaveBeenCalledWith('server.database.delete_item', {
+        expect(socket.sent).toHaveBeenCalledWith('server.database.delete_item', {
             namespace: 'mainsail',
             key: 'macros.macrogroups.g1',
         })
@@ -660,14 +660,81 @@ describe('deleting a macro group', () => {
         const result = store.dispatch('gui/macros/groupDelete', 'g1')
         await vi.runAllTimersAsync()
 
-        expect(await result).toBe('unknown')
+        expect(await result).toBe('unavailable')
         expect(store.state.gui.dashboard).toEqual(before)
         expect(store.state.gui.macros?.macrogroups).toHaveProperty('g1')
-        expect(socket.emit).not.toHaveBeenCalledWith('server.database.delete_item', {
+        expect(socket.sent).not.toHaveBeenCalledWith('server.database.delete_item', {
             namespace: 'mainsail',
             key: 'macros.macrogroups.g1',
         })
         vi.useRealTimers()
+    })
+
+    it('keeps every panel when a column-count change is queued before the group is deleted, and both report saved', async () => {
+        const store = await groupStore((state) => {
+            state.dashboard.desktopLayout1 = [panel('a'), panel('macrogroup_g1')]
+            state.dashboard.desktopLayout2 = [panel('b')]
+        })
+
+        // The change is queued first. The group's removal is planned when it runs, after the change is applied, so it does not
+        // write the columns as they were before the change.
+        const count = store.dispatch('gui/editDashboardLayout', {
+            action: 'setDashboardColumnCount',
+            payload: { viewport: 'desktop', count: 1 },
+        })
+        const removal = store.dispatch('gui/macros/groupDelete', 'g1')
+
+        expect(await count).toBe('saved')
+        expect(await removal).toBe('saved')
+        expect(store.state.gui.dashboard.desktopLayout1).toEqual([panel('a'), panel('b')])
+        expect(stored('dashboard.desktopLayout1')).toEqual([panel('a'), panel('b')])
+        expect(store.state.gui.macros?.macrogroups).toEqual({})
+    })
+
+    it('fails the delete, and leaves the dashboard and the group as they were, when the group removal is not acknowledged', async () => {
+        vi.useFakeTimers()
+        const store = await groupStore(withPanelInGroup)
+        const dashboardBefore = JSON.parse(JSON.stringify(store.state.gui.dashboard))
+        const groupsBefore = JSON.parse(JSON.stringify(store.state.gui.macros?.macrogroups))
+        let dropped = false
+        socket.dropWhere = (method, params) => {
+            if (dropped || method !== 'server.database.delete_item' || params.key !== 'macros.macrogroups.g1')
+                return false
+            dropped = true
+
+            return true
+        }
+
+        const result = store.dispatch('gui/macros/groupDelete', 'g1')
+        await vi.runAllTimersAsync()
+
+        expect(await result).toBe('unavailable')
+        expect(store.state.gui.dashboard).toEqual(dashboardBefore)
+        expect(store.state.gui.macros?.macrogroups).toEqual(groupsBefore)
+        vi.useRealTimers()
+    })
+
+    it('treats the delete of a density that another device already removed as done, when a read confirms it is gone', async () => {
+        const store = await groupStore(withPanelInGroup)
+        type Answer = (method: string, params: { key: string }, options?: { timeout?: number }) => Promise<unknown>
+        const answer = socket.emitAndWait.getMockImplementation() as Answer
+        socket.emitAndWait.mockImplementation(async (method, params, options) => {
+            // Another device removed the density after this session read the dashboard, so the server answers the delete with 404.
+            if (method === 'server.database.delete_item' && params.key === 'dashboard.panelDensity.macrogroup_g1') {
+                Vue.delete(store.state.gui.dashboard.panelDensity as Record<string, unknown>, 'macrogroup_g1')
+            }
+
+            return answer(method, params, options)
+        })
+
+        expect(await store.dispatch('gui/macros/groupDelete', 'g1')).toBe('saved')
+        expect(socket.emitAndWait).toHaveBeenCalledWith(
+            'server.database.delete_item',
+            { namespace: 'mainsail', key: 'dashboard.panelDensity.macrogroup_g1' },
+            expect.anything()
+        )
+        expect(store.state.gui.dashboard.panelDensity).toEqual({})
+        expect(store.state.gui.macros?.macrogroups).toEqual({})
     })
 
     it('removes a group with no panel on the dashboard, without writing to the dashboard', async () => {
@@ -680,7 +747,7 @@ describe('deleting a macro group', () => {
         )
         expect(dashboardWrites).toEqual([])
         expect(store.state.gui.macros?.macrogroups).toEqual({})
-        expect(socket.emit).toHaveBeenCalledWith('server.database.delete_item', {
+        expect(socket.sent).toHaveBeenCalledWith('server.database.delete_item', {
             namespace: 'mainsail',
             key: 'macros.macrogroups.g1',
         })

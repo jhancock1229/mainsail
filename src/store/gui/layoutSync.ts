@@ -7,7 +7,7 @@ const NOT_FOUND = 404
 // What a layout action reports back. 'unavailable' means the stored copy could not be read, or a write was not acknowledged
 // and every write of the action was put back, so nothing was changed. 'inconsistent' means a write was not acknowledged and
 // putting it back was not acknowledged either: the stored layout may not match the screen, and the user must reload.
-// 'unknown' means a write got no reply in time and the server does not hold its new value (or the read failed), so the write
+// 'unknown' means a write got no reply in time and the server could not be asked what it holds, so the write
 // cannot be shown as saved. The writes that were acknowledged are put back. The user must reload to see what is stored.
 export type LayoutSaveResult = 'saved' | 'stale' | 'invalid' | 'unavailable' | 'inconsistent' | 'unknown'
 export type LayoutCreateResult =
@@ -84,8 +84,16 @@ export class LayoutUnconfirmedError extends LayoutWriteError {
     }
 }
 
-// Sends one write and waits for the server's reply. A 404 is a success only for a delete the caller marks as the rollback of a
-// key that was absent before the operation: the state it wants is already the stored one. Any other error is a failure.
+// Whether the server holds no value for a key. A read that failed confirms nothing.
+const confirmedAbsent = async (name: string): Promise<boolean> => {
+    const stored = await readStoredSetting(name)
+
+    return stored !== null && stored.value === undefined
+}
+
+// Sends one write and waits for the server's reply. A delete of a key the server does not hold is answered with 404, and that
+// 404 is a success when the state the delete wants is already stored: for the rollback of a key that was absent before the
+// operation, without a read; for any other delete, only when a read confirms the key is absent. Any other error is a failure.
 const acknowledge = async (name: string, value: unknown, absentIsDone = false): Promise<void> => {
     if (!isConnected()) throw new LayoutWriteError(name)
 
@@ -101,18 +109,11 @@ const acknowledge = async (name: string, value: unknown, absentIsDone = false): 
             )
         }
     } catch (error) {
-        if (absentIsDone && value === undefined && isNotFound(error)) return
+        if (value === undefined && isNotFound(error) && (absentIsDone || (await confirmedAbsent(name)))) return
         if (error instanceof ReplyTimeoutError) throw new LayoutUnconfirmedError(name, value)
 
         throw new LayoutWriteError(name)
     }
-}
-
-// Whether the server holds the value a write was sent with. A read that failed confirms nothing.
-const serverHolds = async (name: string, value: unknown): Promise<boolean> => {
-    const stored = await readStoredSetting(name)
-
-    return stored !== null && isSameSetting(stored.value, value)
 }
 
 // One operation's writes. Each write is sent and acknowledged by the server before the local copy changes, so a write that is
@@ -176,9 +177,10 @@ export type LayoutWritesOutcome<T> = { value: T } | { failed: 'unavailable' | 'i
 
 // Runs the writes of one operation so that they land together. When one of them is not acknowledged, or any other error is
 // thrown after the first write, every key the operation was sent for is put back, newest first. A write with no reply in time
-// is confirmed with the server first: when the server holds its new value, the write did land, and it is put back with the rest.
-// Outcomes: 'unavailable' when every key was put back, 'unknown' when a write with no reply is not confirmed as landed (the
-// server holds the old value, or the read failed), and 'inconsistent' when a put-back was not acknowledged either.
+// is followed by a read of its key. The server answers requests in the order it received them, so the read comes after the lost
+// write: whatever it holds (the new value when the write landed, the old one when it did not), the operation is put back with
+// the rest and reported 'unavailable'. Only a read that fails leaves the write unknown: 'unknown'. 'inconsistent' is returned
+// when a put-back was not acknowledged either.
 export const writeTogether = async <T>(
     context: LayoutContext,
     writes: (log: LayoutWrites) => Promise<T>
@@ -188,7 +190,7 @@ export const writeTogether = async <T>(
         return { value: await writes(log) }
     } catch (error) {
         const unconfirmed = error instanceof LayoutUnconfirmedError ? error : null
-        const landed = unconfirmed !== null && (await serverHolds(unconfirmed.key, unconfirmed.value))
+        const answered = unconfirmed === null || (await readStoredSetting(unconfirmed.key)) !== null
 
         const failed = await log.restore()
         if (failed.length > 0) {
@@ -196,7 +198,7 @@ export const writeTogether = async <T>(
 
             return { failed: 'inconsistent' }
         }
-        if (unconfirmed !== null && !landed) return { failed: 'unknown' }
+        if (!answered) return { failed: 'unknown' }
         if (error instanceof LayoutWriteError) return { failed: 'unavailable' }
 
         throw error

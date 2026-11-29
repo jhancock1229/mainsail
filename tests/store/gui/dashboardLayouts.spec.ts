@@ -5,7 +5,6 @@ import { allDashboardPanels } from '@/store/variables'
 import { getDefaultPrintHeroSettings } from '@/plugins/printHero'
 import Vue from 'vue'
 import { actions } from '@/store/gui/actions'
-import { mutations } from '@/store/gui/mutations'
 import type { GuiState, GuiStateLayoutoption } from '@/store/gui/types'
 import type { RootState } from '@/store/types'
 
@@ -376,15 +375,6 @@ describe('gui/resetStateLayout', () => {
                 { key: 'dashboard.tabletLayout2', value: defaults.tabletLayout2 },
             ])
         )
-    })
-})
-
-describe('gui/deleteStateLayout', () => {
-    it('removes the customized layout from the state', () => {
-        const state = createState({ printing: { mobileLayout: [{ name: 'webcam', visible: true }] } })
-        ;(mutations.deleteStateLayout as AnyFn)(state, { layoutState: 'printing', layoutKey: 'mobileLayout' })
-
-        expect('mobileLayout' in state.dashboard.stateLayouts.printing).toBe(false)
     })
 })
 

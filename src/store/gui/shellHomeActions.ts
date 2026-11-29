@@ -69,6 +69,13 @@ export type HomeArrangementIntent =
 
 export type HomeEditIntent = HomeArrangementIntent | { kind: 'action'; position: number; action: WhileActionId }
 
+// Every Home edit names the layout it was made on. The edit is written to that layout only: when another layout is active by the
+// time it reaches the front of the queue, the edit is refused as stale, and nothing is written to the layout that is active now.
+export interface HomeLayoutEdit<T> {
+    layoutId: string
+    edit: T
+}
+
 type HomeSync = 'current' | 'changed-elsewhere' | 'unavailable'
 
 // A failed read is not the same as an empty database: the caller must not write over a copy it could not see. Every Home
@@ -196,11 +203,11 @@ const stateEdit = (state: HomeLayoutState, columns: HomeArrangement): HomeEdit =
     return { states }
 }
 
-// The edit is planned from the active layout as it is read after the sync, so it is never planned from a copy made earlier.
+// The edit is planned from the layout it was made on, as it is read after the sync, so it is never planned from a copy made earlier.
 type EditPlan = (layout: HomeLayout) => HomeEdit | null
 
-const saveActiveLayout = (context: Context, plan: EditPlan): Promise<HomeSaveResult> => {
-    return inOrder(() => changeActiveLayout(context, plan))
+const saveLayoutEdit = (context: Context, layoutId: string, plan: EditPlan): Promise<HomeSaveResult> => {
+    return inOrder(() => changeLayout(context, layoutId, plan))
 }
 
 const fixedEdit =
@@ -248,13 +255,15 @@ const editFor = (intent: HomeEditIntent): EditPlan => {
     }
 }
 
-const changeActiveLayout = async (context: Context, plan: EditPlan): Promise<HomeSaveResult> => {
+const changeLayout = async (context: Context, layoutId: string, plan: EditPlan): Promise<HomeSaveResult> => {
     const sync = await syncHome(context)
     if (sync === 'unavailable') return 'unavailable'
     if (sync === 'changed-elsewhere') return 'stale'
 
+    // The edit is written to the layout it was made on, and only while that layout is the active one.
     const home = resolveHomeLayouts(context.state.shellHome)
-    const active = home.layouts.find((entry) => entry.id === home.activeId) ?? home.layouts[0]
+    const active = home.layouts.find((entry) => entry.id === layoutId)
+    if (home.activeId !== layoutId || active === undefined) return 'stale'
     if (!isWritable(context, active.id)) return 'invalid'
 
     const edit = plan(active.layout)
@@ -269,31 +278,24 @@ const changeActiveLayout = async (context: Context, plan: EditPlan): Promise<Hom
 }
 
 export const shellHomeActions: ActionTree<GuiState, RootState> = {
-    saveHomeArrangement(
-        context,
-        payload: { state: HomeLayoutState; columns: HomeArrangement }
-    ): Promise<HomeSaveResult> {
-        if (checkArrangement(payload.state, payload.columns) !== null) return Promise.resolve('invalid')
-
-        return saveActiveLayout(context, fixedEdit(stateEdit(payload.state, payload.columns)))
+    // The editor's changes. Each one is applied to the layout it was made on, as that layout is when it reaches the front of the queue.
+    saveHomeEdit(context, payload: HomeLayoutEdit<HomeEditIntent>): Promise<HomeSaveResult> {
+        return saveLayoutEdit(context, payload.layoutId, editFor(payload.edit))
     },
 
-    // The editor's changes. Each one is applied to the layout as it is when it reaches the front of the queue.
-    saveHomeEdit(context, intent: HomeEditIntent): Promise<HomeSaveResult> {
-        return saveActiveLayout(context, editFor(intent))
-    },
-
-    saveHomeActions(context, actions: WhileActionId[]): Promise<HomeSaveResult> {
+    saveHomeActions(context, payload: HomeLayoutEdit<WhileActionId[]>): Promise<HomeSaveResult> {
+        const actions = payload.edit
         if (normalizeWhileActions(actions).join() !== actions.join()) return Promise.resolve('invalid')
 
-        return saveActiveLayout(context, fixedEdit({ actions: [...actions] }))
+        return saveLayoutEdit(context, payload.layoutId, fixedEdit({ actions: [...actions] }))
     },
 
-    resetHomeArrangement(context, state: HomeLayoutState): Promise<HomeSaveResult> {
+    resetHomeArrangement(context, payload: HomeLayoutEdit<HomeLayoutState>): Promise<HomeSaveResult> {
+        const state = payload.edit
         const edit = stateEdit(state, defaultHomeArrangement(state))
         if (state === 'printing') edit.actions = [...defaultWhileActions]
 
-        return saveActiveLayout(context, fixedEdit(edit))
+        return saveLayoutEdit(context, payload.layoutId, fixedEdit(edit))
     },
 
     createHomeLayout(

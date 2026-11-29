@@ -8,6 +8,7 @@ import { HomeArrangement, defaultHomeArrangement, resolveHomeLayouts } from '@/p
 import { resolveNamedLayouts } from '@/plugins/dashboardNamedLayouts'
 import { layoutNotice } from '@/plugins/layoutRefusals'
 import { editRefusal } from '@/store/gui/dashboardLayoutActions'
+import type { HomeEditIntent } from '@/store/gui/shellHomeActions'
 import type { GuiState, GuiStateLayoutoption } from '@/store/gui/types'
 import { layoutSocket, type LayoutSocket } from './layoutSocket'
 
@@ -227,10 +228,12 @@ describe('dashboard layouts with a second session', () => {
 })
 
 describe('Home layouts with a second session', () => {
+    // The idle arrangement after the user removes 'last' from the default one: the edit every test below makes.
+    const trimIdle: HomeEditIntent = { kind: 'remove', state: 'idle', index: 2, id: 'last' }
     const custom: HomeArrangement = [
+        { mode: 'split', blocks: ['start'] },
         { mode: 'split', blocks: ['ready'] },
-        { mode: 'tabs', blocks: ['start', 'macros'] },
-        { mode: 'split', blocks: ['camera', 'heat'] },
+        { mode: 'split', blocks: ['camera', 'spool'] },
     ]
     const remotePrinting: HomeArrangement = [
         { mode: 'split', blocks: ['job'] },
@@ -247,7 +250,7 @@ describe('Home layouts with a second session', () => {
         database.shellHome = twoLayouts('b')
         const store = createStore((state) => (state.shellHome = twoLayouts('a')))
 
-        const result = await store.dispatch('gui/saveHomeArrangement', { state: 'idle', columns: custom })
+        const result = await store.dispatch('gui/saveHomeEdit', { layoutId: 'a', edit: trimIdle })
 
         expect(result).toBe('stale')
         expect(writes()).toEqual([])
@@ -258,7 +261,7 @@ describe('Home layouts with a second session', () => {
         database.shellHome = twoLayouts('a', { states: { printing: remotePrinting } })
         const store = createStore((state) => (state.shellHome = twoLayouts('a')))
 
-        const result = await store.dispatch('gui/saveHomeArrangement', { state: 'idle', columns: custom })
+        const result = await store.dispatch('gui/saveHomeEdit', { layoutId: 'a', edit: trimIdle })
 
         expect(result).toBe('saved')
         expect(read('shellHome.items.a.layout.states.idle')).toEqual(custom)
@@ -269,24 +272,24 @@ describe('Home layouts with a second session', () => {
         failingReads()
         const store = createStore((state) => (state.shellHome = twoLayouts('a')))
 
-        expect(await store.dispatch('gui/saveHomeArrangement', { state: 'idle', columns: custom })).toBe('unavailable')
+        expect(await store.dispatch('gui/saveHomeEdit', { layoutId: 'a', edit: trimIdle })).toBe('unavailable')
         expect(writes()).toEqual([])
     })
 
     it('saves when nothing is stored yet', async () => {
         const store = createStore()
 
-        expect(await store.dispatch('gui/saveHomeArrangement', { state: 'idle', columns: custom })).toBe('saved')
+        expect(await store.dispatch('gui/saveHomeEdit', { layoutId: 'default', edit: trimIdle })).toBe('saved')
         expect(read('shellHome.items.default.layout.states.idle')).toEqual(custom)
     })
 
-    it('reports an arrangement that cannot be saved', async () => {
+    it('reports an edit that cannot be saved', async () => {
         const store = createStore()
 
         expect(
-            await store.dispatch('gui/saveHomeArrangement', {
-                state: 'printing',
-                columns: defaultHomeArrangement('idle'),
+            await store.dispatch('gui/saveHomeEdit', {
+                layoutId: 'default',
+                edit: { kind: 'remove', state: 'printing', index: 0, id: 'job' },
             })
         ).toBe('invalid')
     })
@@ -345,12 +348,7 @@ describe('Home layouts with a second session', () => {
         const store = createStore((state) => (state.shellHome = { active: 'a', items: { a: { name: 'A', order: 0 } } }))
         const before = JSON.stringify(read('shellHome.items.a.layout'))
 
-        expect(
-            await store.dispatch('gui/saveHomeArrangement', {
-                state: 'finished',
-                columns: defaultHomeArrangement('finished'),
-            })
-        ).toBe('saved')
+        expect(await store.dispatch('gui/resetHomeArrangement', { layoutId: 'a', edit: 'finished' })).toBe('saved')
 
         expect(writes()).toEqual(['shellHome.items.a.layout.states.finished'])
         expect(read('shellHome.items.a.layout.states.idle')).toEqual(JSON.parse(before).states.idle)
@@ -373,7 +371,10 @@ describe('Home layouts with a second session', () => {
         const timeout = (ms: number) =>
             new Promise<never>((_, reject) => setTimeout(() => reject(new Error('the queue hung')), ms))
         const edits = [
-            { action: 'saveHomeArrangement', payload: { state: 'idle', columns: defaultHomeArrangement('idle') } },
+            {
+                action: 'saveHomeEdit',
+                payload: { layoutId: 'default', edit: { kind: 'mode', state: 'idle', index: 0, mode: 'tabs' } },
+            },
             { action: 'saveHomeActions', payload: ['macros', 'speed', 'console', 'limits'] },
             { action: 'resetHomeArrangement', payload: 'idle' },
             { action: 'createHomeLayout', payload: { name: 'Calibration' } },
@@ -479,7 +480,7 @@ describe('layout refusals when the stored copy cannot be read', () => {
             'switchHomeLayout',
             'renameHomeLayout',
             'deleteHomeLayout',
-            'saveHomeArrangement',
+            'saveHomeEdit',
             'saveHomeActions',
             'resetHomeArrangement',
         ]
@@ -513,11 +514,12 @@ describe('review round 3: Home layouts', () => {
         ])
         expect(writes()).toEqual([])
         expect(
-            await store.dispatch('gui/saveHomeArrangement', {
-                state: 'idle',
-                columns: [read[0], read[1], { mode: 'split', blocks: ['camera', 'spool'] }],
+            await store.dispatch('gui/saveHomeEdit', {
+                layoutId: 'a',
+                edit: { kind: 'add', state: 'idle', index: 2, id: 'spool' },
             })
         ).toBe('saved')
+        expect(read[2]).toEqual({ mode: 'split', blocks: ['camera'] })
     })
 
     it('refuses to save that tab strip, with the refusal message', async () => {
@@ -525,7 +527,10 @@ describe('review round 3: Home layouts', () => {
         const store = createStore()
         await store.dispatch('gui/switchHomeLayout', 'a')
 
-        const result = await store.dispatch('gui/saveHomeArrangement', { state: 'idle', columns: strip })
+        const result = await store.dispatch('gui/saveHomeEdit', {
+            layoutId: 'a',
+            edit: { kind: 'add', state: 'idle', index: 0, id: 'job' },
+        })
 
         expect(result).toBe('invalid')
         expect(layoutNotice(result)).toEqual({ level: 'error', key: 'Dashboard.Layouts.Refused' })
@@ -538,8 +543,13 @@ describe('review round 3: Home layouts', () => {
         await store.dispatch('gui/switchHomeLayout', 'a')
         const idle = defaultHomeArrangement('idle')
 
-        expect(await store.dispatch('gui/saveHomeArrangement', { state: 'idle', columns: idle })).toBe('saved')
-        expect(await store.dispatch('gui/saveHomeActions', ['macros', 'speed', 'console', 'limits'])).toBe('saved')
+        expect(await store.dispatch('gui/resetHomeArrangement', { layoutId: 'a', edit: 'idle' })).toBe('saved')
+        expect(
+            await store.dispatch('gui/saveHomeActions', {
+                layoutId: 'a',
+                edit: ['macros', 'speed', 'console', 'limits'],
+            })
+        ).toBe('saved')
 
         expect(read('shellHome.items.a.layout.states.idle')).toEqual(idle)
         expect(read('shellHome.items.a.layout.actions')).toEqual(['macros', 'speed', 'console', 'limits'])
@@ -551,10 +561,13 @@ describe('review round 3: Home layouts', () => {
         const store = createStore()
         await store.dispatch('gui/switchHomeLayout', 'a')
 
-        expect(await store.dispatch('gui/saveHomeArrangement', { state: 'idle', columns: strip })).toBe('invalid')
         expect(
-            await store.dispatch('gui/saveHomeArrangement', { state: 'idle', columns: defaultHomeArrangement('idle') })
-        ).toBe('saved')
+            await store.dispatch('gui/saveHomeEdit', {
+                layoutId: 'a',
+                edit: { kind: 'remove', state: 'idle', index: 0, id: 'start' },
+            })
+        ).toBe('invalid')
+        expect(await store.dispatch('gui/resetHomeArrangement', { layoutId: 'a', edit: 'idle' })).toBe('saved')
         expect(read('shellHome.items.a.layout.states.idle')).toEqual(defaultHomeArrangement('idle'))
     })
 
