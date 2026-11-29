@@ -58,15 +58,17 @@ body.kiosk-pin-open header.topbar {
     z-index: 1000;
 }
 
-/* Only the PIN prompt keeps the strip: the class sits on the v-dialog element, inside its v-dialog__content wrapper, so
-   the wrapper is matched by its child. Other open dialogs, such as the fullscreen editor, are not moved. */
-.kiosk-pin-open .v-dialog__content:has(> .kiosk-pin-dialog) {
-    padding-top: var(--kiosk-pin-top-strip);
-}
-
+/* The strip is set on the PIN card itself (.kiosk-pin-dialog is the v-dialog element, content-class), so no ancestor
+   selector is needed: the has selector is missing in Safari before 15.4 and Firefox before 121, and there a rule keyed
+   on it was dropped, leaving the card under the raised top bar. The card is centred in its wrapper, so the top margin moves
+   it down by half the strip and its top edge stays at or below the strip for any height up to the max-height. Other
+   open dialogs, such as the fullscreen editor, are not moved. Residual: the card is capped at the viewport less the
+   strip, so on a 480x320 screen the card scrolls inside itself (it is scrollable), and this was reasoned, not checked
+   in a browser. */
 .kiosk-pin-open .kiosk-pin-dialog {
     margin: 4px;
-    max-height: calc(100% - 8px);
+    margin-top: calc(var(--kiosk-pin-top-strip) + 4px);
+    max-height: calc(100% - var(--kiosk-pin-top-strip) - 8px);
 }
 
 /* Toasts are a full-screen layer (vue-toast-notification, z-index 1052) and their items sit at the top right, where the

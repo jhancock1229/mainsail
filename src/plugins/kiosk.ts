@@ -114,23 +114,12 @@ export const parseDeviceMode = (stored: string | null | undefined): KioskDeviceM
     return stored === 'on' || stored === 'off' ? stored : null
 }
 
-// What this device has recorded: touch mode has applied here (ever), and the owner chose 'off' on purpose.
-export interface KioskDeviceRecord {
-    applied: boolean
-    declined: boolean
-}
-
-// A stored 'off' is kept only when the owner chose it: a decline in the suggestion, or leaving touch mode, which only
-// happens once it has applied. Builds before 4ba5155 also wrote 'off' for ?kiosk=off where touch mode had never applied.
-// Such a value is not kept but read as not stored, so a small screen can still enter touch mode by itself. This is a
-// one-time migration: the next choice overwrites the value. A decline from before the record existed is read the same
-// way and is shown again once.
-export const storedDeviceMode = (stored: string | null | undefined, record: KioskDeviceRecord): KioskDeviceMode => {
-    const mode = parseDeviceMode(stored)
-    if (mode === 'off' && !record.applied && !record.declined) return null
-
-    return mode
-}
+// A stored 'off' is kept as the owner's choice. Decision: a stored 'off' with no touch-mode flags is not ignored. Builds
+// before the flags existed left 'off' when the owner entered the PIN and left touch mode, and that is a choice too.
+// Trade-off: a device that was never in touch mode but has an 'off' from an earlier build (?kiosk=off wrote one then)
+// stays off until the owner changes the setting. The flags are still recorded, but they no longer decide how the stored
+// mode is read.
+export const storedDeviceMode = (stored: string | null | undefined): KioskDeviceMode => parseDeviceMode(stored)
 
 export const isSmallTouchScreen = (screen: { width: number; height: number; touch: boolean }): boolean => {
     return screen.touch && Math.min(screen.width, screen.height) <= SMALL_SCREEN_MAX_SHORT_SIDE
@@ -369,29 +358,24 @@ const remoteMethodActions: Record<string, KioskAction[]> = {
 export interface KioskMacros {
     bodies: Record<string, string>
     renamed: Record<string, string>
-    // gcode_shell_command sections: each runs a program on the host, so each is guarded by every action
-    shell: string[]
+    // false until the printer configuration has been read: the cache is empty then, so a macro cannot be looked up
+    loaded: boolean
 }
 
 const MACRO_PREFIX = 'gcode_macro '
 const DELAYED_PREFIX = 'delayed_gcode '
-const SHELL_PREFIX = 'gcode_shell_command '
 const DELAYED_KEY = 'UPDATE_DELAYED_GCODE '
 
 export const buildKioskMacros = (config: unknown): KioskMacros => {
-    const macros: KioskMacros = { bodies: {}, renamed: {}, shell: [] }
+    const macros: KioskMacros = { bodies: {}, renamed: {}, loaded: false }
     if (!isObject(config)) return macros
+    macros.loaded = true
 
     Object.entries(config).forEach(([section, values]) => {
         if (!isObject(values)) return
-
-        const lower = section.toLowerCase()
-        if (lower.startsWith(SHELL_PREFIX)) {
-            macros.shell.push(section.slice(SHELL_PREFIX.length).trim().toUpperCase())
-            return
-        }
         if (typeof values.gcode !== 'string') return
 
+        const lower = section.toLowerCase()
         if (lower.startsWith(MACRO_PREFIX)) {
             const name = section.slice(MACRO_PREFIX.length).trim().toUpperCase()
             macros.bodies[name] = values.gcode
@@ -407,15 +391,7 @@ export const buildKioskMacros = (config: unknown): KioskMacros => {
     return macros
 }
 
-const emptyMacros: KioskMacros = { bodies: {}, renamed: {}, shell: [] }
-
-const commandLine = (line: string): string => {
-    return line
-        .replace(/\{%.*?%\}/g, ' ')
-        .replace(/^\s*N\d+\s+/i, '')
-        .replace(/\*\d+\s*$/, '')
-        .trim()
-}
+const emptyMacros: KioskMacros = { bodies: {}, renamed: {}, loaded: false }
 
 const delayedKey = (line: string): string | null => {
     const id = /\bID\s*=\s*([\w-]+)/i.exec(line)
@@ -423,23 +399,144 @@ const delayedKey = (line: string): string | null => {
     return id ? DELAYED_KEY + id[1].toUpperCase() : null
 }
 
-// Words Klipper understands without a macro. The list only says a word is known, not what it does: what a known word
-// does is set by gcodeActions. Families are matched by prefix, so common commands such as SET_HEATER_TEMPERATURE are
-// not guarded. A word that is none of these, not a macro or delayed gcode of the configuration, and not a renamed
-// macro, is unknown and is guarded by every action (see classifyGcode).
-const klipperCommands = new Set([
-    'ECHO',
+// Command words known without a macro. Known means only that the word is not guarded by itself: gcodeActions, a macro
+// of the configuration and remote calls still decide what a line does. The list is exact, so a macro named like one of
+// these, and a word of a family, is read as known only once the configuration has loaded (see isKnownCommand).
+//
+// The first group is what Mainsail sends, and the test "the commands Mainsail sends are all listed" greps the sources
+// for those literals and fails when one is missing here. Words that come from a variable, such as a preset the owner
+// wrote or a tool's command, cannot be listed; they are guarded until the configuration holds them.
+const listedCommands = new Set([
+    // sent by Mainsail: printer control, moves and the Z offset
+    'G1',
+    'G28',
+    'G90',
+    'M84',
+    'M106',
+    'M117',
+    '_CLIENT_LINEAR_MOVE',
+    'SET_GCODE_OFFSET',
+    'SET_HEATER_TEMPERATURE',
+    'SET_TEMPERATURE_FAN_TARGET',
+    'SET_FAN_SPEED',
+    'SET_LED',
+    'SET_PIN',
+    'SET_PRESSURE_ADVANCE',
+    'SET_RETRACTION',
+    'SET_VELOCITY_LIMIT',
+    'SET_GCODE_VARIABLE',
+    'SET_PAUSE_AT_LAYER',
+    'SET_PAUSE_NEXT_LAYER',
+    'SAVE_VARIABLE',
+    'SAVE_GCODE_STATE',
+    'RESTORE_GCODE_STATE',
+    'SCREWS_TILT_CALCULATE',
+    'Z_TILT_ADJUST',
+    'Z_OFFSET_APPLY_PROBE',
+    'Z_OFFSET_APPLY_ENDSTOP',
+    'QUAD_GANTRY_LEVEL',
+    'BED_SCREWS_ADJUST',
+    'BED_TILT_CALIBRATE',
+    'BED_MESH_CALIBRATE',
+    'BED_MESH_CLEAR',
+    'BED_MESH_PROFILE',
+    'DELTA_CALIBRATE',
+    'MEASURE_AXES_NOISE',
+    'PID_CALIBRATE',
+    'SHAPER_CALIBRATE',
+    'ACCELEROMETER_QUERY',
+    'QUERY_PROBE',
+    'EXCLUDE_OBJECT',
+    'STOP_LED_EFFECTS',
     'RESPOND',
+    // manual probe and bed screws dialogs
+    'ABORT',
+    'ACCEPT',
+    'ADJUSTED',
+    'TESTZ',
+    // filament, nozzle and tool actions (Mainsail panels; the tool ones are the AFC and MMU integrations)
+    'LOAD_FILAMENT',
+    'UNLOAD_FILAMENT',
+    'PURGE_FILAMENT',
+    'CLEAN_NOZZLE',
+    'CHANGE_TOOL',
+    'TOOL_UNLOAD',
+    'LANE_UNLOAD',
+    'SET_MAP',
+    'SET_MATERIAL',
+    'SET_COLOR',
+    'SET_WEIGHT',
+    'SET_RUNOUT',
+    'SET_BOWDEN_LENGTH',
+    'SET_HUB_DIST',
+    'SET_SPOOL_ID',
+    'SAVE_EXTRUDER_VALUES',
+    'SAVE_HUB_DIST',
+    'UPDATE_TOOLHEAD_SENSORS',
+    'AFC_CLEAR_MESSAGE',
+    'MMU_CHANGE_TOOL',
+    'MMU_CHECK_GATE',
+    'MMU_CHECK_GATES',
+    'MMU_ENDLESS_SPOOL',
+    'MMU_EJECT',
+    'MMU_GATE_MAP',
+    'MMU_GRIP',
+    'MMU_HOME',
+    'MMU_LED',
+    'MMU_LOAD',
+    'MMU_MOTORS_OFF',
+    'MMU_MOTORS_ON',
+    'MMU_PRELOAD',
+    'MMU_RECOVER',
+    'MMU_RELEASE',
+    'MMU_REMAP_TTG',
+    'MMU_SELECT',
+    'MMU_SERVO',
+    'MMU_SLICER_TOOL_MAP',
+    'MMU_SPOOLMAN',
+    'MMU_STATS',
+    'MMU_SYNC_GEAR_MOTOR',
+    'MMU_TEST_CONFIG',
+    'MMU_TTG_MAP',
+    'MMU_UNLOAD',
+    'MMU_UNLOCK',
+    // standard Klipper and G/M codes the interface relies on, or that interrupt nothing
+    'G0',
+    'G4',
+    'G20',
+    'G21',
+    'G29',
+    'G91',
+    'G92',
+    'M18',
+    'M82',
+    'M83',
+    'M104',
+    'M105',
+    'M107',
+    'M112',
+    'M109',
+    'M118',
+    'M140',
+    'M141',
+    'M190',
+    'M191',
+    'M204',
+    'M205',
+    'M220',
+    'M221',
+    'M400',
+    'ECHO',
+    // listed, but guarded by its own rule: what it runs is the delayed gcode it names, see classifyWord
+    'UPDATE_DELAYED_GCODE',
     'STATUS',
     'HELP',
     'GET_POSITION',
     'TURN_OFF_HEATERS',
-    'UPDATE_DELAYED_GCODE',
     'PAUSE',
     'RESUME',
     'CLEAR_PAUSE',
     'SDCARD_PRINT_FILE',
-    'SAVE_VARIABLE',
     'TEMPERATURE_WAIT',
     'FORCE_MOVE',
     'MANUAL_STEPPER',
@@ -448,28 +545,74 @@ const klipperCommands = new Set([
     'PROBE',
     'PROBE_CALIBRATE',
     'PROBE_ACCURACY',
-    'PID_CALIBRATE',
-    'BED_TILT_CALIBRATE',
-    'BED_SCREWS_ADJUST',
-    'Z_TILT_ADJUST',
+    'QUERY_ENDSTOPS',
     'Z_ENDSTOP_CALIBRATE',
-    'QUAD_GANTRY_LEVEL',
-    'SHAPER_CALIBRATE',
     'TEST_RESONANCES',
-    'ACCELEROMETER_QUERY',
+    'ACTIVATE_EXTRUDER',
+    'SYNC_EXTRUDER_MOTION',
 ])
 const klipperCommandPrefixes = ['SET_', 'GET_', 'QUERY_', 'DUMP_', 'BED_MESH_']
 // G, M and T codes, with an optional decimal part
 const gcodeWord = /^[GMT]\d+(\.\d+)?$/
 
-const isKnownCommand = (command: string): boolean =>
-    gcodeWord.test(command) ||
-    klipperCommands.has(command) ||
-    klipperCommandPrefixes.some((prefix) => command.startsWith(prefix))
+// Before the configuration has loaded only the listed words are known, so a macro that the cache does not hold yet, a
+// G/M/T code or a family word cannot pass as known. Once it has loaded, families and codes are known, and a macro of the
+// same name is read by its body before this is asked (see classifyWord).
+const isKnownCommand = (command: string, loaded: boolean): boolean => {
+    if (listedCommands.has(command)) return true
+    if (!loaded) return false
 
-// Shell execution (gcode_shell_command and its RUN_SHELL_COMMAND): a PIN on restart must not be bypassed by running a
-// program instead, so any command whose name says SHELL is guarded by every action.
-const shellWord = /SHELL/
+    return gcodeWord.test(command) || klipperCommandPrefixes.some((prefix) => command.startsWith(prefix))
+}
+
+// Shell execution: RUN_SHELL_COMMAND, and any command whose name says SHELL_COMMAND, runs a program on the host. A PIN on
+// restart must not be bypassed by running a program instead, so these are guarded by every action. Other names with
+// SHELL in them (a printer's own SET_SHELLY_PLUG, say) are not.
+const shellWord = /SHELL_COMMAND/
+
+// Jinja block tags that open a body (their end tag closes it) and the text of the tags themselves
+const jinjaTag = /(\{%.*?%\})/
+const jinjaBlockOpen = /^\{%-?\s*(if|for|macro|call|filter|with|raw)\b/i
+const jinjaBlockClose = /^\{%-?\s*end\w+/i
+
+// The words that may start a line once the template is rendered, each with the text it comes from. Text inside a jinja
+// block may not be rendered, so a word there can start the line. Text that comes after unconditional text on the line
+// cannot: it follows that text and is only a parameter or a message of the command. So the first word of every branch
+// counts when nothing unconditional comes before it (M117 a in {% if %}M117 a{% else %}FIRMWARE_RESTART{% endif %}, and
+// FIRMWARE_RESTART in the else branch), while the words after 'M117 ' in M117 {% if x %}Heating{% endif %} do not.
+const lineStartWords = (line: string): { word: string; text: string }[] => {
+    const starts: { word: string; text: string }[] = []
+    let depth = 0
+    let unconditional = false
+
+    line.split(jinjaTag).forEach((part) => {
+        if (part.startsWith('{%')) {
+            if (jinjaBlockClose.test(part)) depth = Math.max(0, depth - 1)
+            else if (jinjaBlockOpen.test(part)) depth++
+
+            return
+        }
+
+        const text = part.trim()
+        if (text === '') return
+
+        if (!unconditional) {
+            const word = /^[^\s;]+/.exec(text)
+            if (word) starts.push({ word: word[0].toUpperCase(), text })
+        }
+        if (depth === 0) unconditional = true
+    })
+
+    return starts
+}
+
+// A {...} that calls a function (a call, not a filter such as |default(200)) or reads run_script is guarded by every
+// action, whatever the command word. It runs code whose effect is not known here. The filter is told apart by the
+// pipe in front of it, read as a capture, so no lookbehind is needed (Safari before 16.4 cannot parse one).
+const hasCall = (brace: string): boolean =>
+    [...brace.matchAll(/(\|\s*)?\b[\w.]+\s*\(/g)].some((m) => m[1] === undefined)
+const runsCode = (text: string): boolean =>
+    [...text.matchAll(/\{[^{}]*\}/g)].some((brace) => /run_script/i.test(brace[0]) || hasCall(brace[0]))
 
 export const classifyGcode = (
     script: string,
@@ -479,6 +622,48 @@ export const classifyGcode = (
 ): KioskAction[] => {
     const found = new Set<KioskAction>()
     const guardAll = (): void => unclassified().forEach((action) => found.add(action))
+
+    // The command word of one statement. A word that is a template, or a shell command, is guarded by every action. A
+    // template in a parameter (M104 S{params.T}, SET_PIN ... VALUE={params.V}) does not reach here: the command is still
+    // known, and the parameters only feed values into it.
+    const classifyWord = (command: string, text: string): void => {
+        if (command.includes('{') || shellWord.test(command)) {
+            guardAll()
+            return
+        }
+
+        const original = hasOwn(macros.renamed, command) ? macros.renamed[command] : command
+        if (hasOwn(gcodeActions, original)) gcodeActions[original].forEach((action) => found.add(action))
+        if (hasOwn(gcodeActions, command)) gcodeActions[command].forEach((action) => found.add(action))
+
+        // UPDATE_DELAYED_GCODE runs the body of the delayed gcode it names, and only then. Without a readable body, what
+        // it runs is not known.
+        const delayed = command === DELAYED_KEY.trim()
+        const key = delayed ? delayedKey(text) : command
+        if (key !== null && hasOwn(macros.bodies, key)) {
+            if (path.includes(key)) return
+
+            // A chain deeper than the limit is not followed, so what it runs is unknown and is guarded by every action
+            if (depth >= MACRO_DEPTH_LIMIT) {
+                guardAll()
+                return
+            }
+
+            classifyGcode(macros.bodies[key], macros, depth + 1, [...path, key]).forEach((action) => found.add(action))
+            return
+        }
+        if (delayed) {
+            guardAll()
+            return
+        }
+
+        // A word that is not known: a macro the configuration does not hold (the cache starts empty until the
+        // configuration has loaded), a typo, or a command of an extension. What it runs is not known, so it is guarded
+        // by every action. Renamed macros, the gcodeActions above and the listed commands are known and not guarded.
+        const known =
+            hasOwn(macros.renamed, command) || hasOwn(gcodeActions, command) || isKnownCommand(command, macros.loaded)
+        if (!known) guardAll()
+    }
 
     script.split('\n').forEach((raw) => {
         // Every remote call on the line is read. One the table does not list is not known to be harmless, so it is
@@ -495,45 +680,13 @@ export const classifyGcode = (
 
         // Only a resolved remote call is removed. A remote call left in any other form is unresolved.
         const stripped = raw.replace(/\{\s*action_call_remote_method\([^)]*\)\s*\}/gi, ' ')
-        const line = commandLine(stripped)
-        if (/action_call_remote_method/i.test(line)) {
+        if (/action_call_remote_method/i.test(stripped) || runsCode(stripped)) {
             guardAll()
             return
         }
 
-        // The command word is the first word of the line. Only a template there leaves the command unknown. A
-        // template in a parameter (M104 S{params.T}, SET_PIN ... VALUE={params.V}) does not: the command is still known,
-        // and its parameters only feed values into it.
-        const command = line.split(/[\s;]/)[0].toUpperCase()
-        if (command === '') return
-        if (command.includes('{') || shellWord.test(command) || macros.shell.includes(command)) {
-            guardAll()
-            return
-        }
-
-        const original = hasOwn(macros.renamed, command) ? macros.renamed[command] : command
-        if (hasOwn(gcodeActions, original)) gcodeActions[original].forEach((action) => found.add(action))
-        if (hasOwn(gcodeActions, command)) gcodeActions[command].forEach((action) => found.add(action))
-
-        const key = command === DELAYED_KEY.trim() ? delayedKey(line) : command
-        if (key !== null && hasOwn(macros.bodies, key)) {
-            if (path.includes(key)) return
-
-            // A chain deeper than the limit is not followed, so what it runs is unknown and is guarded by every action
-            if (depth >= MACRO_DEPTH_LIMIT) {
-                guardAll()
-                return
-            }
-
-            classifyGcode(macros.bodies[key], macros, depth + 1, [...path, key]).forEach((action) => found.add(action))
-            return
-        }
-
-        // A word that is not known: a macro the configuration does not hold (the cache starts empty until the
-        // configuration has loaded), a typo, or a command of an extension. What it runs is not known, so it is guarded
-        // by every action. Renamed macros, the gcodeActions above and Klipper's own commands are known and not guarded.
-        const known = hasOwn(macros.renamed, command) || hasOwn(gcodeActions, command) || isKnownCommand(command)
-        if (!known) guardAll()
+        const line = stripped.replace(/^\s*N\d+\s+/i, '').replace(/\*\d+\s*$/, '')
+        lineStartWords(line).forEach(({ word, text }) => classifyWord(word, text))
     })
 
     return kioskActions.filter((action) => found.has(action))

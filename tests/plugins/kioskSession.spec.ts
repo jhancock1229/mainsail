@@ -128,9 +128,11 @@ describe('touch mode choice on this device', () => {
         })
     })
 
-    it('reads an off that was never recorded as a choice as not stored, and keeps one the owner chose', async () => {
+    // Decision: an off with no flags is kept, because a build before the flags left it when the owner entered the PIN and
+    // left touch mode. The cost: a device never in touch mode that holds an off from ?kiosk=off on an earlier build stays off.
+    it('keeps a stored off that has no touch-mode flags, as the owner choice from before the flags existed', async () => {
         stored.set(modeKey, 'off')
-        expect((await loadSession()).kioskSession.deviceMode).toBeNull()
+        expect((await loadSession()).kioskSession.deviceMode).toBe('off')
 
         stored.set(declinedKey, '1')
         expect((await loadSession()).kioskSession.deviceMode).toBe('off')

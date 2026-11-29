@@ -24,19 +24,9 @@ const DEVICE_DECLINED_KEY = 'mainsail.kiosk.touchDeclined'
 const PIN_ATTEMPTS_KEY = 'mainsail.kiosk.pinAttempts'
 const SALT_BYTES = 16
 
-const readFlag = (key: string): boolean => {
-    try {
-        return window.localStorage.getItem(key) === '1'
-    } catch {
-        return false
-    }
-}
-
 const readDeviceMode = (): KioskDeviceMode => {
     try {
-        const record = { applied: readFlag(DEVICE_APPLIED_KEY), declined: readFlag(DEVICE_DECLINED_KEY) }
-
-        return storedDeviceMode(window.localStorage.getItem(DEVICE_MODE_KEY), record)
+        return storedDeviceMode(window.localStorage.getItem(DEVICE_MODE_KEY))
     } catch {
         return null
     }
