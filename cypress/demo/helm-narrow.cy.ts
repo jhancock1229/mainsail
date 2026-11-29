@@ -1,5 +1,7 @@
 import { demo } from './support'
 
+type StoreHolder = { __vue__: { $store: { state: { printer: Record<string, unknown> } } } }
+
 const openHelm = (path = '/', seed: string[] = []) => {
     demo('reset')
     demo('helm')
@@ -18,8 +20,19 @@ const noPageScroll = () =>
         expect(win.document.documentElement.scrollHeight, 'document height').to.be.at.most(win.innerHeight)
     })
 
+/** The element must sit above the bottom bar, not behind it. Visibility alone does not catch that. */
+const aboveTheDock = (selector: string) =>
+    cy.get('.helm-bar__dock').then(($dock) => {
+        const dockTop = $dock[0].getBoundingClientRect().top
+        cy.get(selector).should(($el) => {
+            expect($el[0].getBoundingClientRect().bottom, `${selector} above the dock`).to.be.at.most(dockTop + 1)
+        })
+    })
+
+const column = (index: number) => cy.get('.sh-columns > *').eq(index)
+
 describe('Helm on narrow screens', () => {
-    it('shows section tabs with names on a phone and lets a tab pick the column', () => {
+    it('gives every section tab a name and shows only the column the tab picks', () => {
         cy.viewport(390, 844)
         openHelm('/tune/move')
 
@@ -28,23 +41,49 @@ describe('Helm on narrow screens', () => {
             expect($tab.text().trim(), 'tab name').to.not.equal('')
         })
 
+        column(0).should('not.have.attr', 'data-helm-hidden')
+        column(1).should('have.attr', 'data-helm-hidden')
+
         cy.get('.helm-sections__tab').eq(1).click()
-        cy.get('.helm-sections__tab').eq(1).should('have.attr', 'aria-selected', 'true')
-        cy.get('.sh-columns > [data-helm-hidden]').should('have.length.at.least', 1)
+
+        column(1).should('not.have.attr', 'data-helm-hidden')
+        column(0).should('have.attr', 'data-helm-hidden')
         noSidewaysScroll()
     })
 
-    it('keeps the bottom bar as the way between pages, with every destination reachable', () => {
+    it('reaches every destination from the bottom bar', () => {
         cy.viewport(390, 844)
         openHelm('/')
 
         cy.get('.helm-bar__dock .helm-bar__link').should('have.length', 5)
-        cy.get('.helm-bar__dock [data-page="tune"]').click()
-        cy.location('pathname').should('match', /^\/tune/)
+        const destinations: [string, RegExp][] = [
+            ['print', /^\/print/],
+            ['tune', /^\/tune/],
+            ['fix', /^\/fix/],
+            ['machine', /^\/machine/],
+            ['home', /^\/$/],
+        ]
+        destinations.forEach(([page, path]) => {
+            cy.get(`.helm-bar__dock [data-page="${page}"]`).click()
+            cy.location('pathname').should('match', path)
+        })
         cy.get('.helm-bar__stop').should('be.visible')
     })
 
-    it('shows the print screen on a 5 in display while printing, with Pause on the first tab', () => {
+    it('changes layout when the window grows back to desktop width', () => {
+        cy.viewport(390, 844)
+        openHelm('/tune/move')
+
+        cy.get('.helm-sections').should('exist')
+        cy.viewport(1280, 720)
+
+        cy.get('.helm-sections').should('not.exist')
+        cy.get('.sh-columns > [data-helm-hidden]').should('not.exist')
+        cy.get('.helm-bar').should('exist')
+        noSidewaysScroll()
+    })
+
+    it('shows the print screen with four speed modes and Pause above the dock on a 5 in display', () => {
         cy.viewport(800, 480)
         openHelm('/', ['quickprint'])
 
@@ -52,25 +91,27 @@ describe('Helm on narrow screens', () => {
         cy.get('.helm-print__percent').should('be.visible')
         cy.get('.helm-print__mode').should('have.length', 4)
         cy.get('[data-action="pause"]').should('be.visible')
+        aboveTheDock('[data-action="pause"]')
         noPageScroll()
     })
 
-    it('keeps Pause and Cancel on screen on a 3.5 in display, on the Progress and Preview tabs', () => {
+    it('keeps Pause and Cancel above the dock on a 3.5 in display, on the Progress and Preview tabs', () => {
         cy.viewport(480, 320)
         openHelm('/', ['quickprint'])
 
         cy.get('.helm-print', { timeout: 20000 }).should('exist')
+
         cy.get('.helm-print__tab').eq(0).click()
-        cy.get('[data-action="pause"]').should('be.visible')
-        cy.get('[data-action="cancel"]').should('be.visible')
+        aboveTheDock('[data-action="pause"]')
+        aboveTheDock('[data-action="cancel"]')
 
         cy.get('.helm-print__tab').eq(1).click()
-        cy.get('[data-action="pause"]').should('be.visible')
-        cy.get('[data-action="cancel"]').should('be.visible')
+        aboveTheDock('[data-action="pause"]')
+        aboveTheDock('[data-action="cancel"]')
         noPageScroll()
     })
 
-    it('shows the finished print with its action, whichever tab was open', () => {
+    it('shows the finished print visibly, even when the Controls tab was open', () => {
         cy.viewport(480, 320)
         openHelm('/', ['quickprint'])
 
@@ -79,28 +120,37 @@ describe('Helm on narrow screens', () => {
         demo('finish')
 
         cy.get('.helm-print', { timeout: 15000 }).should('have.attr', 'data-state', 'finished')
-        cy.get('.helm-print__done').should('contain', 'Print finished')
-        cy.get('.helm-print__button').should('contain', 'Print it again')
+        cy.get('.helm-print__done').should('be.visible').and('contain', 'Print finished')
+        cy.get('.helm-print__button').contains('Print it again').should('be.visible')
     })
 
-    it('never offers a toggle the printer does not have', () => {
+    it('shows exactly the toggles the printer has, judged from its object names', () => {
         cy.viewport(800, 480)
         openHelm('/', ['quickprint'])
 
         cy.get('.helm-print', { timeout: 20000 }).should('exist')
-        cy.get('.helm-print__toggle').then(($toggles) => {
-            const names = [...$toggles].map((toggle) => toggle.dataset.toggle)
-            expect(names.every((name) => ['light', 'partFan', 'chamberFan'].includes(name ?? ''))).to.equal(true)
+        cy.get('#app').then(($app) => {
+            const printer = ($app[0] as unknown as StoreHolder).__vue__.$store.state.printer
+            const names = Object.keys(printer)
+            const power = /enable|psu|power|relay|motor|stepper|heater|pump|supply|ssr/i
+            const expected = [
+                names.some(
+                    (name) =>
+                        /^output_pin /.test(name) &&
+                        !power.test(name) &&
+                        /light|lamp|(^|[_\- ])leds?($|[_\- ])/i.test(name)
+                )
+                    ? 'light'
+                    : null,
+                names.includes('fan') ? 'partFan' : null,
+                names.some((name) => /^fan_generic /.test(name) && /chamber|exhaust|filter/i.test(name))
+                    ? 'chamberFan'
+                    : null,
+            ].filter((id): id is string => id !== null)
+
+            cy.get('.helm-print__toggle').should(($toggles) => {
+                expect([...$toggles].map((toggle) => (toggle as HTMLElement).dataset.toggle)).to.deep.equal(expected)
+            })
         })
-    })
-
-    it('shows the normal interface again when the window grows back to desktop width', () => {
-        cy.viewport(1280, 720)
-        openHelm('/')
-
-        cy.get('.helm-bar').should('exist')
-        cy.get('.helm-sections').should('not.exist')
-        cy.get('.helm-print').should('not.exist')
-        noSidewaysScroll()
     })
 })

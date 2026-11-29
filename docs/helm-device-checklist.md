@@ -7,7 +7,7 @@ Record the printer, screen size and browser in the table at the end.
 
 ## Setup
 
-- [ ] Open Mainsail in the kiosk browser full screen, with Settings > UI Settings > Interface set to **Helm**.
+- [ ] Open Mainsail in the kiosk browser full screen, with Settings > UI-Settings > Interface set to **Helm**.
 - [ ] Confirm the screen size and orientation (landscape for 5 in and 3.5 in).
 - [ ] Note the browser and its version, and whether the page scrolls at all.
 
@@ -33,7 +33,7 @@ Record the printer, screen size and browser in the table at the end.
 - [ ] Switching speed changes the mode shown, and the printer's speed factor (Klipper's `M220`) matches.
 - [ ] Each toggle shows the real state of its device (light, part fan, chamber fan, when present). Tapping it
       changes the device, and only devices the printer really has are shown.
-- [ ] Pause, then Resume, work from every tab that shows them. Cancel asks for confirmation.
+- [ ] Pause, then Resume, work from every tab that shows them. Cancel asks for confirmation while printing. While paused it asks only if "confirm on cancel" is on in UI-Settings, as the print page does.
 - [ ] A finished print says "Print finished" and offers Print it again.
 - [ ] A cancelled print says "Print cancelled", with no percentage.
 - [ ] Pause and Cancel are visible without scrolling on the smallest screens (480x272, 480x320, 320x240).
