@@ -219,11 +219,6 @@ interface HeaterChip {
     target: number
 }
 
-/**
- * The print screen for small landscape displays (a 5 in or 3.5 in touchscreen): the model preview,
- * one progress card, speed modes, the toggles the printer has, and Pause as the one main action.
- * On the smallest screens the same parts are split over three tabs.
- */
 /** Each speed mode has a picture that matches its feel: a leaf for quiet, a dial that climbs for the faster ones. */
 const SPEED_ICONS: Record<HelmSpeedModeId, string> = {
     fast: mdiSpeedometer,
@@ -234,6 +229,11 @@ const SPEED_ICONS: Record<HelmSpeedModeId, string> = {
 
 const FAN_ICONS = { chamberFan: mdiAirFilter, partFan: mdiFan } as const
 
+/**
+ * The print screen for small landscape displays (a 5 in or 3.5 in touchscreen): the model preview,
+ * one progress card, speed modes, the toggles the printer has, and Pause as the one main action.
+ * On the smallest screens the same parts are split over three tabs.
+ */
 @Component({ components: { ConfirmationDialog } })
 export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
     mdiCheck = mdiCheck

@@ -113,7 +113,8 @@ import TheTopCornerMenu from '@/components/TheTopCornerMenu.vue'
 import AboutDialog from '@/components/dialogs/AboutDialog.vue'
 import EmergencyStopDialog from '@/components/dialogs/EmergencyStopDialog.vue'
 import PrinterSelector from '@/components/ui/PrinterSelector.vue'
-import { getShellPage, helmDockPages, HelmDockPageId } from '@/plugins/shellNavigation'
+import { getShellPage, helmDockPages } from '@/plugins/shellNavigation'
+import type { HelmDockPageId } from '@/plugins/shellNavigation'
 import { systemPrefersDarkQuery, toggledThemeMode } from '@/plugins/themeMode'
 
 const DOCK_ICONS: Record<HelmDockPageId, string> = {
