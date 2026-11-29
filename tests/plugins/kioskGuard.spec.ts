@@ -89,7 +89,7 @@ describe('kioskGuard', () => {
         settings = withPin({ restart: 'pin', configEdit: 'allow' })
 
         await expect(decide('printer.gcode.script', { script: 'SAVE_CONFIG' })).resolves.toBe(false)
-        await expect(decide('printer.gcode.script', { script: 'G28' })).resolves.toBe(true)
+        await expect(decide('printer.gcode.script', { script: 'G1 X10' })).resolves.toBe(true)
     })
 
     it('still asks for the pin when the config rule alone would allow SAVE_CONFIG', async () => {

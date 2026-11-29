@@ -114,11 +114,10 @@ export const parseDeviceMode = (stored: string | null | undefined): KioskDeviceM
     return stored === 'on' || stored === 'off' ? stored : null
 }
 
-// A stored 'off' is kept as the owner's choice. Decision: a stored 'off' with no touch-mode flags is not ignored. Builds
-// before the flags existed left 'off' when the owner entered the PIN and left touch mode, and that is a choice too.
-// Trade-off: a device that was never in touch mode but has an 'off' from an earlier build (?kiosk=off wrote one then)
-// stays off until the owner changes the setting. The flags are still recorded, but they no longer decide how the stored
-// mode is read.
+// A stored 'off' is kept as the owner's choice, whatever else the device holds. Builds before the choice was recorded
+// left 'off' when the owner entered the PIN and left touch mode, and that is a choice too. Trade-off: a device that was
+// never in touch mode but has an 'off' from an earlier build (?kiosk=off wrote one then) stays off until the owner
+// changes the setting.
 export const storedDeviceMode = (stored: string | null | undefined): KioskDeviceMode => parseDeviceMode(stored)
 
 export const isSmallTouchScreen = (screen: { width: number; height: number; touch: boolean }): boolean => {
@@ -358,21 +357,30 @@ const remoteMethodActions: Record<string, KioskAction[]> = {
 export interface KioskMacros {
     bodies: Record<string, string>
     renamed: Record<string, string>
+    // The names of the gcode_shell_command sections, whatever they are called and whatever keys they hold
+    shell: string[]
     // false until the printer configuration has been read: the cache is empty then, so a macro cannot be looked up
     loaded: boolean
 }
 
 const MACRO_PREFIX = 'gcode_macro '
 const DELAYED_PREFIX = 'delayed_gcode '
+const SHELL_PREFIX = 'gcode_shell_command '
 const DELAYED_KEY = 'UPDATE_DELAYED_GCODE '
 
 export const buildKioskMacros = (config: unknown): KioskMacros => {
-    const macros: KioskMacros = { bodies: {}, renamed: {}, loaded: false }
+    const macros: KioskMacros = { bodies: {}, renamed: {}, shell: [], loaded: false }
     if (!isObject(config)) return macros
     macros.loaded = true
 
     Object.entries(config).forEach(([section, values]) => {
         if (!isObject(values)) return
+
+        // A shell command section has a command and no gcode key, so it is read before the gcode check below
+        if (section.toLowerCase().startsWith(SHELL_PREFIX)) {
+            macros.shell.push(section.slice(SHELL_PREFIX.length).trim().toUpperCase())
+            return
+        }
         if (typeof values.gcode !== 'string') return
 
         const lower = section.toLowerCase()
@@ -391,7 +399,7 @@ export const buildKioskMacros = (config: unknown): KioskMacros => {
     return macros
 }
 
-const emptyMacros: KioskMacros = { bodies: {}, renamed: {}, loaded: false }
+const emptyMacros: KioskMacros = { bodies: {}, renamed: {}, shell: [], loaded: false }
 
 const delayedKey = (line: string): string | null => {
     const id = /\bID\s*=\s*([\w-]+)/i.exec(line)
@@ -403,13 +411,17 @@ const delayedKey = (line: string): string | null => {
 // of the configuration and remote calls still decide what a line does. The list is exact, so a macro named like one of
 // these, and a word of a family, is read as known only once the configuration has loaded (see isKnownCommand).
 //
-// The first group is what Mainsail sends, and the test "the commands Mainsail sends are all listed" greps the sources
-// for those literals and fails when one is missing here. Words that come from a variable, such as a preset the owner
-// wrote or a tool's command, cannot be listed; they are guarded until the configuration holds them.
+// Only two kinds of word are listed: Klipper's own commands, and the commands Mainsail sends that an owner does not
+// usually define as a macro. A word that an owner's configuration commonly defines as its own macro (a homing or
+// heat-wait wrapper, a pause, a filament or nozzle action) is NOT listed: before the configuration loads a macro of that
+// name cannot be read, so it is guarded by every action. After it loads, the body of a macro of that name decides, and
+// the builtin of the same name (see builtinsAfterLoad) is known only when no macro replaces it. The test "the commands
+// Mainsail sends are all listed" greps the sources for the literals and fails on one that is neither listed here nor in
+// the test's own guarded list, so a new name cannot go unclassified. Words that come from a variable, such as a preset
+// the owner wrote or a tool's command, cannot be listed; they are guarded until the configuration holds them.
 const listedCommands = new Set([
     // sent by Mainsail: printer control, moves and the Z offset
     'G1',
-    'G28',
     'G90',
     'M84',
     'M106',
@@ -454,19 +466,21 @@ const listedCommands = new Set([
     'ACCEPT',
     'ADJUSTED',
     'TESTZ',
-    // filament, nozzle and tool actions (Mainsail panels; the tool ones are the AFC and MMU integrations)
-    'LOAD_FILAMENT',
-    'UNLOAD_FILAMENT',
-    'PURGE_FILAMENT',
-    'CLEAN_NOZZLE',
-    'CHANGE_TOOL',
-    'TOOL_UNLOAD',
+    // AFC and MMU integrations. The filament and nozzle names that owners define themselves are not here (see above)
+    'AFC_CALIBRATION',
+    'AFC_BRUSH',
+    'AFC_PARK',
+    'AFC_GET_TD_ONE_DATA',
+    'TURN_ON_AFC_LED',
+    'TURN_OFF_AFC_LED',
     'LANE_UNLOAD',
     'SET_MAP',
     'SET_MATERIAL',
     'SET_COLOR',
     'SET_WEIGHT',
     'SET_RUNOUT',
+    'SET_FILAMENT_SENSOR',
+    'SET_LED_EFFECT',
     'SET_BOWDEN_LENGTH',
     'SET_HUB_DIST',
     'SET_SPOOL_ID',
@@ -515,12 +529,9 @@ const listedCommands = new Set([
     'M105',
     'M107',
     'M112',
-    'M109',
     'M118',
     'M140',
     'M141',
-    'M190',
-    'M191',
     'M204',
     'M205',
     'M220',
@@ -533,8 +544,6 @@ const listedCommands = new Set([
     'HELP',
     'GET_POSITION',
     'TURN_OFF_HEATERS',
-    'PAUSE',
-    'RESUME',
     'CLEAR_PAUSE',
     'SDCARD_PRINT_FILE',
     'TEMPERATURE_WAIT',
@@ -542,7 +551,6 @@ const listedCommands = new Set([
     'MANUAL_STEPPER',
     'MANUAL_PROBE',
     'STEPPER_BUZZ',
-    'PROBE',
     'PROBE_CALIBRATE',
     'PROBE_ACCURACY',
     'QUERY_ENDSTOPS',
@@ -554,6 +562,9 @@ const listedCommands = new Set([
 const klipperCommandPrefixes = ['SET_', 'GET_', 'QUERY_', 'DUMP_', 'BED_MESH_']
 // G, M and T codes, with an optional decimal part
 const gcodeWord = /^[GMT]\d+(\.\d+)?$/
+// Klipper builtins that an owner often replaces with a macro of the same name. Not listed, so they are guarded until the
+// configuration loads; after it, one with no macro of its name is the builtin, and a macro of that name is read by its body.
+const builtinsAfterLoad = new Set(['PAUSE', 'RESUME', 'PROBE'])
 
 // Before the configuration has loaded only the listed words are known, so a macro that the cache does not hold yet, a
 // G/M/T code or a family word cannot pass as known. Once it has loaded, families and codes are known, and a macro of the
@@ -562,12 +573,17 @@ const isKnownCommand = (command: string, loaded: boolean): boolean => {
     if (listedCommands.has(command)) return true
     if (!loaded) return false
 
-    return gcodeWord.test(command) || klipperCommandPrefixes.some((prefix) => command.startsWith(prefix))
+    return (
+        gcodeWord.test(command) ||
+        builtinsAfterLoad.has(command) ||
+        klipperCommandPrefixes.some((prefix) => command.startsWith(prefix))
+    )
 }
 
-// Shell execution: RUN_SHELL_COMMAND, and any command whose name says SHELL_COMMAND, runs a program on the host. A PIN on
-// restart must not be bypassed by running a program instead, so these are guarded by every action. Other names with
-// SHELL in them (a printer's own SET_SHELLY_PLUG, say) are not.
+// Shell execution: RUN_SHELL_COMMAND, any command whose name says SHELL_COMMAND, and every gcode_shell_command section
+// (whatever its name, such as QUERY_DISK or SET_WIFI, which a family would otherwise allow), runs a program on the host.
+// A PIN on restart must not be bypassed by running a program instead, so these are guarded by every action. Other names
+// with SHELL in them (a printer's own SET_SHELLY_PLUG, say) are not.
 const shellWord = /SHELL_COMMAND/
 
 // Jinja block tags that open a body (their end tag closes it) and the text of the tags themselves
@@ -606,13 +622,51 @@ const lineStartWords = (line: string): { word: string; text: string }[] => {
     return starts
 }
 
-// A {...} that calls a function (a call, not a filter such as |default(200)) or reads run_script is guarded by every
-// action, whatever the command word. It runs code whose effect is not known here. The filter is told apart by the
-// pipe in front of it, read as a capture, so no lookbehind is needed (Safari before 16.4 cannot parse one).
+// Functions that only compute a value or write a message, so a call to one of them is not guarded. The list is small on
+// purpose: any other callee is guarded. range is for loops, action_respond_info and action_log write a message to the
+// interface, get reads a dictionary value, and the rest are conversions and arithmetic.
+const safeCallees = [
+    'range',
+    'action_respond_info',
+    'action_log',
+    'get',
+    'default',
+    'int',
+    'float',
+    'str',
+    'len',
+    'min',
+    'max',
+    'round',
+    'abs',
+]
+// Words that precede a parenthesis without calling it, as in x if (a) else y
+const groupingKeywords = ['if', 'elif', 'else', 'and', 'or', 'not', 'in', 'is', 'for', 'while']
+
+// A call in a {...} is guarded when its callee runs gcode or code of unknown effect: a name with gcode, run_script or
+// action_call in its path, a name that is not in safeCallees, or a callee that is not a name at all (a subscript such
+// as printer.gcode['run' ~ '_script_from_command'](...), or a call of a call). Filters such as |default(200) are not
+// calls: the pipe in front is read as a capture, so no lookbehind is needed (Safari before 16.4 cannot parse one).
+const isGuardedCallee = (callee: string): boolean => {
+    if (callee === ']' || callee === ')' || callee === "'" || callee === '"') return true
+    if (groupingKeywords.includes(callee)) return false
+    if (/gcode|run_script|action_call/i.test(callee)) return true
+
+    return !safeCallees.includes(callee.split('.').pop() ?? '')
+}
 const hasCall = (brace: string): boolean =>
-    [...brace.matchAll(/(\|\s*)?\b[\w.]+\s*\(/g)].some((m) => m[1] === undefined)
+    [...brace.matchAll(/(\|\s*)?([\w.]+|[\])'"])\s*\(/g)].some((m) => m[1] === undefined && isGuardedCallee(m[2]))
+
+// A {...} that calls a guarded function, or reads run_script, is guarded by every action, whatever the command word. It
+// runs code whose effect is not known here.
 const runsCode = (text: string): boolean =>
     [...text.matchAll(/\{[^{}]*\}/g)].some((brace) => /run_script/i.test(brace[0]) || hasCall(brace[0]))
+
+// A Jinja string with an escaped line break, such as "\n" inside {...}, is a new line once the template renders. The text
+// shows the command after it on the same line, so the body cannot be read as written and is guarded by every action.
+const escapedLineBreak = /\\(?:[nr]|x0[ad]|u000[ad]|01[25])/i
+const hasEscapedLineBreak = (text: string): boolean =>
+    [...text.matchAll(/\{[^{}]*\}/g)].some((brace) => escapedLineBreak.test(brace[0]))
 
 export const classifyGcode = (
     script: string,
@@ -627,7 +681,7 @@ export const classifyGcode = (
     // template in a parameter (M104 S{params.T}, SET_PIN ... VALUE={params.V}) does not reach here: the command is still
     // known, and the parameters only feed values into it.
     const classifyWord = (command: string, text: string): void => {
-        if (command.includes('{') || shellWord.test(command)) {
+        if (command.includes('{') || shellWord.test(command) || macros.shell.includes(command)) {
             guardAll()
             return
         }
@@ -680,7 +734,7 @@ export const classifyGcode = (
 
         // Only a resolved remote call is removed. A remote call left in any other form is unresolved.
         const stripped = raw.replace(/\{\s*action_call_remote_method\([^)]*\)\s*\}/gi, ' ')
-        if (/action_call_remote_method/i.test(stripped) || runsCode(stripped)) {
+        if (/action_call_remote_method/i.test(stripped) || runsCode(stripped) || hasEscapedLineBreak(stripped)) {
             guardAll()
             return
         }

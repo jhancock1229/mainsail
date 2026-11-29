@@ -232,7 +232,7 @@ describe('templated and remote gcode', () => {
     })
 
     it('reads jinja tags that only wrap an ordinary command, and resolved remote calls', () => {
-        expect(classifyGcode('{% if true %}G28{% endif %}')).toEqual([])
+        expect(classifyGcode('{% if true %}G28{% endif %}', loadedMacros)).toEqual([])
         expect(classifyGcode('{action_call_remote_method("reboot_machine")}')).toEqual(['restart'])
     })
 
@@ -441,7 +441,7 @@ describe('classifyRequest', () => {
     it('recognises cancelling a print', () => {
         expect(classifyRequest('printer.print.cancel', {})).toEqual(['cancelPrint'])
         expect(classifyRequest('printer.gcode.script', { script: 'CANCEL_PRINT' })).toEqual(['cancelPrint'])
-        expect(classifyRequest('printer.gcode.script', { script: 'G28\n  cancel_print  ; stop' })).toEqual([
+        expect(classifyRequest('printer.gcode.script', { script: 'G1 X0\n  cancel_print  ; stop' })).toEqual([
             'cancelPrint',
         ])
     })
@@ -518,7 +518,7 @@ describe('classifyRequest', () => {
     })
 
     it('leaves ordinary requests alone', () => {
-        expect(classifyRequest('printer.gcode.script', { script: 'G28' })).toEqual([])
+        expect(classifyRequest('printer.gcode.script', { script: 'G1 X10' })).toEqual([])
         expect(classifyRequest('printer.gcode.script', { script: 'SET_HEATER_TEMPERATURE HEATER=extruder' })).toEqual(
             []
         )
@@ -561,7 +561,7 @@ describe('classifyGcode', () => {
 
     it('checks every line, not only the first protected one', () => {
         expect(classifyGcode('RESTART\nSAVE_CONFIG')).toEqual(['restart', 'configEdit'])
-        expect(classifyGcode('G28\nCANCEL_PRINT\nFIRMWARE_RESTART\nSAVE_CONFIG')).toEqual([
+        expect(classifyGcode('G1 X0\nCANCEL_PRINT\nFIRMWARE_RESTART\nSAVE_CONFIG')).toEqual([
             'cancelPrint',
             'restart',
             'configEdit',
@@ -571,7 +571,7 @@ describe('classifyGcode', () => {
     it('ignores a line number in front of a command and a checksum behind it', () => {
         expect(classifyGcode('N10 CANCEL_PRINT')).toEqual(['cancelPrint'])
         expect(classifyGcode('n7  restart*71')).toEqual(['restart'])
-        expect(classifyGcode('N10 G28')).toEqual([])
+        expect(classifyGcode('N10 G1 X1')).toEqual([])
     })
 
     it('looks into the macros of the printer configuration', () => {
@@ -658,10 +658,11 @@ describe('classifyGcode', () => {
     })
 
     it('survives a configuration that is missing or malformed, and says it has not loaded', () => {
-        expect(buildKioskMacros(undefined)).toEqual({ bodies: {}, renamed: {}, loaded: false })
+        expect(buildKioskMacros(undefined)).toEqual({ bodies: {}, renamed: {}, shell: [], loaded: false })
         expect(buildKioskMacros({ 'gcode_macro X': 'nonsense', 'gcode_macro Y': { gcode: 5 } })).toEqual({
             bodies: {},
             renamed: {},
+            shell: [],
             loaded: true,
         })
     })
@@ -755,6 +756,21 @@ describe('templates that run code', () => {
         expect(classifyGcode('M117 {params.MSG|default("x")|upper}')).toEqual([])
         expect(classifyGcode('G1 X{printer.toolhead.position.x|round(2)}')).toEqual([])
     })
+
+    it('leaves a call to a function in the safe list alone, in a message, a loop, a lookup or a grouping', () => {
+        expect(classifyGcode('M117 {action_respond_info("hi")}')).toEqual([])
+        expect(classifyGcode('M117 {% for i in range(3) %}x{% endfor %}')).toEqual([])
+        expect(classifyGcode('M117 {params.get("a", 0)}')).toEqual([])
+        expect(classifyGcode('G1 X{x if (a) else y}')).toEqual([])
+    })
+
+    it('guards a call to a function outside the safe list, and a subscripted callee', () => {
+        expect(classifyGcode('M117 {printer.toolhead.foo(1)}')).toEqual(kioskActions)
+        expect(classifyGcode('M117 {"%.2f".format(x)}')).toEqual(kioskActions)
+        expect(classifyGcode(`M117 {printer.gcode['run' ~ '_script_from_command']("G28")}`)).toEqual(kioskActions)
+        expect(classifyGcode('M117 {printer.gcode.run_script_from_command("G28")}')).toEqual(kioskActions)
+        expect(classifyGcode('M117 {action_call_remote_method_name(1)}')).toEqual(kioskActions)
+    })
 })
 
 describe('unknown command words', () => {
@@ -766,7 +782,6 @@ describe('unknown command words', () => {
 
     it('leaves the listed commands alone, before and after the configuration loads', () => {
         ;[
-            'G28',
             'G1 X10',
             'M104 S200',
             'M117 hello',
@@ -779,8 +794,7 @@ describe('unknown command words', () => {
             'QUERY_ENDSTOPS',
             'BED_MESH_CALIBRATE',
             'TURN_OFF_HEATERS',
-            'PAUSE',
-            'G28 ; comment',
+            'G1 X10 ; comment',
         ].forEach((line) => {
             expect(classifyGcode(line), line).toEqual([])
             expect(classifyGcode(line, loadedMacros), line).toEqual([])
@@ -809,7 +823,7 @@ describe('unknown command words', () => {
     })
 
     it('guards the families and the codes before the configuration has loaded, because they are not listed', () => {
-        ;['T0', 'M600', 'SET_LED_EFFECT X=1', 'DUMP_TMC X=y', 'BED_MESH_FOO LOAD=x', 'QUERY_FOO'].forEach((line) =>
+        ;['T0', 'M600', 'DUMP_TMC X=y', 'BED_MESH_FOO LOAD=x', 'QUERY_FOO'].forEach((line) =>
             expect(classifyGcode(line), line).toEqual(kioskActions)
         )
     })
@@ -839,7 +853,7 @@ describe('the configuration before and after it loads', () => {
     })
 
     it('reads the listed commands before the configuration loads, so Mainsail own commands are not guarded', () => {
-        expect(classifyGcode('G28')).toEqual([])
+        expect(classifyGcode('G1 X10')).toEqual([])
         expect(classifyGcode('SET_GCODE_VARIABLE MACRO=a VARIABLE=b VALUE=1')).toEqual([])
     })
 
@@ -890,9 +904,13 @@ describe('the commands Mainsail itself sends', () => {
         expect(classifyGcode('SAVE_CONFIG')).toEqual(['restart', 'configEdit'])
     })
 
-    // The grep covers the literals in the sources: the command word of each gcode string, sent by a script call, a
-    // sendGcode or doSend call, a gcode push or assignment, a return of a command name, or a command constant. Words
-    // sent from a variable cannot be read this way.
+    // The grep covers the literals in the sources, by the form they take. The forms of the first group are a command
+    // word of a gcode string sent by a script call, sendGcode or doSend, a gcode push or assignment, a command constant,
+    // a return of a command name. The second group reads every literal of a macroName or value key (its value may be a
+    // conditional), of an array of candidate names, and of a command assignment, and a literal joined to another with +.
+    // Those words must contain an underscore or be a G, M or T code, so a value such as 'ON' is not read as a command.
+    // Words sent from a variable cannot be read this way, and a word without an underscore under a value key (PAUSE)
+    // is not read by the second group; PAUSE has its own test in the owner-named describe.
     it('knows every command word Mainsail sends as a literal, so a new one cannot go unlisted', () => {
         const sourceRoot = path.resolve(__dirname, '../../src')
         const sourceFiles = (directory: string): string[] =>
@@ -915,29 +933,166 @@ describe('the commands Mainsail itself sends', () => {
         ]
         // A mixin returns the name of the command it sends (the Z offset), which no other call site shows
         const returned = new RegExp(`return\\s+(['"\`])([A-Z][A-Z0-9]*_[A-Z0-9_]+)\\1`, 'g')
+        const literalText = new RegExp(literal, 'g')
+        const joined = new RegExp(`${literal}\\s*\\+`, 'g')
+        const commandAssigned = new RegExp(`\\bcommand\\s*=\\s*${literal}`, 'g')
         const words = new Set<string>()
+        // A word that ends in an underscore is a prefix such as SET_ in the source of the guard, not a command
+        const wordOf = (text: string): string | null => {
+            const word = /^(_?[A-Za-z][A-Za-z0-9_]*|[GMT]\d+)/.exec(text)?.[1]
+            if (word === undefined || word !== word.toUpperCase() || word.endsWith('_')) return null
+
+            return word
+        }
+        const isCommandShape = (word: string): boolean => word.includes('_') || /^[GMT]\d+$/.test(word)
         const addWords = (text: string, patterns: RegExp[]): void => {
             patterns.forEach((pattern) => {
                 for (const match of text.matchAll(pattern)) {
-                    const sentText = match[2] ?? match[1]
-                    const word = /^(_?[A-Za-z][A-Za-z0-9_]*|[GMT]\d+)/.exec(sentText)
-                    if (word && (word[1] === word[1].toUpperCase() || /^[GMT]\d+$/.test(word[1]))) words.add(word[1])
+                    const word = wordOf(match[2] ?? match[1])
+                    if (word !== null) words.add(word)
                 }
+            })
+        }
+        const addGroupedWords = (text: string): void => {
+            const snippets = [
+                ...[...text.matchAll(/(?:macroName|value):([^,\n]*)/g)].map((match) => match[1]),
+                ...[...text.matchAll(/\[([^[\]]*)\]/g)].map((match) => match[1]),
+            ]
+            const sentTexts = [
+                ...snippets.flatMap((snippet) => [...snippet.matchAll(literalText)].map((match) => match[2])),
+                ...[...text.matchAll(joined)].map((match) => match[2]),
+                ...[...text.matchAll(commandAssigned)].map((match) => match[2]),
+            ]
+            sentTexts.forEach((sentText) => {
+                const word = wordOf(sentText)
+                if (word !== null && isCommandShape(word)) words.add(word)
             })
         }
         sourceFiles(sourceRoot).forEach((file) => {
             const text = fs.readFileSync(file, 'utf8')
             addWords(text, sending)
+            addGroupedWords(text)
             if (file.includes(`${path.sep}mixins${path.sep}`)) addWords(text, [returned])
         })
 
-        // Guard against a grep that finds nothing, which would make the check below pass for any list
+        // Guard against a grep that finds nothing, which would make the check below pass for any list, and check that
+        // the words the second group reads are found in the sources
         expect(words.size).toBeGreaterThan(60)
-        expect([...words]).toEqual(expect.arrayContaining(['SAVE_CONFIG', 'G28', 'Z_OFFSET_APPLY_PROBE', 'ACCEPT']))
-        // Known means not guarded as an unknown word: a word of the list, or one of gcodeActions, classifies to less than
-        // every action. A word that is not known classifies to every action.
-        const unknown = [...words].filter((word) => classifyGcode(word).length === kioskActions.length)
-        expect(unknown).toEqual([])
+        expect([...words]).toEqual(
+            expect.arrayContaining([
+                'SAVE_CONFIG',
+                'G28',
+                'Z_OFFSET_APPLY_PROBE',
+                'ACCEPT',
+                'AFC_CALIBRATION',
+                'AFC_BRUSH',
+                'AFC_PARK',
+                'AFC_GET_TD_ONE_DATA',
+                'TURN_ON_AFC_LED',
+                'TURN_OFF_AFC_LED',
+                'SET_FILAMENT_SENSOR',
+                'SET_LED_EFFECT',
+                'FILAMENT_LOAD',
+                'NOZZLE_CLEAN',
+                'WIPE_NOZZLE',
+                'M600',
+                'M109',
+            ])
+        )
+
+        // Each word is either classified before the configuration loads, by its own rule or by the list, or it is one of
+        // the names an owner's configuration commonly defines, which is guarded until the configuration has loaded.
+        const guarded = Object.keys(guardedBeforeLoad)
+        const unclassified = [...words].filter(
+            (word) => !guarded.includes(word) && classifyGcode(word).length === kioskActions.length
+        )
+        expect(unclassified).toEqual([])
+        // And a name in the guarded list must still be guarded, or the list is out of date
+        expect(guarded.filter((word) => classifyGcode(word).length !== kioskActions.length)).toEqual([])
+    })
+})
+
+// The names that are guarded by every action when no macro of their name is read: the names an owner's configuration
+// commonly defines as its own macro, until the configuration loads, and UPDATE_DELAYED_GCODE, which its own rule guards
+// without an ID. The grep test above reads the sent ones from the sources; a name here is in the list whether or not the
+// grep finds it sent.
+const guardedBeforeLoad: Record<string, string> = {
+    UPDATE_DELAYED_GCODE:
+        'listed, but without an ID its own rule guards it, since the delayed gcode it runs is not known',
+    LOAD_FILAMENT: 'owner macro name, the first choice of ExtruderControlPanel',
+    FILAMENT_LOAD: 'owner macro name, the second choice of ExtruderControlPanel',
+    UNLOAD_FILAMENT: 'owner macro name, the first choice of ExtruderControlPanel',
+    FILAMENT_UNLOAD: 'owner macro name, the second choice of ExtruderControlPanel',
+    PURGE_FILAMENT: 'owner macro name, the first choice of ExtruderControlPanel',
+    FILAMENT_PURGE: 'owner macro name, the second choice of ExtruderControlPanel',
+    CLEAN_NOZZLE: 'owner macro name, the first choice of ExtruderControlPanel',
+    NOZZLE_CLEAN: 'owner macro name, the second choice of ExtruderControlPanel',
+    WIPE_NOZZLE: 'owner macro name, the third choice of ExtruderControlPanel',
+    NOZZLE_WIPE: 'owner macro name, the fourth choice of ExtruderControlPanel',
+    CHANGE_TOOL: 'owner macro name, a tool change wrapper',
+    TOOL_UNLOAD: 'owner macro name, a tool change wrapper',
+    G28: 'homing, which owners wrap with a macro of the same name (rename_existing)',
+    M109: 'heat-wait, which owners wrap with a macro of the same name',
+    M190: 'heat-wait, which owners wrap with a macro of the same name',
+    M600: 'filament change code that an owner defines as a macro; not a Klipper builtin',
+}
+
+describe('owner-named commands before the configuration loads', () => {
+    // Commonly defined by an owner's config as a macro of the same name, so the cache cannot say what they run until it
+    // has loaded. Before that every action guards them; after it the body of a macro of that name decides.
+    const ownerNamed = [
+        'LOAD_FILAMENT',
+        'UNLOAD_FILAMENT',
+        'PURGE_FILAMENT',
+        'CLEAN_NOZZLE',
+        'CHANGE_TOOL',
+        'TOOL_UNLOAD',
+        'G28',
+        'M109',
+        'M190',
+        'PAUSE',
+    ]
+    const withMacro = (name: string, gcode: string) => buildKioskMacros({ [`gcode_macro ${name}`]: { gcode } })
+
+    it('guards each of them by every action before the configuration loads', () => {
+        ownerNamed.forEach((word) => expect(classifyGcode(word), word).toEqual(kioskActions))
+    })
+
+    it('reads the body of a macro of the same name once the configuration has loaded', () => {
+        ownerNamed.forEach((word) => {
+            expect(classifyGcode(word, withMacro(word, 'M117 ok')), word).toEqual([])
+            expect(classifyGcode(word, withMacro(word, 'FIRMWARE_RESTART')), word).toEqual(['restart'])
+        })
+        expect(classifyGcode('LOAD_FILAMENT', withMacro('LOAD_FILAMENT', 'G1 E5'))).toEqual([])
+        expect(classifyGcode('G28', withMacro('G28', 'FIRMWARE_RESTART'))).toEqual(['restart'])
+        expect(classifyGcode('PAUSE', withMacro('PAUSE', 'CANCEL_PRINT'))).toEqual(['cancelPrint'])
+    })
+
+    it('knows a builtin with no macro of its name once the configuration has loaded, and a G or M code too', () => {
+        expect(classifyGcode('PAUSE', loadedMacros)).toEqual([])
+        expect(classifyGcode('G28', loadedMacros)).toEqual([])
+        expect(classifyGcode('M109 S200', loadedMacros)).toEqual([])
+    })
+
+    it('still guards a name that is neither a builtin nor a macro once the configuration has loaded', () => {
+        expect(classifyGcode('LOAD_FILAMENT', loadedMacros)).toEqual(kioskActions)
+    })
+})
+
+describe('escaped line breaks in jinja strings', () => {
+    it('guards a line whose jinja string holds an escaped newline, since the command after it starts a new line', () => {
+        expect(classifyGcode('M117 x{"\\n"}FIRMWARE_RESTART')).toEqual(kioskActions)
+        expect(classifyGcode('M117 x{"\\n"}FIRMWARE_RESTART', loadedMacros)).toEqual(kioskActions)
+    })
+
+    it('guards a macro body with that escaped newline, as an unresolved body', () => {
+        const macros = buildKioskMacros({ 'gcode_macro BREAK': { gcode: 'M117 x{"\\n"}FIRMWARE_RESTART' } })
+
+        expect(classifyGcode('BREAK', macros)).toEqual(kioskActions)
+    })
+
+    it('leaves a backslash outside a jinja tag alone, since it is plain text', () => {
+        expect(classifyGcode('M117 a\\nb')).toEqual([])
     })
 })
 
@@ -971,6 +1126,37 @@ describe('shell commands', () => {
     it('does not guard a harmless name that only contains SHELL', () => {
         expect(classifyGcode('SET_SHELLY_PLUG ON=1', loadedMacros)).toEqual([])
         expect(classifyGcode('QUERY_SHELL_LIGHTS', loadedMacros)).toEqual([])
+    })
+
+    it('records the name of every gcode_shell_command section, whether or not it has a gcode key', () => {
+        const macros = buildKioskMacros({
+            'gcode_shell_command QUERY_DISK': { command: 'df -h' },
+            'gcode_shell_command set_wifi': { command: 'nmcli', gcode: 'M117 x' },
+            'gcode_macro NOT_A_SHELL': { gcode: 'G1 X1' },
+        })
+
+        expect(macros.shell).toEqual(['QUERY_DISK', 'SET_WIFI'])
+    })
+
+    it('guards a gcode_shell_command section whatever its name, even one a family would otherwise allow', () => {
+        const macros = buildKioskMacros({
+            'gcode_shell_command QUERY_DISK': { command: 'df -h' },
+            'gcode_shell_command SET_WIFI': { command: 'nmcli' },
+        })
+
+        expect(classifyGcode('QUERY_DISK', macros)).toEqual(kioskActions)
+        expect(classifyGcode('SET_WIFI SSID=home', macros)).toEqual(kioskActions)
+        expect(classifyGcode('G1 X1\nquery_disk', macros)).toEqual(kioskActions)
+        expect(classifyRequest('printer.gcode.script', { script: 'SET_WIFI SSID=home' }, macros)).toEqual(kioskActions)
+    })
+
+    it('guards a macro that runs a gcode_shell_command section by name', () => {
+        const macros = buildKioskMacros({
+            'gcode_shell_command QUERY_DISK': { command: 'df -h' },
+            'gcode_macro CHECK': { gcode: 'QUERY_DISK' },
+        })
+
+        expect(classifyGcode('CHECK', macros)).toEqual(kioskActions)
     })
 })
 
@@ -1311,21 +1497,66 @@ describe('the pin prompt above the top bar and the stop', () => {
         return value ? Number(value[1]) : null
     }
 
+    // The dialog layer of the installed Vuetify (2.7.2): the content of a v-dialog, which holds the overlay and the card
+    const vuetifyCss = fs.readFileSync(path.resolve(__dirname, '../../node_modules/vuetify/dist/vuetify.css'), 'utf8')
+    const vuetifyDialogLayer = Number(/\.v-dialog__content\s*\{[^}]*z-index:\s*(\d+)/.exec(vuetifyCss)?.[1])
+    // Geometry in px, from the values of kiosk.css: the strip, the card margin, and the stop's bottom edge
+    const STRIP = 48
+    const MARGIN = 4
+    const STOP_BOTTOM = 44
+    // Top and bottom edges of a card of height h, centred in a wrapper of height H, with the margins of the rule above
+    const cardEdges = (viewport: number, height: number): { top: number; bottom: number } => {
+        const marginTop = STRIP + MARGIN
+        const marginBottom = MARGIN
+        const top = (viewport - (marginTop + height + marginBottom)) / 2 + marginTop
+
+        return { top, bottom: top + height }
+    }
+
     it('keeps the pin card below the top bar without a selector that older browsers lack', () => {
         // The has selector is not in Safari before 15.4 or Firefox before 121, where a rule that uses it is dropped entirely
         expect(css).not.toContain(':has(')
-        expect(ruleBody('.kiosk-pin-open .kiosk-pin-dialog')).toMatch(
+        expect(ruleBody('.kiosk-pin-open .v-dialog.kiosk-pin-dialog')).toMatch(
             /margin-top:\s*calc\(var\(--kiosk-pin-top-strip\)/
         )
         expect(ruleBody('.kiosk-pin-open')).toMatch(/--kiosk-pin-top-strip:\s*48px/)
     })
 
-    it('lowers toasts to z-index 0 while the prompt is open, beneath the stop', () => {
-        expect(zIndexOf('body.kiosk-pin-open .v-toast')).toBe(0)
-        expect(zIndexOf('.kiosk-pin-open .shell--compact .shell-rail__stop')).toBeGreaterThan(0)
-        expect(zIndexOf('.kiosk-pin-open .shell--compact .shell-rail__stop')).toBeGreaterThan(
-            zIndexOf('body.kiosk-pin-open .v-toast') as number
+    it('sets the max-height of the pin card to the viewport less the strip and the margins, at a higher specificity', () => {
+        expect(ruleBody('.kiosk-pin-open .v-dialog.kiosk-pin-dialog')).toMatch(
+            /max-height:\s*calc\(100%\s*-\s*var\(--kiosk-pin-top-strip\)\s*-\s*8px\)/
         )
+        expect(ruleBody('.kiosk-pin-open .v-dialog.kiosk-pin-dialog')).toMatch(/margin:\s*4px;/)
+        // Vuetify's rule is .v-dialog:not(.v-dialog--fullscreen), two classes. The card rule has three, so it wins a tie
+        expect(vuetifyCss).toContain('.v-dialog:not(.v-dialog--fullscreen) {\n  max-height: 90%;')
+        expect('.kiosk-pin-open .v-dialog.kiosk-pin-dialog'.match(/\.[\w-]+/g)).toHaveLength(3)
+    })
+
+    it('keeps the pin card inside the strip and above the bottom at 800x480 and 480x320', () => {
+        // The card at its max-height is H - 56 tall, which the test computes from the strip and the margins
+        ;[480, 320].forEach((viewport) => {
+            const maxHeight = viewport - STRIP - 2 * MARGIN
+            const { top, bottom } = cardEdges(viewport, maxHeight)
+            expect(top, `top at H=${viewport}`).toBeGreaterThanOrEqual(STRIP + MARGIN)
+            expect(bottom, `bottom at H=${viewport}`).toBeLessThanOrEqual(viewport - MARGIN)
+            expect(top).toBeGreaterThan(STOP_BOTTOM)
+            // A shorter card moves its top edge down and its bottom edge up, so it stays inside too
+            const shorter = cardEdges(viewport, maxHeight - 100)
+            expect(shorter.top).toBeGreaterThanOrEqual(STRIP + MARGIN)
+            expect(shorter.bottom).toBeLessThanOrEqual(viewport - MARGIN)
+        })
+        expect(cardEdges(480, 424)).toEqual({ top: 52, bottom: 476 })
+        expect(cardEdges(320, 264)).toEqual({ top: 52, bottom: 316 })
+    })
+
+    it('lifts the stop and the top bar above the dialog layer, and lowers toasts beneath the stop', () => {
+        // Vuetify 2.7.2 sets the dialog content to z-index 6, so the layer is read from the installed stylesheet
+        expect(vuetifyDialogLayer).toBeGreaterThan(0)
+        const stopLayer = zIndexOf('.kiosk-pin-open .shell--compact .shell-rail__stop') as number
+        expect(stopLayer).toBeGreaterThan(vuetifyDialogLayer)
+        expect(zIndexOf('body.kiosk-pin-open header.topbar')).toBeGreaterThan(vuetifyDialogLayer)
+        expect(zIndexOf('body.kiosk-pin-open .v-toast')).toBe(0)
+        expect(stopLayer).toBeGreaterThan(zIndexOf('body.kiosk-pin-open .v-toast') as number)
         // The Cypress block of the kiosk demo does not raise a toast, so this rule is checked here only
         expect(css).toContain('body.kiosk-pin-open .v-toast')
     })

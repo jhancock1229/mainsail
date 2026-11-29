@@ -19,8 +19,6 @@ export type KioskPinRefusal = 'busy' | 'unavailable'
 export type KioskGrantSource = 'route' | 'editor'
 
 const DEVICE_MODE_KEY = 'mainsail.kiosk.deviceMode'
-const DEVICE_APPLIED_KEY = 'mainsail.kiosk.touchApplied'
-const DEVICE_DECLINED_KEY = 'mainsail.kiosk.touchDeclined'
 const PIN_ATTEMPTS_KEY = 'mainsail.kiosk.pinAttempts'
 const SALT_BYTES = 16
 
@@ -34,7 +32,7 @@ const readDeviceMode = (): KioskDeviceMode => {
 
 // Another tab changed the stored choice: the guard reads the new mode from the next request on
 export const onKioskStorage = (event: { key: string | null }): void => {
-    if (event.key === null || [DEVICE_MODE_KEY, DEVICE_APPLIED_KEY, DEVICE_DECLINED_KEY].includes(event.key)) {
+    if (event.key === null || event.key === DEVICE_MODE_KEY) {
         kioskSession.deviceMode = readDeviceMode()
     }
 }
@@ -88,8 +86,6 @@ export const setKioskDeviceMode = (mode: 'on' | 'off'): void => {
 
     try {
         window.localStorage.setItem(DEVICE_MODE_KEY, mode)
-        // touch mode on this device is recorded once it has applied; an 'off' is recorded as the owner's own choice
-        window.localStorage.setItem(mode === 'on' ? DEVICE_APPLIED_KEY : DEVICE_DECLINED_KEY, '1')
     } catch {
         window.console.warn('[Kiosk] the choice for this device could not be stored')
     }
@@ -102,6 +98,8 @@ export const rememberKioskApplied = (active: boolean): void => {
 }
 
 // Reads ?kiosk= once per page load. Returns what it asked for, so the caller can wait for a leave that needs the PIN.
+// ?kiosk=on can enable touch mode without the PIN, because whoever set the URL is the owner. Leaving touch mode from the
+// URL (?kiosk=off) still goes through the PIN, see urlKioskRequest.
 export const takeKioskUrlRequest = (search: string, active: boolean): UrlKioskRequest => {
     if (kioskSession.urlParameterApplied) return null
     kioskSession.urlParameterApplied = true

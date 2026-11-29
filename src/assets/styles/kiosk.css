@@ -62,10 +62,19 @@ body.kiosk-pin-open header.topbar {
    selector is needed: the has selector is missing in Safari before 15.4 and Firefox before 121, and there a rule keyed
    on it was dropped, leaving the card under the raised top bar. The card is centred in its wrapper, so the top margin moves
    it down by half the strip and its top edge stays at or below the strip for any height up to the max-height. Other
-   open dialogs, such as the fullscreen editor, are not moved. Residual: the card is capped at the viewport less the
-   strip, so on a 480x320 screen the card scrolls inside itself (it is scrollable), and this was reasoned, not checked
-   in a browser. */
-.kiosk-pin-open .kiosk-pin-dialog {
+   open dialogs, such as the fullscreen editor, are not moved.
+
+   Specificity: Vuetify sets .v-dialog:not(.v-dialog--fullscreen) { max-height: 90% }, which is (0,2,0), the same as
+   .kiosk-pin-open .kiosk-pin-dialog. A tie is settled by source order, which is not ours to rely on, so the selector
+   adds .v-dialog to reach (0,3,0). That wins regardless of order, and no !important is needed.
+
+   Geometry, with the strip S = 48px, the margins 4px and H the viewport height: the wrapper is H tall and the card is
+   centred, so its margin box (52 + h + 4) is centred. Its top edge is (H - (56 + h)) / 2 + 52 = H/2 - h/2 + 24, and its
+   bottom edge is H/2 + h/2 + 24. The top edge is at or below 52 when h <= H - 56, and the bottom edge is at or above
+   H - 4 when h <= H - 56. The max-height of H - 56 (calc(100% - S - 8px)) is that bound, so it is exact at both ends.
+   Residual: the wrapper is 100% of the viewport, which some mobile browsers report differently while the address bar
+   moves; and the box is taken as border-box, which Vuetify's reset sets. Neither was checked in a browser. */
+.kiosk-pin-open .v-dialog.kiosk-pin-dialog {
     margin: 4px;
     margin-top: calc(var(--kiosk-pin-top-strip) + 4px);
     max-height: calc(100% - var(--kiosk-pin-top-strip) - 8px);

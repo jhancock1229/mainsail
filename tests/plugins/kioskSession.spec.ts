@@ -109,8 +109,6 @@ describe('kioskSession', () => {
 
 describe('touch mode choice on this device', () => {
     const modeKey = 'mainsail.kiosk.deviceMode'
-    const appliedKey = 'mainsail.kiosk.touchApplied'
-    const declinedKey = 'mainsail.kiosk.touchDeclined'
 
     beforeEach(() => {
         stored.clear()
@@ -130,28 +128,36 @@ describe('touch mode choice on this device', () => {
 
     // Decision: an off with no flags is kept, because a build before the flags left it when the owner entered the PIN and
     // left touch mode. The cost: a device never in touch mode that holds an off from ?kiosk=off on an earlier build stays off.
-    it('keeps a stored off that has no touch-mode flags, as the owner choice from before the flags existed', async () => {
+    it('keeps a stored off as the owner choice, with or without any other value on the device', async () => {
         stored.set(modeKey, 'off')
         expect((await loadSession()).kioskSession.deviceMode).toBe('off')
 
-        stored.set(declinedKey, '1')
+        stored.set('mainsail.kiosk.touchDeclined', '1')
         expect((await loadSession()).kioskSession.deviceMode).toBe('off')
     })
 
-    it('records that touch mode applied, and remembers it when a small screen applied it', async () => {
+    it('records the choice only, and remembers touch mode when a small screen applied it', async () => {
         const session = await loadSession()
         session.rememberKioskApplied(false)
         expect(stored.has(modeKey)).toBe(false)
 
         session.rememberKioskApplied(true)
         expect(stored.get(modeKey)).toBe('on')
-        expect(stored.get(appliedKey)).toBe('1')
         expect(session.kioskSession.deviceMode).toBe('on')
+    })
+
+    // Earlier builds wrote touchApplied and touchDeclined flags that nothing reads any more, so they are not written
+    it('writes no touch-mode flags when the choice is made, on or off', async () => {
+        const session = await loadSession()
+        session.rememberKioskApplied(true)
+        expect([...stored.keys()]).toEqual([modeKey])
+
+        session.setKioskDeviceMode('off')
+        expect([...stored.entries()]).toEqual([[modeKey, 'off']])
     })
 
     it('does not overwrite a stored choice when touch mode is on', async () => {
         stored.set(modeKey, 'off')
-        stored.set(declinedKey, '1')
         const session = await loadSession()
         session.rememberKioskApplied(true)
 
@@ -163,12 +169,10 @@ describe('touch mode choice on this device', () => {
         expect(session.kioskSession.deviceMode).toBeNull()
 
         stored.set(modeKey, 'on')
-        stored.set(appliedKey, '1')
         session.onKioskStorage({ key: modeKey })
         expect(session.kioskSession.deviceMode).toBe('on')
 
         stored.set(modeKey, 'off')
-        stored.set(declinedKey, '1')
         session.onKioskStorage({ key: null })
         expect(session.kioskSession.deviceMode).toBe('off')
     })
@@ -176,7 +180,6 @@ describe('touch mode choice on this device', () => {
     it('ignores storage changes for other keys', async () => {
         const session = await loadSession()
         stored.set(modeKey, 'on')
-        stored.set(appliedKey, '1')
         session.onKioskStorage({ key: 'mainsail.kiosk.pinAttempts' })
 
         expect(session.kioskSession.deviceMode).toBeNull()
