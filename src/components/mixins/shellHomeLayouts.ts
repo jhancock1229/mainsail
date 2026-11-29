@@ -1,6 +1,7 @@
 import Component from 'vue-class-component'
 import { Mixins } from 'vue-property-decorator'
 import ShellMixin from '@/components/mixins/shell'
+import type { LayoutCreateResult, LayoutSaveResult } from '@/store/gui/layoutSync'
 import { uniqueLayoutName } from '@/plugins/layoutNames'
 import { startShellHomeEdit } from '@/plugins/shellHomeEdit'
 import {
@@ -89,39 +90,49 @@ export default class ShellHomeLayoutsMixin extends Mixins(ShellMixin) {
     }
 
     async saveHomeChange(action: string, payload: unknown): Promise<void> {
-        const result = await this.$store.dispatch(`gui/${action}`, payload)
-        if (result === 'stale') this.$toast.info(this.$t('Dashboard.Layouts.ChangedElsewhere').toString())
+        const result: LayoutSaveResult = await this.$store.dispatch(`gui/${action}`, payload)
+        this.notifyLayoutResult(result, MAX_HOME_LAYOUTS)
     }
 
     saveHomeArrangement(state: HomeLayoutState, columns: HomeArrangement | null): void {
         if (columns !== null) this.saveHomeChange('saveHomeArrangement', { state, columns })
     }
 
-    renameHomeLayout(payload: { id: string; name: string }): void {
+    async renameHomeLayout(payload: { id: string; name: string }): Promise<void> {
         const otherNames = this.homeLayouts.filter((layout) => layout.id !== payload.id).map((layout) => layout.name)
 
-        this.$store.dispatch('gui/renameHomeLayout', {
+        const result: LayoutSaveResult = await this.$store.dispatch('gui/renameHomeLayout', {
             id: payload.id,
             name: uniqueLayoutName(payload.name, otherNames),
         })
+        this.notifyLayoutResult(result, MAX_HOME_LAYOUTS)
     }
 
-    switchHomeLayout(id: string): void {
-        this.$store.dispatch('gui/switchHomeLayout', id)
+    async switchHomeLayout(id: string): Promise<void> {
+        const result: LayoutSaveResult = await this.$store.dispatch('gui/switchHomeLayout', id)
+        this.notifyLayoutResult(result, MAX_HOME_LAYOUTS)
     }
 
-    createHomeLayout(payload: {
+    async deleteHomeLayout(id: string): Promise<void> {
+        const result: LayoutSaveResult = await this.$store.dispatch('gui/deleteHomeLayout', id)
+        this.notifyLayoutResult(result, MAX_HOME_LAYOUTS)
+    }
+
+    async createHomeLayout(payload: {
         name: string
         layout?: HomeLayout
         sourceId?: string
         activate?: boolean
-    }): Promise<string | null> {
+    }): Promise<LayoutCreateResult> {
         const name = uniqueLayoutName(
             payload.name,
             this.homeLayouts.map((layout) => layout.name)
         )
 
-        return this.$store.dispatch('gui/createHomeLayout', { ...payload, name })
+        const result: LayoutCreateResult = await this.$store.dispatch('gui/createHomeLayout', { ...payload, name })
+        this.notifyLayoutResult(result, MAX_HOME_LAYOUTS)
+
+        return result
     }
 
     editHome(): void {
@@ -151,11 +162,8 @@ export default class ShellHomeLayoutsMixin extends Mixins(ShellMixin) {
             return false
         }
 
-        const id = await this.createHomeLayout({ name: result.name, layout: result.layout })
-        if (id === null) {
-            this.$toast.error(this.$t('Dashboard.Layouts.TooMany', { max: MAX_HOME_LAYOUTS }).toString())
-            return false
-        }
+        const created = await this.createHomeLayout({ name: result.name, layout: result.layout })
+        if ('refused' in created) return false
 
         this.$toast.success(this.$t('Dashboard.Layouts.Imported', { name: result.name }).toString())
         return true

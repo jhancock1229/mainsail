@@ -114,7 +114,7 @@ export const getDefaultColumnWidths = (viewport: DashboardViewport, count: numbe
     return widths
 }
 
-const isValidWidths = (widths: unknown, count: number): widths is number[] => {
+export const isValidWidths = (widths: unknown, count: number): widths is number[] => {
     if (!Array.isArray(widths) || widths.length !== count) return false
     if (!widths.every((width) => Number.isInteger(width) && width >= MIN_COLUMN_WIDTH_UNITS)) return false
 
@@ -338,6 +338,7 @@ const isKnownPanelName = (name: string): boolean => {
     return allDashboardPanels.includes(name) || /^macrogroup_[A-Za-z0-9_-]{1,64}$/.test(name)
 }
 
+// Panels in a column the layout does not show are moved to the last shown column, so the export keeps them.
 const exportablePanels = (
     panels: DashboardColumnPanels,
     columns: DashboardLayoutSnapshot['columns']
@@ -346,10 +347,14 @@ const exportablePanels = (
 
     dashboardViewports.forEach((viewport) => {
         const active = getActiveColumnKeys(viewport, columns)
+        const lastActive = active[active.length - 1]
         getAllColumnKeys(viewport).forEach((key) => {
             if (panels[key] === undefined) return
 
-            result[key] = active.includes(key) ? panels[key].filter((panel) => isKnownPanelName(panel.name)) : []
+            const kept = panels[key].filter((panel) => isKnownPanelName(panel.name))
+            const target = active.includes(key) ? key : lastActive
+            result[key] = result[key] ?? []
+            if (target !== undefined) result[target] = [...(result[target] ?? []), ...kept]
         })
     })
 

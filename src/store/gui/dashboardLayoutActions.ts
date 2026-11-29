@@ -5,7 +5,14 @@ import { GuiState, GuiStateLayoutoption } from '@/store/gui/types'
 import { RootState } from '@/store/types'
 import { getDefaultSnapshot } from './dashboardLayoutDefaults'
 import { getDefaultState } from './index'
-import { inOrder, isSameSetting, readStoredSetting, withStoredValues } from './layoutSync'
+import {
+    LayoutCreateResult,
+    LayoutSaveResult,
+    inOrder,
+    isSameSetting,
+    readStoredSetting,
+    withStoredValues,
+} from './layoutSync'
 import {
     DashboardLayoutSnapshot,
     MAX_NAMED_LAYOUTS,
@@ -16,6 +23,7 @@ import {
     getAllColumnKeys,
     getStoredSnapshot,
     isDashboardViewport,
+    isValidWidths,
     redistributeColumns,
     resolveColumns,
     resolveNamedLayouts,
@@ -26,6 +34,15 @@ import {
 type Context = ActionContext<GuiState, RootState>
 
 const ITEMS_KEY = 'dashboard.namedLayouts.items'
+
+// These open their own queue slot, so an edit that dispatched them from inside the queue would wait forever.
+const queuedActions = [
+    'editDashboardLayout',
+    'createDashboardLayout',
+    'switchDashboardLayout',
+    'renameDashboardLayout',
+    'deleteDashboardLayout',
+]
 
 const isSame = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b)
 
@@ -55,11 +72,12 @@ const materializeActiveLayout = ({ dispatch, state }: Context, named: NamedLayou
     dispatch('replaceSetting', { name: 'dashboard.namedLayouts.active', value: named.activeId })
 }
 
-type SyncResult = 'unchanged' | 'updated' | 'active-changed'
+// 'unavailable': the stored copy could not be read, so the caller must not write over it.
+type SyncResult = 'unchanged' | 'updated' | 'active-changed' | 'unavailable'
 
 const syncDashboard = async ({ commit, state }: Context): Promise<SyncResult> => {
     const stored = await readStoredSetting('dashboard')
-    if (stored === null) return 'unchanged'
+    if (stored === null) return 'unavailable'
 
     const fresh = withStoredValues(getDefaultState().dashboard, stored.value)
     if (isSameSetting(fresh, state.dashboard)) return 'unchanged'
@@ -70,12 +88,12 @@ const syncDashboard = async ({ commit, state }: Context): Promise<SyncResult> =>
     return resolveNamedLayouts(fresh.namedLayouts).activeId === activeBefore ? 'updated' : 'active-changed'
 }
 
-const switchLayout = async (context: Context, id: string): Promise<void> => {
-    await syncDashboard(context)
+const switchLayout = async (context: Context, id: string): Promise<LayoutSaveResult> => {
+    if ((await syncDashboard(context)) === 'unavailable') return 'unavailable'
 
     const { dispatch, state } = context
     const named = resolveNamedLayouts(state.dashboard.namedLayouts)
-    if (id === named.activeId || !named.layouts.some((layout) => layout.id === id)) return
+    if (id === named.activeId || !named.layouts.some((layout) => layout.id === id)) return 'saved'
 
     const fallback = getDefaultSnapshot()
     const outgoing = named.layouts.find((layout) => layout.id === named.activeId)
@@ -91,18 +109,21 @@ const switchLayout = async (context: Context, id: string): Promise<void> => {
     const incoming = getStoredSnapshot(state.dashboard.namedLayouts, id, fallback)
     dispatch('replaceSetting', { name: 'dashboard.namedLayouts.active', value: id })
     applySnapshot(context, incoming)
+
+    return 'saved'
 }
 
 const createLayout = async (
     context: Context,
     payload: { name: string; snapshot?: DashboardLayoutSnapshot; sourceId?: string; activate?: boolean }
-): Promise<string | null> => {
-    await syncDashboard(context)
+): Promise<LayoutCreateResult> => {
+    if ((await syncDashboard(context)) === 'unavailable') return { refused: 'unavailable' }
 
     const { dispatch, state } = context
     const named = resolveNamedLayouts(state.dashboard.namedLayouts)
     const requestedName = sanitizeLayoutName(payload.name)
-    if (requestedName === '' || named.layouts.length >= MAX_NAMED_LAYOUTS) return null
+    if (requestedName === '') return { refused: 'name' }
+    if (named.layouts.length >= MAX_NAMED_LAYOUTS) return { refused: 'limit' }
 
     materializeActiveLayout(context, named)
 
@@ -129,16 +150,16 @@ const createLayout = async (
 
     if (payload.activate ?? true) await switchLayout(context, id)
 
-    return id
+    return { id }
 }
 
-const renameLayout = async (context: Context, payload: { id: string; name: string }): Promise<void> => {
-    await syncDashboard(context)
+const renameLayout = async (context: Context, payload: { id: string; name: string }): Promise<LayoutSaveResult> => {
+    if ((await syncDashboard(context)) === 'unavailable') return 'unavailable'
 
     const { dispatch, state } = context
     const named = resolveNamedLayouts(state.dashboard.namedLayouts)
     const requestedName = sanitizeLayoutName(payload.name)
-    if (requestedName === '' || !named.layouts.some((layout) => layout.id === payload.id)) return
+    if (requestedName === '' || !named.layouts.some((layout) => layout.id === payload.id)) return 'saved'
 
     const otherNames = named.layouts.filter((layout) => layout.id !== payload.id).map((layout) => layout.name)
 
@@ -147,32 +168,41 @@ const renameLayout = async (context: Context, payload: { id: string; name: strin
         name: `${ITEMS_KEY}.${payload.id}.name`,
         value: uniqueLayoutName(requestedName, otherNames),
     })
+
+    return 'saved'
 }
 
-const deleteLayout = async (context: Context, id: string): Promise<void> => {
-    await syncDashboard(context)
+const deleteLayout = async (context: Context, id: string): Promise<LayoutSaveResult> => {
+    if ((await syncDashboard(context)) === 'unavailable') return 'unavailable'
 
     const { dispatch, state } = context
     const named = resolveNamedLayouts(state.dashboard.namedLayouts)
     const index = named.layouts.findIndex((layout) => layout.id === id)
-    if (index === -1 || named.layouts.length < 2) return
+    if (index === -1 || named.layouts.length < 2) return 'saved'
 
     if (id === named.activeId) {
         const next = named.layouts[index + 1] ?? named.layouts[index - 1]
-        await switchLayout(context, next.id)
+        const switched = await switchLayout(context, next.id)
+        if (switched !== 'saved') return switched
     }
 
     dispatch('deleteSettingKey', `${ITEMS_KEY}.${id}`)
+
+    return 'saved'
 }
 
 export const dashboardLayoutActions: ActionTree<GuiState, RootState> = {
-    editDashboardLayout(context, edit: { action: string; payload: unknown }): Promise<boolean> {
-        return inOrder(async () => {
-            if ((await syncDashboard(context)) === 'active-changed') return false
+    editDashboardLayout(context, edit: { action: string; payload: unknown }): Promise<LayoutSaveResult> {
+        if (queuedActions.includes(edit.action)) return Promise.resolve('invalid')
 
-            await context.dispatch(edit.action, edit.payload)
+        return inOrder(async (): Promise<LayoutSaveResult> => {
+            const sync = await syncDashboard(context)
+            if (sync === 'unavailable') return 'unavailable'
+            if (sync === 'active-changed') return 'stale'
 
-            return true
+            const outcome = await context.dispatch(edit.action, edit.payload)
+
+            return outcome === 'invalid' ? 'invalid' : 'saved'
         })
     },
 
@@ -190,22 +220,22 @@ export const dashboardLayoutActions: ActionTree<GuiState, RootState> = {
         Vue.$socket.emit('server.database.delete_item', { namespace: 'mainsail', key: name })
     },
 
-    switchDashboardLayout(context, id: string) {
+    switchDashboardLayout(context, id: string): Promise<LayoutSaveResult> {
         return inOrder(() => switchLayout(context, id))
     },
 
     createDashboardLayout(
         context,
         payload: { name: string; snapshot?: DashboardLayoutSnapshot; sourceId?: string; activate?: boolean }
-    ): Promise<string | null> {
+    ): Promise<LayoutCreateResult> {
         return inOrder(() => createLayout(context, payload))
     },
 
-    renameDashboardLayout(context, payload: { id: string; name: string }) {
+    renameDashboardLayout(context, payload: { id: string; name: string }): Promise<LayoutSaveResult> {
         return inOrder(() => renameLayout(context, payload))
     },
 
-    deleteDashboardLayout(context, id: string) {
+    deleteDashboardLayout(context, id: string): Promise<LayoutSaveResult> {
         return inOrder(() => deleteLayout(context, id))
     },
 
@@ -249,15 +279,20 @@ export const dashboardLayoutActions: ActionTree<GuiState, RootState> = {
         })
     },
 
+    // Widths that are not valid are refused, not replaced: the caller shows the refusal.
     setDashboardColumnWidths({ dispatch, state }, payload: { viewport: string; widths: number[] }) {
         const viewport = payload.viewport
-        if (!isDashboardViewport(viewport)) return
+        if (!isDashboardViewport(viewport)) return 'invalid'
 
         const current = resolveColumns(viewport, state.dashboard.columns?.[viewport])
+        if (!isValidWidths(payload.widths, current.count)) return 'invalid'
+
         const next = resolveColumns(viewport, { count: current.count, widths: payload.widths })
-        if (isSame(current, next)) return
+        if (isSame(current, next)) return 'saved'
 
         dispatch('replaceSetting', { name: `dashboard.columns.${viewport}`, value: next })
+
+        return 'saved'
     },
 
     setDashboardPanelDensity({ dispatch }, payload: { name: string; density: PanelDensity }) {

@@ -322,6 +322,7 @@
             "Manage": "Manage layouts…",
             "MoreColumns": "More columns",
             "Name": "Name",
+            "Refused": "That change is not allowed, so nothing was changed.",
             "Rename": "Rename layout",
             "Reset": "Reset",
             "SaveAs": "Save as new layout",
@@ -333,7 +334,8 @@
             "StateDerived": "Follows the idle layout with a few panels moved, until you change it here.",
             "Switch": "Switch layout",
             "SwitchTo": "Dashboard layout: {name}",
-            "TooMany": "No more than {max} layouts can be stored."
+            "TooMany": "No more than {max} layouts can be stored.",
+            "Unavailable": "The saved layout could not be read, so nothing was changed. Try again."
         }
     },
     "DevicesDialog": {

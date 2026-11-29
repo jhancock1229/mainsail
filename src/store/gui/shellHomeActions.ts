@@ -3,7 +3,14 @@ import { v4 as uuidv4 } from 'uuid'
 import { GuiState } from '@/store/gui/types'
 import { RootState } from '@/store/types'
 import { getDefaultState } from './index'
-import { inOrder, isSameSetting, readStoredSetting, withStoredValues } from './layoutSync'
+import {
+    LayoutCreateResult,
+    LayoutSaveResult,
+    inOrder,
+    isSameSetting,
+    readStoredSetting,
+    withStoredValues,
+} from './layoutSync'
 import { sanitizeLayoutName, uniqueLayoutName } from '@/plugins/layoutNames'
 import {
     HomeArrangement,
@@ -31,19 +38,22 @@ const saveEntry = ({ dispatch }: Context, entry: HomeLayoutEntry): void => {
     })
 }
 
-export type HomeSaveResult = 'saved' | 'invalid' | 'stale'
+export type HomeSaveResult = LayoutSaveResult
 
-const syncHome = async ({ commit, state }: Context): Promise<boolean> => {
+type HomeSync = 'current' | 'changed-elsewhere' | 'unavailable'
+
+// A failed read is not the same as an empty database: the caller must not write over a copy it could not see.
+const syncHome = async ({ commit, state }: Context): Promise<HomeSync> => {
     const stored = await readStoredSetting('shellHome')
-    if (stored === null) return true
+    if (stored === null) return 'unavailable'
 
     const fresh = withStoredValues(getDefaultState().shellHome, stored.value)
-    if (isSameSetting(fresh, state.shellHome)) return true
+    if (isSameSetting(fresh, state.shellHome)) return 'current'
 
     const activeBefore = resolveHomeLayouts(state.shellHome).activeId
     commit('replaceSetting', { name: 'shellHome', value: fresh })
 
-    return resolveHomeLayouts(fresh).activeId === activeBefore
+    return resolveHomeLayouts(fresh).activeId === activeBefore ? 'current' : 'changed-elsewhere'
 }
 
 const saveActiveLayout = (context: Context, change: (layout: HomeLayout) => HomeLayout): Promise<HomeSaveResult> => {
@@ -54,7 +64,9 @@ const changeActiveLayout = async (
     context: Context,
     change: (layout: HomeLayout) => HomeLayout
 ): Promise<HomeSaveResult> => {
-    if (!(await syncHome(context))) return 'stale'
+    const sync = await syncHome(context)
+    if (sync === 'unavailable') return 'unavailable'
+    if (sync === 'changed-elsewhere') return 'stale'
 
     const home = resolveHomeLayouts(context.state.shellHome)
     const active = home.layouts.find((entry) => entry.id === home.activeId) ?? home.layouts[0]
@@ -96,19 +108,19 @@ export const shellHomeActions: ActionTree<GuiState, RootState> = {
     createHomeLayout(
         context,
         payload: { name: string; layout?: HomeLayout; sourceId?: string; activate?: boolean }
-    ): Promise<string | null> {
+    ): Promise<LayoutCreateResult> {
         return inOrder(() => createLayout(context, payload))
     },
 
-    switchHomeLayout(context, id: string) {
+    switchHomeLayout(context, id: string): Promise<HomeSaveResult> {
         return inOrder(() => switchLayout(context, id))
     },
 
-    renameHomeLayout(context, payload: { id: string; name: string }) {
+    renameHomeLayout(context, payload: { id: string; name: string }): Promise<HomeSaveResult> {
         return inOrder(() => renameLayout(context, payload))
     },
 
-    deleteHomeLayout(context, id: string) {
+    deleteHomeLayout(context, id: string): Promise<HomeSaveResult> {
         return inOrder(() => deleteLayout(context, id))
     },
 }
@@ -116,12 +128,13 @@ export const shellHomeActions: ActionTree<GuiState, RootState> = {
 const createLayout = async (
     context: Context,
     payload: { name: string; layout?: HomeLayout; sourceId?: string; activate?: boolean }
-): Promise<string | null> => {
-    await syncHome(context)
+): Promise<LayoutCreateResult> => {
+    if ((await syncHome(context)) === 'unavailable') return { refused: 'unavailable' }
 
     const home = resolveHomeLayouts(context.state.shellHome)
     const requestedName = sanitizeLayoutName(payload.name)
-    if (requestedName === '' || home.layouts.length >= MAX_HOME_LAYOUTS) return null
+    if (requestedName === '') return { refused: 'name' }
+    if (home.layouts.length >= MAX_HOME_LAYOUTS) return { refused: 'limit' }
 
     const stored = context.state.shellHome?.items ?? {}
     home.layouts.filter((entry) => stored[entry.id] === undefined).forEach((entry) => saveEntry(context, entry))
@@ -142,39 +155,43 @@ const createLayout = async (
         value: (payload.activate ?? true) ? id : home.activeId,
     })
 
-    return id
+    return { id }
 }
 
-const switchLayout = async (context: Context, id: string): Promise<void> => {
-    await syncHome(context)
+const switchLayout = async (context: Context, id: string): Promise<HomeSaveResult> => {
+    if ((await syncHome(context)) === 'unavailable') return 'unavailable'
 
     const { dispatch, state } = context
     const home = resolveHomeLayouts(state.shellHome)
-    if (id === home.activeId || !home.layouts.some((entry) => entry.id === id)) return
+    if (id === home.activeId || !home.layouts.some((entry) => entry.id === id)) return 'saved'
 
     dispatch('replaceSetting', { name: 'shellHome.active', value: id })
+
+    return 'saved'
 }
 
-const renameLayout = async (context: Context, payload: { id: string; name: string }): Promise<void> => {
-    await syncHome(context)
+const renameLayout = async (context: Context, payload: { id: string; name: string }): Promise<HomeSaveResult> => {
+    if ((await syncHome(context)) === 'unavailable') return 'unavailable'
 
     const home = resolveHomeLayouts(context.state.shellHome)
     const entry = home.layouts.find((layout) => layout.id === payload.id)
     const requestedName = sanitizeLayoutName(payload.name)
-    if (entry === undefined || requestedName === '') return
+    if (entry === undefined || requestedName === '') return 'saved'
 
     const otherNames = home.layouts.filter((layout) => layout.id !== payload.id).map((layout) => layout.name)
 
     saveEntry(context, { ...entry, name: uniqueLayoutName(requestedName, otherNames) })
+
+    return 'saved'
 }
 
-const deleteLayout = async (context: Context, id: string): Promise<void> => {
-    await syncHome(context)
+const deleteLayout = async (context: Context, id: string): Promise<HomeSaveResult> => {
+    if ((await syncHome(context)) === 'unavailable') return 'unavailable'
 
     const { dispatch, state } = context
     const home = resolveHomeLayouts(state.shellHome)
     const index = home.layouts.findIndex((entry) => entry.id === id)
-    if (index === -1 || home.layouts.length < 2) return
+    if (index === -1 || home.layouts.length < 2) return 'saved'
 
     if (id === home.activeId) {
         const next = home.layouts[index + 1] ?? home.layouts[index - 1]
@@ -182,4 +199,6 @@ const deleteLayout = async (context: Context, id: string): Promise<void> => {
     }
 
     dispatch('deleteSettingKey', `${ITEMS_KEY}.${id}`)
+
+    return 'saved'
 }

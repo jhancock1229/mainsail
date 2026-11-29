@@ -90,12 +90,13 @@ const homeDoesNotScroll = () => {
 }
 
 const saveArrangement = (state: HomeLayoutState, columns: HomeArrangement) =>
-    cy.window().then((win) => {
+    cy.window().then(async (win) => {
         const app = win.document.querySelector('#app') as unknown as {
-            __vue__: { $store: { dispatch: (name: string, payload: unknown) => Promise<boolean> } }
+            __vue__: { $store: { dispatch: (name: string, payload: unknown) => Promise<string> } }
         }
 
-        return app.__vue__.$store.dispatch('gui/saveHomeArrangement', { state, columns })
+        const result = await app.__vue__.$store.dispatch('gui/saveHomeArrangement', { state, columns })
+        expect(result, `saving the ${state} arrangement`).to.equal('saved')
     })
 
 const arrangementWith = (state: HomeLayoutState, position: number, entry: HomeColumn): HomeArrangement => {
@@ -583,7 +584,7 @@ describe('Home layouts: nothing scrolls, whatever is chosen', () => {
         })
     })
 
-    it('keeps the approved default out of the slot renderer in every state', () => {
+    it('keeps the approved default valid by the arrangement check in every state', () => {
         states.forEach((state) => expect(checkArrangement(state, defaultHomeArrangement(state))).to.equal(null))
     })
 })

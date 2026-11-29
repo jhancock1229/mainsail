@@ -3,7 +3,12 @@ import { isRecord, setDataDeep } from '@/plugins/helpers'
 
 const NOT_FOUND = 404
 
+// What a layout action reports back. 'unavailable' means the stored copy could not be read, so nothing was written.
+export type LayoutSaveResult = 'saved' | 'stale' | 'invalid' | 'unavailable'
+export type LayoutCreateResult = { id: string } | { refused: 'unavailable' | 'limit' | 'name' }
+
 // Read through the websocket: the request is answered after the writes this session already sent.
+// Returns null when the read failed for any reason other than "nothing stored yet" (404).
 export const readStoredSetting = async (key: string): Promise<{ value: unknown } | null> => {
     try {
         const result = await Vue.$socket.emitAndWait('server.database.get_item', { namespace: 'mainsail', key })
@@ -23,6 +28,7 @@ export const withStoredValues = <T>(defaults: T, stored: unknown): T => {
 let pending: Promise<unknown> = Promise.resolve()
 
 // One at a time: a read that is answered while an earlier change is still being written would undo it locally.
+// A task must not call inOrder itself: it would wait for the task that is waiting for it.
 export const inOrder = <T>(task: () => Promise<T>): Promise<T> => {
     const run = pending.then(task, task)
     pending = run.catch(() => undefined)

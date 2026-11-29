@@ -40,7 +40,14 @@ export interface HomeLayouts {
 }
 
 export type HomeColumnProblem =
-    'empty' | 'unknown-block' | 'not-in-state' | 'too-many' | 'too-tall' | 'required-in-tabs' | 'scrolls-with-others'
+    | 'empty'
+    | 'unknown-block'
+    | 'not-in-state'
+    | 'too-many'
+    | 'too-tall'
+    | 'tabs-too-wide'
+    | 'required-in-tabs'
+    | 'scrolls-with-others'
 export type HomeArrangementProblem = HomeColumnProblem | 'column-count' | 'duplicate-block' | 'required-missing'
 
 export type HomeImportError =
@@ -60,6 +67,15 @@ export const HOME_COLUMNS = 3
 export const HOME_REFERENCE_WINDOW = { width: 1280, height: 720 }
 export const HOME_TAB_BAR_HEIGHT = 58
 export const HOME_SPLIT_GAP = 33
+// Width of the narrowest column at the reference window: the shell rail takes 208px of the screen and the
+// columns share it 7:5:5 or 5:7:5, so a 5-part column is the narrowest one in both grids.
+export const HOME_RAIL_WIDTH = 208
+export const HOME_NARROWEST_COLUMN_SHARE = 5 / 17
+export const HOME_COLUMN_PADDING = 28
+export const HOME_TAB_PADDING = 28
+export const HOME_TAB_GAP = 4
+// Estimate for 13px tab labels; the labels are measured in English, so translations get this check too.
+export const HOME_TAB_CHAR_WIDTH = 8
 export const MAX_BLOCKS_PER_COLUMN = 5
 export const WHILE_ACTION_COUNT = 4
 export const MAX_HOME_LAYOUTS = 24
@@ -68,6 +84,20 @@ export const HOME_EXPORT_FORMAT = 'mainsail-home-layout'
 export const HOME_EXPORT_VERSION = 1
 
 const MAX_IMPORT_LENGTH = 100000
+// Length of each block's English label (Shell.Home.Blocks in en.json), used to estimate the tab strip width.
+const blockLabelLengths: Record<HomeBlockId, number> = {
+    start: 13,
+    ready: 9,
+    last: 10,
+    job: 10,
+    problem: 15,
+    camera: 6,
+    console: 7,
+    heat: 4,
+    spool: 5,
+    events: 13,
+    macros: 6,
+}
 const COLUMN_HEIGHT_WITH_ACTION_ROW = 511
 const COLUMN_HEIGHT = 600
 
@@ -184,6 +214,17 @@ export const columnHeight = (column: HomeColumn): number => {
     return heights.reduce((sum, height) => sum + height, 0) + HOME_SPLIT_GAP * (heights.length - 1)
 }
 
+export const tabStripWidth = (blocks: HomeBlockId[]): number => {
+    const tabs = blocks.reduce((sum, id) => sum + blockLabelLengths[id] * HOME_TAB_CHAR_WIDTH + HOME_TAB_PADDING, 0)
+
+    return tabs + HOME_TAB_GAP * Math.max(0, blocks.length - 1)
+}
+
+// Room for a tab strip in the narrowest column; a heading in the same row takes space too and is not counted.
+export const HOME_TAB_CONTENT_WIDTH = Math.floor(
+    (HOME_REFERENCE_WINDOW.width - HOME_RAIL_WIDTH) * HOME_NARROWEST_COLUMN_SHARE - 2 * HOME_COLUMN_PADDING
+)
+
 export const checkColumn = (state: HomeLayoutState, column: HomeColumn): HomeColumnProblem | null => {
     if (column.blocks.length === 0) return 'empty'
     if (column.blocks.length > MAX_BLOCKS_PER_COLUMN) return 'too-many'
@@ -196,6 +237,9 @@ export const checkColumn = (state: HomeLayoutState, column: HomeColumn): HomeCol
         return 'required-in-tabs'
     }
     if (columnHeight(column) > columnBudget(state)) return 'too-tall'
+    if (blocks.length > 1 && column.mode === 'tabs' && tabStripWidth(column.blocks) > HOME_TAB_CONTENT_WIDTH) {
+        return 'tabs-too-wide'
+    }
 
     return null
 }
@@ -255,8 +299,11 @@ export const isDefaultWhileActions = (actions: WhileActionId[]): boolean => {
     return actions.join() === defaultWhileActions.join()
 }
 
+// A split that is too tall becomes tabs, and tabs whose strip is too wide become a stacked split.
 const fitColumn = (state: HomeLayoutState, entry: HomeColumn): HomeColumn => {
-    if (entry.mode === 'split' && checkColumn(state, entry) === 'too-tall') return { ...entry, mode: 'tabs' }
+    const problem = checkColumn(state, entry)
+    if (entry.mode === 'split' && problem === 'too-tall') return { ...entry, mode: 'tabs' }
+    if (entry.mode === 'tabs' && problem === 'tabs-too-wide') return { ...entry, mode: 'split' }
 
     return entry
 }
@@ -268,10 +315,37 @@ const readColumn = (raw: unknown): HomeColumn => {
     return { mode: record.mode === 'tabs' ? 'tabs' : 'split', blocks: [...new Set(blocks)] }
 }
 
+// A column that cannot be used is repaired on its own: it gets the default blocks of its position that no earlier
+// column shows, or else the first unused block of the state. The other columns are kept as they were stored.
+const repairColumn = (state: HomeLayoutState, index: number, used: Set<HomeBlockId>): HomeColumn => {
+    const fallback = defaultHomeArrangement(state)[index]
+    const defaults = fallback.blocks.filter((id) => !used.has(id))
+    const candidate = { mode: fallback.mode, blocks: defaults }
+    if (defaults.length > 0 && checkColumn(state, candidate) === null) return candidate
+
+    const first = blocksForState(state).find((block) => !used.has(block.id))
+
+    return { mode: 'split', blocks: first ? [first.id] : [] }
+}
+
 export const normalizeArrangement = (state: HomeLayoutState, raw: unknown): HomeArrangement => {
     if (!Array.isArray(raw)) return defaultHomeArrangement(state)
 
-    const columns = raw.map((entry) => fitColumn(state, readColumn(entry)))
+    const used = new Set<HomeBlockId>()
+    const columns: HomeArrangement = []
+
+    for (let index = 0; index < HOME_COLUMNS; index++) {
+        const parsed = readColumn(raw[index])
+        const kept = {
+            mode: parsed.mode,
+            blocks: parsed.blocks.filter((id) => !used.has(id) && getHomeBlock(id).states.includes(state)),
+        }
+        const fitted = fitColumn(state, kept)
+        const column = checkColumn(state, fitted) === null ? fitted : repairColumn(state, index, used)
+
+        column.blocks.forEach((id) => used.add(id))
+        columns.push(column)
+    }
 
     return checkArrangement(state, columns) === null ? columns : defaultHomeArrangement(state)
 }

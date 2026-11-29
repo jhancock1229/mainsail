@@ -542,7 +542,29 @@ describe('exporting what the app itself stored', () => {
         const result = parseLayoutImport(serializeLayoutExport('Shrunk', stored), fallback)
 
         expect(result).toMatchObject({ ok: true })
-        if (result.ok) expect(result.snapshot.panels.desktopLayout3).toEqual([])
+        if (result.ok) expect(result.snapshot.panels.desktopLayout2).toContainEqual(panel('webcam'))
+    })
+
+    it('moves the panels of a hidden column into the last shown column instead of dropping them', () => {
+        const stored = normalizeSnapshot(
+            {
+                panels: {
+                    ...fallback.panels,
+                    desktopLayout2: [panel('temperature')],
+                    desktopLayout3: [panel('webcam'), panel('macros', false)],
+                },
+                columns: { desktop: { count: 2, widths: [10, 14] } },
+            },
+            fallback
+        )
+        const exported = JSON.parse(serializeLayoutExport('Shrunk', stored))
+
+        expect(exported.layout.panels.desktopLayout2).toEqual([
+            panel('temperature'),
+            panel('webcam'),
+            panel('macros', false),
+        ])
+        expect(exported.layout.panels.desktopLayout3).toEqual([])
     })
 })
 

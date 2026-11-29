@@ -7,7 +7,7 @@
         @switch="switchDashboardLayout"
         @rename="renameDashboardLayout"
         @create="createDashboardLayout"
-        @delete="deleteLayout"
+        @delete="deleteDashboardLayout"
         @export="exportLayout"
         @import="importDashboardLayout" />
 </template>
@@ -22,10 +22,6 @@ import NamedLayoutList from '@/components/layouts/NamedLayoutList.vue'
     components: { NamedLayoutList },
 })
 export default class SettingsDashboardLayouts extends Mixins(DashboardLayoutsMixin) {
-    deleteLayout(id: string): void {
-        this.$store.dispatch('gui/deleteDashboardLayout', id)
-    }
-
     exportLayout(id: string): void {
         const layout = this.dashboardLayouts.find((entry) => entry.id === id)
         if (layout) this.exportDashboardLayout(layout)

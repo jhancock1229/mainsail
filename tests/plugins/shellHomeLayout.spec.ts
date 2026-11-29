@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
+import en from '../../src/locales/en.json'
 import {
     HOME_SPLIT_GAP,
     HOME_TAB_BAR_HEIGHT,
+    HOME_TAB_CHAR_WIDTH,
+    HOME_TAB_CONTENT_WIDTH,
+    HOME_TAB_PADDING,
     HomeArrangement,
     HomeBlockId,
     HomeLayoutState,
@@ -32,6 +36,7 @@ import {
     resolveHomeLayouts,
     serializeHomeLayout,
     setColumnMode,
+    tabStripWidth,
     unusedBlocks,
     whileActionTargets,
     whileActions,
@@ -194,11 +199,46 @@ describe('normalizeArrangement', () => {
     it('keeps a valid arrangement', () => {
         const custom = [
             { mode: 'split', blocks: ['ready'] },
-            { mode: 'tabs', blocks: ['start', 'macros', 'console'] },
+            { mode: 'tabs', blocks: ['start', 'macros'] },
             { mode: 'split', blocks: ['camera', 'heat'] },
         ]
 
         expect(normalizeArrangement('idle', custom)).toEqual(custom)
+    })
+
+    it('repairs one bad column and keeps the other columns as stored', () => {
+        const result = normalizeArrangement('idle', [
+            { mode: 'split', blocks: ['ready'] },
+            { mode: 'split', blocks: [] },
+            { mode: 'split', blocks: ['camera', 'spool', 'last'] },
+        ])
+
+        expect(names(result)).toEqual([['ready'], ['start'], ['camera', 'spool', 'last']])
+    })
+
+    it('drops a block the state does not show from its own column only', () => {
+        const result = normalizeArrangement('idle', [
+            { mode: 'split', blocks: ['start'] },
+            { mode: 'tabs', blocks: ['job', 'ready'] },
+            { mode: 'split', blocks: ['camera'] },
+        ])
+
+        expect(result).toEqual([
+            { mode: 'split', blocks: ['start'] },
+            { mode: 'tabs', blocks: ['ready'] },
+            { mode: 'split', blocks: ['camera'] },
+        ])
+    })
+
+    it('turns tabs that cannot fit side by side into a stacked split when the split fits', () => {
+        const result = normalizeArrangement('error', [
+            { mode: 'tabs', blocks: ['events', 'console', 'heat'] },
+            { mode: 'split', blocks: ['problem'] },
+            { mode: 'split', blocks: ['camera', 'spool'] },
+        ])
+
+        expect(result[0]).toEqual({ mode: 'split', blocks: ['events', 'console', 'heat'] })
+        expect(result[1]).toEqual({ mode: 'split', blocks: ['problem'] })
     })
 
     it('turns a split that does not fit into tabs instead of letting the column scroll', () => {
@@ -233,10 +273,8 @@ describe('editing an arrangement', () => {
     it('adds a block as a split when it fits and as tabs when it does not', () => {
         expect(addBlock('idle', idle, 0, 'heat')?.[0]).toEqual({ mode: 'split', blocks: ['start', 'heat'] })
         expect(addBlock('idle', idle, 1, 'heat')?.[1]).toEqual({ mode: 'tabs', blocks: ['ready', 'heat'] })
-        expect(addBlock('idle', idle, 2, 'heat')?.[2]).toEqual({
-            mode: 'tabs',
-            blocks: ['camera', 'spool', 'last', 'heat'],
-        })
+        // four tabs do not fit the narrowest column, and a split of them would be too tall
+        expect(addBlock('idle', idle, 2, 'heat')).toBeNull()
     })
 
     it('refuses a block that is already used, unknown here or cannot fit at all', () => {
@@ -272,9 +310,15 @@ describe('editing an arrangement', () => {
         const printing = defaultHomeArrangement('printing')
 
         expect(setColumnMode('printing', printing, 1, 'split')?.[1].mode).toBe('split')
-        expect(setColumnMode('printing', printing, 2, 'tabs')?.[2].mode).toBe('tabs')
+        expect(setColumnMode('printing', printing, 1, 'tabs')?.[1].mode).toBe('tabs')
+        // heat, spool and events as tabs are about 270px wide, more than the narrowest column has
+        expect(setColumnMode('printing', printing, 2, 'tabs')).toBeNull()
 
-        const crowded = addBlock('idle', idle, 2, 'heat') as HomeArrangement
+        const crowded: HomeArrangement = [
+            { mode: 'split', blocks: ['start'] },
+            { mode: 'split', blocks: ['ready'] },
+            { mode: 'tabs', blocks: ['camera', 'console', 'spool'] },
+        ]
         expect(setColumnMode('idle', crowded, 2, 'split')).toBeNull()
     })
 
@@ -296,9 +340,39 @@ describe('listColumnChoices', () => {
             const tabs = listColumnChoices(state, 'tabs')
 
             expect(splits.length, state).toBeGreaterThan(3)
-            expect(tabs.length, state).toBeGreaterThan(splits.length)
+            expect(tabs.length, state).toBeGreaterThan(0)
             splits.forEach((blocks) => expect(checkColumn(state, { mode: 'split', blocks })).toBeNull())
             tabs.forEach((blocks) => expect(checkColumn(state, { mode: 'tabs', blocks })).toBeNull())
+        })
+    })
+
+    it('offers only the tab strips that fit the narrowest column', () => {
+        // the independent check: labels from the English strings, and the same width rule written out
+        const idleLabels = (blocks: string[]) =>
+            blocks.map((id) => en.Shell.Home.Blocks[id as keyof typeof en.Shell.Home.Blocks])
+        const stripWidth = (blocks: string[]) =>
+            idleLabels(blocks).reduce((sum, label) => sum + label.length * HOME_TAB_CHAR_WIDTH + HOME_TAB_PADDING, 0) +
+            4 * (blocks.length - 1)
+        const ids = blocksForState('idle').map((block) => block.id)
+        const expected: string[] = []
+        for (let mask = 0; mask < 1 << ids.length; mask++) {
+            const blocks = ids.filter((_, bit) => (mask & (1 << bit)) !== 0)
+            if (blocks.length < 2 || blocks.length > 5) continue
+            const height = Math.max(...blocks.map((id) => getHomeBlock(id).height)) + HOME_TAB_BAR_HEIGHT
+            if (stripWidth(blocks) <= HOME_TAB_CONTENT_WIDTH && height <= columnBudget('idle')) {
+                expected.push([...blocks].sort().join())
+            }
+        }
+
+        const offered = listColumnChoices('idle', 'tabs').map((blocks) => [...blocks].sort().join())
+        expect(offered.sort()).toEqual(expected.sort())
+        expect(offered).not.toContain(['start', 'ready', 'last'].sort().join())
+    })
+
+    it('measures each tab label from the English strings', () => {
+        blocksForState('idle').forEach((block) => {
+            const label = en.Shell.Home.Blocks[block.id as keyof typeof en.Shell.Home.Blocks]
+            expect(tabStripWidth([block.id]), block.id).toBe(label.length * HOME_TAB_CHAR_WIDTH + HOME_TAB_PADDING)
         })
     })
 

@@ -58,6 +58,14 @@ const createStore = (prepare: (state: GuiState) => void = () => {}): GuiStore =>
     }) as unknown as GuiStore
 }
 
+// A read that fails for a reason other than "nothing stored yet" (404), such as a dropped connection.
+const failingReads = (): void => {
+    const emitAndWait = vi.fn(async () => {
+        throw { code: 500, message: 'connection lost' }
+    })
+    ;(Vue as unknown as { $socket: unknown }).$socket = { emit, emitAndWait }
+}
+
 const writes = (): string[] =>
     emit.mock.calls.filter(([method]) => method !== 'server.database.get_item').map(([, params]) => params.key)
 
@@ -121,7 +129,7 @@ describe('dashboard layouts with a second session', () => {
             payload: { name: 'dashboard.desktopLayout1', value: [panel('toolhead-control')] },
         })
 
-        expect(applied).toBe(false)
+        expect(applied).toBe('stale')
         expect(writes()).toEqual([])
         expect(store.state.gui.dashboard.desktopLayout1).toEqual([panel('webcam')])
         expect(resolveNamedLayouts(store.state.gui.dashboard.namedLayouts).activeId).toBe('b')
@@ -136,7 +144,7 @@ describe('dashboard layouts with a second session', () => {
             payload: { name: 'dashboard.desktopLayout1', value: [panel('toolhead-control')] },
         })
 
-        expect(applied).toBe(true)
+        expect(applied).toBe('saved')
         expect(read('dashboard.desktopLayout1')).toEqual([panel('toolhead-control')])
         expect(store.state.gui.dashboard.desktopLayout2).toEqual([panel('webcam')])
     })
@@ -170,7 +178,7 @@ describe('dashboard layouts with a second session', () => {
         expect(store.state.gui.dashboard.mobileLayout).toEqual(getDefaultState().dashboard.mobileLayout)
     })
 
-    it('still works without a connection to read from', async () => {
+    it('refuses to write when the stored copy cannot be read', async () => {
         ;(Vue as unknown as { $socket: unknown }).$socket = { emit }
         const store = staleStore()
 
@@ -179,8 +187,41 @@ describe('dashboard layouts with a second session', () => {
                 action: 'saveSetting',
                 payload: { name: 'dashboard.desktopLayout1', value: [panel('toolhead-control')] },
             })
-        ).toBe(true)
-        expect(store.state.gui.dashboard.desktopLayout1).toEqual([panel('toolhead-control')])
+        ).toBe('unavailable')
+        expect(writes()).toEqual([])
+        expect(store.state.gui.dashboard.desktopLayout1).toEqual([panel('macros')])
+    })
+
+    it('refuses to switch layouts when the stored copy cannot be read', async () => {
+        failingReads()
+        const store = staleStore()
+
+        expect(await store.dispatch('gui/switchDashboardLayout', 'c')).toBe('unavailable')
+        expect(writes()).toEqual([])
+    })
+
+    it('refuses widths that are not valid instead of replacing them', async () => {
+        const store = createStore()
+
+        expect(
+            await store.dispatch('gui/editDashboardLayout', {
+                action: 'setDashboardColumnWidths',
+                payload: { viewport: 'desktop', widths: [1, 23] },
+            })
+        ).toBe('invalid')
+        expect(writes()).toEqual([])
+        expect(read('dashboard.columns.desktop')).toBeUndefined()
+    })
+
+    it('does not wait on the queue from inside an edit that names a queued action', async () => {
+        const store = createStore()
+
+        expect(
+            await store.dispatch('gui/editDashboardLayout', {
+                action: 'switchDashboardLayout',
+                payload: 'b',
+            })
+        ).toBe('invalid')
     })
 })
 
@@ -221,6 +262,21 @@ describe('Home layouts with a second session', () => {
         expect(result).toBe('saved')
         expect(read('shellHome.items.a.layout.states.idle')).toEqual(custom)
         expect(read('shellHome.items.a.layout.states.printing')).toEqual(remotePrinting)
+    })
+
+    it('refuses an arrangement when the stored copy cannot be read, and writes nothing', async () => {
+        failingReads()
+        const store = createStore((state) => (state.shellHome = twoLayouts('a')))
+
+        expect(await store.dispatch('gui/saveHomeArrangement', { state: 'idle', columns: custom })).toBe('unavailable')
+        expect(writes()).toEqual([])
+    })
+
+    it('saves when nothing is stored yet', async () => {
+        const store = createStore()
+
+        expect(await store.dispatch('gui/saveHomeArrangement', { state: 'idle', columns: custom })).toBe('saved')
+        expect(read('shellHome.items.default.layout.states.idle')).toEqual(custom)
     })
 
     it('reports an arrangement that cannot be saved', async () => {

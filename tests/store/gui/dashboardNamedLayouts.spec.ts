@@ -15,14 +15,19 @@ type AnyFn = (...args: unknown[]) => unknown
 const panel = (name: string, visible = true): GuiStateLayoutoption => ({ name, visible })
 
 let emit: ReturnType<typeof vi.fn>
+// The store the test is using: reads from the socket answer with what it holds, as the server would.
+let mounted: Store<{ gui: GuiState }> | null = null
 
 const createStore = (prepare: (state: GuiState) => void = () => {}) => {
     const state = getDefaultState()
     prepare(state)
 
-    return new Vuex.Store({
+    const store = new Vuex.Store({
         modules: { gui: { namespaced: true, state, actions, mutations } },
     }) as unknown as Store<{ gui: GuiState }>
+    mounted = store
+
+    return store
 }
 
 const stored = (path: string): unknown => {
@@ -46,6 +51,7 @@ const stored = (path: string): unknown => {
         )
 }
 
+const idOf = (result: unknown): string => (result as { id: string }).id
 const layoutNames = (store: Store<{ gui: GuiState }>) =>
     resolveNamedLayouts(store.state.gui.dashboard.namedLayouts).layouts.map((layout) => layout.name)
 const activeId = (store: Store<{ gui: GuiState }>) =>
@@ -53,7 +59,13 @@ const activeId = (store: Store<{ gui: GuiState }>) =>
 
 beforeEach(() => {
     emit = vi.fn()
-    ;(Vue as unknown as { $socket: unknown }).$socket = { emit }
+    const emitAndWait = vi.fn(async (_method: string, params: { key: string }) => {
+        const value = (mounted?.state.gui as unknown as Record<string, unknown> | undefined)?.[params.key]
+        if (value === undefined) throw { code: 404, message: 'not found' }
+
+        return { value: JSON.parse(JSON.stringify(value)) }
+    })
+    ;(Vue as unknown as { $socket: unknown }).$socket = { emit, emitAndWait }
 })
 
 describe('named dashboard layouts', () => {
@@ -70,7 +82,7 @@ describe('named dashboard layouts', () => {
 
     it('saves the current arrangement as a new layout and makes it active', async () => {
         const store = createStore((state) => (state.dashboard.desktopLayout1 = [panel('macros')]))
-        const id = await store.dispatch('gui/createDashboardLayout', { name: ' Calibration ' })
+        const id = idOf(await store.dispatch('gui/createDashboardLayout', { name: ' Calibration ' }))
 
         expect(layoutNames(store)).toEqual(['', 'Calibration'])
         expect(activeId(store)).toBe(id)
@@ -79,7 +91,7 @@ describe('named dashboard layouts', () => {
 
     it('keeps the arrangement of each layout when switching back and forth', async () => {
         const store = createStore((state) => (state.dashboard.desktopLayout1 = [panel('macros')]))
-        const id = await store.dispatch('gui/createDashboardLayout', { name: 'Calibration' })
+        const id = idOf(await store.dispatch('gui/createDashboardLayout', { name: 'Calibration' }))
 
         await store.dispatch('gui/saveSetting', { name: 'dashboard.desktopLayout1', value: [panel('webcam')] })
         await store.dispatch('gui/saveSetting', {
@@ -105,7 +117,7 @@ describe('named dashboard layouts', () => {
 
     it('writes the same data to the database as to the store', async () => {
         const store = createStore()
-        const id = await store.dispatch('gui/createDashboardLayout', { name: 'Calibration' })
+        const id = idOf(await store.dispatch('gui/createDashboardLayout', { name: 'Calibration' }))
         await store.dispatch('gui/saveSetting', {
             name: 'dashboard.stateLayouts.printing.desktopLayout1',
             value: [panel('temperature')],
@@ -160,22 +172,22 @@ describe('named dashboard layouts', () => {
         const store = createStore()
         await store.dispatch('gui/createDashboardLayout', { name: 'Calibration' })
         await store.dispatch('gui/createDashboardLayout', { name: 'calibration' })
-        const id = await store.dispatch('gui/createDashboardLayout', { name: '   ' })
-
-        expect(id).toBeNull()
+        expect(await store.dispatch('gui/createDashboardLayout', { name: '   ' })).toEqual({ refused: 'name' })
         expect(layoutNames(store)).toEqual(['', 'Calibration', 'calibration 2'])
     })
 
     it('duplicates a layout that is not active from its stored arrangement, without switching', async () => {
         const store = createStore((state) => (state.dashboard.desktopLayout1 = [panel('macros')]))
-        const second = await store.dispatch('gui/createDashboardLayout', { name: 'Second' })
+        const second = idOf(await store.dispatch('gui/createDashboardLayout', { name: 'Second' }))
         await store.dispatch('gui/saveSetting', { name: 'dashboard.desktopLayout1', value: [panel('webcam')] })
 
-        const copy = await store.dispatch('gui/createDashboardLayout', {
-            name: 'Copy',
-            sourceId: 'default',
-            activate: false,
-        })
+        const copy = idOf(
+            await store.dispatch('gui/createDashboardLayout', {
+                name: 'Copy',
+                sourceId: 'default',
+                activate: false,
+            })
+        )
         expect(activeId(store)).toBe(second)
 
         await store.dispatch('gui/switchDashboardLayout', copy)
@@ -194,7 +206,7 @@ describe('named dashboard layouts', () => {
 
     it('numbers a new name that another layout already has', async () => {
         const store = createStore()
-        const id = await store.dispatch('gui/createDashboardLayout', { name: 'Calibration', activate: false })
+        const id = idOf(await store.dispatch('gui/createDashboardLayout', { name: 'Calibration', activate: false }))
         await store.dispatch('gui/renameDashboardLayout', { id: 'default', name: 'calibration' })
         await store.dispatch('gui/renameDashboardLayout', { id, name: 'Calibration' })
 
@@ -211,7 +223,7 @@ describe('named dashboard layouts', () => {
 
     it('switches to another layout when the active one is deleted', async () => {
         const store = createStore((state) => (state.dashboard.desktopLayout1 = [panel('macros')]))
-        const id = await store.dispatch('gui/createDashboardLayout', { name: 'Calibration' })
+        const id = idOf(await store.dispatch('gui/createDashboardLayout', { name: 'Calibration' }))
         await store.dispatch('gui/saveSetting', { name: 'dashboard.desktopLayout1', value: [panel('webcam')] })
         await store.dispatch('gui/deleteDashboardLayout', id)
 
@@ -223,7 +235,7 @@ describe('named dashboard layouts', () => {
 
     it('deletes a layout that is not active without touching the dashboard', async () => {
         const store = createStore()
-        const id = await store.dispatch('gui/createDashboardLayout', { name: 'Calibration', activate: false })
+        const id = idOf(await store.dispatch('gui/createDashboardLayout', { name: 'Calibration', activate: false }))
         const before = JSON.stringify(store.state.gui.dashboard.desktopLayout1)
         await store.dispatch('gui/deleteDashboardLayout', id)
 

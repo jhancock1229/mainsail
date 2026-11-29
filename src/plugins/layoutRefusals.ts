@@ -1,0 +1,23 @@
+import type { LayoutCreateResult, LayoutSaveResult } from '@/store/gui/layoutSync'
+
+export interface LayoutNotice {
+    level: 'info' | 'error'
+    key: string
+}
+
+// Home and dashboard layouts share these messages, so both live under Dashboard.Layouts.
+export const layoutNotice = (result: LayoutSaveResult | LayoutCreateResult): LayoutNotice | null => {
+    if (typeof result === 'object') {
+        if (!('refused' in result)) return null
+        if (result.refused === 'limit') return { level: 'error', key: 'Dashboard.Layouts.TooMany' }
+        if (result.refused === 'unavailable') return { level: 'error', key: 'Dashboard.Layouts.Unavailable' }
+
+        return { level: 'error', key: 'Dashboard.Layouts.Refused' }
+    }
+
+    if (result === 'saved') return null
+    if (result === 'stale') return { level: 'info', key: 'Dashboard.Layouts.ChangedElsewhere' }
+    if (result === 'unavailable') return { level: 'error', key: 'Dashboard.Layouts.Unavailable' }
+
+    return { level: 'error', key: 'Dashboard.Layouts.Refused' }
+}

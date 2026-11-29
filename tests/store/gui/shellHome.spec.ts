@@ -18,19 +18,25 @@ Vue.use(Vuex)
 type GuiStore = Store<{ gui: GuiState }>
 
 let emit: ReturnType<typeof vi.fn>
+// The store the test is using: reads from the socket answer with what it holds, as the server would.
+let mounted: GuiStore | null = null
 
 const createStore = (prepare: (state: GuiState) => void = () => {}): GuiStore => {
     const state = getDefaultState()
     prepare(state)
 
-    return new Vuex.Store({
+    const store = new Vuex.Store({
         modules: { gui: { namespaced: true, state, actions, mutations } },
     }) as unknown as GuiStore
+    mounted = store
+
+    return store
 }
 
 const home = (store: GuiStore) => resolveHomeLayouts(store.state.gui.shellHome)
 const active = (store: GuiStore) => home(store).layouts.find((entry) => entry.id === home(store).activeId)
 const layoutNames = (store: GuiStore) => home(store).layouts.map((entry) => entry.name)
+const idOf = (result: unknown): string => (result as { id: string }).id
 
 const customIdle: HomeArrangement = [
     { mode: 'split', blocks: ['ready'] },
@@ -40,7 +46,13 @@ const customIdle: HomeArrangement = [
 
 beforeEach(() => {
     emit = vi.fn()
-    ;(Vue as unknown as { $socket: unknown }).$socket = { emit }
+    const emitAndWait = vi.fn(async (_method: string, params: { key: string }) => {
+        const value = (mounted?.state.gui as unknown as Record<string, unknown> | undefined)?.[params.key]
+        if (value === undefined) throw { code: 404, message: 'not found' }
+
+        return { value: JSON.parse(JSON.stringify(value)) }
+    })
+    ;(Vue as unknown as { $socket: unknown }).$socket = { emit, emitAndWait }
 })
 
 describe('Home layouts in the store', () => {
@@ -100,7 +112,7 @@ describe('Home layouts in the store', () => {
 
     it('creates a named copy, keeps each arrangement and switches between them', async () => {
         const store = createStore()
-        const id = await store.dispatch('gui/createHomeLayout', { name: ' Calibration ' })
+        const id = idOf(await store.dispatch('gui/createHomeLayout', { name: ' Calibration ' }))
 
         expect(layoutNames(store)).toEqual(['', 'Calibration'])
         expect(home(store).activeId).toBe(id)
@@ -119,15 +131,17 @@ describe('Home layouts in the store', () => {
     it('duplicates another layout without switching, numbers a used name and refuses an empty one', async () => {
         const store = createStore()
         await store.dispatch('gui/saveHomeArrangement', { state: 'idle', columns: customIdle })
-        const first = await store.dispatch('gui/createHomeLayout', { name: 'Calibration' })
+        const first = idOf(await store.dispatch('gui/createHomeLayout', { name: 'Calibration' }))
         await store.dispatch('gui/resetHomeArrangement', 'idle')
-        const copy = await store.dispatch('gui/createHomeLayout', {
-            name: 'calibration',
-            sourceId: 'default',
-            activate: false,
-        })
+        const copy = idOf(
+            await store.dispatch('gui/createHomeLayout', {
+                name: 'calibration',
+                sourceId: 'default',
+                activate: false,
+            })
+        )
 
-        expect(await store.dispatch('gui/createHomeLayout', { name: '  ' })).toBeNull()
+        expect(await store.dispatch('gui/createHomeLayout', { name: '  ' })).toEqual({ refused: 'name' })
         expect(layoutNames(store)).toEqual(['', 'Calibration', 'calibration 2'])
         expect(home(store).activeId).toBe(first)
         expect(home(store).layouts.find((entry) => entry.id === copy)?.layout.states.idle).toEqual(customIdle)
@@ -144,7 +158,7 @@ describe('Home layouts in the store', () => {
 
     it('numbers a new name that another layout already has', async () => {
         const store = createStore()
-        const id = await store.dispatch('gui/createHomeLayout', { name: 'Workshop', activate: false })
+        const id = idOf(await store.dispatch('gui/createHomeLayout', { name: 'Workshop', activate: false }))
         await store.dispatch('gui/renameHomeLayout', { id: 'default', name: 'workshop' })
         await store.dispatch('gui/renameHomeLayout', { id, name: 'Workshop' })
 
@@ -156,7 +170,7 @@ describe('Home layouts in the store', () => {
         await store.dispatch('gui/deleteHomeLayout', 'default')
         expect(emit).not.toHaveBeenCalled()
 
-        const id = await store.dispatch('gui/createHomeLayout', { name: 'Calibration' })
+        const id = idOf(await store.dispatch('gui/createHomeLayout', { name: 'Calibration' }))
         await store.dispatch('gui/deleteHomeLayout', id)
 
         expect(layoutNames(store)).toEqual([''])

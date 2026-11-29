@@ -74,7 +74,7 @@ export default class SettingsHomeTab extends Mixins(ShellHomeLayoutsMixin) {
     }
 
     deleteLayout(id: string): void {
-        this.$store.dispatch('gui/deleteHomeLayout', id)
+        this.deleteHomeLayout(id)
     }
 
     setAction(position: number, action: WhileActionId): void {

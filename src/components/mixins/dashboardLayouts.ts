@@ -1,5 +1,6 @@
 import Component from 'vue-class-component'
 import DashboardMixin from '@/components/mixins/dashboard'
+import type { LayoutCreateResult, LayoutSaveResult } from '@/store/gui/layoutSync'
 import {
     DashboardColumns,
     DashboardLayoutSnapshot,
@@ -71,19 +72,25 @@ export default class DashboardLayoutsMixin extends DashboardMixin {
     }
 
     async editDashboardLayout(action: string, payload: unknown): Promise<void> {
-        const applied = await this.$store.dispatch('gui/editDashboardLayout', { action, payload })
-        if (!applied) this.$toast.info(this.$t('Dashboard.Layouts.ChangedElsewhere').toString())
+        const result: LayoutSaveResult = await this.$store.dispatch('gui/editDashboardLayout', { action, payload })
+        this.notifyLayoutResult(result, MAX_NAMED_LAYOUTS)
     }
 
-    renameDashboardLayout(payload: { id: string; name: string }): void {
+    async renameDashboardLayout(payload: { id: string; name: string }): Promise<void> {
         const otherNames = this.dashboardLayouts
             .filter((layout) => layout.id !== payload.id)
             .map((layout) => layout.name)
 
-        this.$store.dispatch('gui/renameDashboardLayout', {
+        const result: LayoutSaveResult = await this.$store.dispatch('gui/renameDashboardLayout', {
             id: payload.id,
             name: uniqueLayoutName(payload.name, otherNames),
         })
+        this.notifyLayoutResult(result, MAX_NAMED_LAYOUTS)
+    }
+
+    async deleteDashboardLayout(id: string): Promise<void> {
+        const result: LayoutSaveResult = await this.$store.dispatch('gui/deleteDashboardLayout', id)
+        this.notifyLayoutResult(result, MAX_NAMED_LAYOUTS)
     }
 
     cyclePanelDensity(name: string): void {
@@ -94,22 +101,29 @@ export default class DashboardLayoutsMixin extends DashboardMixin {
     }
 
     // the first layout has no stored name, so the store cannot tell that its displayed name is taken
-    createDashboardLayout(payload: {
+    async createDashboardLayout(payload: {
         name: string
         snapshot?: DashboardLayoutSnapshot
         sourceId?: string
         activate?: boolean
-    }): Promise<string | null> {
+    }): Promise<LayoutCreateResult> {
         const name = uniqueLayoutName(
             payload.name,
             this.dashboardLayouts.map((layout) => layout.name)
         )
 
-        return this.$store.dispatch('gui/createDashboardLayout', { ...payload, name })
+        const result: LayoutCreateResult = await this.$store.dispatch('gui/createDashboardLayout', {
+            ...payload,
+            name,
+        })
+        this.notifyLayoutResult(result, MAX_NAMED_LAYOUTS)
+
+        return result
     }
 
-    switchDashboardLayout(id: string): void {
-        this.$store.dispatch('gui/switchDashboardLayout', id)
+    async switchDashboardLayout(id: string): Promise<void> {
+        const result: LayoutSaveResult = await this.$store.dispatch('gui/switchDashboardLayout', id)
+        this.notifyLayoutResult(result, MAX_NAMED_LAYOUTS)
     }
 
     exportDashboardLayout(layout: DashboardLayoutListItem): void {
@@ -135,11 +149,8 @@ export default class DashboardLayoutsMixin extends DashboardMixin {
             return false
         }
 
-        const id = await this.createDashboardLayout({ name: result.name, snapshot: result.snapshot })
-        if (id === null) {
-            this.$toast.error(this.$t('Dashboard.Layouts.TooMany', { max: MAX_NAMED_LAYOUTS }).toString())
-            return false
-        }
+        const created = await this.createDashboardLayout({ name: result.name, snapshot: result.snapshot })
+        if ('refused' in created) return false
 
         this.$toast.success(this.$t('Dashboard.Layouts.Imported', { name: result.name }).toString())
         return true
