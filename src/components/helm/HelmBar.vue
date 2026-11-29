@@ -117,14 +117,6 @@ import { getShellPage, helmDockPages } from '@/plugins/shellNavigation'
 import type { HelmDockPageId } from '@/plugins/shellNavigation'
 import { systemPrefersDarkQuery, toggledThemeMode } from '@/plugins/themeMode'
 
-const DOCK_ICONS: Record<HelmDockPageId, string> = {
-    fix: mdiWrenchOutline,
-    home: mdiHomeOutline,
-    machine: mdiFolderOutline,
-    print: mdiPrinter3d,
-    tune: mdiTuneVariant,
-}
-
 @Component({
     components: {
         AboutDialog,
@@ -150,12 +142,30 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
      * Each destination pairs its label with a picture of what it is: a house for Home, a printer for Print, and so on
      * (Jakob's Law: people recognise these from other tools). The label stays, so nothing has to be learned.
      */
+    mdiHomeOutline = mdiHomeOutline
+    mdiFolderOutline = mdiFolderOutline
+    mdiPrinter3d = mdiPrinter3d
+    mdiTuneVariant = mdiTuneVariant
+    mdiWrenchOutline = mdiWrenchOutline
+
+    dockIcon(id: HelmDockPageId): string {
+        const icons: Record<HelmDockPageId, string> = {
+            fix: this.mdiWrenchOutline,
+            home: this.mdiHomeOutline,
+            machine: this.mdiFolderOutline,
+            print: this.mdiPrinter3d,
+            tune: this.mdiTuneVariant,
+        }
+
+        return icons[id]
+    }
+
     get pages(): { id: string; path: string; title: string; icon: string }[] {
         return helmDockPages.map((id) => ({
             id,
             path: getShellPage(id).path,
             title: this.$t(`Helm.Dock.${id}`).toString(),
-            icon: DOCK_ICONS[id],
+            icon: this.dockIcon(id),
         }))
     }
 
@@ -607,6 +617,8 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
 
 .helm-bar__link-icon {
     flex: none;
+    height: 20px;
+    width: 20px;
     font-size: 20px;
 }
 
@@ -619,6 +631,8 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
 
 .helm-bar__stop-icon {
     flex: none;
+    height: 20px;
+    width: 20px;
     font-size: 20px;
 }
 

@@ -219,16 +219,6 @@ interface HeaterChip {
     target: number
 }
 
-/** Each speed mode has a picture that matches its feel: a leaf for quiet, a dial that climbs for the faster ones. */
-const SPEED_ICONS: Record<HelmSpeedModeId, string> = {
-    fast: mdiSpeedometer,
-    max: mdiRocketLaunch,
-    normal: mdiSpeedometerMedium,
-    quiet: mdiLeaf,
-}
-
-const FAN_ICONS = { chamberFan: mdiAirFilter, partFan: mdiFan } as const
-
 /**
  * The print screen for small landscape displays (a 5 in or 3.5 in touchscreen): the model preview,
  * one progress card, speed modes, the toggles the printer has, and Pause as the one main action.
@@ -236,7 +226,15 @@ const FAN_ICONS = { chamberFan: mdiAirFilter, partFan: mdiFan } as const
  */
 @Component({ components: { ConfirmationDialog } })
 export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
+    mdiAirFilter = mdiAirFilter
     mdiCheck = mdiCheck
+    mdiFan = mdiFan
+    mdiLeaf = mdiLeaf
+    mdiLightbulbOn = mdiLightbulbOn
+    mdiLightbulbOutline = mdiLightbulbOutline
+    mdiRocketLaunch = mdiRocketLaunch
+    mdiSpeedometer = mdiSpeedometer
+    mdiSpeedometerMedium = mdiSpeedometerMedium
     mdiCloseCircleOutline = mdiCloseCircleOutline
     mdiPause = mdiPause
     mdiPlay = mdiPlay
@@ -359,15 +357,23 @@ export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
         return resolveHelmToggles(Object.keys(this.$store.state.printer))
     }
 
+    /** Each speed mode has a picture that matches its feel: a leaf for quiet, a dial that climbs for the faster ones. */
     speedIcon(mode: HelmSpeedModeId): string {
-        return SPEED_ICONS[mode]
+        const icons: Record<HelmSpeedModeId, string> = {
+            fast: this.mdiSpeedometer,
+            max: this.mdiRocketLaunch,
+            normal: this.mdiSpeedometerMedium,
+            quiet: this.mdiLeaf,
+        }
+
+        return icons[mode]
     }
 
     /** A light shows a filled bulb while it is on and an outline while it is off. Fans turn, so they keep one picture. */
     toggleIcon(toggle: HelmToggle): string {
-        if (toggle.id === 'light') return this.isOn(toggle) ? mdiLightbulbOn : mdiLightbulbOutline
+        if (toggle.id === 'light') return this.isOn(toggle) ? this.mdiLightbulbOn : this.mdiLightbulbOutline
 
-        return FAN_ICONS[toggle.id]
+        return toggle.id === 'chamberFan' ? this.mdiAirFilter : this.mdiFan
     }
 
     isOn(toggle: HelmToggle): boolean {
@@ -825,15 +831,21 @@ export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
 
 .helm-print__icon {
     flex: none;
+    height: 20px;
+    width: 20px;
     font-size: 20px;
 }
 
 .helm-print__mode-icon {
     flex: none;
+    height: 18px;
+    width: 18px;
     font-size: 18px;
 }
 
 .helm-print__toggle-icon {
+    height: 22px;
+    width: 22px;
     font-size: 22px;
 }
 </style>
