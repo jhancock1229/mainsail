@@ -52,5 +52,5 @@ Record the printer, screen size and browser in the table at the end.
 ## Results
 
 | Printer | Screen | Browser | Date | Pass / fail and notes |
-|---|---|---|---|---|
-|  |  |  |  |  |
+| ------- | ------ | ------- | ---- | --------------------- |
+|         |        |         |      |                       |
