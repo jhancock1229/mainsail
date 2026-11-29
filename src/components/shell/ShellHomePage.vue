@@ -44,6 +44,10 @@ import { resolveSpoolSource, resolveSpoolTrackerSettings } from '@/plugins/spool
     },
 })
 export default class ShellHomePage extends Mixins(ShellPrintMixin, ShellHomeLayoutsMixin) {
+    mounted(): void {
+        this.noticeHomeResets()
+    }
+
     get editing(): boolean {
         return shellHomeEdit.editing
     }

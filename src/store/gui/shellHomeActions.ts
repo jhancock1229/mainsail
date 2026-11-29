@@ -11,6 +11,7 @@ import {
     readStoredSetting,
     withStoredValues,
 } from './layoutSync'
+import { isRecord } from '@/plugins/helpers'
 import { sanitizeLayoutName, uniqueLayoutName } from '@/plugins/layoutNames'
 import {
     HomeArrangement,
@@ -22,6 +23,7 @@ import {
     checkArrangement,
     defaultHomeArrangement,
     defaultWhileActions,
+    homeLayoutStates,
     normalizeHomeLayout,
     normalizeWhileActions,
     resolveHomeLayouts,
@@ -31,11 +33,11 @@ type Context = ActionContext<GuiState, RootState>
 
 const ITEMS_KEY = 'shellHome.items'
 
-const saveEntry = ({ dispatch }: Context, entry: HomeLayoutEntry): void => {
-    dispatch('replaceSetting', {
-        name: `${ITEMS_KEY}.${entry.id}`,
-        value: { name: entry.name, order: entry.order, layout: entry.layout },
-    })
+// What one change touches. Only the states and actions it names are written; everything else stays as it was stored,
+// including states that were repaired when they were read.
+interface HomeEdit {
+    states?: Partial<Record<HomeLayoutState, HomeArrangement>>
+    actions?: WhileActionId[]
 }
 
 export type HomeSaveResult = LayoutSaveResult
@@ -56,14 +58,47 @@ const syncHome = async ({ commit, state }: Context): Promise<HomeSync> => {
     return resolveHomeLayouts(fresh).activeId === activeBefore ? 'current' : 'changed-elsewhere'
 }
 
-const saveActiveLayout = (context: Context, change: (layout: HomeLayout) => HomeLayout): Promise<HomeSaveResult> => {
-    return inOrder(() => changeActiveLayout(context, change))
+const isStored = (context: Context, id: string): boolean => context.state.shellHome?.items?.[id] !== undefined
+
+const itemKey = (id: string): string => `${ITEMS_KEY}.${id}`
+
+// A layout that was never stored has only the default arrangement, so storing its name and order adds nothing else.
+const storeItemIfMissing = (context: Context, entry: HomeLayoutEntry): void => {
+    if (isStored(context, entry.id)) return
+
+    context.dispatch('replaceSetting', {
+        name: itemKey(entry.id),
+        value: { name: entry.name, order: entry.order },
+    })
 }
 
-const changeActiveLayout = async (
-    context: Context,
-    change: (layout: HomeLayout) => HomeLayout
-): Promise<HomeSaveResult> => {
+const writeEdit = (context: Context, entry: HomeLayoutEntry, edit: HomeEdit): void => {
+    const { dispatch } = context
+    storeItemIfMissing(context, entry)
+
+    homeLayoutStates.forEach((state) => {
+        const columns = edit.states?.[state]
+        if (columns !== undefined) {
+            dispatch('replaceSetting', { name: `${itemKey(entry.id)}.layout.states.${state}`, value: columns })
+        }
+    })
+    if (edit.actions !== undefined) {
+        dispatch('replaceSetting', { name: `${itemKey(entry.id)}.layout.actions`, value: edit.actions })
+    }
+}
+
+const stateEdit = (state: HomeLayoutState, columns: HomeArrangement): HomeEdit => {
+    const states: HomeEdit['states'] = {}
+    states[state] = columns
+
+    return { states }
+}
+
+const saveActiveLayout = (context: Context, edit: HomeEdit): Promise<HomeSaveResult> => {
+    return inOrder(() => changeActiveLayout(context, edit))
+}
+
+const changeActiveLayout = async (context: Context, edit: HomeEdit): Promise<HomeSaveResult> => {
     const sync = await syncHome(context)
     if (sync === 'unavailable') return 'unavailable'
     if (sync === 'changed-elsewhere') return 'stale'
@@ -71,7 +106,7 @@ const changeActiveLayout = async (
     const home = resolveHomeLayouts(context.state.shellHome)
     const active = home.layouts.find((entry) => entry.id === home.activeId) ?? home.layouts[0]
 
-    saveEntry(context, { ...active, layout: change(active.layout) })
+    writeEdit(context, active, edit)
     if (context.state.shellHome?.active !== active.id) {
         context.dispatch('replaceSetting', { name: 'shellHome.active', value: active.id })
     }
@@ -86,23 +121,20 @@ export const shellHomeActions: ActionTree<GuiState, RootState> = {
     ): Promise<HomeSaveResult> {
         if (checkArrangement(payload.state, payload.columns) !== null) return Promise.resolve('invalid')
 
-        return saveActiveLayout(context, (layout) => ({
-            ...layout,
-            states: { ...layout.states, [payload.state]: payload.columns },
-        }))
+        return saveActiveLayout(context, stateEdit(payload.state, payload.columns))
     },
 
     saveHomeActions(context, actions: WhileActionId[]): Promise<HomeSaveResult> {
         if (normalizeWhileActions(actions).join() !== actions.join()) return Promise.resolve('invalid')
 
-        return saveActiveLayout(context, (layout) => ({ ...layout, actions: [...actions] }))
+        return saveActiveLayout(context, { actions: [...actions] })
     },
 
     resetHomeArrangement(context, state: HomeLayoutState): Promise<HomeSaveResult> {
-        return saveActiveLayout(context, (layout) => ({
-            states: { ...layout.states, [state]: defaultHomeArrangement(state) },
-            actions: state === 'printing' ? [...defaultWhileActions] : layout.actions,
-        }))
+        const edit = stateEdit(state, defaultHomeArrangement(state))
+        if (state === 'printing') edit.actions = [...defaultWhileActions]
+
+        return saveActiveLayout(context, edit)
     },
 
     createHomeLayout(
@@ -125,32 +157,44 @@ export const shellHomeActions: ActionTree<GuiState, RootState> = {
     },
 }
 
+// A copy of what is stored for a layout, so the copy reads back exactly as the original did.
+const storedLayoutCopy = (context: Context, id: string): unknown => {
+    const item = context.state.shellHome?.items?.[id]
+    const layout = isRecord(item) ? item.layout : undefined
+
+    return layout === undefined ? undefined : JSON.parse(JSON.stringify(layout))
+}
+
 const createLayout = async (
     context: Context,
     payload: { name: string; layout?: HomeLayout; sourceId?: string; activate?: boolean }
 ): Promise<LayoutCreateResult> => {
     if ((await syncHome(context)) === 'unavailable') return { refused: 'unavailable' }
 
-    const home = resolveHomeLayouts(context.state.shellHome)
+    const { dispatch, state } = context
+    const home = resolveHomeLayouts(state.shellHome)
     const requestedName = sanitizeLayoutName(payload.name)
     if (requestedName === '') return { refused: 'name' }
     if (home.layouts.length >= MAX_HOME_LAYOUTS) return { refused: 'limit' }
 
-    const stored = context.state.shellHome?.items ?? {}
-    home.layouts.filter((entry) => stored[entry.id] === undefined).forEach((entry) => saveEntry(context, entry))
+    home.layouts.forEach((entry) => storeItemIfMissing(context, entry))
 
     const source = home.layouts.find((entry) => entry.id === (payload.sourceId ?? home.activeId)) ?? home.layouts[0]
+    const layout =
+        payload.layout !== undefined ? normalizeHomeLayout(payload.layout) : storedLayoutCopy(context, source.id)
     const id = uuidv4()
-    saveEntry(context, {
-        id,
-        name: uniqueLayoutName(
-            requestedName,
-            home.layouts.map((entry) => entry.name)
-        ),
-        order: Math.max(...home.layouts.map((entry) => entry.order)) + 1,
-        layout: normalizeHomeLayout(payload.layout ?? source.layout),
+    dispatch('replaceSetting', {
+        name: itemKey(id),
+        value: {
+            name: uniqueLayoutName(
+                requestedName,
+                home.layouts.map((entry) => entry.name)
+            ),
+            order: Math.max(...home.layouts.map((entry) => entry.order)) + 1,
+            ...(layout === undefined ? {} : { layout }),
+        },
     })
-    context.dispatch('replaceSetting', {
+    dispatch('replaceSetting', {
         name: 'shellHome.active',
         value: (payload.activate ?? true) ? id : home.activeId,
     })
@@ -173,14 +217,21 @@ const switchLayout = async (context: Context, id: string): Promise<HomeSaveResul
 const renameLayout = async (context: Context, payload: { id: string; name: string }): Promise<HomeSaveResult> => {
     if ((await syncHome(context)) === 'unavailable') return 'unavailable'
 
-    const home = resolveHomeLayouts(context.state.shellHome)
+    const { dispatch, state } = context
+    const home = resolveHomeLayouts(state.shellHome)
     const entry = home.layouts.find((layout) => layout.id === payload.id)
     const requestedName = sanitizeLayoutName(payload.name)
     if (entry === undefined || requestedName === '') return 'saved'
 
     const otherNames = home.layouts.filter((layout) => layout.id !== payload.id).map((layout) => layout.name)
+    const name = uniqueLayoutName(requestedName, otherNames)
 
-    saveEntry(context, { ...entry, name: uniqueLayoutName(requestedName, otherNames) })
+    // Only the name is written. The arrangement stays exactly as it is stored, whatever it reads back as.
+    if (isStored(context, entry.id)) {
+        dispatch('replaceSetting', { name: `${itemKey(entry.id)}.name`, value: name })
+    } else {
+        dispatch('replaceSetting', { name: itemKey(entry.id), value: { name, order: entry.order } })
+    }
 
     return 'saved'
 }
@@ -198,7 +249,7 @@ const deleteLayout = async (context: Context, id: string): Promise<HomeSaveResul
         dispatch('replaceSetting', { name: 'shellHome.active', value: next.id })
     }
 
-    dispatch('deleteSettingKey', `${ITEMS_KEY}.${id}`)
+    dispatch('deleteSettingKey', itemKey(id))
 
     return 'saved'
 }

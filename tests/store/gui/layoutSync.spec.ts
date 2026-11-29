@@ -304,4 +304,140 @@ describe('Home layouts with a second session', () => {
         expect(read('shellHome.items.c')).toBeUndefined()
         expect(resolveHomeLayouts(store.state.gui.shellHome).layouts.map((entry) => entry.id)).toEqual(['a', 'b'])
     })
+
+    // idle has a column that is too wide for its tabs, so it is repaired on read; the stored copy must not change.
+    const repairedOnRead = () => ({
+        states: {
+            idle: [
+                { mode: 'split', blocks: ['ready'] },
+                { mode: 'split', blocks: [] },
+                { mode: 'tabs', blocks: ['camera', 'spool', 'last'] },
+            ],
+            printing: 'broken',
+        },
+        actions: ['macros', 'speed', 'console', 'limits'],
+    })
+
+    it('renames a layout and writes only its name, with the stored arrangement byte-for-byte the same', async () => {
+        database.shellHome = { active: 'a', items: { a: { name: 'A', order: 0, layout: repairedOnRead() } } }
+        const store = createStore()
+        const before = JSON.stringify(read('shellHome.items.a.layout'))
+
+        await store.dispatch('gui/renameHomeLayout', { id: 'a', name: 'Everyday' })
+
+        expect(JSON.stringify(read('shellHome.items.a.layout'))).toBe(before)
+        expect(writes()).toEqual(['shellHome.items.a.name'])
+        expect(read('shellHome.items.a.name')).toBe('Everyday')
+    })
+
+    it('renames the default layout that has never been stored without storing its arrangement', async () => {
+        const store = createStore()
+
+        await store.dispatch('gui/renameHomeLayout', { id: 'default', name: 'Everyday' })
+
+        expect(read('shellHome.items.default')).toEqual({ name: 'Everyday', order: 0 })
+        expect(writes()).toEqual(['shellHome.items.default'])
+    })
+
+    it('saves one state and leaves the other stored states and the repaired ones alone', async () => {
+        database.shellHome = { active: 'a', items: { a: { name: 'A', order: 0, layout: repairedOnRead() } } }
+        const store = createStore((state) => (state.shellHome = { active: 'a', items: { a: { name: 'A', order: 0 } } }))
+        const before = JSON.stringify(read('shellHome.items.a.layout'))
+
+        expect(
+            await store.dispatch('gui/saveHomeArrangement', {
+                state: 'finished',
+                columns: defaultHomeArrangement('finished'),
+            })
+        ).toBe('saved')
+
+        expect(writes()).toEqual(['shellHome.items.a.layout.states.finished'])
+        expect(read('shellHome.items.a.layout.states.idle')).toEqual(JSON.parse(before).states.idle)
+        expect(read('shellHome.items.a.layout.states.printing')).toBe('broken')
+    })
+
+    it('reading the layouts and switching to the one already active writes nothing', async () => {
+        database.shellHome = { active: 'a', items: { a: { name: 'A', order: 0, layout: repairedOnRead() } } }
+        const store = createStore()
+        const before = JSON.stringify(read('shellHome'))
+
+        expect(await store.dispatch('gui/switchHomeLayout', 'a')).toBe('saved')
+        expect(resolveHomeLayouts(store.state.gui.shellHome).layouts).toHaveLength(1)
+        expect(writes()).toEqual([])
+        expect(JSON.stringify(read('shellHome'))).toBe(before)
+    })
+
+    it('refuses an edit that names a queued Home action, without waiting on the queue', async () => {
+        const store = createStore()
+        const timeout = (ms: number) =>
+            new Promise<never>((_, reject) => setTimeout(() => reject(new Error('the queue hung')), ms))
+        const edits = [
+            { action: 'saveHomeArrangement', payload: { state: 'idle', columns: defaultHomeArrangement('idle') } },
+            { action: 'saveHomeActions', payload: ['macros', 'speed', 'console', 'limits'] },
+            { action: 'resetHomeArrangement', payload: 'idle' },
+            { action: 'createHomeLayout', payload: { name: 'Calibration' } },
+            { action: 'switchHomeLayout', payload: 'default' },
+            { action: 'renameHomeLayout', payload: { id: 'default', name: 'Everyday' } },
+            { action: 'deleteHomeLayout', payload: 'default' },
+            { action: 'switchDashboardLayout', payload: 'default' },
+        ]
+
+        for (const edit of edits) {
+            const result = await Promise.race([store.dispatch('gui/editDashboardLayout', edit), timeout(1000)])
+            expect(result, edit.action).toBe('invalid')
+        }
+        expect(writes()).toEqual([])
+    })
+})
+
+describe('layout refusals when the stored copy cannot be read', () => {
+    it('refuses to create, rename or delete a dashboard layout', async () => {
+        database.dashboard = {
+            namedLayouts: { active: 'default', items: { default: { name: '', order: 0 }, b: { name: 'B', order: 1 } } },
+        }
+        const store = createStore()
+        failingReads()
+
+        expect(await store.dispatch('gui/createDashboardLayout', { name: 'Calibration' })).toEqual({
+            refused: 'unavailable',
+        })
+        expect(await store.dispatch('gui/renameDashboardLayout', { id: 'b', name: 'Other' })).toBe('unavailable')
+        expect(await store.dispatch('gui/deleteDashboardLayout', 'b')).toBe('unavailable')
+        expect(writes()).toEqual([])
+    })
+
+    it('refuses to create, switch, rename or delete a Home layout', async () => {
+        database.shellHome = { active: 'a', items: { a: { name: 'A', order: 0 }, b: { name: 'B', order: 1 } } }
+        const store = createStore()
+        failingReads()
+
+        expect(await store.dispatch('gui/createHomeLayout', { name: 'Calibration' })).toEqual({
+            refused: 'unavailable',
+        })
+        expect(await store.dispatch('gui/switchHomeLayout', 'b')).toBe('unavailable')
+        expect(await store.dispatch('gui/renameHomeLayout', { id: 'b', name: 'Other' })).toBe('unavailable')
+        expect(await store.dispatch('gui/deleteHomeLayout', 'b')).toBe('unavailable')
+        expect(writes()).toEqual([])
+    })
+
+    it('takes a new dashboard layout back out when the read that switches to it fails', async () => {
+        let reads = 0
+        const emitAndWait = vi.fn(async (_method: string, params: { key: string }) => {
+            reads += 1
+            if (reads > 1) throw { code: 500, message: 'connection lost' }
+
+            const value = read(params.key)
+            if (value === undefined) throw { code: 404, message: 'not found' }
+
+            return { namespace: 'mainsail', key: params.key, value: clone(value) }
+        })
+        ;(Vue as unknown as { $socket: unknown }).$socket = { emit, emitAndWait }
+        const store = createStore()
+
+        expect(await store.dispatch('gui/createDashboardLayout', { name: 'Calibration' })).toEqual({
+            refused: 'unavailable',
+        })
+        expect(Object.keys(read('dashboard.namedLayouts.items') as object)).toEqual(['default'])
+        expect(read('dashboard.namedLayouts.active')).toBe('default')
+    })
 })

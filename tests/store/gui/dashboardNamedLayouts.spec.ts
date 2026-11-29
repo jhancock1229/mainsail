@@ -271,15 +271,28 @@ describe('dashboard columns', () => {
         expect(store.state.gui.dashboard.desktopLayout3).toEqual([panel('miniconsole')])
     })
 
-    it('clamps the count and ignores an unchanged count or an unknown viewport', async () => {
+    it('ignores an unchanged count and refuses an unknown viewport or a count the viewport cannot have', async () => {
         const store = createStore()
-        await store.dispatch('gui/setDashboardColumnCount', { viewport: 'desktop', count: 2 })
-        await store.dispatch('gui/setDashboardColumnCount', { viewport: 'mobile', count: 3 })
-        await store.dispatch('gui/setDashboardColumnCount', { viewport: 'watch', count: 1 })
-        expect(emit).not.toHaveBeenCalled()
 
-        await store.dispatch('gui/setDashboardColumnCount', { viewport: 'desktop', count: 12 })
-        expect(store.state.gui.dashboard.columns?.desktop.count).toBe(3)
+        expect(await store.dispatch('gui/setDashboardColumnCount', { viewport: 'desktop', count: 2 })).toBe('saved')
+        expect(await store.dispatch('gui/setDashboardColumnCount', { viewport: 'watch', count: 1 })).toBe('invalid')
+        expect(await store.dispatch('gui/setDashboardColumnCount', { viewport: 'mobile', count: 3 })).toBe('invalid')
+        expect(await store.dispatch('gui/setDashboardColumnCount', { viewport: 'desktop', count: 12 })).toBe('invalid')
+        expect(await store.dispatch('gui/setDashboardColumnCount', { viewport: 'desktop', count: 1.5 })).toBe('invalid')
+        expect(emit).not.toHaveBeenCalled()
+    })
+
+    it('reports a bad viewport as invalid and an edit that names an unknown action as invalid', async () => {
+        const store = createStore()
+
+        expect(
+            await store.dispatch('gui/editDashboardLayout', {
+                action: 'setDashboardColumnCount',
+                payload: { viewport: 'watch', count: 2 },
+            })
+        ).toBe('invalid')
+        expect(await store.dispatch('gui/editDashboardLayout', { action: 'noSuchAction', payload: {} })).toBe('invalid')
+        expect(emit).not.toHaveBeenCalled()
     })
 
     it('rearranges the customized printer state layouts too', async () => {

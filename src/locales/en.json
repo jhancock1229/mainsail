@@ -2071,6 +2071,7 @@
             "AllMacros": "All macros",
             "Always": "Always shown",
             "Arrange": "Arrange the blocks",
+            "ArrangementReset": "The saved arrangement of the {state} screen could not be used, so the default is shown. Other screens were kept.",
             "Blocks": {
                 "camera": "Camera",
                 "console": "Console",

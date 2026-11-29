@@ -37,10 +37,29 @@ const whileActionLabels: Record<WhileActionId, string> = {
     console: 'Shell.Home.Actions.console',
 }
 
+// Each reset is said once per session, so a page that is opened again does not repeat the same notice.
+const noticedResets = new Set<string>()
+
 @Component
 export default class ShellHomeLayoutsMixin extends Mixins(ShellMixin) {
     get homeLayoutStore(): HomeLayouts {
         return resolveHomeLayouts(this.$store.state.gui.shellHome)
+    }
+
+    // Tells the user when the active layout shows the default for a screen because its stored arrangement was unusable.
+    noticeHomeResets(): void {
+        const home = this.homeLayoutStore
+
+        home.resets
+            .filter((reset) => reset.layoutId === home.activeId)
+            .forEach((reset) => {
+                const key = `${reset.layoutId}:${reset.state}`
+                if (noticedResets.has(key)) return
+                noticedResets.add(key)
+
+                const state = this.$t(`Shell.Home.States.${reset.state}`).toString()
+                this.$toast.info(this.$t('Shell.Home.ArrangementReset', { state }).toString())
+            })
     }
 
     get activeHomeEntry(): HomeLayoutEntry {

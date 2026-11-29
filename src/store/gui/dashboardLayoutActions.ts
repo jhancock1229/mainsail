@@ -19,6 +19,7 @@ import {
     NamedLayouts,
     PanelDensity,
     captureSnapshot,
+    columnLimits,
     customLayoutStates,
     getAllColumnKeys,
     getStoredSnapshot,
@@ -35,13 +36,31 @@ type Context = ActionContext<GuiState, RootState>
 
 const ITEMS_KEY = 'dashboard.namedLayouts.items'
 
-// These open their own queue slot, so an edit that dispatched them from inside the queue would wait forever.
+// Every action that takes a slot in the layout queue. An edit that dispatched one of them from inside the queue would
+// wait for a slot that only it can free, so these are refused as edits.
 const queuedActions = [
     'editDashboardLayout',
     'createDashboardLayout',
     'switchDashboardLayout',
     'renameDashboardLayout',
     'deleteDashboardLayout',
+    'createHomeLayout',
+    'switchHomeLayout',
+    'renameHomeLayout',
+    'deleteHomeLayout',
+    'saveHomeArrangement',
+    'saveHomeActions',
+    'resetHomeArrangement',
+]
+
+// The only actions an edit may name. Anything else is unknown and refused, not saved.
+const editableActions = [
+    'saveSetting',
+    'saveStateLayout',
+    'resetStateLayout',
+    'setDashboardColumnCount',
+    'setDashboardColumnWidths',
+    'setDashboardPanelDensity',
 ]
 
 const isSame = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b)
@@ -148,7 +167,15 @@ const createLayout = async (
         },
     })
 
-    if (payload.activate ?? true) await switchLayout(context, id)
+    if (payload.activate ?? true) {
+        // The switch reads the stored copy again. If that read fails the new layout is taken back out, so that the
+        // refusal is true: nothing was changed.
+        if ((await switchLayout(context, id)) !== 'saved') {
+            dispatch('deleteSettingKey', `${ITEMS_KEY}.${id}`)
+
+            return { refused: 'unavailable' }
+        }
+    }
 
     return { id }
 }
@@ -193,7 +220,9 @@ const deleteLayout = async (context: Context, id: string): Promise<LayoutSaveRes
 
 export const dashboardLayoutActions: ActionTree<GuiState, RootState> = {
     editDashboardLayout(context, edit: { action: string; payload: unknown }): Promise<LayoutSaveResult> {
-        if (queuedActions.includes(edit.action)) return Promise.resolve('invalid')
+        if (queuedActions.includes(edit.action) || !editableActions.includes(edit.action)) {
+            return Promise.resolve('invalid')
+        }
 
         return inOrder(async (): Promise<LayoutSaveResult> => {
             const sync = await syncDashboard(context)
@@ -239,13 +268,17 @@ export const dashboardLayoutActions: ActionTree<GuiState, RootState> = {
         return inOrder(() => deleteLayout(context, id))
     },
 
-    setDashboardColumnCount({ dispatch, state }, payload: { viewport: string; count: number }) {
+    setDashboardColumnCount({ dispatch, state }, payload: { viewport: string; count: number }): LayoutSaveResult {
         const viewport = payload.viewport
-        if (!isDashboardViewport(viewport)) return
+        if (!isDashboardViewport(viewport)) return 'invalid'
+
+        const limits = columnLimits[viewport]
+        const requested = payload.count
+        if (!Number.isInteger(requested) || requested < limits.min || requested > limits.max) return 'invalid'
 
         const current = resolveColumns(viewport, state.dashboard.columns?.[viewport])
-        const count = resolveColumns(viewport, { count: payload.count }).count
-        if (count === current.count) return
+        const count = resolveColumns(viewport, { count: requested }).count
+        if (count === current.count) return 'saved'
 
         const keys = getAllColumnKeys(viewport)
         const redistribute = (source: Record<string, unknown>): GuiStateLayoutoption[][] => {
@@ -277,6 +310,8 @@ export const dashboardLayoutActions: ActionTree<GuiState, RootState> = {
             name: `dashboard.columns.${viewport}`,
             value: resolveColumns(viewport, { count }),
         })
+
+        return 'saved'
     },
 
     // Widths that are not valid are refused, not replaced: the caller shows the refusal.

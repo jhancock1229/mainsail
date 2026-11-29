@@ -181,7 +181,9 @@ import { commandPaletteBus, OPEN_SETTINGS_TAB } from '@/plugins/commandPaletteBu
 import { EventBus } from '@/plugins/eventBus'
 import { startDashboardEdit } from '@/plugins/dashboardEditBus'
 import { startShellHomeEdit } from '@/plugins/shellHomeEdit'
-import { homeLayoutStateFor } from '@/plugins/shellHomeLayout'
+import { MAX_HOME_LAYOUTS, homeLayoutStateFor } from '@/plugins/shellHomeLayout'
+import { MAX_NAMED_LAYOUTS } from '@/plugins/dashboardNamedLayouts'
+import type { LayoutSaveResult } from '@/store/gui/layoutSync'
 import { resolveShellHomeState } from '@/plugins/shellStatus'
 import { resolveDashboardLayoutState } from '@/plugins/dashboardLayoutState'
 import { mdiClose, mdiMagnify, mdiMagnifyClose } from '@mdi/js'
@@ -470,6 +472,14 @@ export default class TheCommandPalette extends Mixins(BaseMixin, CommandPaletteM
         this.execute(current)
     }
 
+    // Navigates only when the layout was switched, so a refused switch is shown instead of hidden behind the page.
+    async switchLayoutFromPalette(action: string, id: string, max: number): Promise<void> {
+        const result: LayoutSaveResult = await this.$store.dispatch(action, id)
+        this.notifyLayoutResult(result, max)
+
+        if (result === 'saved' && this.$route.path !== '/') this.$router.push('/')
+    }
+
     execute(command: PaletteCommand): void {
         this.savePaletteSetting('recent', addRecentCommand(this.paletteSettings.recent, command.id))
         this.close()
@@ -503,12 +513,10 @@ export default class TheCommandPalette extends Mixins(BaseMixin, CommandPaletteM
                 this.startPrint(run.filename)
                 break
             case 'dashboard-layout':
-                this.$store.dispatch('gui/switchDashboardLayout', run.id)
-                if (this.$route.path !== '/') this.$router.push('/')
+                this.switchLayoutFromPalette('gui/switchDashboardLayout', run.id, MAX_NAMED_LAYOUTS)
                 break
             case 'home-layout':
-                this.$store.dispatch('gui/switchHomeLayout', run.id)
-                if (this.$route.path !== '/') this.$router.push('/')
+                this.switchLayoutFromPalette('gui/switchHomeLayout', run.id, MAX_HOME_LAYOUTS)
                 break
             case 'home-layout-edit':
                 if (this.$route.path !== '/') this.$router.push('/')

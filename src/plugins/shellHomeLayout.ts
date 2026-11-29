@@ -37,6 +37,8 @@ export interface HomeLayoutEntry {
 export interface HomeLayouts {
     activeId: string
     layouts: HomeLayoutEntry[]
+    // States whose stored arrangement could not be used and shows the default instead, per layout.
+    resets: { layoutId: string; state: HomeLayoutState }[]
 }
 
 export type HomeColumnProblem =
@@ -74,8 +76,10 @@ export const HOME_NARROWEST_COLUMN_SHARE = 5 / 17
 export const HOME_COLUMN_PADDING = 28
 export const HOME_TAB_PADDING = 28
 export const HOME_TAB_GAP = 4
-// Estimate for 13px tab labels; the labels are measured in English, so translations get this check too.
+// Estimate for 13px tab labels. This is an English estimate: the widths come from the English labels, and the margin
+// below is what keeps translations that are longer than English from overflowing the tab strip.
 export const HOME_TAB_CHAR_WIDTH = 8
+export const HOME_LOCALE_MARGIN = 0.3
 export const MAX_BLOCKS_PER_COLUMN = 5
 export const WHILE_ACTION_COUNT = 4
 export const MAX_HOME_LAYOUTS = 24
@@ -85,7 +89,7 @@ export const HOME_EXPORT_VERSION = 1
 
 const MAX_IMPORT_LENGTH = 100000
 // Length of each block's English label (Shell.Home.Blocks in en.json), used to estimate the tab strip width.
-const blockLabelLengths: Record<HomeBlockId, number> = {
+export const homeLabelLengths: Record<HomeBlockId, number> = {
     start: 13,
     ready: 9,
     last: 10,
@@ -214,8 +218,12 @@ export const columnHeight = (column: HomeColumn): number => {
     return heights.reduce((sum, height) => sum + height, 0) + HOME_SPLIT_GAP * (heights.length - 1)
 }
 
+// Estimated from the English labels with HOME_LOCALE_MARGIN added to each label for longer translations.
 export const tabStripWidth = (blocks: HomeBlockId[]): number => {
-    const tabs = blocks.reduce((sum, id) => sum + blockLabelLengths[id] * HOME_TAB_CHAR_WIDTH + HOME_TAB_PADDING, 0)
+    const tabs = blocks.reduce(
+        (sum, id) => sum + homeLabelLengths[id] * HOME_TAB_CHAR_WIDTH * (1 + HOME_LOCALE_MARGIN) + HOME_TAB_PADDING,
+        0
+    )
 
     return tabs + HOME_TAB_GAP * Math.max(0, blocks.length - 1)
 }
@@ -315,9 +323,13 @@ const readColumn = (raw: unknown): HomeColumn => {
     return { mode: record.mode === 'tabs' ? 'tabs' : 'split', blocks: [...new Set(blocks)] }
 }
 
-// A column that cannot be used is repaired on its own: it gets the default blocks of its position that no earlier
-// column shows, or else the first unused block of the state. The other columns are kept as they were stored.
+// A column that cannot be used is repaired on its own. A required block that no valid column shows is put in the
+// repaired column alone, because a required block such as the problem cannot share a column. Otherwise the column
+// gets the default blocks of its position that no other column shows, or else the first unused block of the state.
 const repairColumn = (state: HomeLayoutState, index: number, used: Set<HomeBlockId>): HomeColumn => {
+    const required = requiredBlocks(state).find((id) => !used.has(id))
+    if (required !== undefined) return { mode: 'split', blocks: [required] }
+
     const fallback = defaultHomeArrangement(state)[index]
     const defaults = fallback.blocks.filter((id) => !used.has(id))
     const candidate = { mode: fallback.mode, blocks: defaults }
@@ -328,26 +340,66 @@ const repairColumn = (state: HomeLayoutState, index: number, used: Set<HomeBlock
     return { mode: 'split', blocks: first ? [first.id] : [] }
 }
 
-export const normalizeArrangement = (state: HomeLayoutState, raw: unknown): HomeArrangement => {
-    if (!Array.isArray(raw)) return defaultHomeArrangement(state)
-
-    const used = new Set<HomeBlockId>()
-    const columns: HomeArrangement = []
-
-    for (let index = 0; index < HOME_COLUMNS; index++) {
-        const parsed = readColumn(raw[index])
-        const kept = {
-            mode: parsed.mode,
-            blocks: parsed.blocks.filter((id) => !used.has(id) && getHomeBlock(id).states.includes(state)),
-        }
-        const fitted = fitColumn(state, kept)
-        const column = checkColumn(state, fitted) === null ? fitted : repairColumn(state, index, used)
-
-        column.blocks.forEach((id) => used.add(id))
-        columns.push(column)
+// A required block that every column already shows is placed by the repair; this adds one to a column with room.
+const placeRequired = (state: HomeLayoutState, columns: HomeArrangement, id: HomeBlockId): HomeArrangement | null => {
+    for (let index = 0; index < columns.length; index++) {
+        const current = columns[index]
+        const mode: HomeColumnMode = current.blocks.length < 2 ? 'split' : current.mode
+        const placed = columns.map((entry, position) =>
+            position === index ? { mode, blocks: [...current.blocks, id] } : entry
+        )
+        if (checkArrangement(state, placed) === null) return placed
     }
 
-    return checkArrangement(state, columns) === null ? columns : defaultHomeArrangement(state)
+    return null
+}
+
+export interface HomeArrangementRepair {
+    columns: HomeArrangement
+    // True when nothing usable was stored for this state and the default arrangement is used instead.
+    reset: boolean
+}
+
+// Keeps every stored column that is valid as it is, repairs only the columns that are not, and resets the whole state
+// only when no valid arrangement can be made from what was stored. A state that was never stored is not a reset.
+export const repairArrangement = (state: HomeLayoutState, raw: unknown): HomeArrangementRepair => {
+    const defaults = { columns: defaultHomeArrangement(state), reset: raw !== undefined }
+    if (!Array.isArray(raw) || raw.length !== HOME_COLUMNS) return defaults
+
+    const used = new Set<HomeBlockId>()
+    const kept = raw.map((entry): HomeColumn | null => {
+        const parsed = readColumn(entry)
+        const blocks = parsed.blocks.filter((id) => !used.has(id) && getHomeBlock(id).states.includes(state))
+        const fitted = fitColumn(state, { mode: parsed.mode, blocks })
+        if (checkColumn(state, fitted) !== null) return null
+
+        fitted.blocks.forEach((id) => used.add(id))
+
+        return fitted
+    })
+
+    const columns = kept.map((column, index) => {
+        if (column !== null) return column
+
+        const repaired = repairColumn(state, index, used)
+        repaired.blocks.forEach((id) => used.add(id))
+
+        return repaired
+    })
+
+    const placed = requiredBlocks(state).reduce<HomeArrangement | null>((current, id) => {
+        if (current === null || current.some((entry) => entry.blocks.includes(id))) return current
+
+        return placeRequired(state, current, id)
+    }, columns)
+
+    if (placed === null || checkArrangement(state, placed) !== null) return defaults
+
+    return { columns: placed, reset: false }
+}
+
+export const normalizeArrangement = (state: HomeLayoutState, raw: unknown): HomeArrangement => {
+    return repairArrangement(state, raw).columns
 }
 
 export const normalizeWhileActions = (raw: unknown): WhileActionId[] => {
@@ -361,20 +413,31 @@ export const normalizeWhileActions = (raw: unknown): WhileActionId[] => {
     return actions
 }
 
-export const normalizeHomeLayout = (raw: unknown): HomeLayout => {
+export const normalizeHomeLayoutReport = (raw: unknown): { layout: HomeLayout; resets: HomeLayoutState[] } => {
     const record = isRecord(raw) ? raw : {}
     const states = isRecord(record.states) ? record.states : {}
+    const resets: HomeLayoutState[] = []
+    const arrangement = (state: HomeLayoutState): HomeArrangement => {
+        const repair = repairArrangement(state, states[state])
+        if (repair.reset) resets.push(state)
 
-    return {
+        return repair.columns
+    }
+
+    const layout: HomeLayout = {
         states: {
-            idle: normalizeArrangement('idle', states.idle),
-            printing: normalizeArrangement('printing', states.printing),
-            finished: normalizeArrangement('finished', states.finished),
-            error: normalizeArrangement('error', states.error),
+            idle: arrangement('idle'),
+            printing: arrangement('printing'),
+            finished: arrangement('finished'),
+            error: arrangement('error'),
         },
         actions: normalizeWhileActions(record.actions),
     }
+
+    return { layout, resets }
 }
+
+export const normalizeHomeLayout = (raw: unknown): HomeLayout => normalizeHomeLayoutReport(raw).layout
 
 export const unusedBlocks = (state: HomeLayoutState, columns: HomeArrangement): HomeBlockId[] => {
     const used = columns.flatMap((entry) => entry.blocks)
@@ -488,16 +551,19 @@ export const resolveHomeLayouts = (stored: unknown): HomeLayouts => {
     const source = isRecord(stored) ? stored : {}
     const items = isRecord(source.items) ? source.items : {}
 
+    const resets: HomeLayouts['resets'] = []
     const layouts: HomeLayoutEntry[] = Object.keys(items)
         .filter((id) => isValidLayoutId(id) && isRecord(items[id]))
         .map((id) => {
             const item = items[id] as Record<string, unknown>
+            const report = normalizeHomeLayoutReport(item.layout)
+            report.resets.forEach((state) => resets.push({ layoutId: id, state }))
 
             return {
                 id,
                 name: sanitizeLayoutName(item.name),
                 order: typeof item.order === 'number' && Number.isFinite(item.order) ? item.order : 0,
-                layout: normalizeHomeLayout(item.layout),
+                layout: report.layout,
             }
         })
         .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id))
@@ -508,8 +574,9 @@ export const resolveHomeLayouts = (stored: unknown): HomeLayouts => {
     }
 
     const activeId = layouts.find((layout) => layout.id === source.active)?.id ?? layouts[0].id
+    const shown = resets.filter((reset) => layouts.some((layout) => layout.id === reset.layoutId))
 
-    return { activeId, layouts }
+    return { activeId, layouts, resets: shown }
 }
 
 export const serializeHomeLayout = (name: string, layout: HomeLayout): string => {

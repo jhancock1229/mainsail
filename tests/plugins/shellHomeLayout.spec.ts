@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import en from '../../src/locales/en.json'
 import {
+    HOME_LOCALE_MARGIN,
     HOME_SPLIT_GAP,
     HOME_TAB_BAR_HEIGHT,
     HOME_TAB_CHAR_WIDTH,
     HOME_TAB_CONTENT_WIDTH,
+    HOME_TAB_GAP,
     HOME_TAB_PADDING,
     HomeArrangement,
     HomeBlockId,
@@ -20,6 +22,7 @@ import {
     defaultWhileActions,
     getHomeBlock,
     homeBlocks,
+    homeLabelLengths,
     homeLayoutFilename,
     homeLayoutStateFor,
     homeLayoutStates,
@@ -27,9 +30,11 @@ import {
     listColumnChoices,
     normalizeArrangement,
     normalizeHomeLayout,
+    normalizeHomeLayoutReport,
     normalizeWhileActions,
     parseHomeLayoutImport,
     removeBlock,
+    repairArrangement,
     reorderBlocks,
     replaceBlock,
     requiredBlocks,
@@ -191,9 +196,69 @@ describe('normalizeArrangement', () => {
         expect(normalizeArrangement('idle', undefined)).toEqual(defaultHomeArrangement('idle'))
         expect(normalizeArrangement('idle', 'broken')).toEqual(defaultHomeArrangement('idle'))
         expect(normalizeArrangement('idle', [{ blocks: ['start'] }])).toEqual(defaultHomeArrangement('idle'))
-        expect(normalizeArrangement('printing', [{ blocks: ['camera'] }, { blocks: ['heat'] }, {}])).toEqual(
+        // a repeated block is dropped and the empty columns take the default blocks of their positions
+        expect(normalizeArrangement('printing', [{ blocks: ['job'] }, { blocks: ['job'] }, {}])).toEqual(
             defaultHomeArrangement('printing')
         )
+    })
+
+    it('keeps the valid columns when the one that is bad holds a required block', () => {
+        // the example from review: problem is required in error and cannot share a column, so column 1 becomes problem alone
+        const result = repairArrangement('error', [
+            { mode: 'split', blocks: ['heat'] },
+            { mode: 'tabs', blocks: ['problem', 'console'] },
+            { mode: 'split', blocks: ['events'] },
+        ])
+
+        expect(result.reset).toBe(false)
+        expect(result.columns).toEqual([
+            { mode: 'split', blocks: ['heat'] },
+            { mode: 'split', blocks: ['problem'] },
+            { mode: 'split', blocks: ['events'] },
+        ])
+    })
+
+    it('puts a missing required block into a column that has room, and keeps the rest', () => {
+        const result = repairArrangement('printing', [
+            { mode: 'split', blocks: ['camera'] },
+            { mode: 'split', blocks: ['heat'] },
+            { mode: 'split', blocks: [] },
+        ])
+
+        expect(result.reset).toBe(false)
+        expect(result.columns).toEqual([
+            { mode: 'split', blocks: ['camera'] },
+            { mode: 'split', blocks: ['heat'] },
+            { mode: 'split', blocks: ['job'] },
+        ])
+    })
+
+    it('resets a state only when a stored arrangement has the wrong number of columns or nothing usable', () => {
+        const idle = defaultHomeArrangement('idle')
+
+        // four columns: resetting is shown, not silently dropping one
+        expect(repairArrangement('idle', [...idle, { mode: 'split', blocks: ['heat'] }])).toEqual({
+            columns: idle,
+            reset: true,
+        })
+        expect(repairArrangement('idle', idle.slice(0, 2))).toEqual({ columns: idle, reset: true })
+        expect(repairArrangement('idle', 'broken')).toEqual({ columns: idle, reset: true })
+    })
+
+    it('does not count a state that was never stored as a reset', () => {
+        expect(repairArrangement('idle', undefined)).toEqual({ columns: defaultHomeArrangement('idle'), reset: false })
+    })
+
+    it('reports which stored states were reset, and no others', () => {
+        const report = normalizeHomeLayoutReport({
+            states: {
+                idle: [{ mode: 'split', blocks: ['start'] }],
+                printing: { not: 'an array' },
+            },
+        })
+
+        expect(report.resets).toEqual(['idle', 'printing'])
+        expect(normalizeHomeLayoutReport(undefined).resets).toEqual([])
     })
 
     it('keeps a valid arrangement', () => {
@@ -244,11 +309,11 @@ describe('normalizeArrangement', () => {
     it('turns a split that does not fit into tabs instead of letting the column scroll', () => {
         const result = normalizeArrangement('idle', [
             { mode: 'split', blocks: ['start'] },
-            { mode: 'split', blocks: ['ready', 'spool', 'heat'] },
+            { mode: 'split', blocks: ['ready', 'spool'] },
             { mode: 'split', blocks: ['camera'] },
         ])
 
-        expect(result[1]).toEqual({ mode: 'tabs', blocks: ['ready', 'spool', 'heat'] })
+        expect(result[1]).toEqual({ mode: 'tabs', blocks: ['ready', 'spool'] })
     })
 
     it('drops unknown blocks and blocks listed twice in a column', () => {
@@ -346,33 +411,54 @@ describe('listColumnChoices', () => {
         })
     })
 
-    it('offers only the tab strips that fit the narrowest column', () => {
-        // the independent check: labels from the English strings, and the same width rule written out
-        const idleLabels = (blocks: string[]) =>
-            blocks.map((id) => en.Shell.Home.Blocks[id as keyof typeof en.Shell.Home.Blocks])
-        const stripWidth = (blocks: string[]) =>
-            idleLabels(blocks).reduce((sum, label) => sum + label.length * HOME_TAB_CHAR_WIDTH + HOME_TAB_PADDING, 0) +
-            4 * (blocks.length - 1)
-        const ids = blocksForState('idle').map((block) => block.id)
-        const expected: string[] = []
-        for (let mask = 0; mask < 1 << ids.length; mask++) {
-            const blocks = ids.filter((_, bit) => (mask & (1 << bit)) !== 0)
-            if (blocks.length < 2 || blocks.length > 5) continue
-            const height = Math.max(...blocks.map((id) => getHomeBlock(id).height)) + HOME_TAB_BAR_HEIGHT
-            if (stripWidth(blocks) <= HOME_TAB_CONTENT_WIDTH && height <= columnBudget('idle')) {
-                expected.push([...blocks].sort().join())
-            }
-        }
-
+    it('offers the tab strips that fit the narrowest column, and not the ones that do not', () => {
+        // camera and console: 6 + 7 letters. 13 x 8px x 1.3 = 135.2px, plus 2 x 28px of padding and a 4px gap = 195.2px
+        // start and ready: 13 + 9 letters. 22 x 8px x 1.3 = 228.8px, plus 2 x 28px and a 4px gap = 288.8px, over 259px
         const offered = listColumnChoices('idle', 'tabs').map((blocks) => [...blocks].sort().join())
-        expect(offered.sort()).toEqual(expected.sort())
+
+        expect(offered).toContain('camera,console')
+        expect(offered).not.toContain('ready,start')
         expect(offered).not.toContain(['start', 'ready', 'last'].sort().join())
     })
 
     it('measures each tab label from the English strings', () => {
-        blocksForState('idle').forEach((block) => {
+        // the label lengths are the ones in en.json, so a label that changes there is noticed here
+        homeBlocks.forEach((block) => {
             const label = en.Shell.Home.Blocks[block.id as keyof typeof en.Shell.Home.Blocks]
-            expect(tabStripWidth([block.id]), block.id).toBe(label.length * HOME_TAB_CHAR_WIDTH + HOME_TAB_PADDING)
+            expect(homeLabelLengths[block.id], block.id).toBe(label.length)
+        })
+    })
+
+    it('gives the narrowest column 259px for a tab strip', () => {
+        // (1280 - 208) x 5/17 - 2 x 28, rounded down
+        expect(HOME_TAB_CONTENT_WIDTH).toBe(259)
+    })
+
+    it('adds a 30% margin to the English label widths for longer translations', () => {
+        expect(HOME_LOCALE_MARGIN).toBe(0.3)
+        expect(tabStripWidth(['camera'])).toBeCloseTo(6 * HOME_TAB_CHAR_WIDTH * 1.3 + HOME_TAB_PADDING)
+    })
+
+    it('rejects a tab strip whose English labels fit without the margin but not with it', () => {
+        const start = en.Shell.Home.Blocks.start.length
+        const ready = en.Shell.Home.Blocks.ready.length
+        // without the margin: 22 x 8 + 2 x 28 + 4 = 236px, which would fit in 259px
+        expect((start + ready) * HOME_TAB_CHAR_WIDTH + 2 * HOME_TAB_PADDING + HOME_TAB_GAP).toBeLessThanOrEqual(
+            HOME_TAB_CONTENT_WIDTH
+        )
+
+        expect(checkColumn('idle', { mode: 'tabs', blocks: ['start', 'ready'] })).toBe('tabs-too-wide')
+    })
+
+    it('keeps every default tab strip inside the narrowest column with the margin', () => {
+        homeLayoutStates.forEach((state) => {
+            defaultHomeArrangement(state)
+                .filter((column) => column.mode === 'tabs')
+                .forEach((column) => {
+                    expect(tabStripWidth(column.blocks), `${state} ${column.blocks.join()}`).toBeLessThanOrEqual(
+                        HOME_TAB_CONTENT_WIDTH
+                    )
+                })
         })
     })
 
@@ -406,6 +492,7 @@ describe('resolveHomeLayouts', () => {
         const expected = {
             activeId: 'default',
             layouts: [{ id: 'default', name: '', order: 0, layout: defaultHomeLayout() }],
+            resets: [],
         }
 
         expect(resolveHomeLayouts(undefined)).toEqual(expected)
