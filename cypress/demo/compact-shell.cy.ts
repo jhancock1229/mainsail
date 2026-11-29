@@ -416,6 +416,9 @@ describe('Small-screen shell: touch mode and the operator view', () => {
         cy.contains('.kiosk-pin-dialog', 'Enter the PIN to leave touch mode')
         enterPin(PIN)
         cy.get('.shell-rail__leave').should('not.exist')
+        // leaving can move the app off the Kiosk page, so reopen it before using the PIN controls
+        cy.viewport(1024, 768)
+        cy.visit('/settings/kiosk')
         cy.get('.kiosk-pin-set').click()
         cy.get('.kiosk-pin-dialog__forgot').click()
         cy.get('.kiosk-pin-dialog__reset').click()
