@@ -206,8 +206,24 @@ const stateEdit = (state: HomeLayoutState, columns: HomeArrangement): HomeEdit =
 // The edit is planned from the layout it was made on, as it is read after the sync, so it is never planned from a copy made earlier.
 type EditPlan = (layout: HomeLayout) => HomeEdit | null
 
+// The layout switches, creations and deletions this device has run. The queue runs one action at a time, so a change that
+// finished after an edit was queued was queued before that edit: an edit that then finds its layout changed was refused
+// because of this device's own change, and not because another device made one.
+let ownLayoutChanges = 0
+
+const ownLayoutChange = <T>(task: () => Promise<T>): Promise<T> =>
+    inOrder(async () => {
+        try {
+            return await task()
+        } finally {
+            ownLayoutChanges += 1
+        }
+    })
+
 const saveLayoutEdit = (context: Context, layoutId: string, plan: EditPlan): Promise<HomeSaveResult> => {
-    return inOrder(() => changeLayout(context, layoutId, plan))
+    const seen = ownLayoutChanges
+
+    return inOrder(() => changeLayout(context, layoutId, plan, seen))
 }
 
 const fixedEdit =
@@ -255,7 +271,13 @@ const editFor = (intent: HomeEditIntent): EditPlan => {
     }
 }
 
-const changeLayout = async (context: Context, layoutId: string, plan: EditPlan): Promise<HomeSaveResult> => {
+// `seen` is the count of this device's layout changes when the edit was queued (see ownLayoutChanges).
+const changeLayout = async (
+    context: Context,
+    layoutId: string,
+    plan: EditPlan,
+    seen: number
+): Promise<HomeSaveResult> => {
     const sync = await syncHome(context)
     if (sync === 'unavailable') return 'unavailable'
     if (sync === 'changed-elsewhere') return 'stale'
@@ -263,7 +285,7 @@ const changeLayout = async (context: Context, layoutId: string, plan: EditPlan):
     // The edit is written to the layout it was made on, and only while that layout is the active one.
     const home = resolveHomeLayouts(context.state.shellHome)
     const active = home.layouts.find((entry) => entry.id === layoutId)
-    if (home.activeId !== layoutId || active === undefined) return 'stale'
+    if (home.activeId !== layoutId || active === undefined) return ownLayoutChanges === seen ? 'stale' : 'queued'
     if (!isWritable(context, active.id)) return 'invalid'
 
     const edit = plan(active.layout)
@@ -302,11 +324,11 @@ export const shellHomeActions: ActionTree<GuiState, RootState> = {
         context,
         payload: { name: string; layout?: HomeLayout; sourceId?: string; activate?: boolean }
     ): Promise<LayoutCreateResult> {
-        return inOrder(() => createLayout(context, payload))
+        return ownLayoutChange(() => createLayout(context, payload))
     },
 
     switchHomeLayout(context, id: string): Promise<HomeSaveResult> {
-        return inOrder(() => switchLayout(context, id))
+        return ownLayoutChange(() => switchLayout(context, id))
     },
 
     renameHomeLayout(context, payload: { id: string; name: string }): Promise<HomeSaveResult> {
@@ -314,7 +336,7 @@ export const shellHomeActions: ActionTree<GuiState, RootState> = {
     },
 
     deleteHomeLayout(context, id: string): Promise<HomeSaveResult> {
-        return inOrder(() => deleteLayout(context, id))
+        return ownLayoutChange(() => deleteLayout(context, id))
     },
 }
 

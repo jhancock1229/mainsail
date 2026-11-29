@@ -112,16 +112,29 @@ export const pruneSavedHomeNotices = (layoutIds: Set<string>, printer: string): 
     writeSavedNotices(printer, saved)
 }
 
-// The Home layout store objects that were pruned. A store that is read again is a new object, so a second printer in the
-// same page load is pruned too, and the same store is never pruned twice.
-const prunedStores = new WeakSet<object>()
+// The address of the printer whose notices were pruned last. The prune is keyed on the address and not on the layout store:
+// the printer dialog changes the address without a reset, so the store object can be the same for two printers.
+let prunedPrinter: string | null = null
 
-// Runs once per store, from the App once the layout store has been read. The layouts must be the stored ones: before that,
-// the store holds only the defaults, and a prune against them would remove the keys of layouts that exist.
+// The notices before they were kept per printer, shared by every printer. Removed when the first prune runs. Because the keys
+// of each printer start empty, the first load after the upgrade says the current repairs of each printer once more.
+const LEGACY_NOTICE_KEY = 'mainsail.shellHome.notices'
+
+const removeLegacyNotices = (): void => {
+    try {
+        localStorage.removeItem(LEGACY_NOTICE_KEY)
+    } catch {
+        // Not removed: the key is only read here, so it does no harm while it stays.
+    }
+}
+
+// Runs for each printer address, from the App once the layout store has been read. The layouts must be the stored ones:
+// before that, the store holds only the defaults, and a prune against them would remove the keys of layouts that exist.
 export const pruneHomeNoticesOnce = (shellHome: unknown, printer: string): void => {
-    if (!isRecord(shellHome) || prunedStores.has(shellHome)) return
-    prunedStores.add(shellHome)
+    if (!isRecord(shellHome) || printer === prunedPrinter) return
+    prunedPrinter = printer
 
+    removeLegacyNotices()
     pruneSavedHomeNotices(new Set(resolveHomeLayouts(shellHome).layouts.map((entry) => entry.id)), printer)
 }
 
@@ -129,6 +142,11 @@ export const pruneHomeNoticesOnce = (shellHome: unknown, printer: string): void 
 export default class ShellHomeLayoutsMixin extends Mixins(ShellMixin) {
     get homeLayoutStore(): HomeLayouts {
         return resolveHomeLayouts(this.$store.state.gui.shellHome)
+    }
+
+    // The address of the printer the page shows: its notices are kept apart from those of the other printers.
+    get noticePrinter(): string {
+        return String(this.$store.getters['socket/getUrl'] ?? '')
     }
 
     // The notice for one change to a stored state: the state, the columns that were adjusted when there are any, and the
@@ -204,11 +222,6 @@ export default class ShellHomeLayoutsMixin extends Mixins(ShellMixin) {
         })
 
         if (changed) writeSavedNotices(printer, saved)
-    }
-
-    // The address of the printer the page shows: its notices are kept apart from those of the other printers.
-    get noticePrinter(): string {
-        return String(this.$store.getters['socket/getUrl'] ?? '')
     }
 
     // Runs on every change to the Home layouts, not only when the active layout changes: a repair can arrive with an edit,

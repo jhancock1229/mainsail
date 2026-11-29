@@ -375,8 +375,11 @@ describe('Home layouts with a second session', () => {
                 action: 'saveHomeEdit',
                 payload: { layoutId: 'default', edit: { kind: 'mode', state: 'idle', index: 0, mode: 'tabs' } },
             },
-            { action: 'saveHomeActions', payload: ['macros', 'speed', 'console', 'limits'] },
-            { action: 'resetHomeArrangement', payload: 'idle' },
+            {
+                action: 'saveHomeActions',
+                payload: { layoutId: 'default', edit: ['macros', 'speed', 'console', 'limits'] },
+            },
+            { action: 'resetHomeArrangement', payload: { layoutId: 'default', edit: 'idle' } },
             { action: 'createHomeLayout', payload: { name: 'Calibration' } },
             { action: 'switchHomeLayout', payload: 'default' },
             { action: 'renameHomeLayout', payload: { id: 'default', name: 'Everyday' } },

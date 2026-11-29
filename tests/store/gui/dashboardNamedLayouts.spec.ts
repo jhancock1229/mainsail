@@ -670,6 +670,29 @@ describe('deleting a macro group', () => {
         vi.useRealTimers()
     })
 
+    it('refuses the group delete, with no write sent, when the dashboard cannot be read for the sync', async () => {
+        const store = await groupStore(withPanelInGroup)
+        const before = JSON.parse(JSON.stringify(store.state.gui.dashboard))
+        // The dashboard read that the delete starts with fails. The socket stays open, so the writes would be sent.
+        const answer = socket.emitAndWait.getMockImplementation() as (
+            method: string,
+            params: { key: string },
+            options?: { timeout?: number }
+        ) => Promise<unknown>
+        socket.emitAndWait.mockImplementation(async (method, params, options) => {
+            if (method === 'server.database.get_item' && params.key === 'dashboard') {
+                throw { code: 500, message: 'connection lost' }
+            }
+
+            return answer(method, params, options)
+        })
+
+        expect(await store.dispatch('gui/macros/groupDelete', 'g1')).toBe('unavailable')
+        expect(socket.sent.mock.calls.filter(([method]) => method !== 'server.database.get_item')).toEqual([])
+        expect(store.state.gui.dashboard).toEqual(before)
+        expect(store.state.gui.macros?.macrogroups).toHaveProperty('g1')
+    })
+
     it('keeps every panel when a column-count change is queued before the group is deleted, and both report saved', async () => {
         const store = await groupStore((state) => {
             state.dashboard.desktopLayout1 = [panel('a'), panel('macrogroup_g1')]

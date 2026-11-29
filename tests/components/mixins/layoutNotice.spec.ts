@@ -64,4 +64,12 @@ describe('notifyLayoutResult', () => {
         const limit = notify({ refused: 'limit' }, 24)
         expect(limit.error).toHaveBeenCalledWith('Dashboard.Layouts.TooMany max=24')
     })
+
+    it('says that another device changed the layout only for a stale result, and that an earlier change of this device was queued for a queued one', () => {
+        expect(layoutNotice('stale')).toEqual({ level: 'info', key: 'Dashboard.Layouts.ChangedElsewhere' })
+        expect(layoutNotice({ refused: 'stale' })).toEqual({ level: 'info', key: 'Dashboard.Layouts.ChangedElsewhere' })
+
+        expect(layoutNotice('queued')).toEqual({ level: 'info', key: 'Shell.Home.QueuedBehindSelf' })
+        expect(layoutNotice('queued')?.key).not.toBe('Dashboard.Layouts.ChangedElsewhere')
+    })
 })

@@ -6,6 +6,7 @@ import { mutations } from '@/store/gui/mutations'
 import { getDefaultState } from '@/store/gui'
 import { resolveHomeLayouts } from '@/plugins/shellHomeLayout'
 import { layoutNotice } from '@/plugins/layoutRefusals'
+import { writeTogether } from '@/store/gui/layoutSync'
 import type { GuiState } from '@/store/gui/types'
 import { layoutSocket, type LayoutSocket, type LayoutWrite } from './layoutSocket'
 
@@ -349,5 +350,175 @@ describe('a Home edit is written to the layout it was made on', () => {
             socket.sent.mock.calls.filter(([, params]) => String(params.key).startsWith('shellHome.items.y'))
         ).toEqual([])
         expect(read('shellHome.items.y.layout')).toBeUndefined()
+    })
+})
+
+describe('a rollback that finds a value another device wrote', () => {
+    const DENSITY_KEY = 'dashboard.panelDensity.webcam'
+    const COLUMNS_KEY = 'dashboard.columns.desktop'
+    const COLUMNS = [{ name: 'webcam', visible: true }]
+
+    const context = (state: Record<string, unknown>) => ({ commit: vi.fn(), state })
+
+    // Drops the first write to the key, so its reply is never sent. The write is not applied.
+    const dropFirstWriteTo = (key: string): void => {
+        let dropped = false
+        socket.dropWhere = (method, params) => {
+            if (dropped || method !== 'server.database.post_item' || params.key !== key) return false
+            dropped = true
+
+            return true
+        }
+    }
+
+    // Every request for a write to the key, answered or not: an answer that replaces the socket's is still a request made.
+    const writesTo = (key: string): string[] =>
+        socket.emitAndWait.mock.calls
+            .filter(([method, params]) => method !== 'server.database.get_item' && params.key === key)
+            .map(([method]) => method)
+
+    it('does not put back a key another device wrote while a delete was refused, and reports stale', async () => {
+        database.dashboard = { panelDensity: { webcam: 'compact' } }
+        const ctx = context({ dashboard: { panelDensity: { webcam: 'compact' } } })
+        // The other device writes the key while this delete is answered 404: the confirming read sees its value.
+        answerWhen(
+            (method, params) => method === 'server.database.delete_item' && params.key === DENSITY_KEY,
+            () => {
+                write(DENSITY_KEY, 'OTHER')
+
+                return Promise.reject({ code: 404, message: 'Key not found' })
+            }
+        )
+
+        const outcome = await writeTogether(ctx, async (log) => {
+            await log.set(COLUMNS_KEY, COLUMNS)
+            await log.remove(DENSITY_KEY)
+        })
+
+        expect(outcome).toEqual({ failed: 'stale' })
+        // The key is not written back: the only write to it is the refused delete.
+        expect(writesTo(DENSITY_KEY)).toEqual(['server.database.delete_item'])
+        expect(read(DENSITY_KEY)).toBe('OTHER')
+        expect(ctx.commit).toHaveBeenCalledWith('replaceSetting', { name: DENSITY_KEY, value: 'OTHER' })
+        // The key this operation wrote before is put back as usual.
+        expect(read(COLUMNS_KEY)).toBeUndefined()
+    })
+
+    it('does not write a key whose read fails during the rollback, and reports unknown', async () => {
+        vi.useFakeTimers()
+        const ctx = context({})
+        dropFirstWriteTo(COLUMNS_KEY)
+        answerWhen(
+            (method, params) => method === 'server.database.get_item' && params.key === COLUMNS_KEY,
+            () => Promise.reject({ code: 500, message: 'connection lost' })
+        )
+
+        const outcome = writeTogether(ctx, (log) => log.set(COLUMNS_KEY, COLUMNS))
+        await vi.runAllTimersAsync()
+
+        expect(await outcome).toEqual({ failed: 'unknown' })
+        expect(writesTo(COLUMNS_KEY)).toEqual(['server.database.post_item'])
+    })
+
+    it('reads a timed-out key that another client wrote as a third value, leaves it alone, and reports stale', async () => {
+        vi.useFakeTimers()
+        const ctx = context({})
+        dropFirstWriteTo(DENSITY_KEY)
+        // Between the timeout and the read, another client writes X. The read sees X, which is neither the old value nor the new.
+        answerWhen(
+            (method, params) => method === 'server.database.get_item' && params.key === DENSITY_KEY,
+            () => {
+                write(DENSITY_KEY, 'X')
+
+                return Promise.resolve({ namespace: 'mainsail', key: DENSITY_KEY, value: 'X' })
+            }
+        )
+
+        const outcome = writeTogether(ctx, (log) => log.set(DENSITY_KEY, 'compact'))
+        await vi.runAllTimersAsync()
+
+        expect(await outcome).toEqual({ failed: 'stale' })
+        expect(writesTo(DENSITY_KEY)).toEqual(['server.database.post_item'])
+        expect(read(DENSITY_KEY)).toBe('X')
+    })
+
+    // The guarantee writeTogether cites: the server answers a connection's requests in the order it received them. A write that
+    // lands after its timeout therefore lands before the read sent after it is answered, and the read sees it.
+    it('reads a lost write that lands after its timeout, before the read that follows it, as landed, and reports unavailable', async () => {
+        vi.useFakeTimers()
+        const ctx = context({})
+        dropFirstWriteTo(DENSITY_KEY)
+        // The lost write is applied when the read reaches the server, after the timeout and before the read is answered.
+        answerWhen(
+            (method, params) => method === 'server.database.get_item' && params.key === DENSITY_KEY,
+            () => {
+                write(DENSITY_KEY, 'compact')
+
+                return Promise.resolve({ namespace: 'mainsail', key: DENSITY_KEY, value: 'compact' })
+            }
+        )
+
+        const outcome = writeTogether(ctx, (log) => log.set(DENSITY_KEY, 'compact'))
+        await vi.runAllTimersAsync()
+
+        expect(await outcome).toEqual({ failed: 'unavailable' })
+        // The landed value is put back: the key was absent before the operation.
+        expect(read(DENSITY_KEY)).toBeUndefined()
+        expect(ctx.commit).toHaveBeenLastCalledWith('deleteSetting', { name: DENSITY_KEY })
+    })
+
+    it('rolls back a timed-out write when its read fails once and every put-back is acknowledged, and reports unavailable', async () => {
+        vi.useFakeTimers()
+        const store = createStore()
+        dropFirstWriteTo(DENSITY_KEY)
+        // Only the first read of the key fails. The read made for the rollback succeeds.
+        let failed = false
+        const answer = socket.emitAndWait.getMockImplementation() as Answer
+        socket.emitAndWait.mockImplementation(async (method, params, options) => {
+            if (!failed && method === 'server.database.get_item' && params.key === DENSITY_KEY) {
+                failed = true
+                throw { code: 500, message: 'connection lost' }
+            }
+
+            return answer(method, params, options)
+        })
+
+        const result = store.dispatch('gui/editDashboardLayout', DENSITY_EDIT)
+        await vi.runAllTimersAsync()
+
+        expect(await result).toBe('unavailable')
+        expect(read(DENSITY_KEY)).toBeUndefined()
+        expect(store.state.gui.dashboard.panelDensity?.webcam).toBeUndefined()
+    })
+})
+
+describe("a Home edit refused after this device's own queued change", () => {
+    it('reports queued, and writes nothing to the layout, when a switch queued before the edit changed the layout it was made on', async () => {
+        database.shellHome = {
+            active: 'x',
+            items: { x: { name: 'X', order: 0 }, y: { name: 'Y', order: 1 } },
+        }
+        const store = createStore(
+            (state) =>
+                (state.shellHome = {
+                    active: 'x',
+                    showMenu: true,
+                    items: { x: { name: 'X', order: 0 }, y: { name: 'Y', order: 1 } },
+                }) as unknown as GuiState['shellHome']
+        )
+        // The switch to Y is held until it is released, so the edit made on X is queued behind it.
+        const release = holdFirst((key) => key === 'shellHome.active')
+
+        const switching = store.dispatch('gui/switchHomeLayout', 'y')
+        const editing = store.dispatch('gui/saveHomeEdit', {
+            layoutId: 'x',
+            edit: { kind: 'remove', state: 'idle', index: 2, id: 'last' },
+        })
+        await settle()
+        release()
+
+        expect(await switching).toBe('saved')
+        expect(await editing).toBe('queued')
+        expect(read('shellHome.items.x.layout')).toBeUndefined()
     })
 })

@@ -7,11 +7,13 @@ const NOT_FOUND = 404
 // What a layout action reports back. 'unavailable' means the stored copy could not be read, or a write was not acknowledged
 // and every write of the action was put back, so nothing was changed. 'inconsistent' means a write was not acknowledged and
 // putting it back was not acknowledged either: the stored layout may not match the screen, and the user must reload.
-// 'unknown' means a write got no reply in time and the server could not be asked what it holds, so the write
-// cannot be shown as saved. The writes that were acknowledged are put back. The user must reload to see what is stored.
-export type LayoutSaveResult = 'saved' | 'stale' | 'invalid' | 'unavailable' | 'inconsistent' | 'unknown'
+// 'unknown' means a key could not be read back, so what the server holds for it cannot be said: it was not written. The user
+// must reload to see what is stored. 'stale' means another device changed a key this action was about to write, and that key
+// was left as the other device wrote it. 'queued' means a layout switch, creation or deletion that this device had queued
+// earlier changed the layout before this edit ran, so this edit was not applied.
+export type LayoutSaveResult = 'saved' | 'stale' | 'queued' | 'invalid' | 'unavailable' | 'inconsistent' | 'unknown'
 export type LayoutCreateResult =
-    { id: string } | { refused: 'unavailable' | 'limit' | 'name' | 'inconsistent' | 'unknown' }
+    { id: string } | { refused: 'unavailable' | 'limit' | 'name' | 'inconsistent' | 'unknown' | 'stale' }
 
 // What the writes need from the store they run in: a commit to apply a write locally, and the gui state the keys are read from.
 export interface LayoutContext {
@@ -118,9 +120,10 @@ const acknowledge = async (name: string, value: unknown, absentIsDone = false): 
 
 // One operation's writes. Each write is sent and acknowledged by the server before the local copy changes, so a write that is
 // not acknowledged never reaches the screen as saved. Every key a write was sent for is remembered with the value it had
-// before, so the operation can put it back.
+// before, and with every value the operation sent for it, so the operation can put it back and can tell what the server holds.
 export class LayoutWrites {
     private readonly before = new Map<string, unknown>()
+    private readonly sent = new Map<string, unknown[]>()
 
     constructor(private readonly context: LayoutContext) {}
 
@@ -136,9 +139,17 @@ export class LayoutWrites {
         // Checked before the first write is sent: a closed socket is refused here, and nothing has to be put back.
         if (!isConnected()) throw new LayoutWriteError(name)
         if (!this.before.has(name)) this.before.set(name, copyOf(settingAt(this.context.state, name)))
+        // Remembered before the write is sent: a write with no reply may have been applied.
+        this.sent.set(name, [...(this.sent.get(name) ?? []), copyOf(value)])
 
         await acknowledge(name, value)
         this.apply(name, value)
+    }
+
+    // Whether the server's value for a key is one this operation can account for: the value the key had before the operation,
+    // or a value the operation sent for it. Any other value was written by another device.
+    holds(name: string, value: unknown): boolean {
+        return [this.before.get(name), ...(this.sent.get(name) ?? [])].some((known) => isSameSetting(known, value))
     }
 
     private apply(name: string, value: unknown): void {
@@ -146,41 +157,87 @@ export class LayoutWrites {
         else this.context.commit('replaceSetting', { name, value })
     }
 
-    // Puts back every key the operation was sent for, newest first, with an acknowledged write each. The local copy is set to
-    // the earlier value in every case, and every key is tried even when one of them is a programming error: that error is
-    // thrown after the loop. Returns the keys whose put-back was not acknowledged.
-    async restore(): Promise<string[]> {
-        const failed: string[] = []
-        let bug: { error: unknown } | null = null
-        const keys = [...this.before.keys()].reverse()
-        for (const name of keys) {
+    // Puts back every key the operation was sent for, newest first. Each key is read before it is written back, and it is
+    // written only when the server holds a value the operation accounts for (see holds). A key that holds another value was
+    // written by another device while this operation ran: it is not written, and the local copy takes the value the server holds.
+    // A key that cannot be read is not written, since nothing is known of what the server holds: it is reported as unverified.
+    // `foreign` is a key already read back by the caller with a value the operation cannot account for: it is left alone as well.
+    // Every key is tried even when one of them is a programming error: that error is thrown after the loop.
+    async restore(foreign: ForeignValue | null = null): Promise<RestoreResult> {
+        const result: RestoreResult = { failed: [], stale: [], unverified: [] }
+        const bugs: unknown[] = []
+        const applyLocal = (name: string, value: unknown): void => {
+            try {
+                this.apply(name, value)
+            } catch (error) {
+                bugs.push(error)
+            }
+        }
+
+        for (const name of [...this.before.keys()].reverse()) {
+            if (foreign?.key === name) {
+                result.stale.push(name)
+                applyLocal(name, foreign.value)
+                continue
+            }
+
+            const stored = await readStoredSetting(name)
+            if (stored === null) {
+                result.unverified.push(name)
+                continue
+            }
+            if (!this.holds(name, stored.value)) {
+                result.stale.push(name)
+                applyLocal(name, stored.value)
+                continue
+            }
+
             const value = this.before.get(name)
             try {
                 // A key that was absent before has only its absence to put back: a 404 on that delete is the state wanted.
                 await acknowledge(name, value, value === undefined)
             } catch {
-                failed.push(name)
+                result.failed.push(name)
             }
-            try {
-                this.apply(name, value)
-            } catch (error) {
-                bug ??= { error }
-            }
+            applyLocal(name, value)
         }
-        if (bug !== null) throw bug.error
+        if (bugs.length > 0) throw bugs[0]
 
-        return failed
+        return result
     }
 }
 
-export type LayoutWritesOutcome<T> = { value: T } | { failed: 'unavailable' | 'inconsistent' | 'unknown' }
+// A key a write got no reply for, read back, with a value the operation cannot account for.
+interface ForeignValue {
+    key: string
+    value: unknown
+}
+
+// The keys of a restore, by what became of them.
+interface RestoreResult {
+    failed: string[]
+    stale: string[]
+    unverified: string[]
+}
+
+export type LayoutWritesOutcome<T> = { value: T } | { failed: 'unavailable' | 'inconsistent' | 'unknown' | 'stale' }
 
 // Runs the writes of one operation so that they land together. When one of them is not acknowledged, or any other error is
-// thrown after the first write, every key the operation was sent for is put back, newest first. A write with no reply in time
-// is followed by a read of its key. The server answers requests in the order it received them, so the read comes after the lost
-// write: whatever it holds (the new value when the write landed, the old one when it did not), the operation is put back with
-// the rest and reported 'unavailable'. Only a read that fails leaves the write unknown: 'unknown'. 'inconsistent' is returned
-// when a put-back was not acknowledged either.
+// thrown after the first write, the keys the operation was sent for are put back, newest first, each after it is read.
+//
+// A write with no reply in time is followed by a read of its key. The server answers the requests of a connection in the order
+// it received them, and it runs the database requests one at a time in that order:
+//   - database.py:748 and 782-790: one command queue, drained by one thread, which answers each request in turn;
+//   - database.py:794-799: execute_db_function puts each request on that queue as it is handled;
+//   - websockets.py:266-267 and eventloop.py:87-103: each message from a connection is handled in a task of its own, created in
+//     the order the messages arrived;
+//   - common.py:403-404 and 222-234: the handling runs to the database call without waiting, so the calls reach the queue in
+//     that order.
+// So the read sent after a lost write is answered after the write was applied, whether or not its reply arrived in time. The
+// old value read back then proves the write did not land, and the new value that it did; both are rolled back and reported
+// 'unavailable'. A third value belongs to another device: that key is left alone and the result is 'stale'. Only a read that
+// fails leaves the key unknown, and then the key is not written: 'unknown'. 'inconsistent' is returned when a put-back was not
+// acknowledged either.
 export const writeTogether = async <T>(
     context: LayoutContext,
     writes: (log: LayoutWrites) => Promise<T>
@@ -190,18 +247,23 @@ export const writeTogether = async <T>(
         return { value: await writes(log) }
     } catch (error) {
         const unconfirmed = error instanceof LayoutUnconfirmedError ? error : null
-        const answered = unconfirmed === null || (await readStoredSetting(unconfirmed.key)) !== null
+        const readBack = unconfirmed === null ? null : await readStoredSetting(unconfirmed.key)
+        const foreign: ForeignValue | null =
+            unconfirmed !== null && readBack !== null && !log.holds(unconfirmed.key, readBack.value)
+                ? { key: unconfirmed.key, value: readBack.value }
+                : null
 
-        const failed = await log.restore()
-        if (failed.length > 0) {
-            window.console.error(`Layout write not acknowledged and not restored: ${failed.join(', ')}`)
+        const restored = await log.restore(foreign)
+        if (restored.failed.length > 0) {
+            window.console.error(`Layout write not acknowledged and not restored: ${restored.failed.join(', ')}`)
 
             return { failed: 'inconsistent' }
         }
-        if (!answered) return { failed: 'unknown' }
-        if (error instanceof LayoutWriteError) return { failed: 'unavailable' }
+        if (!(error instanceof LayoutWriteError)) throw error
+        if (foreign !== null || restored.stale.length > 0) return { failed: 'stale' }
+        if (restored.unverified.length > 0) return { failed: 'unknown' }
 
-        throw error
+        return { failed: 'unavailable' }
     }
 }
 

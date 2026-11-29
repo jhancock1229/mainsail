@@ -216,10 +216,16 @@ export default class App extends Mixins(BaseMixin, ThemeMixin) {
         return this.$store.state.gui.uiSettings.progressAsFavicon
     }
 
-    // The keys of deleted Home layouts are removed once, when the store has been read.
+    get printerAddress(): string {
+        return String(this.$store.getters['socket/getUrl'] ?? '')
+    }
+
+    // The keys of deleted Home layouts are removed once for each printer address, when the layout store has been read. The
+    // address is watched as well: a printer chosen in the dialog changes it without a reset, so the store may not change.
     @Watch('guiIsReady', { immediate: true })
-    pruneHomeNotices(ready: boolean): void {
-        if (ready) pruneHomeNoticesOnce(this.$store.state.gui.shellHome, String(this.$store.getters['socket/getUrl']))
+    @Watch('printerAddress')
+    pruneHomeNotices(): void {
+        if (this.guiIsReady) pruneHomeNoticesOnce(this.$store.state.gui.shellHome, this.printerAddress)
     }
 
     @Watch('title', { immediate: true })

@@ -2124,6 +2124,7 @@
             "NoRoom": "No room in this column",
             "NothingLeft": "Every block is already on Home",
             "NotWhileOffline": "Not available while the printer is offline.",
+            "QueuedBehindSelf": "An earlier change on this device was still being saved, so this change was not applied. Nothing else was changed.",
             "Remove": "Remove",
             "RemoveBlock": "Remove {name}",
             "Reset": "Reset this screen",
