@@ -83,7 +83,7 @@
                             </b>
                         </button>
                     </div>
-                    <div>
+                    <div class="helm-print__speed">
                         <p class="helm-print__label">{{ $t('Helm.Print.Speed') }}</p>
                         <div class="helm-print__modes" role="group" :aria-label="$t('Helm.Print.Speed')">
                             <button
@@ -864,5 +864,65 @@ export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
 .helm-print__toggle-icon ::v-deep svg {
     width: 100%;
     height: 100%;
+}
+
+/*
+ * The shortest screens (320x240, 480x272, 480x320): the controls you use while printing come first, above the bottom
+ * bar. The temperatures come last and scroll if they must, so the toggles and speed modes are never hidden.
+ */
+@media (max-height: 340px) {
+    /* No reserved space under the scrolling area, so the speed buttons are not cut off by the bottom bar. */
+    .helm-print--tiny {
+        padding-bottom: 0;
+    }
+
+    .helm-print--tiny .helm-print__controls {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .helm-print--tiny .helm-print__toggle small {
+        line-height: 1.2;
+    }
+
+    .helm-print--tiny .helm-print__toggles {
+        order: 1;
+    }
+
+    .helm-print--tiny .helm-print__speed {
+        order: 2;
+    }
+
+    .helm-print--tiny .helm-print__temps--inline {
+        order: 3;
+    }
+
+    .helm-print--tiny .helm-print__toggle {
+        min-height: 44px;
+    }
+
+    .v-icon.helm-print__toggle-icon {
+        font-size: 16px;
+        height: 16px;
+        width: 16px;
+    }
+
+    .helm-print--tiny .helm-print__speed .helm-print__label {
+        margin: 0;
+    }
+
+    /* The button is 34 px high to fit; its tap area is 44 px, as tap targets must be (Fitts). */
+    .helm-print--tiny .helm-print__mode {
+        position: relative;
+        min-height: 34px;
+    }
+
+    /* Extends upward only: below the buttons is the bottom bar, which must not sit on a tap area. */
+    .helm-print--tiny .helm-print__mode::after {
+        content: '';
+        position: absolute;
+        inset: -10px 0 0;
+    }
 }
 </style>

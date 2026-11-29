@@ -53,6 +53,7 @@
                             class="sh-btn sh-btn--strong shell-job__main shell-job__pause"
                             :disabled="loadings.includes('statusPrintPause')"
                             @click="pauseJob">
+                            <v-icon class="shell-job__icon" aria-hidden="true">{{ mdiPause }}</v-icon>
                             {{ $t('Shell.Print.Pause') }}
                         </button>
                         <button
@@ -61,9 +62,11 @@
                             class="sh-btn sh-btn--strong shell-job__main shell-job__resume"
                             :disabled="loadings.includes('statusPrintResume')"
                             @click="resumeJob">
+                            <v-icon class="shell-job__icon" aria-hidden="true">{{ mdiPlay }}</v-icon>
                             {{ $t('Shell.Print.Resume') }}
                         </button>
                         <button type="button" class="sh-btn shell-job__side shell-job__cancel" @click="askCancelJob">
+                            <v-icon class="shell-job__icon" aria-hidden="true">{{ mdiCloseCircleOutline }}</v-icon>
                             {{ $t('Shell.Print.Cancel') }}
                         </button>
                     </template>
@@ -134,7 +137,7 @@
 <script lang="ts">
 import Component from 'vue-class-component'
 import { Mixins } from 'vue-property-decorator'
-import { mdiStopCircleOutline } from '@mdi/js'
+import { mdiCloseCircleOutline, mdiPause, mdiPlay, mdiStopCircleOutline } from '@mdi/js'
 import ShellPrintMixin from '@/components/mixins/shellPrint'
 import ShellTabs, { ShellTabItem } from '@/components/shell/ShellTabs.vue'
 import ShellCamera from '@/components/shell/ShellCamera.vue'
@@ -172,6 +175,9 @@ interface JobFact {
     },
 })
 export default class ShellHomePrint extends Mixins(ShellPrintMixin) {
+    mdiCloseCircleOutline = mdiCloseCircleOutline
+    mdiPause = mdiPause
+    mdiPlay = mdiPlay
     mdiStopCircleOutline = mdiStopCircleOutline
 
     view = 'camera'
@@ -454,5 +460,37 @@ export default class ShellHomePrint extends Mixins(ShellPrintMixin) {
 
 .shell-home-print__hidden {
     display: none;
+}
+
+/*
+ * Between 960 and 1239 px the job column is too narrow for an icon beside each action (Resume is wider than Pause),
+ * so the words stand alone and fit.
+ */
+@media (min-width: 960px) and (max-width: 1239px) {
+    .v-icon.shell-job__icon {
+        display: none;
+    }
+
+    /* At the narrowest width the two actions may wrap rather than run past the column. */
+    .shell-job__actions {
+        flex-wrap: wrap;
+    }
+}
+
+/* Icons take the colour of their label, which Vuetify would otherwise colour by theme. */
+.v-icon.shell-job__icon {
+    color: inherit;
+    flex: none;
+    height: 20px;
+    width: 20px;
+    font-size: 20px;
+}
+
+.shell-job__main,
+.shell-job__side {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
 }
 </style>
