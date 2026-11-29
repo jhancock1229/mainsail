@@ -1,5 +1,5 @@
 export type ShellPageId = 'home' | 'print' | 'tune' | 'fix' | 'machine' | 'settings'
-export type InterfaceShell = 'new' | 'classic'
+export type InterfaceShell = 'new' | 'helm' | 'classic'
 
 export const DEFAULT_INTERFACE_SHELL: InterfaceShell = 'new'
 export const SHELL_MIN_WIDTH = 960
@@ -37,6 +37,7 @@ export interface ShellAvailability {
 
 export const settingsTabNames = [
     'general',
+    'appearance',
     'ui-settings',
     'dashboard',
     'webcams',
@@ -172,11 +173,23 @@ export const classicPathFor = (path: string): string | null => {
 
 export const isClassicForced = (viewportWidth: number): boolean => viewportWidth < SHELL_MIN_WIDTH
 
+/** Helm has its own layout for narrow screens, so it is the one interface that is not forced to Classic. */
 export const resolveInterfaceShell = (setting: unknown, viewportWidth: number): InterfaceShell => {
+    if (setting === 'helm') return 'helm'
     if (isClassicForced(viewportWidth)) return 'classic'
 
     return setting === 'classic' ? 'classic' : DEFAULT_INTERFACE_SHELL
 }
+
+/** The new interfaces share the shell tokens, styles and page content. */
+export const usesShellStyles = (shell: InterfaceShell): boolean => shell !== 'classic'
+
+/**
+ * Helm keeps five destinations in the bar (Miller, Serial Position: Home first,
+ * the rarely used Machine last) and puts Settings behind a gear at the far end.
+ */
+export const helmDockPages = ['home', 'print', 'tune', 'fix', 'machine'] as const
+export type HelmDockPageId = (typeof helmDockPages)[number]
 
 export type ShellFeaturePlace = ShellPageId | 'rail'
 

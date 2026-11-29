@@ -23,6 +23,7 @@
 #                          store example Home layouts for the new interface (reload afterwards)
 #   demo/demo.sh reset     fresh printer and default Mainsail settings
 #   demo/demo.sh classic   switch Mainsail to the classic (stock) interface
+#   demo/demo.sh helm      switch Mainsail to the Helm interface (top bar, progress-first Home)
 #   demo/demo.sh spool     pretend a 1 kg spool of black PLA was loaded 12 days ago
 #   demo/demo.sh status    show Klipper and print state
 #   demo/demo.sh test      run the browser tests in cypress/demo against the simulated printer
@@ -39,7 +40,7 @@ case "${1:-}" in
         trap 'kill $! 2>/dev/null' EXIT
         VUE_APP_HOSTNAME=localhost VUE_APP_PORT=${DEMO_PORT} npx vite serve --port "${DEMO_UI_PORT:-8080}"
         ;;
-    print | quickprint | pause | resume | finish | frame | fail | error | runout | idle | reconnect | layouts | home-layouts | reset | classic | spool | status)
+    print | quickprint | pause | resume | finish | frame | fail | error | runout | idle | reconnect | layouts | home-layouts | reset | classic | helm | spool | status)
         curl -sS --max-time 5 "http://localhost:${DEMO_PORT:-7125}/demo/$1${2:+/$2}"
         ;;
     test)

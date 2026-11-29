@@ -386,12 +386,15 @@ export default class SettingsUiSettingsTab extends Mixins(BaseMixin, ThemeMixin)
     get interfaceShells(): { text: string; value: InterfaceShell }[] {
         return [
             { text: this.$t('Settings.UiSettingsTab.InterfaceShellNew').toString(), value: 'new' },
+            { text: this.$t('Settings.UiSettingsTab.InterfaceShellHelm').toString(), value: 'helm' },
             { text: this.$t('Settings.UiSettingsTab.InterfaceShellClassic').toString(), value: 'classic' },
         ]
     }
 
     get interfaceShell(): InterfaceShell {
-        return this.$store.state.gui.uiSettings.interfaceShell === 'classic' ? 'classic' : DEFAULT_INTERFACE_SHELL
+        const stored = this.$store.state.gui.uiSettings.interfaceShell
+
+        return stored === 'classic' || stored === 'helm' ? stored : DEFAULT_INTERFACE_SHELL
     }
 
     set interfaceShell(newVal: InterfaceShell) {

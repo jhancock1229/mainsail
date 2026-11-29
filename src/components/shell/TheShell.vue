@@ -1,8 +1,16 @@
 <template>
-    <div class="shell" :class="'shell--' + shellLocation.page">
-        <shell-rail />
+    <div
+        class="shell"
+        :class="[
+            'shell--' + shellLocation.page,
+            { 'shell--helm': helm, 'shell--compact': helm && compact, 'shell--kiosk': helm && kiosk },
+        ]">
+        <helm-bar v-if="helm" />
+        <shell-rail v-else />
         <main class="shell__main">
-            <component :is="pageComponent" :key="shellLocation.page" :tab="shellLocation.tab" />
+            <helm-sections v-if="helm && compact && !showPrintScreen" />
+            <helm-print-screen v-if="showPrintScreen" key="helm-print" />
+            <component :is="pageComponent" v-else :key="shellLocation.page" :tab="shellLocation.tab" />
         </main>
         <start-print-dialog
             v-if="uploadedFile"
@@ -15,13 +23,16 @@
 
 <script lang="ts">
 import Component from 'vue-class-component'
-import { Mixins, Watch } from 'vue-property-decorator'
+import { Mixins, Prop, Watch } from 'vue-property-decorator'
 import ShellMixin from '@/components/mixins/shell'
 import SpoolTrackerMixin from '@/components/mixins/spoolTracker'
 import StartPrintDialog from '@/components/dialogs/StartPrintDialog.vue'
 import { shellUpload } from '@/plugins/shellUpload'
 import { SpoolUsage } from '@/plugins/spoolTracker'
 import ShellRail from '@/components/shell/ShellRail.vue'
+import HelmBar from '@/components/helm/HelmBar.vue'
+import HelmPrintScreen from '@/components/helm/HelmPrintScreen.vue'
+import HelmSections from '@/components/helm/HelmSections.vue'
 import ShellHomePage from '@/components/shell/ShellHomePage.vue'
 import ShellPrintPage from '@/components/shell/ShellPrintPage.vue'
 import ShellTunePage from '@/components/shell/ShellTunePage.vue'
@@ -31,10 +42,14 @@ import ShellSettingsPage from '@/components/shell/ShellSettingsPage.vue'
 import { buildShellSettingsTabs } from '@/components/shell/settingsTabs'
 import { commandPaletteBus, OPEN_SETTINGS_TAB, PaletteSettingsTab } from '@/plugins/commandPaletteBus'
 import { EventBus } from '@/plugins/eventBus'
-import { shellPath } from '@/plugins/shellNavigation'
+import { listenToMedia } from '@/plugins/mediaQuery'
+import { SHELL_MIN_WIDTH, shellPath } from '@/plugins/shellNavigation'
 
 @Component({
     components: {
+        HelmBar,
+        HelmPrintScreen,
+        HelmSections,
         ShellRail,
         ShellHomePage,
         ShellPrintPage,
@@ -46,6 +61,23 @@ import { shellPath } from '@/plugins/shellNavigation'
     },
 })
 export default class TheShell extends Mixins(ShellMixin, SpoolTrackerMixin) {
+    @Prop({ type: Boolean, default: false }) declare readonly helm: boolean
+
+    compact = false
+    kiosk = false
+
+    private stopListening: (() => void)[] = []
+
+    /** A small landscape display (a 5 in or 3.5 in touchscreen) shows the dedicated print screen while a print runs. */
+    get showPrintScreen(): boolean {
+        return (
+            this.helm &&
+            this.kiosk &&
+            this.shellLocation.page === 'home' &&
+            ['printing', 'paused', 'finished'].includes(this.shellHomeState)
+        )
+    }
+
     get pageComponent(): string {
         return `shell-${this.shellLocation.page}-page`
     }
@@ -92,10 +124,18 @@ export default class TheShell extends Mixins(ShellMixin, SpoolTrackerMixin) {
 
     mounted(): void {
         EventBus.$on(OPEN_SETTINGS_TAB, this.openSettingsTab)
+
+        this.stopListening = [
+            listenToMedia(`(max-width: ${SHELL_MIN_WIDTH - 1}px)`, (matches) => (this.compact = matches)),
+            listenToMedia(`(max-width: ${SHELL_MIN_WIDTH - 1}px) and (orientation: landscape)`, (matches) => {
+                this.kiosk = matches
+            }),
+        ]
     }
 
     beforeDestroy(): void {
         EventBus.$off(OPEN_SETTINGS_TAB, this.openSettingsTab)
+        this.stopListening.forEach((stop) => stop())
     }
 
     closeUploadPrompt(): void {

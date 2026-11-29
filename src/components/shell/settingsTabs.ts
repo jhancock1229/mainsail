@@ -1,5 +1,6 @@
 import {
     mdiBellOutline,
+    mdiBrush,
     mdiCodeTags,
     mdiCog,
     mdiConsoleLine,
@@ -23,6 +24,7 @@ import { settingsTabNames, shellOnlySettingsTabNames } from '@/plugins/shellNavi
 
 const tabs: Record<string, { icon: string; titleKey: string }> = {
     general: { icon: mdiCog, titleKey: 'Settings.GeneralTab.General' },
+    appearance: { icon: mdiBrush, titleKey: 'Settings.AppearanceTab.Appearance' },
     'ui-settings': { icon: mdiPalette, titleKey: 'Settings.UiSettingsTab.UiSettings' },
     dashboard: { icon: mdiMonitorDashboard, titleKey: 'Settings.DashboardTab.Dashboard' },
     home: { icon: mdiHomeEditOutline, titleKey: 'Shell.Home.Layouts' },
