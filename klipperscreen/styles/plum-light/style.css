@@ -1,0 +1,14 @@
+/* Mainsail "plum" theme for KlipperScreen (light). Generated from the Mainsail palette. */
+@define-color bg #f8f6f9;
+@define-color text #291c30;
+@define-color text-inv #ffffff;
+@define-color lines #cdc3d2;
+@define-color active #291c30;
+@define-color echo #8c3fff;
+@define-color warning #8a5a00;
+@define-color error #b3261e;
+@define-color color1 #8c3fff;
+@define-color color2 #65566e;
+@define-color color3 #291c30;
+@define-color color4 #dfd9e3;
+@define-color switch-scale-bg #8c3fff;

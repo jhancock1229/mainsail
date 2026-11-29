@@ -1,0 +1,14 @@
+/* Mainsail "moss" theme for KlipperScreen (dark). Generated from the Mainsail palette. */
+@define-color bg #233224;
+@define-color text #e6f3e7;
+@define-color text-inv #233224;
+@define-color lines #567459;
+@define-color active #324834;
+@define-color echo #b4d86a;
+@define-color warning #e9b872;
+@define-color error #ff7b72;
+@define-color color1 #b4d86a;
+@define-color color2 #9ab49c;
+@define-color color3 #c9d9ca;
+@define-color color4 #3a503c;
+@define-color switch-scale-bg #b4d86a;

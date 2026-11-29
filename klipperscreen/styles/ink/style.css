@@ -1,0 +1,14 @@
+/* Mainsail "ink" theme for KlipperScreen (dark). Generated from the Mainsail palette. */
+@define-color bg #1e2237;
+@define-color text #e4e7f5;
+@define-color text-inv #1e2237;
+@define-color lines #4c547f;
+@define-color active #2a3150;
+@define-color echo #8ea2ff;
+@define-color warning #e9b872;
+@define-color error #ff7b72;
+@define-color color1 #8ea2ff;
+@define-color color2 #9198bd;
+@define-color color3 #c3c8df;
+@define-color color4 #323958;
+@define-color switch-scale-bg #8ea2ff;

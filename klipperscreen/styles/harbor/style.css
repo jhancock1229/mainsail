@@ -1,0 +1,14 @@
+/* Mainsail "harbor" theme for KlipperScreen (dark). Generated from the Mainsail palette. */
+@define-color bg #17323e;
+@define-color text #e4f0f5;
+@define-color text-inv #17323e;
+@define-color lines #3e758c;
+@define-color active #224858;
+@define-color echo #ffb84d;
+@define-color warning #e9b872;
+@define-color error #ff7b72;
+@define-color color1 #ffb84d;
+@define-color color2 #85b5c9;
+@define-color color3 #bcd9e6;
+@define-color color4 #285062;
+@define-color switch-scale-bg #ffb84d;

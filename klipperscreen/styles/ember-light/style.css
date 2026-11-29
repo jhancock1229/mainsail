@@ -1,0 +1,14 @@
+/* Mainsail "ember" theme for KlipperScreen (light). Generated from the Mainsail palette. */
+@define-color bg #f7f7f8;
+@define-color text #242528;
+@define-color text-inv #ffffff;
+@define-color lines #c9cacc;
+@define-color active #242528;
+@define-color echo #c44a00;
+@define-color warning #8a5a00;
+@define-color error #b3261e;
+@define-color color1 #c44a00;
+@define-color color2 #606164;
+@define-color color3 #242528;
+@define-color color4 #dddedf;
+@define-color switch-scale-bg #c44a00;

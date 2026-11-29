@@ -1,0 +1,14 @@
+/* Mainsail "slate" theme for KlipperScreen (dark). Generated from the Mainsail palette. */
+@define-color bg #232832;
+@define-color text #e6edf3;
+@define-color text-inv #232832;
+@define-color lines #566174;
+@define-color active #323a48;
+@define-color echo #5cc8ff;
+@define-color warning #e9b872;
+@define-color error #ff7b72;
+@define-color color1 #5cc8ff;
+@define-color color2 #9aa7b4;
+@define-color color3 #c9d1d9;
+@define-color color4 #3a4250;
+@define-color switch-scale-bg #5cc8ff;
