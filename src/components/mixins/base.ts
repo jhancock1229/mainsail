@@ -3,9 +3,21 @@ import Component from 'vue-class-component'
 import { DateTimeFormatOptions } from 'vue-i18n'
 import { ServerPowerStateDevice } from '@/store/server/power/types'
 import { klipperRepos } from '@/store/variables'
+import type { LayoutCreateResult, LayoutSaveResult } from '@/store/gui/layoutSync'
+import { layoutNotice } from '@/plugins/layoutRefusals'
 
 @Component
 export default class BaseMixin extends Vue {
+    // Shows why a layout change was refused or reloaded; saved changes say nothing.
+    notifyLayoutResult(result: LayoutSaveResult | LayoutCreateResult, max: number): void {
+        const notice = layoutNotice(result)
+        if (notice === null) return
+
+        const message = this.$t(notice.key, { max }).toString()
+        if (notice.level === 'info') this.$toast.info(message)
+        else this.$toast.error(message)
+    }
+
     get apiUrl(): boolean {
         return this.$store.getters['socket/getUrl']
     }

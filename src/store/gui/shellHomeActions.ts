@@ -12,6 +12,7 @@ import {
     isSameSetting,
     readStoredSetting,
     withStoredValues,
+    writePlan,
     writeTogether,
 } from './layoutSync'
 import { isRecord } from '@/plugins/helpers'
@@ -337,6 +338,13 @@ export const shellHomeActions: ActionTree<GuiState, RootState> = {
 
     deleteHomeLayout(context, id: string): Promise<HomeSaveResult> {
         return ownLayoutChange(() => deleteLayout(context, id))
+    },
+
+    // Whether the layout menu is shown on the Home page. A plain setting, written and acknowledged like a layout change.
+    setHomeMenuVisible(context, visible: boolean): Promise<HomeSaveResult> {
+        if (typeof visible !== 'boolean') return Promise.resolve('invalid')
+
+        return inOrder(() => writePlan(context, [{ name: 'shellHome.showMenu', value: visible }]))
     },
 }
 

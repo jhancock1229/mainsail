@@ -274,6 +274,30 @@
         "AreYouSure": "Are you sure?",
         "CoolDown": "CoolDown"
     },
+    "Dashboard": {
+        "Layouts": {
+            "Active": "Active",
+            "ChangedElsewhere": "The layout was switched in another window. It was loaded again and nothing was changed.",
+            "CopyName": "{name} copy",
+            "Delete": "Delete layout",
+            "DeleteQuestion": "Delete the layout \"{name}\"? This cannot be undone.",
+            "Duplicate": "Duplicate layout",
+            "Export": "Export as file",
+            "Import": "Import",
+            "Imported": "Layout \"{name}\" imported.",
+            "ImportFailed": "Layout not imported: {reason}.",
+            "Inconsistent": "A layout change could not be saved or undone, so the saved layouts may not match this screen. Reload the page to see what is saved.",
+            "Name": "Name",
+            "Refused": "That change is not allowed, so nothing was changed.",
+            "Rename": "Rename layout",
+            "SaveAs": "Save as new layout",
+            "SaveAsHint": "The new layout starts as a copy of the current one.",
+            "Switch": "Switch layout",
+            "TooMany": "No more than {max} layouts can be stored.",
+            "Unavailable": "The saved layout could not be read, so nothing was changed. Try again.",
+            "Unknown": "The change could not be confirmed. Reload the page to see what is saved."
+        }
+    },
     "DevicesDialog": {
         "CanBusInfo": "Only unassigned nodes can be detected. It’s recommended to have only one unassigned device connected to the can bus to avoid communication issues. For more details, please click on the link:",
         "ClickRefresh": "Click on the refresh button to search for devices.",
@@ -1737,6 +1761,7 @@
             "DbHistoryTotals": "History Totals",
             "DbMaintenance": "Maintenance",
             "DbNavigation": "Navigation",
+            "DbShellHome": "Home layouts",
             "DbSpoolTracker": "Spool tracker",
             "DbTimelapseSettings": "Timelapse Settings",
             "DbView": "View Settings",

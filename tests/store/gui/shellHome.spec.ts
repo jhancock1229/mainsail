@@ -454,3 +454,35 @@ describe('saving over a repaired column', () => {
         expect(active(store)?.layout.states.idle).toEqual(edited)
     })
 })
+
+describe('the Home layout menu setting', () => {
+    it('is shown as hidden only after the server acknowledges the write', async () => {
+        const store = createStore()
+
+        const saved = await store.dispatch('gui/setHomeMenuVisible', false)
+
+        expect(saved).toBe('saved')
+        expect(store.state.gui.shellHome?.showMenu).toBe(false)
+        expect(emit).toHaveBeenCalledWith(
+            'server.database.post_item',
+            expect.objectContaining({ key: 'shellHome.showMenu', value: false })
+        )
+    })
+
+    it('keeps the menu as it was when the socket is closed, and writes nothing', async () => {
+        const store = createStore()
+        socket.closed = true
+
+        const result = await store.dispatch('gui/setHomeMenuVisible', false)
+
+        expect(result).toBe('unavailable')
+        expect(store.state.gui.shellHome?.showMenu).toBe(true)
+    })
+
+    it('refuses a value that is not a boolean', async () => {
+        const store = createStore()
+
+        expect(await store.dispatch('gui/setHomeMenuVisible', 'no')).toBe('invalid')
+        expect(emit).not.toHaveBeenCalled()
+    })
+})
