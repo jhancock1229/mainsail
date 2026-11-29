@@ -22,7 +22,8 @@
                 :class="{ 'helm-bar__link--active': page.id === shellLocation.page }"
                 :data-page="page.id"
                 :aria-current="page.id === shellLocation.page ? 'page' : null">
-                {{ page.title }}
+                <v-icon class="helm-bar__link-icon" aria-hidden="true">{{ page.icon }}</v-icon>
+                <span class="helm-bar__link-text">{{ page.title }}</span>
             </router-link>
         </nav>
         <div class="helm-bar__tools">
@@ -71,6 +72,7 @@
             :aria-label="$t('Shell.Rail.EmergencyStop')"
             :disabled="loadings.includes('topbarEmergencyStop')"
             @click="btnEmergencyStop">
+            <v-icon class="helm-bar__stop-icon" aria-hidden="true">{{ mdiAlertOctagon }}</v-icon>
             <span class="helm-bar__stop-long">{{ $t('Shell.Rail.EmergencyStop') }}</span>
             <span class="helm-bar__stop-short" aria-hidden="true">{{ $t('Helm.Bar.Stop') }}</span>
         </button>
@@ -91,7 +93,18 @@
 <script lang="ts">
 import Component from 'vue-class-component'
 import { Mixins, Ref } from 'vue-property-decorator'
-import { mdiCogOutline, mdiMagnify, mdiWeatherNight, mdiWeatherSunny } from '@mdi/js'
+import {
+    mdiAlertOctagon,
+    mdiCogOutline,
+    mdiFolderOutline,
+    mdiHomeOutline,
+    mdiMagnify,
+    mdiPrinter3d,
+    mdiTuneVariant,
+    mdiWeatherNight,
+    mdiWeatherSunny,
+    mdiWrenchOutline,
+} from '@mdi/js'
 import ShellPrintMixin from '@/components/mixins/shellPrint'
 import CommandPaletteMixin from '@/components/mixins/commandPalette'
 import TheCommandPalette from '@/components/TheCommandPalette.vue'
@@ -101,6 +114,7 @@ import AboutDialog from '@/components/dialogs/AboutDialog.vue'
 import EmergencyStopDialog from '@/components/dialogs/EmergencyStopDialog.vue'
 import PrinterSelector from '@/components/ui/PrinterSelector.vue'
 import { getShellPage, helmDockPages } from '@/plugins/shellNavigation'
+import type { HelmDockPageId } from '@/plugins/shellNavigation'
 import { systemPrefersDarkQuery, toggledThemeMode } from '@/plugins/themeMode'
 
 @Component({
@@ -114,6 +128,7 @@ import { systemPrefersDarkQuery, toggledThemeMode } from '@/plugins/themeMode'
     },
 })
 export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin) {
+    mdiAlertOctagon = mdiAlertOctagon
     mdiCogOutline = mdiCogOutline
     mdiMagnify = mdiMagnify
     mdiWeatherNight = mdiWeatherNight
@@ -123,11 +138,22 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
 
     @Ref() readonly palette!: TheCommandPalette
 
-    get pages(): { id: string; path: string; title: string }[] {
+    /**
+     * Each destination pairs its label with a picture of what it is: a house for Home, a printer for Print, and so on
+     * (Jakob's Law: people recognise these from other tools). The label stays, so nothing has to be learned.
+     */
+    mdiHomeOutline = mdiHomeOutline
+    mdiFolderOutline = mdiFolderOutline
+    mdiPrinter3d = mdiPrinter3d
+    mdiTuneVariant = mdiTuneVariant
+    mdiWrenchOutline = mdiWrenchOutline
+
+    get pages(): { id: string; path: string; title: string; icon: string }[] {
         return helmDockPages.map((id) => ({
             id,
             path: getShellPage(id).path,
             title: this.$t(`Helm.Dock.${id}`).toString(),
+            icon: this.dockIcon(id),
         }))
     }
 
@@ -165,6 +191,18 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
         return this.$t(key).toString()
     }
 
+    dockIcon(id: HelmDockPageId): string {
+        const icons: Record<HelmDockPageId, string> = {
+            fix: this.mdiWrenchOutline,
+            home: this.mdiHomeOutline,
+            machine: this.mdiFolderOutline,
+            print: this.mdiPrinter3d,
+            tune: this.mdiTuneVariant,
+        }
+
+        return icons[id]
+    }
+
     openPalette(): void {
         this.palette.open()
     }
@@ -191,7 +229,8 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
 .helm-bar {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+    /* The name takes what is left; the destinations and the tools are as wide as they need to be, so they never overlap. */
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
     align-items: center;
     gap: 16px;
     padding: 6px 20px;
@@ -261,6 +300,7 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
 }
 
 .helm-bar__link {
+    gap: 6px;
     min-height: 44px;
     min-width: 72px;
     padding: 0 16px;
@@ -283,6 +323,10 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
     background: var(--shell-active);
     color: var(--shell-active-text);
     font-weight: 500;
+}
+
+.helm-bar__tools > * {
+    flex: 0 0 auto;
 }
 
 .helm-bar__tools {
@@ -573,6 +617,62 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
 @media (prefers-reduced-motion: reduce) {
     .helm-bar__fill {
         transition: none;
+    }
+}
+
+.v-icon.helm-bar__link-icon {
+    color: inherit;
+    flex: none;
+    height: 20px;
+    width: 20px;
+    font-size: 20px;
+}
+
+.helm-bar__stop {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.v-icon.helm-bar__stop-icon {
+    color: inherit;
+    flex: none;
+    height: 20px;
+    width: 20px;
+    font-size: 20px;
+}
+
+/* On a phone the destinations stack their picture above the label, so five fit across the bottom bar. */
+@media (max-width: 959px) {
+    .helm-bar__dock .helm-bar__link {
+        flex-direction: column;
+        gap: 2px;
+    }
+}
+
+/*
+ * Between 960 and 1599 px the top bar is full: its destinations and its Stop button keep their labels and lose their
+ * pictures, so the tools keep their 44 px targets (the Settings button was 20 px wide with the pictures).
+ */
+@media (min-width: 960px) and (max-width: 1599px) {
+    .helm-bar__dock .helm-bar__link-icon,
+    .helm-bar__stop-icon {
+        display: none;
+    }
+}
+
+/* The icons are SVGs that Vuetify draws at 24 px; set the SVG itself, not only the wrapper. */
+.helm-bar__link-icon ::v-deep svg,
+.helm-bar__stop-icon ::v-deep svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* On the smallest screens (320 px wide) the Stop button keeps its word and loses its picture, so it fits. */
+@media (max-width: 359px) {
+    .helm-bar__stop-icon {
+        display: none;
     }
 }
 </style>
