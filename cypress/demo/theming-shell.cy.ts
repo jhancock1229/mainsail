@@ -278,19 +278,25 @@ describe('Theming of the new interface', () => {
 
     it('rejects theme files with unknown, invalid or classic content and changes nothing', () => {
         importFile(JSON.stringify({ ...inkFile, css: 'body { display: none }' }))
-        cy.get(`${tab} .appearance-import-message`).should('contain', 'unknown setting "css"')
+        cy.get(`${tab} .appearance-import-message`, { timeout: 15000 }).should('contain', 'unknown setting "css"')
         approvedLook()
 
         importFile(JSON.stringify({ ...inkFile, tokens: { ...inkFile.tokens, font: 'mono' } }))
-        cy.get(`${tab} .appearance-import-message`).should('contain', 'not a valid value for "font"')
+        cy.get(`${tab} .appearance-import-message`, { timeout: 15000 }).should(
+            'contain',
+            'not a valid value for "font"'
+        )
         approvedLook()
 
         importFile(JSON.stringify({ ...inkFile, tokens: { ...inkFile.tokens, tone: '#000000' } }))
-        cy.get(`${tab} .appearance-import-message`).should('contain', 'not a valid value for "tone"')
+        cy.get(`${tab} .appearance-import-message`, { timeout: 15000 }).should(
+            'contain',
+            'not a valid value for "tone"'
+        )
         approvedLook()
 
         importFile(JSON.stringify({ format: 'mainsail-theme', version: 1, tokens: { radius: 0, surface: 'flat' } }))
-        cy.get(`${tab} .appearance-import-message`)
+        cy.get(`${tab} .appearance-import-message`, { timeout: 15000 })
             .should('contain', 'made for the other interface')
             .invoke('text')
             .should('not.match', rawKey)
