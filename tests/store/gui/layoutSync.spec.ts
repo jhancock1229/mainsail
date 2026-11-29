@@ -522,14 +522,25 @@ describe('review round 3: Home layouts', () => {
         { mode: 'split', blocks: ['camera'] },
     ]
 
-    it('reads a stored start and ready tab strip back as it was stored', async () => {
+    it('reads a stored start and ready tab strip as a column that can be saved, and saves an edit to another column', async () => {
         database.shellHome = storedLayout({ states: { idle: strip } })
         const store = createStore()
 
         expect(await store.dispatch('gui/switchHomeLayout', 'a')).toBe('saved')
 
-        expect(resolveHomeLayouts(store.state.gui.shellHome).layouts[0].layout.states.idle).toEqual(strip)
+        const read = resolveHomeLayouts(store.state.gui.shellHome).layouts[0].layout.states.idle
+        expect(read).toEqual([
+            { mode: 'split', blocks: ['last'] },
+            { mode: 'split', blocks: ['start'] },
+            { mode: 'split', blocks: ['camera'] },
+        ])
         expect(writes()).toEqual([])
+        expect(
+            await store.dispatch('gui/saveHomeArrangement', {
+                state: 'idle',
+                columns: [read[0], read[1], { mode: 'split', blocks: ['camera', 'spool'] }],
+            })
+        ).toBe('saved')
     })
 
     it('refuses to save that tab strip, with the refusal message', async () => {
@@ -544,25 +555,30 @@ describe('review round 3: Home layouts', () => {
         expect(writes()).toEqual([])
     })
 
-    it('refuses an edit into a stored layout that is not an object, and leaves it as it is', async () => {
+    it('writes an edit over a stored layout that is not an object, as the layout reads with the edit', async () => {
         database.shellHome = storedLayout('broken')
         const store = createStore()
         await store.dispatch('gui/switchHomeLayout', 'a')
+        const idle = defaultHomeArrangement('idle')
 
-        expect(await store.dispatch('gui/saveHomeArrangement', { state: 'idle', columns: strip })).toBe('invalid')
-        expect(await store.dispatch('gui/saveHomeActions', ['macros', 'speed', 'console', 'limits'])).toBe('invalid')
-        expect(writes()).toEqual([])
-        expect(read('shellHome.items.a.layout')).toBe('broken')
+        expect(await store.dispatch('gui/saveHomeArrangement', { state: 'idle', columns: idle })).toBe('saved')
+        expect(await store.dispatch('gui/saveHomeActions', ['macros', 'speed', 'console', 'limits'])).toBe('saved')
+
+        expect(read('shellHome.items.a.layout.states.idle')).toEqual(idle)
+        expect(read('shellHome.items.a.layout.actions')).toEqual(['macros', 'speed', 'console', 'limits'])
+        expect(read('shellHome.items.a.layout.states.printing')).toEqual(defaultHomeArrangement('printing'))
     })
 
-    it('refuses an edit into stored states that are not an object', async () => {
+    it('writes an edit over stored states that are not an object, as the layout reads with the edit', async () => {
         database.shellHome = storedLayout({ states: 'broken' })
         const store = createStore()
         await store.dispatch('gui/switchHomeLayout', 'a')
 
         expect(await store.dispatch('gui/saveHomeArrangement', { state: 'idle', columns: strip })).toBe('invalid')
-        expect(writes()).toEqual([])
-        expect(read('shellHome.items.a.layout.states')).toBe('broken')
+        expect(
+            await store.dispatch('gui/saveHomeArrangement', { state: 'idle', columns: defaultHomeArrangement('idle') })
+        ).toBe('saved')
+        expect(read('shellHome.items.a.layout.states.idle')).toEqual(defaultHomeArrangement('idle'))
     })
 
     it('returns invalid for a layout id that is not stored, for switch, rename and delete', async () => {

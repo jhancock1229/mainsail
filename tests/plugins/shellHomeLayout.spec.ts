@@ -15,7 +15,6 @@ import {
     blocksForState,
     checkArrangement,
     checkColumn,
-    checkStoredArrangement,
     columnBudget,
     columnHeight,
     defaultHomeArrangement,
@@ -261,25 +260,36 @@ describe('normalizeArrangement', () => {
             ],
             repaired: true,
             reset: false,
+            changed: [],
         })
     })
 
     it('resets a state only when what is stored is not usable as an arrangement at all', () => {
         const idle = defaultHomeArrangement('idle')
 
-        expect(repairArrangement('idle', 'broken')).toEqual({ columns: idle, repaired: true, reset: true })
-        expect(repairArrangement('idle', { columns: 3 })).toEqual({ columns: idle, repaired: true, reset: true })
+        expect(repairArrangement('idle', 'broken')).toEqual({ columns: idle, repaired: true, reset: true, changed: [] })
+        expect(repairArrangement('idle', { columns: 3 })).toEqual({
+            columns: idle,
+            repaired: true,
+            reset: true,
+            changed: [],
+        })
     })
 
     it('does not count a state that was never stored, or stored as null, as a repair or a reset', () => {
         const idle = defaultHomeArrangement('idle')
 
-        expect(repairArrangement('idle', undefined)).toEqual({ columns: idle, repaired: false, reset: false })
-        expect(repairArrangement('idle', null)).toEqual({ columns: idle, repaired: false, reset: false })
+        expect(repairArrangement('idle', undefined)).toEqual({
+            columns: idle,
+            repaired: false,
+            reset: false,
+            changed: [],
+        })
+        expect(repairArrangement('idle', null)).toEqual({ columns: idle, repaired: false, reset: false, changed: [] })
         expect(normalizeHomeLayoutReport({ states: { idle: null, printing: null } }).repairs).toEqual([])
     })
 
-    it('reports every stored state that was changed to read, and says which were reset', () => {
+    it('reports every stored state that was changed to read, with its columns, and says which were reset', () => {
         const report = normalizeHomeLayoutReport({
             states: {
                 idle: [{ mode: 'split', blocks: ['start'] }],
@@ -287,30 +297,31 @@ describe('normalizeArrangement', () => {
             },
         })
 
+        // idle keeps its first column; the second and third were missing and are filled in
         expect(report.repairs).toEqual([
-            { state: 'idle', reset: false },
-            { state: 'printing', reset: true },
+            { state: 'idle', reset: false, columns: [2, 3] },
+            { state: 'printing', reset: true, columns: [] },
         ])
         expect(normalizeHomeLayoutReport(undefined).repairs).toEqual([])
     })
 
     it('reports a stored layout that is not an object as every state reset', () => {
         expect(normalizeHomeLayoutReport('broken').repairs).toEqual(
-            homeLayoutStates.map((state) => ({ state, reset: true }))
+            homeLayoutStates.map((state) => ({ state, reset: true, columns: [] }))
         )
     })
 
     it('reports a stored action row that is repaired under printing, and one that is not stored as nothing', () => {
         expect(normalizeHomeLayoutReport({ actions: ['macros', 'macros'] }).repairs).toEqual([
-            { state: 'printing', reset: false },
+            { state: 'printing', reset: false, columns: [] },
         ])
         expect(normalizeHomeLayoutReport({ actions: ['macros', 'speed', 'console', 'limits'] }).repairs).toEqual([])
         expect(normalizeHomeLayoutReport({}).repairs).toEqual([])
     })
 
     it('places a required block by moving an optional block out of the way when no column has room', () => {
-        // Every column is valid, but problem scrolls and cannot share a column, so none can take it as it is. heat moves
-        // into the events column and the column it leaves becomes problem.
+        // Every column is valid, but problem scrolls and cannot share a column, so none can take it as it is. One block
+        // moves, the fewest possible: camera joins heat, and the column it leaves becomes problem alone.
         const result = repairArrangement('error', [
             { mode: 'split', blocks: ['heat'] },
             { mode: 'split', blocks: ['events'] },
@@ -320,10 +331,11 @@ describe('normalizeArrangement', () => {
         expect(result.reset).toBe(false)
         expect(result.repaired).toBe(true)
         expect(result.columns).toEqual([
+            { mode: 'split', blocks: ['heat', 'camera'] },
+            { mode: 'split', blocks: ['events'] },
             { mode: 'split', blocks: ['problem'] },
-            { mode: 'split', blocks: ['events', 'heat'] },
-            { mode: 'split', blocks: ['camera'] },
         ])
+        expect(result.changed).toEqual([0, 2])
     })
 
     it('keeps every default arrangement as stored: reading it repairs nothing', () => {
@@ -375,7 +387,8 @@ describe('normalizeArrangement', () => {
         ])
     })
 
-    it('keeps a tab strip that is too wide for its column as stored, because the width is only checked on save', () => {
+    it('fits a stored tab strip that is too wide for its column: a split when the split fits', () => {
+        // events, console and heat are too wide as tabs in the narrowest column, and fit as a split of the error screen
         const stored: HomeArrangement = [
             { mode: 'tabs', blocks: ['events', 'console', 'heat'] },
             { mode: 'split', blocks: ['problem'] },
@@ -383,21 +396,95 @@ describe('normalizeArrangement', () => {
         ]
         const result = repairArrangement('error', stored)
 
-        expect(result.repaired).toBe(false)
-        expect(result.columns).toEqual(stored)
         expect(checkArrangement('error', stored)).toBe('tabs-too-wide')
+        expect(result).toEqual({
+            columns: [
+                { mode: 'split', blocks: ['events', 'console', 'heat'] },
+                { mode: 'split', blocks: ['problem'] },
+                { mode: 'split', blocks: ['camera', 'spool'] },
+            ],
+            repaired: true,
+            reset: false,
+            changed: [0],
+        })
+        expect(checkArrangement('error', result.columns)).toBeNull()
     })
 
-    it('keeps a stored start and ready tab strip on read, and refuses it on save', () => {
+    it('drops the block that overflows a stored tab strip that cannot be a split, and keeps the rest', () => {
+        // start and ready are too tall as a split and too wide as tabs, so ready, which overflows, is dropped
         const strip: HomeArrangement = [
             { mode: 'split', blocks: ['last'] },
             { mode: 'tabs', blocks: ['start', 'ready'] },
             { mode: 'split', blocks: ['camera'] },
         ]
 
-        expect(repairArrangement('idle', strip)).toEqual({ columns: strip, repaired: false, reset: false })
         expect(checkArrangement('idle', strip)).toBe('tabs-too-wide')
-        expect(checkStoredArrangement('idle', strip)).toBeNull()
+        expect(repairArrangement('idle', strip)).toEqual({
+            columns: [
+                { mode: 'split', blocks: ['last'] },
+                { mode: 'split', blocks: ['start'] },
+                { mode: 'split', blocks: ['camera'] },
+            ],
+            repaired: true,
+            reset: false,
+            changed: [1],
+        })
+    })
+
+    it('drops blocks from the end of a tab strip until it fits when one drop is not enough', () => {
+        const strip: HomeArrangement = [
+            { mode: 'tabs', blocks: ['start', 'ready', 'last'] },
+            { mode: 'split', blocks: ['camera'] },
+            { mode: 'split', blocks: ['heat'] },
+        ]
+
+        expect(repairArrangement('idle', strip).columns[0]).toEqual({ mode: 'split', blocks: ['start'] })
+        expect(checkArrangement('idle', repairArrangement('idle', strip).columns)).toBeNull()
+    })
+
+    it('reads a split that is too tall and cannot be tabs as a column that can be saved, so a later edit succeeds', () => {
+        // The example from review: start and ready are too tall as a split and too wide as tabs. The column is repaired,
+        // and the state then accepts an edit to another column.
+        const stored: HomeArrangement = [
+            { mode: 'split', blocks: ['start', 'ready'] },
+            { mode: 'split', blocks: ['camera'] },
+            { mode: 'split', blocks: ['heat'] },
+        ]
+        const result = repairArrangement('idle', stored)
+
+        expect(result.reset).toBe(false)
+        expect(result.changed).toEqual([0])
+        expect(result.columns).toEqual([
+            { mode: 'split', blocks: ['start'] },
+            { mode: 'split', blocks: ['camera'] },
+            { mode: 'split', blocks: ['heat'] },
+        ])
+        expect(checkArrangement('idle', result.columns)).toBeNull()
+        expect(addBlock('idle', result.columns, 1, 'spool')).toEqual([
+            { mode: 'split', blocks: ['start'] },
+            { mode: 'split', blocks: ['camera', 'spool'] },
+            { mode: 'split', blocks: ['heat'] },
+        ])
+    })
+
+    it('never reads an arrangement that the save check would refuse', () => {
+        const samples: HomeArrangement[] = [
+            [
+                { mode: 'split', blocks: ['start', 'ready'] },
+                { mode: 'split', blocks: ['camera'] },
+                { mode: 'split', blocks: ['heat'] },
+            ],
+            [
+                { mode: 'tabs', blocks: ['start', 'ready'] },
+                { mode: 'split', blocks: ['last'] },
+                { mode: 'split', blocks: ['camera'] },
+            ],
+        ]
+
+        samples.forEach((columns) => {
+            const result = repairArrangement('idle', columns)
+            expect(checkArrangement('idle', result.columns)).toBeNull()
+        })
     })
 
     it('turns a split that does not fit into tabs instead of letting the column scroll', () => {
@@ -418,6 +505,80 @@ describe('normalizeArrangement', () => {
         ])
 
         expect(names(result)).toEqual([['start'], ['ready'], ['camera']])
+    })
+})
+
+describe('making room for a required block on read', () => {
+    const blocksOf = (columns: HomeArrangement): HomeBlockId[] => columns.flatMap((column) => column.blocks).sort()
+
+    it('places the job of a print by moving blocks, and keeps every block the user placed', () => {
+        const result = repairArrangement('printing', [
+            { mode: 'split', blocks: ['heat', 'console'] },
+            { mode: 'split', blocks: ['camera'] },
+            { mode: 'split', blocks: ['spool'] },
+        ])
+
+        expect(result.reset).toBe(false)
+        expect(checkArrangement('printing', result.columns)).toBeNull()
+        expect(blocksOf(result.columns)).toEqual(['camera', 'console', 'heat', 'job', 'spool'])
+    })
+
+    it('keeps all six blocks of a finished layout that lacks its job, instead of resetting it', () => {
+        const result = repairArrangement('finished', [
+            { mode: 'split', blocks: ['camera', 'console'] },
+            { mode: 'split', blocks: ['heat', 'spool'] },
+            { mode: 'split', blocks: ['macros', 'events'] },
+        ])
+
+        expect(result.reset).toBe(false)
+        expect(checkArrangement('finished', result.columns)).toBeNull()
+        expect(blocksOf(result.columns)).toEqual(['camera', 'console', 'events', 'heat', 'job', 'macros', 'spool'])
+    })
+
+    it('resets the printing layout of review, because no arrangement keeps its six blocks and the job', () => {
+        // An exhaustive search over every placement of these seven blocks finds none that passes the check, so the reset
+        // is the only arrangement left, and it is reported as a reset.
+        const result = repairArrangement('printing', [
+            { mode: 'split', blocks: ['camera', 'console'] },
+            { mode: 'split', blocks: ['heat', 'spool'] },
+            { mode: 'split', blocks: ['macros', 'events'] },
+        ])
+
+        expect(result).toEqual({
+            columns: defaultHomeArrangement('printing'),
+            repaired: true,
+            reset: true,
+            changed: [],
+        })
+        // and the report says so, which is what the notice is made from
+        const report = normalizeHomeLayoutReport({
+            states: {
+                printing: [
+                    { mode: 'split', blocks: ['camera', 'console'] },
+                    { mode: 'split', blocks: ['heat', 'spool'] },
+                    { mode: 'split', blocks: ['macros', 'events'] },
+                ],
+            },
+        })
+        expect(report.repairs).toEqual([{ state: 'printing', reset: true, columns: [] }])
+    })
+})
+
+describe('a stored value that is an array where an object is expected', () => {
+    const everyReset = homeLayoutStates.map((state) => ({ state, reset: true, columns: [] }))
+
+    it('resets every state of a layout that is an array', () => {
+        const report = normalizeHomeLayoutReport([])
+
+        expect(report.repairs).toEqual(everyReset)
+        expect(report.layout).toEqual(defaultHomeLayout())
+    })
+
+    it('resets every state when the states are an array, and does not read the list as each arrangement', () => {
+        const report = normalizeHomeLayoutReport({ states: defaultHomeArrangement('idle') })
+
+        expect(report.repairs).toEqual(everyReset)
+        expect(report.layout.states.printing).toEqual(defaultHomeArrangement('printing'))
     })
 })
 
@@ -635,6 +796,7 @@ describe('export and import', () => {
             ok: true,
             name: 'Calibration',
             layout,
+            repairs: [],
         })
     })
 
@@ -662,11 +824,13 @@ describe('export and import', () => {
                 ok: true,
                 name: entry.name,
                 layout: entry.layout,
+                repairs: [],
             })
         })
     })
 
-    it('refuses to import a stored tab strip that is too wide to save, as saving a new layout would', () => {
+    it('exports a layout that was repaired on read, and imports it back as the same repaired layout', () => {
+        // idle's second column is a tab strip that is too wide and too tall as a split, so it is repaired on read
         const stored = resolveHomeLayouts({
             items: {
                 a: {
@@ -674,8 +838,8 @@ describe('export and import', () => {
                     layout: {
                         states: {
                             idle: [
-                                { mode: 'split', blocks: ['start'] },
-                                { mode: 'split', blocks: ['ready', 'spool', 'heat'] },
+                                { mode: 'split', blocks: ['last'] },
+                                { mode: 'tabs', blocks: ['start', 'ready'] },
                                 { mode: 'split', blocks: ['camera'] },
                             ],
                         },
@@ -683,13 +847,35 @@ describe('export and import', () => {
                 },
             },
         })
-        const wide = stored.layouts[0].layout.states.idle
+        const repaired = stored.layouts[0].layout
 
-        expect(wide[1]).toEqual({ mode: 'tabs', blocks: ['ready', 'spool', 'heat'] })
-        expect(importOf(exported())).toMatchObject({ ok: true })
-        expect(
-            parseHomeLayoutImport(serializeHomeLayout('Wide', { ...layout, states: { ...layout.states, idle: wide } }))
-        ).toMatchObject({ ok: false, error: 'invalid-arrangement' })
+        expect(repaired.states.idle[1]).toEqual({ mode: 'split', blocks: ['start'] })
+        expect(parseHomeLayoutImport(serializeHomeLayout('Wide', repaired))).toEqual({
+            ok: true,
+            name: 'Wide',
+            layout: repaired,
+            repairs: [],
+        })
+    })
+
+    it('imports a hand-made file with a too-wide tab strip the way the screen reads it, and reports the change', () => {
+        const data = exported()
+        data.layout.states.idle = [
+            { mode: 'split', blocks: ['last'] },
+            { mode: 'tabs', blocks: ['start', 'ready'] },
+            { mode: 'split', blocks: ['camera'] },
+        ]
+
+        const result = importOf(data)
+        const screen = normalizeHomeLayout(data.layout)
+
+        expect(result).toEqual({
+            ok: true,
+            name: 'Calibration',
+            layout: screen,
+            repairs: [{ state: 'idle', reset: false, columns: [2] }],
+        })
+        expect(checkArrangement('idle', screen.states.idle)).toBeNull()
     })
 
     it('builds a safe file name', () => {
@@ -717,25 +903,38 @@ describe('export and import', () => {
         expect(importOf(data2)).toMatchObject({ error: 'invalid-structure', detail: 'layout.states' })
     })
 
-    it('rejects an arrangement that would not pass the check, instead of repairing it', () => {
+    it('imports an arrangement the way the screen reads it: what can be shown is kept and the rest is repaired', () => {
+        // a split that is too tall becomes tabs, as it does on read
         const tooTall = exported()
         tooTall.layout.states.idle[0] = { mode: 'split', blocks: ['ready', 'spool'] }
-        expect(importOf(tooTall)).toMatchObject({ error: 'invalid-arrangement', detail: 'idle: too-tall' })
+        const imported = importOf(tooTall)
+        expect(imported).toMatchObject({ ok: true, repairs: [{ state: 'idle', reset: false, columns: [1] }] })
+        expect(imported.ok && imported.layout.states.idle[0]).toEqual({ mode: 'tabs', blocks: ['ready', 'spool'] })
 
+        // an unknown block is dropped, and the column is repaired
         const unknown = exported()
         unknown.layout.states.idle[0] = { mode: 'split', blocks: ['<script>'] }
-        expect(importOf(unknown)).toMatchObject({ error: 'invalid-arrangement' })
+        expect(importOf(unknown)).toMatchObject({ ok: true, repairs: [{ state: 'idle', reset: false, columns: [1] }] })
 
+        // an extra key of a column is not part of the arrangement, so nothing is repaired
         const extraKey = exported()
         extraKey.layout.states.idle[0] = { mode: 'split', blocks: ['ready'], onclick: 'x' }
-        expect(importOf(extraKey)).toMatchObject({ error: 'invalid-arrangement' })
+        expect(importOf(extraKey)).toMatchObject({ ok: true, repairs: [] })
 
+        // a required block that is missing is placed, as on read
         const missingJob = exported()
         missingJob.layout.states.printing[0] = { mode: 'split', blocks: ['macros'] }
-        expect(importOf(missingJob)).toMatchObject({
-            error: 'invalid-arrangement',
-            detail: 'printing: required-missing',
-        })
+        expect(importOf(missingJob)).toMatchObject({ error: 'invalid-arrangement', detail: 'printing: not-usable' })
+    })
+
+    it('refuses an arrangement that is not a list, which the screen would reset', () => {
+        const broken = exported()
+        broken.layout.states.idle = 'broken'
+        expect(importOf(broken)).toMatchObject({ error: 'invalid-arrangement', detail: 'idle: not-usable' })
+
+        const missing = exported()
+        missing.layout.states.error = null
+        expect(importOf(missing)).toMatchObject({ error: 'invalid-arrangement', detail: 'error: not-usable' })
     })
 
     it('rejects an invalid action row', () => {

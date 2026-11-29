@@ -2071,8 +2071,10 @@
             "AllMacros": "All macros",
             "Always": "Always shown",
             "Arrange": "Arrange the blocks",
-            "ArrangementRepaired": "The saved arrangement of the {state} screen was adjusted to what can be shown. Other screens were kept.",
-            "ArrangementReset": "The saved arrangement of the {state} screen could not be used, so the default is shown. Other screens were kept.",
+            "ArrangementRepaired": "{state}: the saved arrangement was adjusted to what can be shown. Other screens were kept.",
+            "ArrangementRepairedColumn": "{state}: column {columns} was adjusted to what can be shown. Other screens were kept.",
+            "ArrangementRepairedColumns": "{state}: columns {columns} were adjusted to what can be shown. Other screens were kept.",
+            "ArrangementReset": "{state}: the saved arrangement could not be used, so the default is shown. Other screens were kept.",
             "Blocks": {
                 "camera": "Camera",
                 "console": "Console",

@@ -204,6 +204,40 @@ describe('named dashboard layouts', () => {
         expect(activeId(store)).toBe('default')
     })
 
+    it('refuses an empty name for a rename and keeps the name, as the Home layouts do', async () => {
+        const store = createStore()
+
+        expect(await store.dispatch('gui/renameDashboardLayout', { id: 'default', name: '   ' })).toBe('invalid')
+        expect(layoutNames(store)).toEqual([''])
+    })
+
+    it('refuses a create whose switch reads back a copy without the new layout, and removes that layout', async () => {
+        const store = createStore((state) => (state.dashboard.desktopLayout1 = [panel('macros')]))
+        // The dashboard as stored before the create: it has no entry for the new layout.
+        const before = JSON.parse(JSON.stringify(store.state.gui.dashboard))
+        type EmitAndWait = (method: string, params: { key: string }) => Promise<unknown>
+        const socket = (Vue as unknown as { $socket: { emitAndWait: EmitAndWait } }).$socket
+        const live = socket.emitAndWait
+        let reads = 0
+        // The create's sync and probe read the live copy. The switch that follows reads the copy from before the create.
+        socket.emitAndWait = vi.fn(async (method: string, params: { key: string }) => {
+            reads += 1
+            if (reads <= 2 || params.key !== 'dashboard') return live(method, params)
+
+            return { value: before }
+        })
+
+        expect(await store.dispatch('gui/createDashboardLayout', { name: 'Calibration' })).toEqual({
+            refused: 'unavailable',
+        })
+        expect(layoutNames(store)).toEqual([''])
+        expect(activeId(store)).toBe('default')
+        expect(emit).toHaveBeenCalledWith(
+            'server.database.delete_item',
+            expect.objectContaining({ namespace: 'mainsail' })
+        )
+    })
+
     it('numbers a new name that another layout already has', async () => {
         const store = createStore()
         const id = idOf(await store.dispatch('gui/createDashboardLayout', { name: 'Calibration', activate: false }))

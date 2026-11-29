@@ -192,4 +192,73 @@ describe('Home layouts in the store', () => {
         expect(home(store).activeId).toBe('a')
         expect(active(store)?.layout).toEqual(defaultHomeLayout())
     })
+
+    it('accepts an edit after a layout that is an array was read as a reset', async () => {
+        const store = createStore((state) => {
+            state.shellHome = { active: 'a', items: { a: { name: 'Array', order: 0, layout: [] } } }
+        })
+
+        expect(active(store)?.layout).toEqual(defaultHomeLayout())
+        expect(await store.dispatch('gui/saveHomeArrangement', { state: 'idle', columns: customIdle })).toBe('saved')
+        expect(await store.dispatch('gui/saveHomeActions', ['macros', 'speed', 'console', 'limits'])).toBe('saved')
+        expect(active(store)?.layout.states.idle).toEqual(customIdle)
+        expect(active(store)?.layout.actions).toEqual(['macros', 'speed', 'console', 'limits'])
+    })
+
+    it('accepts an edit after states that are an array were read as a reset', async () => {
+        const store = createStore((state) => {
+            state.shellHome = {
+                active: 'a',
+                items: { a: { name: 'Array', order: 0, layout: { states: defaultHomeArrangement('idle') } } },
+            }
+        })
+
+        expect(
+            await store.dispatch('gui/saveHomeArrangement', {
+                state: 'printing',
+                columns: defaultHomeArrangement('printing'),
+            })
+        ).toBe('saved')
+        expect(active(store)?.layout.states.printing).toEqual(defaultHomeArrangement('printing'))
+        expect(active(store)?.layout.states.idle).toEqual(defaultHomeArrangement('idle'))
+    })
+
+    it('accepts an edit to another column after a too-wide tab strip was read and repaired', async () => {
+        const store = createStore((state) => {
+            state.shellHome = {
+                active: 'a',
+                items: {
+                    a: {
+                        name: 'Wide',
+                        order: 0,
+                        layout: {
+                            states: {
+                                idle: [
+                                    { mode: 'split', blocks: ['last'] },
+                                    { mode: 'tabs', blocks: ['start', 'ready'] },
+                                    { mode: 'split', blocks: ['camera'] },
+                                ],
+                            },
+                        },
+                    },
+                },
+            }
+        })
+        const read = active(store)?.layout.states.idle ?? []
+
+        expect(read[1]).toEqual({ mode: 'split', blocks: ['start'] })
+        expect(
+            await store.dispatch('gui/saveHomeArrangement', {
+                state: 'idle',
+                columns: [read[0], read[1], { mode: 'split', blocks: ['camera', 'spool'] }],
+            })
+        ).toBe('saved')
+    })
+
+    it('refuses an empty name for a rename, and keeps the name', async () => {
+        const store = createStore()
+
+        expect(await store.dispatch('gui/renameHomeLayout', { id: 'default', name: '  ' })).toBe('invalid')
+        expect(layoutNames(store)).toEqual([''])
+    })
 })

@@ -62,17 +62,27 @@ const isAbsent = (value: unknown): boolean => value === undefined || value === n
 
 const isStored = (context: Context, id: string): boolean => !isAbsent(context.state.shellHome?.items?.[id])
 
-// Writing an edit into a stored value that is not an object would replace that value with an object, so it is refused.
-// A layout that was never stored, or whose states are absent, is fine: the edit creates what it needs.
+// A stored item that is not an object is not a layout, so an edit is refused.
 const isWritable = (context: Context, id: string): boolean => {
     const item: unknown = context.state.shellHome?.items?.[id]
-    if (isAbsent(item)) return true
-    if (!isRecord(item)) return false
-    if (isAbsent(item.layout)) return true
-    if (!isRecord(item.layout)) return false
 
-    return isAbsent(item.layout.states) || isRecord(item.layout.states)
+    return isAbsent(item) || isRecord(item)
 }
+
+// A stored layout, or its states, that is not an object cannot take a state written into it, so the whole layout is
+// written instead. Every state of such a layout was reset on read, so the layout is stored as it reads with the edit.
+const needsWholeLayout = (context: Context, id: string): boolean => {
+    const item: unknown = context.state.shellHome?.items?.[id]
+    if (!isRecord(item) || isAbsent(item.layout)) return false
+    if (!isRecord(item.layout)) return true
+
+    return !isAbsent(item.layout.states) && !isRecord(item.layout.states)
+}
+
+const editedLayout = (layout: HomeLayout, edit: HomeEdit): HomeLayout => ({
+    states: { ...layout.states, ...edit.states },
+    actions: edit.actions ?? layout.actions,
+})
 
 const itemKey = (id: string): string => `${ITEMS_KEY}.${id}`
 
@@ -89,6 +99,12 @@ const storeItemIfMissing = (context: Context, entry: HomeLayoutEntry): void => {
 const writeEdit = (context: Context, entry: HomeLayoutEntry, edit: HomeEdit): void => {
     const { dispatch } = context
     storeItemIfMissing(context, entry)
+
+    if (needsWholeLayout(context, entry.id)) {
+        dispatch('replaceSetting', { name: `${itemKey(entry.id)}.layout`, value: editedLayout(entry.layout, edit) })
+
+        return
+    }
 
     homeLayoutStates.forEach((state) => {
         const columns = edit.states?.[state]

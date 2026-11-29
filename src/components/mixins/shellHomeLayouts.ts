@@ -9,6 +9,7 @@ import {
     HomeBlockId,
     HomeLayout,
     HomeLayoutEntry,
+    HomeLayoutRepair,
     HomeLayoutState,
     HomeLayouts,
     MAX_HOME_LAYOUTS,
@@ -37,13 +38,29 @@ const whileActionLabels: Record<WhileActionId, string> = {
     console: 'Shell.Home.Actions.console',
 }
 
-// Each reset is said once per session, so a page that is opened again does not repeat the same notice.
-const noticedResets = new Set<string>()
+// Each notice is said once per session, so a page that is opened again does not repeat it. A reset and a repair of the
+// same state are different notices, so a repair does not hide a later reset.
+const noticedRepairs = new Set<string>()
 
 @Component
 export default class ShellHomeLayoutsMixin extends Mixins(ShellMixin) {
     get homeLayoutStore(): HomeLayouts {
         return resolveHomeLayouts(this.$store.state.gui.shellHome)
+    }
+
+    // The notice for one change to a stored state: the state, and the columns that were adjusted when there are any.
+    homeRepairText(repair: HomeLayoutRepair): string {
+        const state = this.$t(`Shell.Home.States.${repair.state}`).toString()
+        if (repair.reset) return this.$t('Shell.Home.ArrangementReset', { state }).toString()
+        if (repair.columns.length === 0) return this.$t('Shell.Home.ArrangementRepaired', { state }).toString()
+        if (repair.columns.length === 1) {
+            return this.$t('Shell.Home.ArrangementRepairedColumn', { state, columns: repair.columns[0] }).toString()
+        }
+
+        return this.$t('Shell.Home.ArrangementRepairedColumns', {
+            state,
+            columns: repair.columns.join(', '),
+        }).toString()
     }
 
     // Tells the user when the active layout was changed to be read: a screen that shows the default because nothing
@@ -54,13 +71,11 @@ export default class ShellHomeLayoutsMixin extends Mixins(ShellMixin) {
         home.repairs
             .filter((repair) => repair.layoutId === home.activeId)
             .forEach((repair) => {
-                const key = `${repair.layoutId}:${repair.state}`
-                if (noticedResets.has(key)) return
-                noticedResets.add(key)
+                const key = `${repair.layoutId}:${repair.state}:${repair.reset ? 'reset' : 'repaired'}`
+                if (noticedRepairs.has(key)) return
+                noticedRepairs.add(key)
 
-                const state = this.$t(`Shell.Home.States.${repair.state}`).toString()
-                const message = repair.reset ? 'Shell.Home.ArrangementReset' : 'Shell.Home.ArrangementRepaired'
-                this.$toast.info(this.$t(message, { state }).toString())
+                this.$toast.info(this.homeRepairText(repair))
             })
     }
 
@@ -192,6 +207,8 @@ export default class ShellHomeLayoutsMixin extends Mixins(ShellMixin) {
         const created = await this.createHomeLayout({ name: result.name, layout: result.layout })
         if ('refused' in created) return false
 
+        // The arrangements that were adjusted to be imported are said here, as the same notices as on read.
+        result.repairs.forEach((repair) => this.$toast.info(this.homeRepairText(repair)))
         this.$toast.success(this.$t('Dashboard.Layouts.Imported', { name: result.name }).toString())
         return true
     }
