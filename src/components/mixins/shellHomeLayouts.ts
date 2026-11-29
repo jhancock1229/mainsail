@@ -1,5 +1,5 @@
 import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Mixins, Watch } from 'vue-property-decorator'
 import ShellMixin from '@/components/mixins/shell'
 import type { LayoutCreateResult, LayoutSaveResult } from '@/store/gui/layoutSync'
 import { uniqueLayoutName } from '@/plugins/layoutNames'
@@ -46,20 +46,28 @@ export default class ShellHomeLayoutsMixin extends Mixins(ShellMixin) {
         return resolveHomeLayouts(this.$store.state.gui.shellHome)
     }
 
-    // Tells the user when the active layout shows the default for a screen because its stored arrangement was unusable.
+    // Tells the user when the active layout was changed to be read: a screen that shows the default because nothing
+    // usable was stored, or one whose stored value was adjusted. A state that was never stored is not reported.
     noticeHomeResets(): void {
         const home = this.homeLayoutStore
 
-        home.resets
-            .filter((reset) => reset.layoutId === home.activeId)
-            .forEach((reset) => {
-                const key = `${reset.layoutId}:${reset.state}`
+        home.repairs
+            .filter((repair) => repair.layoutId === home.activeId)
+            .forEach((repair) => {
+                const key = `${repair.layoutId}:${repair.state}`
                 if (noticedResets.has(key)) return
                 noticedResets.add(key)
 
-                const state = this.$t(`Shell.Home.States.${reset.state}`).toString()
-                this.$toast.info(this.$t('Shell.Home.ArrangementReset', { state }).toString())
+                const state = this.$t(`Shell.Home.States.${repair.state}`).toString()
+                const message = repair.reset ? 'Shell.Home.ArrangementReset' : 'Shell.Home.ArrangementRepaired'
+                this.$toast.info(this.$t(message, { state }).toString())
             })
+    }
+
+    // Runs whenever the active Home layout changes, from the menu, the command palette or settings, not only on mount.
+    @Watch('homeLayoutStore.activeId')
+    onHomeLayoutChanged(): void {
+        this.noticeHomeResets()
     }
 
     get activeHomeEntry(): HomeLayoutEntry {

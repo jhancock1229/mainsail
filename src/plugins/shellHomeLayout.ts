@@ -37,8 +37,8 @@ export interface HomeLayoutEntry {
 export interface HomeLayouts {
     activeId: string
     layouts: HomeLayoutEntry[]
-    // States whose stored arrangement could not be used and shows the default instead, per layout.
-    resets: { layoutId: string; state: HomeLayoutState }[]
+    // Every stored state that was changed to read it, per layout. A reset is one that showed the default instead.
+    repairs: { layoutId: string; state: HomeLayoutState; reset: boolean }[]
 }
 
 export type HomeColumnProblem =
@@ -233,7 +233,10 @@ export const HOME_TAB_CONTENT_WIDTH = Math.floor(
     (HOME_REFERENCE_WINDOW.width - HOME_RAIL_WIDTH) * HOME_NARROWEST_COLUMN_SHARE - 2 * HOME_COLUMN_PADDING
 )
 
-export const checkColumn = (state: HomeLayoutState, column: HomeColumn): HomeColumnProblem | null => {
+// The checks a stored column must pass to be read. The tab strip width is not one of them: it is checked only when an
+// arrangement is saved (checkColumn), so a strip that was saved before a longer translation or label change still reads
+// back as it was stored.
+export const checkStructure = (state: HomeLayoutState, column: HomeColumn): HomeColumnProblem | null => {
     if (column.blocks.length === 0) return 'empty'
     if (column.blocks.length > MAX_BLOCKS_PER_COLUMN) return 'too-many'
     if (!column.blocks.every(isHomeBlockId)) return 'unknown-block'
@@ -245,18 +248,31 @@ export const checkColumn = (state: HomeLayoutState, column: HomeColumn): HomeCol
         return 'required-in-tabs'
     }
     if (columnHeight(column) > columnBudget(state)) return 'too-tall'
-    if (blocks.length > 1 && column.mode === 'tabs' && tabStripWidth(column.blocks) > HOME_TAB_CONTENT_WIDTH) {
+
+    return null
+}
+
+// The checks for saving a column: its structure and a tab strip that fits the narrowest column with the locale margin.
+export const checkColumn = (state: HomeLayoutState, column: HomeColumn): HomeColumnProblem | null => {
+    const problem = checkStructure(state, column)
+    if (problem !== null) return problem
+
+    if (column.blocks.length > 1 && column.mode === 'tabs' && tabStripWidth(column.blocks) > HOME_TAB_CONTENT_WIDTH) {
         return 'tabs-too-wide'
     }
 
     return null
 }
 
-export const checkArrangement = (state: HomeLayoutState, columns: HomeArrangement): HomeArrangementProblem | null => {
+const arrangementProblem = (
+    state: HomeLayoutState,
+    columns: HomeArrangement,
+    check: (state: HomeLayoutState, column: HomeColumn) => HomeColumnProblem | null
+): HomeArrangementProblem | null => {
     if (columns.length !== HOME_COLUMNS) return 'column-count'
 
     for (const column of columns) {
-        const problem = checkColumn(state, column)
+        const problem = check(state, column)
         if (problem !== null) return problem
     }
 
@@ -265,6 +281,19 @@ export const checkArrangement = (state: HomeLayoutState, columns: HomeArrangemen
     if (!requiredBlocks(state).every((id) => used.includes(id))) return 'required-missing'
 
     return null
+}
+
+// The check for saving an arrangement.
+export const checkArrangement = (state: HomeLayoutState, columns: HomeArrangement): HomeArrangementProblem | null => {
+    return arrangementProblem(state, columns, checkColumn)
+}
+
+// The check for reading a stored arrangement: the same structure, without the tab strip width.
+export const checkStoredArrangement = (
+    state: HomeLayoutState,
+    columns: HomeArrangement
+): HomeArrangementProblem | null => {
+    return arrangementProblem(state, columns, checkStructure)
 }
 
 const column = (mode: HomeColumnMode, ...blocks: HomeBlockId[]): HomeColumn => ({ mode, blocks })
@@ -307,11 +336,9 @@ export const isDefaultWhileActions = (actions: WhileActionId[]): boolean => {
     return actions.join() === defaultWhileActions.join()
 }
 
-// A split that is too tall becomes tabs, and tabs whose strip is too wide become a stacked split.
+// A split that is too tall becomes tabs. A tab strip is never changed on read, even when it is too wide to save again.
 const fitColumn = (state: HomeLayoutState, entry: HomeColumn): HomeColumn => {
-    const problem = checkColumn(state, entry)
-    if (entry.mode === 'split' && problem === 'too-tall') return { ...entry, mode: 'tabs' }
-    if (entry.mode === 'tabs' && problem === 'tabs-too-wide') return { ...entry, mode: 'split' }
+    if (entry.mode === 'split' && checkStructure(state, entry) === 'too-tall') return { ...entry, mode: 'tabs' }
 
     return entry
 }
@@ -333,45 +360,105 @@ const repairColumn = (state: HomeLayoutState, index: number, used: Set<HomeBlock
     const fallback = defaultHomeArrangement(state)[index]
     const defaults = fallback.blocks.filter((id) => !used.has(id))
     const candidate = { mode: fallback.mode, blocks: defaults }
-    if (defaults.length > 0 && checkColumn(state, candidate) === null) return candidate
+    if (defaults.length > 0 && checkStructure(state, candidate) === null) return candidate
 
     const first = blocksForState(state).find((block) => !used.has(block.id))
 
     return { mode: 'split', blocks: first ? [first.id] : [] }
 }
 
-// A required block that every column already shows is placed by the repair; this adds one to a column with room.
-const placeRequired = (state: HomeLayoutState, columns: HomeArrangement, id: HomeBlockId): HomeArrangement | null => {
+// Adds a required block to the first column that can take it as it is.
+const placeInColumn = (state: HomeLayoutState, columns: HomeArrangement, id: HomeBlockId): HomeArrangement | null => {
     for (let index = 0; index < columns.length; index++) {
         const current = columns[index]
         const mode: HomeColumnMode = current.blocks.length < 2 ? 'split' : current.mode
         const placed = columns.map((entry, position) =>
             position === index ? { mode, blocks: [...current.blocks, id] } : entry
         )
-        if (checkArrangement(state, placed) === null) return placed
+        if (checkStoredArrangement(state, placed) === null) return placed
     }
 
     return null
 }
 
+// No column can take the required block as it is, so one optional block is moved out of its column into another
+// column. The column it leaves gets the required block when that makes the arrangement pass.
+const makeRoomFor = (state: HomeLayoutState, columns: HomeArrangement, id: HomeBlockId): HomeArrangement | null => {
+    for (let from = 0; from < columns.length; from++) {
+        for (const block of columns[from].blocks) {
+            if (getHomeBlock(block).requiredIn.includes(state)) continue
+
+            for (let to = 0; to < columns.length; to++) {
+                if (to === from) continue
+
+                const target = columns[to]
+                const targetMode: HomeColumnMode = target.blocks.length < 2 ? 'split' : target.mode
+                const moved = columns.map((entry, position) => {
+                    if (position === from) return { ...entry, blocks: entry.blocks.filter((other) => other !== block) }
+                    if (position === to) return { mode: targetMode, blocks: [...target.blocks, block] }
+
+                    return entry
+                })
+
+                const placed = placeInColumn(state, moved, id)
+                if (placed !== null) return placed
+            }
+        }
+    }
+
+    return null
+}
+
+// A required block that every column already shows is placed by the repair; this adds one, moving an optional block
+// out of its way when no column has room for it.
+const placeRequired = (state: HomeLayoutState, columns: HomeArrangement, id: HomeBlockId): HomeArrangement | null => {
+    return placeInColumn(state, columns, id) ?? makeRoomFor(state, columns, id)
+}
+
 export interface HomeArrangementRepair {
     columns: HomeArrangement
+    // True when the stored value was changed to read the arrangement: a column was repaired, dropped or moved, or the
+    // stored columns did not match the three columns of the screen. False for a state that was never stored.
+    repaired: boolean
     // True when nothing usable was stored for this state and the default arrangement is used instead.
     reset: boolean
 }
 
+// Whether the stored columns read back exactly as they were stored.
+const readsAsStored = (raw: unknown, columns: HomeArrangement): boolean => {
+    return (
+        Array.isArray(raw) &&
+        raw.length === columns.length &&
+        columns.every((column, index) => {
+            const stored = raw[index]
+
+            return (
+                isRecord(stored) &&
+                stored.mode === column.mode &&
+                Array.isArray(stored.blocks) &&
+                stored.blocks.join() === column.blocks.join()
+            )
+        })
+    )
+}
+
 // Keeps every stored column that is valid as it is, repairs only the columns that are not, and resets the whole state
-// only when no valid arrangement can be made from what was stored. A state that was never stored is not a reset.
+// only when no valid arrangement can be made from what was stored. A state that was never stored (undefined or null)
+// is neither repaired nor reset.
 export const repairArrangement = (state: HomeLayoutState, raw: unknown): HomeArrangementRepair => {
-    const defaults = { columns: defaultHomeArrangement(state), reset: raw !== undefined }
-    if (!Array.isArray(raw) || raw.length !== HOME_COLUMNS) return defaults
+    if (raw === undefined || raw === null)
+        return { columns: defaultHomeArrangement(state), repaired: false, reset: false }
+
+    const defaults = { columns: defaultHomeArrangement(state), repaired: true, reset: true }
+    if (!Array.isArray(raw)) return defaults
 
     const used = new Set<HomeBlockId>()
-    const kept = raw.map((entry): HomeColumn | null => {
-        const parsed = readColumn(entry)
+    // Only the three columns of the screen are read; a stored column past them is dropped and reported as a repair.
+    const kept = Array.from({ length: HOME_COLUMNS }, (_, index): HomeColumn | null => {
+        const parsed = readColumn(raw[index])
         const blocks = parsed.blocks.filter((id) => !used.has(id) && getHomeBlock(id).states.includes(state))
         const fitted = fitColumn(state, { mode: parsed.mode, blocks })
-        if (checkColumn(state, fitted) !== null) return null
+        if (checkStructure(state, fitted) !== null) return null
 
         fitted.blocks.forEach((id) => used.add(id))
 
@@ -393,9 +480,9 @@ export const repairArrangement = (state: HomeLayoutState, raw: unknown): HomeArr
         return placeRequired(state, current, id)
     }, columns)
 
-    if (placed === null || checkArrangement(state, placed) !== null) return defaults
+    if (placed === null || checkStoredArrangement(state, placed) !== null) return defaults
 
-    return { columns: placed, reset: false }
+    return { columns: placed, repaired: !readsAsStored(raw, placed), reset: false }
 }
 
 export const normalizeArrangement = (state: HomeLayoutState, raw: unknown): HomeArrangement => {
@@ -413,15 +500,43 @@ export const normalizeWhileActions = (raw: unknown): WhileActionId[] => {
     return actions
 }
 
-export const normalizeHomeLayoutReport = (raw: unknown): { layout: HomeLayout; resets: HomeLayoutState[] } => {
-    const record = isRecord(raw) ? raw : {}
-    const states = isRecord(record.states) ? record.states : {}
-    const resets: HomeLayoutState[] = []
+export interface HomeLayoutRepair {
+    state: HomeLayoutState
+    // True when nothing usable was stored for the state, so its default is shown.
+    reset: boolean
+}
+
+// Reads a stored layout and reports every state whose stored value was changed to read it. The action row is shown
+// while printing, so a repaired action row is reported under printing.
+export const normalizeHomeLayoutReport = (raw: unknown): { layout: HomeLayout; repairs: HomeLayoutRepair[] } => {
+    const repairs: HomeLayoutRepair[] = []
+
+    // A stored layout that is not an object is unusable as a whole, so every state of it is reset.
+    const storedState = (state: HomeLayoutState): unknown => {
+        if (raw === undefined || raw === null) return undefined
+        if (!isRecord(raw)) return raw
+
+        const states = raw.states
+        if (states === undefined || states === null) return undefined
+
+        return isRecord(states) ? states[state] : states
+    }
+
     const arrangement = (state: HomeLayoutState): HomeArrangement => {
-        const repair = repairArrangement(state, states[state])
-        if (repair.reset) resets.push(state)
+        const repair = repairArrangement(state, storedState(state))
+        if (repair.repaired) repairs.push({ state, reset: repair.reset })
 
         return repair.columns
+    }
+
+    const record = isRecord(raw) ? raw : {}
+    const storedActions = record.actions
+    const actionsRepaired =
+        storedActions !== undefined &&
+        storedActions !== null &&
+        (!Array.isArray(storedActions) || normalizeWhileActions(storedActions).join() !== storedActions.join())
+    if (actionsRepaired && !repairs.some((repair) => repair.state === 'printing')) {
+        repairs.push({ state: 'printing', reset: false })
     }
 
     const layout: HomeLayout = {
@@ -431,10 +546,10 @@ export const normalizeHomeLayoutReport = (raw: unknown): { layout: HomeLayout; r
             finished: arrangement('finished'),
             error: arrangement('error'),
         },
-        actions: normalizeWhileActions(record.actions),
+        actions: normalizeWhileActions(storedActions),
     }
 
-    return { layout, resets }
+    return { layout, repairs }
 }
 
 export const normalizeHomeLayout = (raw: unknown): HomeLayout => normalizeHomeLayoutReport(raw).layout
@@ -551,13 +666,13 @@ export const resolveHomeLayouts = (stored: unknown): HomeLayouts => {
     const source = isRecord(stored) ? stored : {}
     const items = isRecord(source.items) ? source.items : {}
 
-    const resets: HomeLayouts['resets'] = []
+    const repairs: HomeLayouts['repairs'] = []
     const layouts: HomeLayoutEntry[] = Object.keys(items)
         .filter((id) => isValidLayoutId(id) && isRecord(items[id]))
         .map((id) => {
             const item = items[id] as Record<string, unknown>
             const report = normalizeHomeLayoutReport(item.layout)
-            report.resets.forEach((state) => resets.push({ layoutId: id, state }))
+            report.repairs.forEach((repair) => repairs.push({ layoutId: id, ...repair }))
 
             return {
                 id,
@@ -574,9 +689,9 @@ export const resolveHomeLayouts = (stored: unknown): HomeLayouts => {
     }
 
     const activeId = layouts.find((layout) => layout.id === source.active)?.id ?? layouts[0].id
-    const shown = resets.filter((reset) => layouts.some((layout) => layout.id === reset.layoutId))
+    const shown = repairs.filter((repair) => layouts.some((layout) => layout.id === repair.layoutId))
 
-    return { activeId, layouts, resets: shown }
+    return { activeId, layouts, repairs: shown }
 }
 
 export const serializeHomeLayout = (name: string, layout: HomeLayout): string => {

@@ -53,15 +53,24 @@ const queuedActions = [
     'resetHomeArrangement',
 ]
 
-// The only actions an edit may name. Anything else is unknown and refused, not saved.
+// The only actions an edit may name. Anything else is unknown and refused, not saved. saveSetting is not one of them:
+// an edit that could write any key would bypass the checks of the named edits.
 const editableActions = [
-    'saveSetting',
     'saveStateLayout',
     'resetStateLayout',
     'setDashboardColumnCount',
     'setDashboardColumnWidths',
     'setDashboardPanelDensity',
 ]
+
+// Why an edit cannot name an action: a queued action would wait on the queue the edit is already in, and anything
+// that is not an edit is unknown. Null when the edit may run.
+export const editRefusal = (action: string): 'queued' | 'unknown' | null => {
+    if (queuedActions.includes(action)) return 'queued'
+    if (!editableActions.includes(action)) return 'unknown'
+
+    return null
+}
 
 const isSame = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b)
 
@@ -114,6 +123,9 @@ const switchLayout = async (context: Context, id: string): Promise<LayoutSaveRes
     const named = resolveNamedLayouts(state.dashboard.namedLayouts)
     if (id === named.activeId || !named.layouts.some((layout) => layout.id === id)) return 'saved'
 
+    // Dashboard exception to the Home rule of writing only what changed: the dashboard keeps one snapshot object per
+    // layout, so the outgoing layout is written whole, with captureSnapshot. Its stored copy is therefore rewritten in
+    // full on a switch. Rename does not do this; it writes only the name.
     const fallback = getDefaultSnapshot()
     const outgoing = named.layouts.find((layout) => layout.id === named.activeId)
     dispatch('replaceSetting', {
@@ -144,6 +156,11 @@ const createLayout = async (
     if (requestedName === '') return { refused: 'name' }
     if (named.layouts.length >= MAX_NAMED_LAYOUTS) return { refused: 'limit' }
 
+    // When the new layout is also to be made active, the stored copy is read before anything is written. A failed read
+    // refuses the create with nothing written.
+    const activate = payload.activate ?? true
+    if (activate && (await readStoredSetting('dashboard')) === null) return { refused: 'unavailable' }
+
     materializeActiveLayout(context, named)
 
     const fallback = getDefaultSnapshot()
@@ -167,9 +184,12 @@ const createLayout = async (
         },
     })
 
-    if (payload.activate ?? true) {
-        // The switch reads the stored copy again. If that read fails the new layout is taken back out, so that the
-        // refusal is true: nothing was changed.
+    if (activate) {
+        // The switch reads the stored copy a second time and can still fail after the probe above. Then the new layout
+        // is removed again and the refusal is reported. Not undone, because the probe ran first: the default's entry
+        // and active pointer written by materializeActiveLayout (when this dashboard never had a stored layout), which
+        // still describe the layout that is active. The removal is an unacknowledged socket message, so a server that
+        // fails to delete it leaves the new layout stored but not active. It is then listed again on the next read.
         if ((await switchLayout(context, id)) !== 'saved') {
             dispatch('deleteSettingKey', `${ITEMS_KEY}.${id}`)
 
@@ -220,9 +240,7 @@ const deleteLayout = async (context: Context, id: string): Promise<LayoutSaveRes
 
 export const dashboardLayoutActions: ActionTree<GuiState, RootState> = {
     editDashboardLayout(context, edit: { action: string; payload: unknown }): Promise<LayoutSaveResult> {
-        if (queuedActions.includes(edit.action) || !editableActions.includes(edit.action)) {
-            return Promise.resolve('invalid')
-        }
+        if (editRefusal(edit.action) !== null) return Promise.resolve('invalid')
 
         return inOrder(async (): Promise<LayoutSaveResult> => {
             const sync = await syncDashboard(context)

@@ -58,7 +58,21 @@ const syncHome = async ({ commit, state }: Context): Promise<HomeSync> => {
     return resolveHomeLayouts(fresh).activeId === activeBefore ? 'current' : 'changed-elsewhere'
 }
 
-const isStored = (context: Context, id: string): boolean => context.state.shellHome?.items?.[id] !== undefined
+const isAbsent = (value: unknown): boolean => value === undefined || value === null
+
+const isStored = (context: Context, id: string): boolean => !isAbsent(context.state.shellHome?.items?.[id])
+
+// Writing an edit into a stored value that is not an object would replace that value with an object, so it is refused.
+// A layout that was never stored, or whose states are absent, is fine: the edit creates what it needs.
+const isWritable = (context: Context, id: string): boolean => {
+    const item: unknown = context.state.shellHome?.items?.[id]
+    if (isAbsent(item)) return true
+    if (!isRecord(item)) return false
+    if (isAbsent(item.layout)) return true
+    if (!isRecord(item.layout)) return false
+
+    return isAbsent(item.layout.states) || isRecord(item.layout.states)
+}
 
 const itemKey = (id: string): string => `${ITEMS_KEY}.${id}`
 
@@ -105,6 +119,7 @@ const changeActiveLayout = async (context: Context, edit: HomeEdit): Promise<Hom
 
     const home = resolveHomeLayouts(context.state.shellHome)
     const active = home.layouts.find((entry) => entry.id === home.activeId) ?? home.layouts[0]
+    if (!isWritable(context, active.id)) return 'invalid'
 
     writeEdit(context, active, edit)
     if (context.state.shellHome?.active !== active.id) {
@@ -207,7 +222,8 @@ const switchLayout = async (context: Context, id: string): Promise<HomeSaveResul
 
     const { dispatch, state } = context
     const home = resolveHomeLayouts(state.shellHome)
-    if (id === home.activeId || !home.layouts.some((entry) => entry.id === id)) return 'saved'
+    if (!home.layouts.some((entry) => entry.id === id)) return 'invalid'
+    if (id === home.activeId) return 'saved'
 
     dispatch('replaceSetting', { name: 'shellHome.active', value: id })
 
@@ -221,7 +237,7 @@ const renameLayout = async (context: Context, payload: { id: string; name: strin
     const home = resolveHomeLayouts(state.shellHome)
     const entry = home.layouts.find((layout) => layout.id === payload.id)
     const requestedName = sanitizeLayoutName(payload.name)
-    if (entry === undefined || requestedName === '') return 'saved'
+    if (entry === undefined || requestedName === '') return 'invalid'
 
     const otherNames = home.layouts.filter((layout) => layout.id !== payload.id).map((layout) => layout.name)
     const name = uniqueLayoutName(requestedName, otherNames)
@@ -242,7 +258,8 @@ const deleteLayout = async (context: Context, id: string): Promise<HomeSaveResul
     const { dispatch, state } = context
     const home = resolveHomeLayouts(state.shellHome)
     const index = home.layouts.findIndex((entry) => entry.id === id)
-    if (index === -1 || home.layouts.length < 2) return 'saved'
+    if (index === -1) return 'invalid'
+    if (home.layouts.length < 2) return 'saved'
 
     if (id === home.activeId) {
         const next = home.layouts[index + 1] ?? home.layouts[index - 1]

@@ -6,6 +6,8 @@ import { mutations } from '@/store/gui/mutations'
 import { getDefaultState } from '@/store/gui'
 import { HomeArrangement, defaultHomeArrangement, resolveHomeLayouts } from '@/plugins/shellHomeLayout'
 import { resolveNamedLayouts } from '@/plugins/dashboardNamedLayouts'
+import { layoutNotice } from '@/plugins/layoutRefusals'
+import { editRefusal } from '@/store/gui/dashboardLayoutActions'
 import type { GuiState, GuiStateLayoutoption } from '@/store/gui/types'
 
 Vue.use(Vuex)
@@ -125,8 +127,8 @@ describe('dashboard layouts with a second session', () => {
         const store = staleStore()
 
         const applied = await store.dispatch('gui/editDashboardLayout', {
-            action: 'saveSetting',
-            payload: { name: 'dashboard.desktopLayout1', value: [panel('toolhead-control')] },
+            action: 'setDashboardPanelDensity',
+            payload: { name: 'webcam', density: 'compact' },
         })
 
         expect(applied).toBe('stale')
@@ -140,28 +142,29 @@ describe('dashboard layouts with a second session', () => {
         await store.dispatch('gui/saveSetting', { name: 'dashboard.desktopLayout2', value: [panel('webcam')] })
 
         const applied = await store.dispatch('gui/editDashboardLayout', {
-            action: 'saveSetting',
-            payload: { name: 'dashboard.desktopLayout1', value: [panel('toolhead-control')] },
+            action: 'setDashboardPanelDensity',
+            payload: { name: 'webcam', density: 'compact' },
         })
 
         expect(applied).toBe('saved')
-        expect(read('dashboard.desktopLayout1')).toEqual([panel('toolhead-control')])
+        expect(read('dashboard.panelDensity.webcam')).toBe('compact')
         expect(store.state.gui.dashboard.desktopLayout2).toEqual([panel('webcam')])
     })
 
     it('applies two edits that are made at the same moment', async () => {
         const store = createStore()
-        const edit = (name: string, value: GuiStateLayoutoption[]) =>
-            store.dispatch('gui/editDashboardLayout', { action: 'saveSetting', payload: { name, value } })
+        const edit = (name: string, density: 'compact' | 'normal') =>
+            store.dispatch('gui/editDashboardLayout', {
+                action: 'setDashboardPanelDensity',
+                payload: { name, density },
+            })
 
-        await Promise.all([
-            edit('dashboard.desktopLayout1', [panel('miniconsole'), panel('webcam')]),
-            edit('dashboard.desktopLayout2', [panel('temperature')]),
-        ])
+        await Promise.all([edit('webcam', 'compact'), edit('miniconsole', 'normal')])
 
-        expect(store.state.gui.dashboard.desktopLayout1).toEqual([panel('miniconsole'), panel('webcam')])
-        expect(store.state.gui.dashboard.desktopLayout2).toEqual([panel('temperature')])
-        expect(read('dashboard.desktopLayout1')).toEqual([panel('miniconsole'), panel('webcam')])
+        expect(store.state.gui.dashboard.panelDensity?.webcam).toBe('compact')
+        expect(store.state.gui.dashboard.panelDensity?.miniconsole).toBe('normal')
+        expect(read('dashboard.panelDensity.webcam')).toBe('compact')
+        expect(read('dashboard.panelDensity.miniconsole')).toBe('normal')
     })
 
     it('keeps the defaults for keys the database does not have', async () => {
@@ -169,8 +172,8 @@ describe('dashboard layouts with a second session', () => {
         const store = createStore()
 
         await store.dispatch('gui/editDashboardLayout', {
-            action: 'saveSetting',
-            payload: { name: 'dashboard.showLayoutBar', value: false },
+            action: 'setDashboardPanelDensity',
+            payload: { name: 'webcam', density: 'compact' },
         })
 
         expect(store.state.gui.dashboard.desktopLayout1).toEqual([panel('webcam')])
@@ -184,8 +187,8 @@ describe('dashboard layouts with a second session', () => {
 
         expect(
             await store.dispatch('gui/editDashboardLayout', {
-                action: 'saveSetting',
-                payload: { name: 'dashboard.desktopLayout1', value: [panel('toolhead-control')] },
+                action: 'setDashboardPanelDensity',
+                payload: { name: 'webcam', density: 'compact' },
             })
         ).toBe('unavailable')
         expect(writes()).toEqual([])
@@ -420,11 +423,12 @@ describe('layout refusals when the stored copy cannot be read', () => {
         expect(writes()).toEqual([])
     })
 
+    // Reads: 1 is the sync of the create, 2 the probe before anything is written, 3 the read of the switch.
     it('takes a new dashboard layout back out when the read that switches to it fails', async () => {
         let reads = 0
         const emitAndWait = vi.fn(async (_method: string, params: { key: string }) => {
             reads += 1
-            if (reads > 1) throw { code: 500, message: 'connection lost' }
+            if (reads > 2) throw { code: 500, message: 'connection lost' }
 
             const value = read(params.key)
             if (value === undefined) throw { code: 404, message: 'not found' }
@@ -439,5 +443,163 @@ describe('layout refusals when the stored copy cannot be read', () => {
         })
         expect(Object.keys(read('dashboard.namedLayouts.items') as object)).toEqual(['default'])
         expect(read('dashboard.namedLayouts.active')).toBe('default')
+    })
+
+    it('does not write a create at all when the read after the sync fails', async () => {
+        let reads = 0
+        // The first read finds nothing stored; the second, the probe, fails.
+        const emitAndWait = vi.fn(async () => {
+            reads += 1
+            if (reads > 1) throw { code: 500, message: 'connection lost' }
+
+            throw { code: 404, message: 'not found' }
+        })
+        ;(Vue as unknown as { $socket: unknown }).$socket = { emit, emitAndWait }
+        const store = createStore()
+
+        expect(await store.dispatch('gui/createDashboardLayout', { name: 'Calibration' })).toEqual({
+            refused: 'unavailable',
+        })
+        expect(writes()).toEqual([])
+    })
+
+    it('renames a dashboard layout and writes only its name, leaving its snapshot as stored', async () => {
+        const snapshot = { panels: { desktopLayout1: [panel('macros')] } }
+        database.dashboard = {
+            namedLayouts: {
+                active: 'default',
+                items: { default: { name: '', order: 0 }, b: { name: 'B', order: 1, snapshot } },
+            },
+        }
+        const store = createStore()
+
+        expect(await store.dispatch('gui/renameDashboardLayout', { id: 'b', name: 'Everyday' })).toBe('saved')
+
+        expect(writes()).toEqual(['dashboard.namedLayouts.items.b.name'])
+        expect(read('dashboard.namedLayouts.items.b.snapshot')).toEqual(snapshot)
+    })
+
+    it('refuses saveSetting through editDashboardLayout and writes nothing', async () => {
+        const store = createStore()
+
+        expect(
+            await store.dispatch('gui/editDashboardLayout', {
+                action: 'saveSetting',
+                payload: { name: 'dashboard.desktopLayout1', value: [panel('webcam')] },
+            })
+        ).toBe('invalid')
+        expect(writes()).toEqual([])
+    })
+
+    it('classifies the names an edit cannot take: queued ones as queued, unlisted ones as unknown', () => {
+        const queued = [
+            'editDashboardLayout',
+            'createDashboardLayout',
+            'switchDashboardLayout',
+            'renameDashboardLayout',
+            'deleteDashboardLayout',
+            'createHomeLayout',
+            'switchHomeLayout',
+            'renameHomeLayout',
+            'deleteHomeLayout',
+            'saveHomeArrangement',
+            'saveHomeActions',
+            'resetHomeArrangement',
+        ]
+
+        queued.forEach((action) => expect(editRefusal(action), action).toBe('queued'))
+        expect(editRefusal('saveSetting')).toBe('unknown')
+        expect(editRefusal('noSuchAction')).toBe('unknown')
+        expect(editRefusal('setDashboardPanelDensity')).toBeNull()
+    })
+})
+
+describe('review round 3: Home layouts', () => {
+    const storedLayout = (layout: unknown) => ({ active: 'a', items: { a: { name: 'A', order: 0, layout } } })
+    const strip: HomeArrangement = [
+        { mode: 'split', blocks: ['last'] },
+        { mode: 'tabs', blocks: ['start', 'ready'] },
+        { mode: 'split', blocks: ['camera'] },
+    ]
+
+    it('reads a stored start and ready tab strip back as it was stored', async () => {
+        database.shellHome = storedLayout({ states: { idle: strip } })
+        const store = createStore()
+
+        expect(await store.dispatch('gui/switchHomeLayout', 'a')).toBe('saved')
+
+        expect(resolveHomeLayouts(store.state.gui.shellHome).layouts[0].layout.states.idle).toEqual(strip)
+        expect(writes()).toEqual([])
+    })
+
+    it('refuses to save that tab strip, with the refusal message', async () => {
+        database.shellHome = storedLayout({ states: { idle: strip } })
+        const store = createStore()
+        await store.dispatch('gui/switchHomeLayout', 'a')
+
+        const result = await store.dispatch('gui/saveHomeArrangement', { state: 'idle', columns: strip })
+
+        expect(result).toBe('invalid')
+        expect(layoutNotice(result)).toEqual({ level: 'error', key: 'Dashboard.Layouts.Refused' })
+        expect(writes()).toEqual([])
+    })
+
+    it('refuses an edit into a stored layout that is not an object, and leaves it as it is', async () => {
+        database.shellHome = storedLayout('broken')
+        const store = createStore()
+        await store.dispatch('gui/switchHomeLayout', 'a')
+
+        expect(await store.dispatch('gui/saveHomeArrangement', { state: 'idle', columns: strip })).toBe('invalid')
+        expect(await store.dispatch('gui/saveHomeActions', ['macros', 'speed', 'console', 'limits'])).toBe('invalid')
+        expect(writes()).toEqual([])
+        expect(read('shellHome.items.a.layout')).toBe('broken')
+    })
+
+    it('refuses an edit into stored states that are not an object', async () => {
+        database.shellHome = storedLayout({ states: 'broken' })
+        const store = createStore()
+        await store.dispatch('gui/switchHomeLayout', 'a')
+
+        expect(await store.dispatch('gui/saveHomeArrangement', { state: 'idle', columns: strip })).toBe('invalid')
+        expect(writes()).toEqual([])
+        expect(read('shellHome.items.a.layout.states')).toBe('broken')
+    })
+
+    it('returns invalid for a layout id that is not stored, for switch, rename and delete', async () => {
+        database.shellHome = {
+            active: 'a',
+            items: { a: { name: 'A', order: 0 }, b: { name: 'B', order: 1 } },
+        }
+        const store = createStore()
+
+        expect(await store.dispatch('gui/switchHomeLayout', 'nope')).toBe('invalid')
+        expect(await store.dispatch('gui/renameHomeLayout', { id: 'nope', name: 'Other' })).toBe('invalid')
+        expect(await store.dispatch('gui/deleteHomeLayout', 'nope')).toBe('invalid')
+        expect(await store.dispatch('gui/switchHomeLayout', 'a')).toBe('saved')
+        expect(writes()).toEqual([])
+    })
+
+    it('duplicates a Home layout by writing its stored JSON unchanged', async () => {
+        // Reading this layout repairs it (the printing state is broken and the idle columns do not fit), so a copy made
+        // from the normalized layout would not be the same bytes as the stored one.
+        const stored = {
+            states: {
+                idle: [
+                    { mode: 'split', blocks: ['ready'] },
+                    { mode: 'split', blocks: [] },
+                    { mode: 'tabs', blocks: ['camera', 'spool', 'last'] },
+                ],
+                printing: 'broken',
+            },
+            actions: ['macros', 'speed', 'console', 'limits'],
+        }
+        database.shellHome = storedLayout(stored)
+        const store = createStore()
+
+        await store.dispatch('gui/createHomeLayout', { name: 'Copy', sourceId: 'a' })
+
+        const copyId = Object.keys(read('shellHome.items') as object).find((id) => id !== 'a')
+        expect(copyId).toBeDefined()
+        expect(JSON.stringify(read(`shellHome.items.${copyId}.layout`))).toBe(JSON.stringify(stored))
     })
 })
