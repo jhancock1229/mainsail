@@ -114,6 +114,24 @@ export const parseDeviceMode = (stored: string | null | undefined): KioskDeviceM
     return stored === 'on' || stored === 'off' ? stored : null
 }
 
+// What this device has recorded: touch mode has applied here (ever), and the owner chose 'off' on purpose.
+export interface KioskDeviceRecord {
+    applied: boolean
+    declined: boolean
+}
+
+// A stored 'off' is kept only when the owner chose it: a decline in the suggestion, or leaving touch mode, which only
+// happens once it has applied. Builds before 4ba5155 also wrote 'off' for ?kiosk=off where touch mode had never applied.
+// Such a value is not kept but read as not stored, so a small screen can still enter touch mode by itself. This is a
+// one-time migration: the next choice overwrites the value. A decline from before the record existed is read the same
+// way and is shown again once.
+export const storedDeviceMode = (stored: string | null | undefined, record: KioskDeviceRecord): KioskDeviceMode => {
+    const mode = parseDeviceMode(stored)
+    if (mode === 'off' && !record.applied && !record.declined) return null
+
+    return mode
+}
+
 export const isSmallTouchScreen = (screen: { width: number; height: number; touch: boolean }): boolean => {
     return screen.touch && Math.min(screen.width, screen.height) <= SMALL_SCREEN_MAX_SHORT_SIDE
 }
@@ -199,6 +217,12 @@ export const effectiveActionRule = (action: KioskAction, settings: KioskSettings
     if (!hasPin(settings.pin)) return 'allow'
 
     return rule
+}
+
+// The rule a row of the kiosk settings shows. The settings are never chosen: they follow the PIN, so a stored 'block'
+// for them is not shown.
+export const shownActionRule = (action: KioskAction, settings: KioskSettings): KioskActionRule => {
+    return action === 'settings' ? effectiveActionRule('settings', settings) : settings.actions[action]
 }
 
 // `in` also finds Object.prototype members such as "toString", so the tables are checked as own properties only
@@ -345,20 +369,29 @@ const remoteMethodActions: Record<string, KioskAction[]> = {
 export interface KioskMacros {
     bodies: Record<string, string>
     renamed: Record<string, string>
+    // gcode_shell_command sections: each runs a program on the host, so each is guarded by every action
+    shell: string[]
 }
 
 const MACRO_PREFIX = 'gcode_macro '
 const DELAYED_PREFIX = 'delayed_gcode '
+const SHELL_PREFIX = 'gcode_shell_command '
 const DELAYED_KEY = 'UPDATE_DELAYED_GCODE '
 
 export const buildKioskMacros = (config: unknown): KioskMacros => {
-    const macros: KioskMacros = { bodies: {}, renamed: {} }
+    const macros: KioskMacros = { bodies: {}, renamed: {}, shell: [] }
     if (!isObject(config)) return macros
 
     Object.entries(config).forEach(([section, values]) => {
-        if (!isObject(values) || typeof values.gcode !== 'string') return
+        if (!isObject(values)) return
 
         const lower = section.toLowerCase()
+        if (lower.startsWith(SHELL_PREFIX)) {
+            macros.shell.push(section.slice(SHELL_PREFIX.length).trim().toUpperCase())
+            return
+        }
+        if (typeof values.gcode !== 'string') return
+
         if (lower.startsWith(MACRO_PREFIX)) {
             const name = section.slice(MACRO_PREFIX.length).trim().toUpperCase()
             macros.bodies[name] = values.gcode
@@ -374,7 +407,7 @@ export const buildKioskMacros = (config: unknown): KioskMacros => {
     return macros
 }
 
-const emptyMacros: KioskMacros = { bodies: {}, renamed: {} }
+const emptyMacros: KioskMacros = { bodies: {}, renamed: {}, shell: [] }
 
 const commandLine = (line: string): string => {
     return line
@@ -390,6 +423,54 @@ const delayedKey = (line: string): string | null => {
     return id ? DELAYED_KEY + id[1].toUpperCase() : null
 }
 
+// Words Klipper understands without a macro. The list only says a word is known, not what it does: what a known word
+// does is set by gcodeActions. Families are matched by prefix, so common commands such as SET_HEATER_TEMPERATURE are
+// not guarded. A word that is none of these, not a macro or delayed gcode of the configuration, and not a renamed
+// macro, is unknown and is guarded by every action (see classifyGcode).
+const klipperCommands = new Set([
+    'ECHO',
+    'RESPOND',
+    'STATUS',
+    'HELP',
+    'GET_POSITION',
+    'TURN_OFF_HEATERS',
+    'UPDATE_DELAYED_GCODE',
+    'PAUSE',
+    'RESUME',
+    'CLEAR_PAUSE',
+    'SDCARD_PRINT_FILE',
+    'SAVE_VARIABLE',
+    'TEMPERATURE_WAIT',
+    'FORCE_MOVE',
+    'MANUAL_STEPPER',
+    'MANUAL_PROBE',
+    'STEPPER_BUZZ',
+    'PROBE',
+    'PROBE_CALIBRATE',
+    'PROBE_ACCURACY',
+    'PID_CALIBRATE',
+    'BED_TILT_CALIBRATE',
+    'BED_SCREWS_ADJUST',
+    'Z_TILT_ADJUST',
+    'Z_ENDSTOP_CALIBRATE',
+    'QUAD_GANTRY_LEVEL',
+    'SHAPER_CALIBRATE',
+    'TEST_RESONANCES',
+    'ACCELEROMETER_QUERY',
+])
+const klipperCommandPrefixes = ['SET_', 'GET_', 'QUERY_', 'DUMP_', 'BED_MESH_']
+// G, M and T codes, with an optional decimal part
+const gcodeWord = /^[GMT]\d+(\.\d+)?$/
+
+const isKnownCommand = (command: string): boolean =>
+    gcodeWord.test(command) ||
+    klipperCommands.has(command) ||
+    klipperCommandPrefixes.some((prefix) => command.startsWith(prefix))
+
+// Shell execution (gcode_shell_command and its RUN_SHELL_COMMAND): a PIN on restart must not be bypassed by running a
+// program instead, so any command whose name says SHELL is guarded by every action.
+const shellWord = /SHELL/
+
 export const classifyGcode = (
     script: string,
     macros: KioskMacros = emptyMacros,
@@ -397,6 +478,7 @@ export const classifyGcode = (
     path: string[] = []
 ): KioskAction[] => {
     const found = new Set<KioskAction>()
+    const guardAll = (): void => unclassified().forEach((action) => found.add(action))
 
     script.split('\n').forEach((raw) => {
         // Every remote call on the line is read. One the table does not list is not known to be harmless, so it is
@@ -407,36 +489,51 @@ export const classifyGcode = (
             if (name && hasOwn(remoteMethodActions, name[1])) {
                 remoteMethodActions[name[1]].forEach((action) => found.add(action))
             } else {
-                unclassified().forEach((action) => found.add(action))
+                guardAll()
             }
         })
 
-        // Only a resolved remote call is removed; a remote call left in any other form, and any template left
-        // anywhere on the line, is unresolved and guarded by every action.
+        // Only a resolved remote call is removed. A remote call left in any other form is unresolved.
         const stripped = raw.replace(/\{\s*action_call_remote_method\([^)]*\)\s*\}/gi, ' ')
         const line = commandLine(stripped)
-        if (/action_call_remote_method/i.test(line) || line.includes('{')) {
-            unclassified().forEach((action) => found.add(action))
+        if (/action_call_remote_method/i.test(line)) {
+            guardAll()
             return
         }
 
+        // The command word is the first word of the line. Only a template there leaves the command unknown. A
+        // template in a parameter (M104 S{params.T}, SET_PIN ... VALUE={params.V}) does not: the command is still known,
+        // and its parameters only feed values into it.
         const command = line.split(/[\s;]/)[0].toUpperCase()
         if (command === '') return
+        if (command.includes('{') || shellWord.test(command) || macros.shell.includes(command)) {
+            guardAll()
+            return
+        }
 
         const original = hasOwn(macros.renamed, command) ? macros.renamed[command] : command
         if (hasOwn(gcodeActions, original)) gcodeActions[original].forEach((action) => found.add(action))
         if (hasOwn(gcodeActions, command)) gcodeActions[command].forEach((action) => found.add(action))
 
         const key = command === DELAYED_KEY.trim() ? delayedKey(line) : command
-        if (key === null || !hasOwn(macros.bodies, key) || path.includes(key)) return
+        if (key !== null && hasOwn(macros.bodies, key)) {
+            if (path.includes(key)) return
 
-        // A chain deeper than the limit is not followed, so what it runs is unknown and is guarded by every action
-        if (depth >= MACRO_DEPTH_LIMIT) {
-            unclassified().forEach((action) => found.add(action))
+            // A chain deeper than the limit is not followed, so what it runs is unknown and is guarded by every action
+            if (depth >= MACRO_DEPTH_LIMIT) {
+                guardAll()
+                return
+            }
+
+            classifyGcode(macros.bodies[key], macros, depth + 1, [...path, key]).forEach((action) => found.add(action))
             return
         }
 
-        classifyGcode(macros.bodies[key], macros, depth + 1, [...path, key]).forEach((action) => found.add(action))
+        // A word that is not known: a macro the configuration does not hold (the cache starts empty until the
+        // configuration has loaded), a typo, or a command of an extension. What it runs is not known, so it is guarded
+        // by every action. Renamed macros, the gcodeActions above and Klipper's own commands are known and not guarded.
+        const known = hasOwn(macros.renamed, command) || hasOwn(gcodeActions, command) || isKnownCommand(command)
+        if (!known) guardAll()
     })
 
     return kioskActions.filter((action) => found.has(action))

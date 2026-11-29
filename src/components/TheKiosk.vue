@@ -21,23 +21,16 @@ import KioskBottomBar from '@/components/kiosk/KioskBottomBar.vue'
 import KioskMoreSheet from '@/components/kiosk/KioskMoreSheet.vue'
 import KioskPinDialog from '@/components/kiosk/KioskPinDialog.vue'
 import KioskSuggestion from '@/components/kiosk/KioskSuggestion.vue'
-import {
-    deviceModeToRemember,
-    KioskAction,
-    KioskActionRule,
-    parseKioskUrlParam,
-    routeRule,
-    shellLocationRule,
-    shellLockKey,
-    urlKioskRequest,
-} from '@/plugins/kiosk'
+import { KioskAction, KioskActionRule, routeRule, shellLocationRule, shellLockKey } from '@/plugins/kiosk'
 import { resolveInterfaceShell, resolveShellLocation } from '@/plugins/shellNavigation'
 import { askKioskPin, notifyKioskBlocked } from '@/plugins/kioskGuard'
 import {
     kioskSession,
+    onKioskStorage,
+    rememberKioskApplied,
     requestKioskPin,
-    setKioskDeviceMode,
     setKioskGrant,
+    takeKioskUrlRequest,
     updateKioskScreen,
 } from '@/plugins/kioskSession'
 
@@ -97,6 +90,8 @@ export default class TheKiosk extends Mixins(KioskMixin, ShellMixin) {
     mounted(): void {
         updateKioskScreen()
         window.addEventListener('resize', updateKioskScreen)
+        // a tab opened before touch mode was enabled elsewhere learns the choice without a reload
+        window.addEventListener('storage', onKioskStorage)
         this.removeRouteGuard = this.$router.beforeEach(this.guardRoute)
         this.applyUrlParameter()
         this.rememberAppliedMode(this.kioskActive)
@@ -105,25 +100,19 @@ export default class TheKiosk extends Mixins(KioskMixin, ShellMixin) {
     // Touch mode that a small screen applied by itself becomes this device's choice. Otherwise a viewport that grows
     // again, a zoom or the desktop site would switch it off without a PIN. Leaving it is then a choice that asks for it.
     rememberAppliedMode(active: boolean): void {
-        const remembered = deviceModeToRemember(active, kioskSession.deviceMode)
-        if (remembered !== null) setKioskDeviceMode(remembered)
+        rememberKioskApplied(active)
     }
 
     beforeDestroy(): void {
         this.destroyed = true
         window.removeEventListener('resize', updateKioskScreen)
+        window.removeEventListener('storage', onKioskStorage)
         this.removeRouteGuard?.()
         this.lock()
     }
 
     applyUrlParameter(): void {
-        if (!kioskSession.urlParameterApplied) {
-            kioskSession.urlParameterApplied = true
-
-            const request = urlKioskRequest(parseKioskUrlParam(window.location.search), this.kioskActive)
-            if (request === 'enable') setKioskDeviceMode('on')
-            else if (request === 'leave') kioskSession.urlLeavePending = true
-        }
+        takeKioskUrlRequest(window.location.search, this.kioskActive)
 
         if (kioskSession.urlLeavePending) this.leaveAsTheUrlAsks()
     }

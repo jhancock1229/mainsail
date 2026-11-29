@@ -58,11 +58,21 @@ body.kiosk-pin-open header.topbar {
     z-index: 1000;
 }
 
-.kiosk-pin-open .v-dialog__content {
+/* Only the PIN prompt keeps the strip: the class sits on the v-dialog element, inside its v-dialog__content wrapper, so
+   the wrapper is matched by its child. Other open dialogs, such as the fullscreen editor, are not moved. */
+.kiosk-pin-open .v-dialog__content:has(> .kiosk-pin-dialog) {
     padding-top: var(--kiosk-pin-top-strip);
 }
 
 .kiosk-pin-open .kiosk-pin-dialog {
     margin: 4px;
     max-height: calc(100% - 8px);
+}
+
+/* Toasts are a full-screen layer (vue-toast-notification, z-index 1052) and their items sit at the top right, where the
+   stop is. While the prompt is open that layer is lowered beneath the stop and the prompt, not hidden: toasts stay
+   visible under the darkened page and keep their timing, and they cover neither the stop nor the prompt. Once the
+   prompt closes the class is gone and the toasts are back at their normal layer. */
+body.kiosk-pin-open .v-toast {
+    z-index: 0;
 }

@@ -106,3 +106,94 @@ describe('kioskSession', () => {
         expect(session.grantedKioskActions()).toEqual(['settings'])
     })
 })
+
+describe('touch mode choice on this device', () => {
+    const modeKey = 'mainsail.kiosk.deviceMode'
+    const appliedKey = 'mainsail.kiosk.touchApplied'
+    const declinedKey = 'mainsail.kiosk.touchDeclined'
+
+    beforeEach(() => {
+        stored.clear()
+        const navigator = { maxTouchPoints: 0, userAgent: 'node' }
+        vi.stubGlobal('navigator', navigator)
+        vi.stubGlobal('window', {
+            navigator,
+            innerWidth: 1280,
+            innerHeight: 720,
+            console,
+            localStorage: {
+                getItem: (key: string) => stored.get(key) ?? null,
+                setItem: (key: string, value: string) => stored.set(key, value),
+            },
+        })
+    })
+
+    it('reads an off that was never recorded as a choice as not stored, and keeps one the owner chose', async () => {
+        stored.set(modeKey, 'off')
+        expect((await loadSession()).kioskSession.deviceMode).toBeNull()
+
+        stored.set(declinedKey, '1')
+        expect((await loadSession()).kioskSession.deviceMode).toBe('off')
+    })
+
+    it('records that touch mode applied, and remembers it when a small screen applied it', async () => {
+        const session = await loadSession()
+        session.rememberKioskApplied(false)
+        expect(stored.has(modeKey)).toBe(false)
+
+        session.rememberKioskApplied(true)
+        expect(stored.get(modeKey)).toBe('on')
+        expect(stored.get(appliedKey)).toBe('1')
+        expect(session.kioskSession.deviceMode).toBe('on')
+    })
+
+    it('does not overwrite a stored choice when touch mode is on', async () => {
+        stored.set(modeKey, 'off')
+        stored.set(declinedKey, '1')
+        const session = await loadSession()
+        session.rememberKioskApplied(true)
+
+        expect(stored.get(modeKey)).toBe('off')
+    })
+
+    it('follows a choice another tab stores, through the storage handler', async () => {
+        const session = await loadSession()
+        expect(session.kioskSession.deviceMode).toBeNull()
+
+        stored.set(modeKey, 'on')
+        stored.set(appliedKey, '1')
+        session.onKioskStorage({ key: modeKey })
+        expect(session.kioskSession.deviceMode).toBe('on')
+
+        stored.set(modeKey, 'off')
+        stored.set(declinedKey, '1')
+        session.onKioskStorage({ key: null })
+        expect(session.kioskSession.deviceMode).toBe('off')
+    })
+
+    it('ignores storage changes for other keys', async () => {
+        const session = await loadSession()
+        stored.set(modeKey, 'on')
+        stored.set(appliedKey, '1')
+        session.onKioskStorage({ key: 'mainsail.kiosk.pinAttempts' })
+
+        expect(session.kioskSession.deviceMode).toBeNull()
+    })
+
+    it('applies the kiosk url parameter once per page load, and only stores what it asks for', async () => {
+        const session = await loadSession()
+        expect(session.takeKioskUrlRequest('?kiosk=1', false)).toBe('enable')
+        expect(stored.get(modeKey)).toBe('on')
+        expect(session.takeKioskUrlRequest('?kiosk=0', true)).toBeNull()
+
+        const fresh = await loadSession()
+        expect(fresh.takeKioskUrlRequest('?kiosk=off', false)).toBeNull()
+        expect(stored.get(modeKey)).toBe('on')
+    })
+
+    it('asks to leave when the url says off while touch mode is on, and leaves it to the PIN', async () => {
+        const session = await loadSession()
+        expect(session.takeKioskUrlRequest('?kiosk=off', true)).toBe('leave')
+        expect(session.kioskSession.urlLeavePending).toBe(true)
+    })
+})

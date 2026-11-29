@@ -201,7 +201,7 @@ import {
     KioskSmallScreens,
     kioskSmallScreenOptions,
     canRecoverOnSmallScreen,
-    effectiveActionRule,
+    shownActionRule,
     PIN_MAX_LENGTH,
     PIN_MIN_LENGTH,
 } from '@/plugins/kiosk'
@@ -338,10 +338,7 @@ export default class SettingsKioskTab extends Mixins(KioskNavigationMixin, Dashb
             name,
             title: this.$t(`Kiosk.Actions.${name}`).toString(),
             description: this.$t(`Settings.KioskTab.ActionDescriptions.${name}`).toString(),
-            rule:
-                name === 'settings'
-                    ? effectiveActionRule('settings', this.kioskSettings)
-                    : this.kioskSettings.actions[name],
+            rule: shownActionRule(name, this.kioskSettings),
         }))
     }
 

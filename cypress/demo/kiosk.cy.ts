@@ -1,4 +1,5 @@
-import { demo, useTouchScreen } from './support'
+import { sha256 } from 'js-sha256'
+import { demo, openShell, useTouchScreen } from './support'
 
 const PIN = '4821'
 
@@ -393,5 +394,62 @@ describe('Touch and kiosk mode', () => {
         cy.get('.kiosk-more-sheet__exit').click()
         cy.get('.kiosk-pin-dialog.v-dialog--active').should('not.exist')
         cy.get('.v-application').should('not.have.class', 'kiosk-mode')
+    })
+})
+
+// Emergency stop under the touch-mode PIN prompt. The prompt darkens the page, so the stop must be the element hit at
+// its centre, not merely visible. Not run in this change: the suite was not run, see the commit report.
+describe('Emergency stop under the PIN prompt', () => {
+    const SALT = 'a1b2c3d4'
+    const pinRecord = { salt: SALT, hash: sha256(`${SALT}:${PIN}`), iterations: 1 }
+    const seed = (key: string, value: unknown): string =>
+        `dbset?key=kiosk.${key}&value=${encodeURIComponent(JSON.stringify(value))}`
+    const restartNeedsPin = [seed('actions.restart', 'pin'), seed('pin', pinRecord)]
+
+    const expectStopIsHit = (selector: string) => {
+        cy.get(selector)
+            .should('be.visible')
+            .then(($stop) => {
+                const stop = $stop.get(0)
+                const box = stop.getBoundingClientRect()
+                const hit = stop.ownerDocument.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
+
+                expect(hit !== null && stop.contains(hit), `${selector} is covered by ${hit?.className}`).to.be.true
+            })
+    }
+
+    const openPinPromptFromCompactRail = () => {
+        cy.get('.kiosk-pin-dialog.v-dialog--active').should('not.exist')
+        cy.get('.shell-fix [data-action="firmware-restart"]').click()
+        cy.contains('.v-dialog--active button', 'Yes').click()
+        cy.get('.kiosk-pin-dialog.v-dialog--active').should('be.visible')
+        cy.get('body').should('have.class', 'kiosk-pin-open')
+    }
+
+    ;[
+        { width: 800, height: 480 },
+        { width: 480, height: 320 },
+    ].forEach(({ width, height }) => {
+        it(`keeps the stop reachable under the prompt in the compact layout at ${width}x${height}`, () => {
+            cy.viewport(width, height)
+            openShell('/fix/status?kiosk=1', restartNeedsPin)
+            openPinPromptFromCompactRail()
+            expectStopIsHit('.shell-rail__stop')
+        })
+    })
+
+    it('keeps the stop reachable under the prompt in the classic layout at 800x480', () => {
+        cy.viewport(800, 480)
+        demo('reset')
+        demo('classic')
+        restartNeedsPin.forEach((command) => demo(command))
+        cy.visit('/?kiosk=1')
+        cy.get('.kiosk-bottom-bar', { timeout: 15000 })
+
+        cy.get('.topbar-corner-menu button').click()
+        cy.contains('.v-menu__content .v-list-item', 'Firmware Restart').click()
+        cy.get('.kiosk-pin-dialog.v-dialog--active').should('be.visible')
+        cy.get('body').should('have.class', 'kiosk-pin-open')
+        expectStopIsHit('.topbar .emergency-button')
     })
 })

@@ -26,6 +26,8 @@ import {
     resolveMorePages,
     resolveOpenPanel,
     routeRule,
+    shownActionRule,
+    storedDeviceMode,
     swipeDirection,
     verifyPin,
     buildKioskMacros,
@@ -643,15 +645,147 @@ describe('classifyGcode', () => {
 
     it('reads the macros of a request to run a script', () => {
         expect(classifyRequest('printer.gcode.script', { script: 'G28\nABORT' }, macros)).toEqual(['cancelPrint'])
-        expect(classifyRequest('printer.gcode.script', { script: 'ABORT' })).toEqual([])
+        // Without the printer configuration the macro is not known, so it is guarded like any unknown word
+        expect(classifyRequest('printer.gcode.script', { script: 'ABORT' })).toEqual(kioskActions)
     })
 
     it('survives a configuration that is missing or malformed', () => {
-        expect(buildKioskMacros(undefined)).toEqual({ bodies: {}, renamed: {} })
+        expect(buildKioskMacros(undefined)).toEqual({ bodies: {}, renamed: {}, shell: [] })
         expect(buildKioskMacros({ 'gcode_macro X': 'nonsense', 'gcode_macro Y': { gcode: 5 } })).toEqual({
             bodies: {},
             renamed: {},
+            shell: [],
         })
+    })
+})
+
+describe('parameters and command words of gcode', () => {
+    it('leaves a template in a parameter value alone, so a macro that sets a temperature is not guarded', () => {
+        const heat = buildKioskMacros({ 'gcode_macro HEAT': { gcode: 'M104 S{params.T|default(200)}' } })
+
+        expect(classifyGcode('HEAT T=210', heat)).toEqual([])
+        expect(classifyGcode('M104 S{params.T|default(200)}')).toEqual([])
+    })
+
+    it('leaves a set command with a template in its value alone', () => {
+        const lights = buildKioskMacros({ 'gcode_macro LIGHTS': { gcode: 'SET_PIN PIN=lights VALUE={params.V}' } })
+
+        expect(classifyGcode('LIGHTS V=1', lights)).toEqual([])
+        expect(classifyGcode('SET_PIN PIN=lights VALUE={params.V}')).toEqual([])
+    })
+
+    it('keeps reading the command of a line whose parameter is a template', () => {
+        expect(classifyGcode('M104 S{params.T}\nRESTART')).toEqual(['restart'])
+        expect(classifyGcode('SET_PIN PIN=x VALUE={params.V}\nCANCEL_PRINT')).toEqual(['cancelPrint'])
+    })
+
+    it('guards a template in the command word, and a macro whose body is one', () => {
+        const run = buildKioskMacros({ 'gcode_macro RUN': { gcode: '{params.CMD}' } })
+
+        expect(classifyGcode('{params.CMD}')).toEqual(kioskActions)
+        expect(classifyGcode('RUN CMD=FIRMWARE_RESTART', run)).toEqual(kioskActions)
+        expect(classifyGcode('RUN CMD=G28', run)).toEqual(kioskActions)
+    })
+})
+
+describe('unknown command words', () => {
+    it('guards a macro the cache does not hold, as it is before the printer configuration has loaded', () => {
+        expect(classifyGcode('NOT_IN_CACHE')).toEqual(kioskActions)
+        expect(classifyGcode('NOT_IN_CACHE', buildKioskMacros(null))).toEqual(kioskActions)
+        expect(classifyRequest('printer.gcode.script', { script: 'G28\nNOT_IN_CACHE' })).toEqual(kioskActions)
+    })
+
+    it('leaves G, M and T codes, Klipper commands and their families alone', () => {
+        ;[
+            'G28',
+            'G1 X10',
+            'M104 S200',
+            'M117 hello',
+            'M112',
+            'T0',
+            'RESPOND TYPE=command MSG=x',
+            'ECHO MSG=x',
+            'SET_HEATER_TEMPERATURE HEATER=extruder',
+            'SET_FAN_SPEED FAN=x SPEED=1',
+            'QUERY_ENDSTOPS',
+            'BED_MESH_CALIBRATE',
+            'TURN_OFF_HEATERS',
+            'UPDATE_DELAYED_GCODE ID=x DURATION=1',
+            'PAUSE',
+            'G28 ; comment',
+        ].forEach((line) => expect(classifyGcode(line), line).toEqual([]))
+    })
+
+    it('knows a renamed macro and the commands of the table', () => {
+        const renamed = buildKioskMacros({
+            'gcode_macro CANCEL_PRINT': { rename_existing: 'BASE_CANCEL_PRINT', gcode: 'G28' },
+        })
+
+        expect(classifyGcode('BASE_CANCEL_PRINT', renamed)).toEqual(['cancelPrint'])
+        expect(classifyGcode('RESTART')).toEqual(['restart'])
+    })
+})
+
+describe('shell commands', () => {
+    it('guards RUN_SHELL_COMMAND, which runs a program on the host, with every action', () => {
+        expect(classifyGcode('RUN_SHELL_COMMAND CMD=reboot')).toEqual(kioskActions)
+        expect(classifyRequest('printer.gcode.script', { script: 'RUN_SHELL_COMMAND CMD=x' })).toEqual(kioskActions)
+    })
+
+    it('guards a macro whose body is RUN_SHELL_COMMAND', () => {
+        const macros = buildKioskMacros({ 'gcode_macro SYNC': { gcode: 'RUN_SHELL_COMMAND CMD=sync' } })
+
+        expect(classifyGcode('SYNC', macros)).toEqual(kioskActions)
+    })
+
+    it('guards a command of a gcode_shell_command section, and a macro that runs it', () => {
+        const macros = buildKioskMacros({
+            'gcode_shell_command backup': { command: 'tar -czf /tmp/x.tgz /home', timeout: 5 },
+            'gcode_macro GO': { gcode: 'BACKUP' },
+        })
+
+        expect(classifyGcode('BACKUP', macros)).toEqual(kioskActions)
+        expect(classifyGcode('GO', macros)).toEqual(kioskActions)
+    })
+})
+
+describe('stored device mode', () => {
+    const never = { applied: false, declined: false }
+
+    it('keeps an off the owner chose, and an on', () => {
+        expect(storedDeviceMode('off', { applied: false, declined: true })).toBe('off')
+        expect(storedDeviceMode('off', { applied: true, declined: false })).toBe('off')
+        expect(storedDeviceMode('on', never)).toBe('on')
+    })
+
+    // Migration: an off that an earlier build wrote from ?kiosk=off, before touch mode had ever applied, is not stored
+    it('reads an off from before touch mode applied as not stored, so a small screen can still apply it', () => {
+        expect(storedDeviceMode('off', never)).toBeNull()
+
+        const phone = { width: 390, height: 844, touch: true }
+        const mode = resolveKioskMode({
+            deviceMode: storedDeviceMode('off', never),
+            smallScreens: 'apply',
+            smallTouchScreen: isSmallTouchScreen(phone),
+        })
+        expect(mode.active).toBe(true)
+    })
+
+    it('ignores nothing stored and unknown values', () => {
+        expect(storedDeviceMode(null, never)).toBeNull()
+        expect(storedDeviceMode('maybe', never)).toBeNull()
+    })
+})
+
+describe('settings rows', () => {
+    it('shows the settings rule as the PIN makes it, whatever is stored for it', () => {
+        expect(shownActionRule('settings', settingsWith({ pin, actions: { settings: 'block' } }))).toBe('pin')
+        expect(shownActionRule('settings', settingsWith({ actions: { settings: 'block' } }))).toBe('allow')
+    })
+
+    it('shows the stored rule of every other action', () => {
+        expect(shownActionRule('restart', settingsWith({ pin, actions: { restart: 'block' } }))).toBe('block')
+        expect(shownActionRule('restart', settingsWith({ actions: { restart: 'pin' } }))).toBe('pin')
     })
 })
 
