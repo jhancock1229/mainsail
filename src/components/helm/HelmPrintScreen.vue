@@ -95,9 +95,6 @@
                                 :data-mode="mode.id"
                                 :aria-pressed="activeMode === mode.id ? 'true' : 'false'"
                                 @click="setSpeed(mode.id)">
-                                <v-icon class="helm-print__mode-icon" aria-hidden="true">
-                                    {{ speedIcon(mode.id) }}
-                                </v-icon>
                                 {{ $t(`Helm.Print.Modes.${mode.id}`) }}
                             </button>
                         </div>
@@ -115,7 +112,6 @@
                             :data-toggle="toggle.id"
                             :aria-pressed="isOn(toggle) ? 'true' : 'false'"
                             @click="flip(toggle)">
-                            <v-icon class="helm-print__toggle-icon" aria-hidden="true">{{ toggleIcon(toggle) }}</v-icon>
                             {{ $t(`Helm.Print.Toggles.${toggle.id}`) }}
                             <small>{{ isOn(toggle) ? $t('Helm.Print.On') : $t('Helm.Print.Off') }}</small>
                         </button>
@@ -125,11 +121,9 @@
                 <div class="helm-print__actions">
                     <template v-if="state === 'finished'">
                         <button type="button" class="helm-print__button helm-print__button--main" @click="reprintJob">
-                            <v-icon class="helm-print__icon" aria-hidden="true">{{ mdiReplay }}</v-icon>
                             {{ $t('Shell.Print.PrintAgain') }}
                         </button>
                         <button type="button" class="helm-print__button" @click="clearJob">
-                            <v-icon class="helm-print__icon" aria-hidden="true">{{ mdiCheck }}</v-icon>
                             {{ $t('Shell.Print.Done') }}
                         </button>
                     </template>
@@ -141,7 +135,6 @@
                             data-action="pause"
                             :disabled="loadings.includes('statusPrintPause')"
                             @click="pauseJob">
-                            <v-icon class="helm-print__icon" aria-hidden="true">{{ mdiPause }}</v-icon>
                             {{ $t('Shell.Print.Pause') }}
                         </button>
                         <button
@@ -151,11 +144,9 @@
                             data-action="resume"
                             :disabled="loadings.includes('statusPrintResume')"
                             @click="resumeJob">
-                            <v-icon class="helm-print__icon" aria-hidden="true">{{ mdiPlay }}</v-icon>
                             {{ $t('Shell.Print.Resume') }}
                         </button>
                         <button type="button" class="helm-print__button" data-action="cancel" @click="askCancelJob">
-                            <v-icon class="helm-print__icon" aria-hidden="true">{{ mdiCloseCircleOutline }}</v-icon>
                             {{ $t('Shell.Print.Cancel') }}
                         </button>
                     </template>
@@ -177,22 +168,7 @@
 <script lang="ts">
 import Component from 'vue-class-component'
 import { Mixins } from 'vue-property-decorator'
-import {
-    mdiAirFilter,
-    mdiCheck,
-    mdiCloseCircleOutline,
-    mdiFan,
-    mdiLeaf,
-    mdiLightbulbOn,
-    mdiLightbulbOutline,
-    mdiPause,
-    mdiPlay,
-    mdiReplay,
-    mdiRocketLaunch,
-    mdiSpeedometer,
-    mdiSpeedometerMedium,
-    mdiStopCircleOutline,
-} from '@mdi/js'
+import { mdiStopCircleOutline } from '@mdi/js'
 import ShellPrintMixin from '@/components/mixins/shellPrint'
 import ConfirmationDialog from '@/components/dialogs/ConfirmationDialog.vue'
 import { escapePath } from '@/plugins/helpers'
@@ -224,23 +200,8 @@ interface HeaterChip {
  * one progress card, speed modes, the toggles the printer has, and Pause as the one main action.
  * On the smallest screens the same parts are split over three tabs.
  */
-/** Each speed mode has a picture that matches its feel: a leaf for quiet, a dial that climbs for the faster ones. */
-const SPEED_ICONS: Record<HelmSpeedModeId, string> = {
-    fast: mdiSpeedometer,
-    max: mdiRocketLaunch,
-    normal: mdiSpeedometerMedium,
-    quiet: mdiLeaf,
-}
-
-const FAN_ICONS = { chamberFan: mdiAirFilter, partFan: mdiFan } as const
-
 @Component({ components: { ConfirmationDialog } })
 export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
-    mdiCheck = mdiCheck
-    mdiCloseCircleOutline = mdiCloseCircleOutline
-    mdiPause = mdiPause
-    mdiPlay = mdiPlay
-    mdiReplay = mdiReplay
     mdiStopCircleOutline = mdiStopCircleOutline
 
     tab: HelmTab = 'progress'
@@ -357,17 +318,6 @@ export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
 
     get toggles(): HelmToggle[] {
         return resolveHelmToggles(Object.keys(this.$store.state.printer))
-    }
-
-    speedIcon(mode: HelmSpeedModeId): string {
-        return SPEED_ICONS[mode]
-    }
-
-    /** A light shows a filled bulb while it is on and an outline while it is off. Fans turn, so they keep one picture. */
-    toggleIcon(toggle: HelmToggle): string {
-        if (toggle.id === 'light') return this.isOn(toggle) ? mdiLightbulbOn : mdiLightbulbOutline
-
-        return FAN_ICONS[toggle.id]
     }
 
     isOn(toggle: HelmToggle): boolean {
@@ -540,10 +490,6 @@ export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
 }
 
 .helm-print__mode {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
     min-height: 40px;
     border: 0;
     border-radius: calc(var(--shell-radius) - 2px);
@@ -566,8 +512,7 @@ export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
 }
 
 .helm-print__toggle {
-    gap: 2px;
-    min-height: 60px;
+    min-height: 52px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -632,10 +577,6 @@ export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
 }
 
 .helm-print__button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
     min-height: 54px;
     border: 1px solid var(--shell-border);
     border-radius: var(--shell-radius);
@@ -721,7 +662,7 @@ export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
 }
 
 .helm-print--tiny .helm-print__toggle {
-    min-height: 56px;
+    min-height: 48px;
 }
 
 .helm-print--tiny .helm-print__button {
@@ -821,19 +762,5 @@ export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
     .helm-print__track i {
         transition: none;
     }
-}
-
-.helm-print__icon {
-    flex: none;
-    font-size: 20px;
-}
-
-.helm-print__mode-icon {
-    flex: none;
-    font-size: 18px;
-}
-
-.helm-print__toggle-icon {
-    font-size: 22px;
 }
 </style>
