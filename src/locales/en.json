@@ -1959,7 +1959,7 @@
             "HideUpdateWarningsDescription": "This option will hide all update warnings in the update manager.",
             "InterfaceShell": "Interface",
             "InterfaceShellClassic": "Classic",
-            "InterfaceShellDescription": "New is the task-based layout that never scrolls. Classic is the stock Mainsail layout. Phone-width screens always use Classic.",
+            "InterfaceShellDescription": "New is the task-based layout that never scrolls. On narrow screens it switches to a compact arrangement. Classic is the stock Mainsail layout.",
             "InterfaceShellNew": "New",
             "LockSliders": "Lock sliders on touchscreen devices",
             "LockSlidersDelay": "Slider lock delay",

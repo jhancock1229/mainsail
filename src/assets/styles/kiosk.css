@@ -40,3 +40,14 @@
     min-height: 44px;
     align-items: center;
 }
+
+/* The PIN prompt darkens the page. The top bar and the rail keep their emergency stop above that overlay, so a stop
+   stays reachable while the prompt is open. Stops are never guarded, see classifyRequest. */
+.kiosk-pin-open header.topbar,
+.kiosk-pin-open .shell-rail {
+    z-index: 1000 !important;
+}
+
+.kiosk-pin-open .shell-rail {
+    position: relative;
+}

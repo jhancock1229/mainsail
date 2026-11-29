@@ -49,10 +49,12 @@ import { Mixins, Ref, Watch } from 'vue-property-decorator'
 import { mdiLockOutline } from '@mdi/js'
 import KioskMixin from '@/components/mixins/kiosk'
 import KioskPinPad from '@/components/kiosk/KioskPinPad.vue'
-import { canRecoverOnSmallScreen } from '@/plugins/kiosk'
+import { entersTouchModeByItself } from '@/plugins/kiosk'
 import { kioskPinLockout, kioskSession, settleKioskPin, submitKioskPin } from '@/plugins/kioskSession'
 
 const MS_PER_SECOND = 1000
+// Set on the page while the prompt is open, so the emergency stops above the darkened page stay reachable
+const PROMPT_OPEN_CLASS = 'kiosk-pin-open'
 
 @Component({
     components: { KioskPinPad },
@@ -80,7 +82,10 @@ export default class KioskPinDialog extends Mixins(KioskMixin) {
     }
 
     get recoveryThisDevice(): string {
-        const key = canRecoverOnSmallScreen(this.kioskSettings) ? 'RecoveryThisDevice' : 'RecoveryAutoApplied'
+        // Clearing the browser data only helps where nothing re-applies touch mode on this screen
+        const key = entersTouchModeByItself(this.kioskSettings.smallScreens, kioskSession)
+            ? 'RecoveryAutoApplied'
+            : 'RecoveryThisDevice'
 
         return this.$t(`Kiosk.Pin.${key}`).toString()
     }
@@ -97,6 +102,7 @@ export default class KioskPinDialog extends Mixins(KioskMixin) {
         this.wrong = false
         this.showRecovery = false
         this.stopClock()
+        document.body.classList.toggle(PROMPT_OPEN_CLASS, open)
         if (!open) return
 
         this.now = Date.now()
@@ -109,6 +115,7 @@ export default class KioskPinDialog extends Mixins(KioskMixin) {
 
     beforeDestroy(): void {
         this.stopClock()
+        document.body.classList.remove(PROMPT_OPEN_CLASS)
         kioskSession.promptAvailable = false
         settleKioskPin(false)
     }
@@ -134,6 +141,9 @@ export default class KioskPinDialog extends Mixins(KioskMixin) {
     }
 
     reset(): void {
+        // While touch mode is active on this device the PIN is the only way out, so a reset is never offered then
+        if (this.kioskActive) return
+
         this.$store.dispatch('gui/removeKioskPin')
         settleKioskPin(true)
     }

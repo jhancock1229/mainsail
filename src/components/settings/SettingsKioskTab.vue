@@ -125,7 +125,7 @@
                     :mobile-second-row="true">
                     <v-select
                         :value="action.rule"
-                        :items="ruleItems"
+                        :items="ruleItemsFor(action.name)"
                         hide-details
                         outlined
                         dense
@@ -317,11 +317,14 @@ export default class SettingsKioskTab extends Mixins(KioskNavigationMixin, Dashb
         return panels.map((name) => ({ name, title: this.getPanelName(name).toString() }))
     }
 
-    get ruleItems(): { value: KioskActionRule; text: string }[] {
-        return kioskActionRules.map((value) => ({
-            value,
-            text: this.$t(`Settings.KioskTab.Rules.${value}`).toString(),
-        }))
+    // The settings are the way back to these rules, so they can ask for the PIN but never be blocked
+    ruleItemsFor(action: KioskAction): { value: KioskActionRule; text: string }[] {
+        return kioskActionRules
+            .filter((value) => action !== 'settings' || value !== 'block')
+            .map((value) => ({
+                value,
+                text: this.$t(`Settings.KioskTab.Rules.${value}`).toString(),
+            }))
     }
 
     get actionRows(): ActionRow[] {

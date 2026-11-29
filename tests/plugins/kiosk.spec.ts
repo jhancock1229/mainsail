@@ -29,6 +29,7 @@ import {
     classifyGcode,
     classifyHttpRequest,
     combinedActionRule,
+    entersTouchModeByItself,
     guardedRequests,
     httpRequestMethod,
     isRequestKnown,
@@ -89,6 +90,100 @@ describe('resolveKioskMode', () => {
             active: false,
             suggest: false,
         })
+    })
+
+    it('keeps touch mode the device chose when the viewport grows, zooms or asks for the desktop site', () => {
+        expect(resolveKioskMode({ deviceMode: 'on', smallScreens: 'apply', ...desktop }).active).toBe(true)
+        expect(resolveKioskMode({ deviceMode: 'on', smallScreens: 'off', ...desktop }).active).toBe(true)
+        expect(resolveKioskMode({ deviceMode: 'on', smallScreens: 'suggest', ...desktop })).toEqual({
+            active: true,
+            suggest: false,
+        })
+    })
+
+    it('only leaves touch mode by a choice made on this device', () => {
+        expect(resolveKioskMode({ deviceMode: 'off', smallScreens: 'apply', ...desktop }).active).toBe(false)
+        expect(resolveKioskMode({ deviceMode: 'off', smallScreens: 'apply', ...phone }).active).toBe(false)
+    })
+
+    it('says when clearing the browser data brings touch mode back by itself', () => {
+        const tablet = { width: 1280, height: 800, touch: true }
+        const phoneScreen = { width: 390, height: 844, touch: true }
+
+        expect(entersTouchModeByItself('apply', phoneScreen)).toBe(true)
+        expect(entersTouchModeByItself('apply', tablet)).toBe(false)
+        expect(entersTouchModeByItself('suggest', phoneScreen)).toBe(false)
+        expect(entersTouchModeByItself('apply', { ...phoneScreen, touch: false })).toBe(false)
+    })
+})
+
+describe('requests the tables do not classify', () => {
+    it('guards every action for a method nobody listed, and for names of object members', () => {
+        ;['server.made_up_method', 'toString', 'constructor', '__proto__', 'hasOwnProperty'].forEach((method) => {
+            expect(classifyRequest(method, {}), method).toEqual(kioskActions)
+        })
+    })
+
+    it('guards a script that is not a text it can read', () => {
+        expect(classifyRequest('printer.gcode.script', { script: 42 })).toEqual(kioskActions)
+        expect(classifyRequest('printer.gcode.script', {})).toEqual(kioskActions)
+    })
+
+    it('guards an http request that has no table entry the same way', () => {
+        expect(classifyHttpRequest('POST', '/server/made_up', {})).toEqual(kioskActions)
+        expect(classifyHttpRequest('GET', '/server/made_up', {})).toEqual([])
+    })
+
+    it('asks for the pin where a pin is set, and blocks where an action is blocked', () => {
+        const unknown = classifyRequest('server.made_up_method', {})
+
+        expect(combinedActionRule(unknown, settingsWith({ pin })).rule).toBe('pin')
+        expect(combinedActionRule(unknown, settingsWith({ actions: { restart: 'block' } })).rule).toBe('block')
+        expect(combinedActionRule(unknown, settingsWith({})).rule).toBe('allow')
+    })
+})
+
+describe('templated and remote gcode', () => {
+    it('guards a command that a template builds at run time', () => {
+        expect(classifyGcode('{% set c = "CANCEL" %}{c}_PRINT')).toEqual(kioskActions)
+        expect(classifyGcode('{% set c = "CANCEL" %}\n{c}_PRINT')).toEqual(kioskActions)
+    })
+
+    it('guards a macro whose body is a parameter, because the command it runs is not known', () => {
+        const macros = buildKioskMacros({ 'gcode_macro RUN': { gcode: '{params.CMD}' } })
+
+        expect(classifyGcode('RUN CMD=FIRMWARE_RESTART', macros)).toEqual(kioskActions)
+    })
+
+    it('reads jinja tags that only wrap an ordinary command, and resolved remote calls', () => {
+        expect(classifyGcode('{% if true %}G28{% endif %}')).toEqual([])
+        expect(classifyGcode('{action_call_remote_method("reboot_machine")}')).toEqual(['restart'])
+    })
+
+    it('treats SDCARD_RESET_FILE as cancelling a print', () => {
+        expect(classifyGcode('SDCARD_RESET_FILE')).toEqual(['cancelPrint'])
+    })
+
+    it('treats SAVE_CONFIG as a config edit and as a restart of klipper', () => {
+        expect(classifyGcode('SAVE_CONFIG')).toEqual(['restart', 'configEdit'])
+    })
+})
+
+describe('device power over http', () => {
+    it('maps the http path of the device power switch to the guarded method', () => {
+        expect(httpRequestMethod('POST', '/machine/device_power/device')).toBe('machine.device_power.post_device')
+    })
+
+    it('guards switching a device off or toggling it, and leaves switching it on alone', () => {
+        expect(
+            classifyHttpRequest('POST', '/machine/device_power/device', { device: 'printer', action: 'off' })
+        ).toEqual(['restart'])
+        expect(classifyHttpRequest('POST', '/machine/device_power/device', { device: 'x', action: 'toggle' })).toEqual([
+            'restart',
+        ])
+        expect(
+            classifyHttpRequest('POST', '/machine/device_power/device', { device: 'printer', action: 'on' })
+        ).toEqual([])
     })
 })
 
@@ -252,7 +347,12 @@ describe('action rules', () => {
 
     it('always protects the settings once a pin is set, because they hold these rules', () => {
         expect(effectiveActionRule('settings', settingsWith({ actions: { settings: 'allow' }, pin }))).toBe('pin')
-        expect(effectiveActionRule('settings', settingsWith({ actions: { settings: 'block' }, pin }))).toBe('block')
+        expect(effectiveActionRule('settings', settingsWith({ actions: { settings: 'pin' }, pin }))).toBe('pin')
+    })
+
+    it('never blocks the settings, so the kiosk tab stays reachable from the device', () => {
+        expect(effectiveActionRule('settings', settingsWith({ actions: { settings: 'block' } }))).toBe('allow')
+        expect(effectiveActionRule('settings', settingsWith({ actions: { settings: 'block' }, pin }))).toBe('pin')
     })
 })
 
@@ -338,7 +438,7 @@ describe('classifyRequest', () => {
         expect(classifyRequest('server.files.upload', { root: 'gcodes' })).toEqual([])
         expect(classifyRequest('server.files.copy', { source: 'config/a.cfg', dest: 'gcodes/a.cfg' })).toEqual([])
         expect(classifyRequest('server.files.post_directory', { path: 'configs_old/x' })).toEqual([])
-        expect(classifyRequest('printer.gcode.script', { script: 'SAVE_CONFIG' })).toEqual(['configEdit'])
+        expect(classifyRequest('printer.gcode.script', { script: 'SAVE_CONFIG' })).toEqual(['restart', 'configEdit'])
     })
 
     it('leaves ordinary requests alone', () => {
@@ -347,7 +447,6 @@ describe('classifyRequest', () => {
             []
         )
         expect(classifyRequest('printer.gcode.script', { script: 'M117 RESTART later' })).toEqual([])
-        expect(classifyRequest('printer.gcode.script', {})).toEqual([])
         expect(classifyRequest('printer.print.pause', {})).toEqual([])
         expect(classifyRequest('server.database.post_item', { key: 'kiosk.pin' })).toEqual([])
         expect(classifyRequest('server.files.get_directory', { path: 'gcodes' })).toEqual([])
@@ -404,7 +503,7 @@ describe('classifyGcode', () => {
         expect(classifyGcode('abort', macros)).toEqual(['cancelPrint'])
         expect(classifyGcode('STOP_ALL', macros)).toEqual(['cancelPrint'])
         expect(classifyGcode('END_PRINT', macros)).toEqual([])
-        expect(classifyGcode('FINISH_TUNING', macros)).toEqual(['configEdit'])
+        expect(classifyGcode('FINISH_TUNING', macros)).toEqual(['restart', 'configEdit'])
     })
 
     it('still guards a command that a macro replaces, and the renamed original', () => {
@@ -559,6 +658,8 @@ describe('the requests the interface can send', () => {
         const fileOperations = /^\/server\/files\/(upload|directory|move|copy|zip)$/
         const verbsFor = (entry: string): string[] => {
             const isFileItself = entry.startsWith('/server/files/') && !fileOperations.test(entry)
+            // Moonraker only changes the device power state with POST
+            if (entry === '/machine/device_power/device') return ['POST']
 
             return isFileItself ? ['DELETE'] : ['POST', 'DELETE']
         }
@@ -706,9 +807,9 @@ describe('pages of the new interface', () => {
     it('guards the settings page like the settings', () => {
         expect(shellLocationRule(at('settings', 'general'), settingsWith({ pin }))).toBe('pin')
         expect(shellLocationRule(at('settings', 'kiosk'), settingsWith({ actions: { settings: 'block' } }))).toBe(
-            'block'
+            'allow'
         )
-        expect(exposedShellPages(landing, settingsWith({ actions: { settings: 'block' } }))).not.toContain('settings')
+        expect(exposedShellPages(landing, settingsWith({ actions: { settings: 'block' } }))).toContain('settings')
         expect(exposedShellPages(landing, settingsWith({ pin }))).toContain('settings')
     })
 

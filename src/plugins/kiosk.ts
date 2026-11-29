@@ -123,11 +123,20 @@ export const resolveKioskMode = (input: {
     smallScreens: KioskSmallScreens
     smallTouchScreen: boolean
 }): { active: boolean; suggest: boolean } => {
+    // A choice made on this device wins over the screen. Touch mode that a small screen applied by itself is stored as
+    // the device's choice (see TheKiosk), so growing the viewport, zooming or requesting the desktop site does not
+    // switch it off; leaving it then goes through the PIN.
     if (input.deviceMode !== null) return { active: input.deviceMode === 'on', suggest: false }
     if (!input.smallTouchScreen) return { active: false, suggest: false }
 
     return { active: input.smallScreens === 'apply', suggest: input.smallScreens === 'suggest' }
 }
+
+// True where clearing this browser's data brings touch mode back by itself, because the screen applies it on its own
+export const entersTouchModeByItself = (
+    smallScreens: KioskSmallScreens,
+    screen: { width: number; height: number; touch: boolean }
+): boolean => smallScreens === 'apply' && isSmallTouchScreen(screen)
 
 export const isValidPinFormat = (pin: string): boolean => {
     return new RegExp(`^\\d{${PIN_MIN_LENGTH},${PIN_MAX_LENGTH}}$`).test(pin)
@@ -160,19 +169,30 @@ export const pinLockoutRemaining = (failedAttempts: number, lastFailureAt: numbe
 }
 
 export const effectiveActionRule = (action: KioskAction, settings: KioskSettings): KioskActionRule => {
+    // The settings hold these rules and the way back to touch mode, so they are never blocked: with a PIN they ask
+    // for it, without one they are open. A stored 'block' for them is ignored.
+    if (action === 'settings') return hasPin(settings.pin) ? 'pin' : 'allow'
+
     const rule = settings.actions[action]
     if (rule === 'block') return 'block'
     if (!hasPin(settings.pin)) return 'allow'
-    if (action === 'settings') return 'pin'
 
     return rule
 }
+
+// `in` also finds Object.prototype members such as "toString", so the tables are checked as own properties only
+const hasOwn = (table: object, key: string): boolean => Object.prototype.hasOwnProperty.call(table, key)
 
 export const CONFIG_ROOT = 'config'
 export const MACRO_DEPTH_LIMIT = 6
 
 type RequestParams = Record<string, unknown>
 type RequestClassifier = (params: RequestParams) => KioskAction[]
+
+// Requests the tables do not classify, and gcode that cannot be resolved, are guarded by every protected action.
+// Wherever a PIN is set they ask for it, and wherever an action is blocked they are blocked. This is the fail-closed
+// choice: a request nobody listed is never allowed by default.
+const unclassified = (): KioskAction[] => [...kioskActions]
 
 const inConfigRoot = (value: unknown): boolean => {
     return typeof value === 'string' && (value === CONFIG_ROOT || value.startsWith(`${CONFIG_ROOT}/`))
@@ -282,16 +302,18 @@ export const unguardedRequests: Record<string, string> = {
     'server.webcams.delete_item': PREFERENCES,
 }
 
-const gcodeActions: Record<string, KioskAction> = {
-    CANCEL_PRINT: 'cancelPrint',
-    FIRMWARE_RESTART: 'restart',
-    RESTART: 'restart',
-    SAVE_CONFIG: 'configEdit',
+const gcodeActions: Record<string, KioskAction[]> = {
+    CANCEL_PRINT: ['cancelPrint'],
+    SDCARD_RESET_FILE: ['cancelPrint'],
+    FIRMWARE_RESTART: ['restart'],
+    RESTART: ['restart'],
+    // SAVE_CONFIG writes the config and then restarts Klipper, so both rules apply
+    SAVE_CONFIG: ['configEdit', 'restart'],
 }
 
-const remoteMethodActions: Record<string, KioskAction> = {
-    shutdown_machine: 'restart',
-    reboot_machine: 'restart',
+const remoteMethodActions: Record<string, KioskAction[]> = {
+    shutdown_machine: ['restart'],
+    reboot_machine: ['restart'],
 }
 
 export interface KioskMacros {
@@ -352,18 +374,28 @@ export const classifyGcode = (
 
     script.split('\n').forEach((raw) => {
         const remote = /action_call_remote_method\(\s*["'](\w+)["']/.exec(raw)
-        if (remote && remote[1] in remoteMethodActions) found.add(remoteMethodActions[remote[1]])
+        if (remote && hasOwn(remoteMethodActions, remote[1])) {
+            remoteMethodActions[remote[1]].forEach((action) => found.add(action))
+        }
 
         const line = commandLine(raw)
         const command = line.split(/[\s;]/)[0].toUpperCase()
         if (command === '') return
 
-        const original = macros.renamed[command] ?? command
-        if (original in gcodeActions) found.add(gcodeActions[original])
-        if (command in gcodeActions) found.add(gcodeActions[command])
+        // A command that still holds a template, such as {c}_PRINT or the {params.CMD} body of a macro, cannot be
+        // resolved here, so it is guarded by every action rather than read as an ordinary command. The one template
+        // that is resolved is a remote method call, which the check above has already read.
+        if (command.includes('{')) {
+            if (!/^\{\s*action_call_remote_method\(/i.test(line)) unclassified().forEach((action) => found.add(action))
+            return
+        }
+
+        const original = hasOwn(macros.renamed, command) ? macros.renamed[command] : command
+        if (hasOwn(gcodeActions, original)) gcodeActions[original].forEach((action) => found.add(action))
+        if (hasOwn(gcodeActions, command)) gcodeActions[command].forEach((action) => found.add(action))
 
         const key = command === DELAYED_KEY.trim() ? delayedKey(line) : command
-        if (key === null || !(key in macros.bodies) || path.includes(key) || depth >= MACRO_DEPTH_LIMIT) return
+        if (key === null || !hasOwn(macros.bodies, key) || path.includes(key) || depth >= MACRO_DEPTH_LIMIT) return
 
         classifyGcode(macros.bodies[key], macros, depth + 1, [...path, key]).forEach((action) => found.add(action))
     })
@@ -374,26 +406,27 @@ export const classifyGcode = (
 export const classifyRequest = (method: string, params: unknown, macros: KioskMacros = emptyMacros): KioskAction[] => {
     const fields = isObject(params) ? params : {}
     if (method === 'printer.gcode.script') {
-        return typeof fields.script === 'string' ? classifyGcode(fields.script, macros) : []
+        return typeof fields.script === 'string' ? classifyGcode(fields.script, macros) : unclassified()
     }
-    if (method in guardedRequests) return guardedRequests[method](fields)
-    if (method in unguardedRequests) return []
+    if (hasOwn(guardedRequests, method)) return guardedRequests[method](fields)
+    if (hasOwn(unguardedRequests, method)) return []
 
     const prefix = Object.keys(guardedRequestPrefixes).find((entry) => method.startsWith(entry))
 
-    return prefix === undefined ? [] : guardedRequestPrefixes[prefix](fields)
+    return prefix === undefined ? unclassified() : guardedRequestPrefixes[prefix](fields)
 }
 
 export const isRequestKnown = (method: string): boolean => {
     return (
-        method in guardedRequests ||
-        method in unguardedRequests ||
+        hasOwn(guardedRequests, method) ||
+        hasOwn(unguardedRequests, method) ||
         Object.keys(guardedRequestPrefixes).some((entry) => method.startsWith(entry))
     )
 }
 
 const FILES_PATH = '/server/files/'
 const DIRECTORY_PATH = '/server/files/directory'
+const DEVICE_POWER_PATH = '/machine/device_power/device'
 const httpWrites = ['POST', 'DELETE', 'PUT', 'PATCH']
 
 export const httpRequestMethod = (verb: string, path: string): string | null => {
@@ -404,6 +437,8 @@ export const httpRequestMethod = (verb: string, path: string): string | null => 
     if (upper === 'DELETE' && clean === DIRECTORY_PATH) return 'server.files.delete_directory'
     if (upper === 'DELETE' && clean.startsWith(FILES_PATH)) return 'server.files.delete_file'
     if (upper === 'POST' && clean === DIRECTORY_PATH) return 'server.files.post_directory'
+    // the http path differs from the websocket method name, which is what the table classifies
+    if (upper === 'POST' && clean === DEVICE_POWER_PATH) return 'machine.device_power.post_device'
 
     return clean.replace(/^\/+/, '').replace(/\//g, '.')
 }

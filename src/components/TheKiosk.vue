@@ -87,8 +87,9 @@ export default class TheKiosk extends Mixins(KioskMixin, ShellMixin) {
     }
 
     @Watch('kioskActive')
-    onKioskActiveChanged(): void {
+    onKioskActiveChanged(active: boolean): void {
         this.showMore = false
+        this.rememberAppliedMode(active)
     }
 
     mounted(): void {
@@ -96,6 +97,13 @@ export default class TheKiosk extends Mixins(KioskMixin, ShellMixin) {
         window.addEventListener('resize', updateKioskScreen)
         this.removeRouteGuard = this.$router.beforeEach(this.guardRoute)
         this.applyUrlParameter()
+        this.rememberAppliedMode(this.kioskActive)
+    }
+
+    // Touch mode that a small screen applied by itself becomes this device's choice. Otherwise a viewport that grows
+    // again, a zoom or the desktop site would switch it off without a PIN. Leaving it is then a choice that asks for it.
+    rememberAppliedMode(active: boolean): void {
+        if (active && kioskSession.deviceMode === null) setKioskDeviceMode('on')
     }
 
     beforeDestroy(): void {
