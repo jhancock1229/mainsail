@@ -229,7 +229,8 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
 .helm-bar {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+    /* The name takes what is left; the destinations and the tools are as wide as they need to be, so they never overlap. */
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
     align-items: center;
     gap: 16px;
     padding: 6px 20px;
@@ -322,6 +323,10 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
     background: var(--shell-active);
     color: var(--shell-active-text);
     font-weight: 500;
+}
+
+.helm-bar__tools > * {
+    flex: 0 0 auto;
 }
 
 .helm-bar__tools {
@@ -641,6 +646,31 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
     .helm-bar__dock .helm-bar__link {
         flex-direction: column;
         gap: 2px;
+    }
+}
+
+/*
+ * Between 960 and 1599 px the top bar is full: its destinations keep their labels and lose their pictures, so the
+ * tools keep their 44 px targets (the Settings button was 20 px wide with the pictures).
+ */
+@media (min-width: 960px) and (max-width: 1599px) {
+    .helm-bar__dock .helm-bar__link-icon,
+    .helm-bar__stop-icon {
+        display: none;
+    }
+}
+
+/* The icons are SVGs that Vuetify draws at 24 px; set the SVG itself, not only the wrapper. */
+.helm-bar__link-icon ::v-deep svg,
+.helm-bar__stop-icon ::v-deep svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* On the smallest screens (320 px wide) the speed buttons keep their words and lose their pictures. */
+@media (max-width: 359px) {
+    .helm-bar__stop-icon {
+        display: none;
     }
 }
 </style>

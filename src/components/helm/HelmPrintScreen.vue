@@ -848,4 +848,17 @@ export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
     width: 22px;
     font-size: 22px;
 }
+
+@media (max-width: 359px) {
+    .helm-print__mode-icon {
+        display: none;
+    }
+}
+
+.helm-print__icon ::v-deep svg,
+.helm-print__mode-icon ::v-deep svg,
+.helm-print__toggle-icon ::v-deep svg {
+    width: 100%;
+    height: 100%;
+}
 </style>
