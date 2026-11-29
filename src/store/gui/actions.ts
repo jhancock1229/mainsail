@@ -1,6 +1,7 @@
 import Vue from 'vue'
 import { ActionTree } from 'vuex'
 import { GuiState, GuiStateDashboard, GuiStateDashboardLayoutKey, GuiStateLayoutoption } from '@/store/gui/types'
+import { shellHomeActions } from '@/store/gui/shellHomeActions'
 import { DashboardLayoutState, getViewportLayoutKeys } from '@/plugins/dashboardLayoutState'
 import { GuiPresetsStatePreset } from '@/store/gui/presets/types'
 import { RootState } from '@/store/types'
@@ -545,4 +546,6 @@ export const actions: ActionTree<GuiState, RootState> = {
             newVal: state.view.tempchart.datasetSettings,
         })
     },
+
+    ...shellHomeActions,
 }
