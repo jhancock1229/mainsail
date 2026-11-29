@@ -1,12 +1,16 @@
 <template>
     <div
         class="shell"
-        :class="['shell--' + shellLocation.page, { 'shell--helm': helm, 'shell--compact': helm && compact }]">
+        :class="[
+            'shell--' + shellLocation.page,
+            { 'shell--helm': helm, 'shell--compact': helm && compact, 'shell--kiosk': helm && kiosk },
+        ]">
         <helm-bar v-if="helm" />
         <shell-rail v-else />
         <main class="shell__main">
-            <helm-sections v-if="helm && compact" />
-            <component :is="pageComponent" :key="shellLocation.page" :tab="shellLocation.tab" />
+            <helm-sections v-if="helm && compact && !showPrintScreen" />
+            <helm-print-screen v-if="showPrintScreen" key="helm-print" />
+            <component :is="pageComponent" v-else :key="shellLocation.page" :tab="shellLocation.tab" />
         </main>
         <start-print-dialog
             v-if="uploadedFile"
@@ -27,6 +31,7 @@ import { shellUpload } from '@/plugins/shellUpload'
 import { SpoolUsage } from '@/plugins/spoolTracker'
 import ShellRail from '@/components/shell/ShellRail.vue'
 import HelmBar from '@/components/helm/HelmBar.vue'
+import HelmPrintScreen from '@/components/helm/HelmPrintScreen.vue'
 import HelmSections from '@/components/helm/HelmSections.vue'
 import ShellHomePage from '@/components/shell/ShellHomePage.vue'
 import ShellPrintPage from '@/components/shell/ShellPrintPage.vue'
@@ -42,6 +47,7 @@ import { SHELL_MIN_WIDTH, shellPath } from '@/plugins/shellNavigation'
 @Component({
     components: {
         HelmBar,
+        HelmPrintScreen,
         HelmSections,
         ShellRail,
         ShellHomePage,
@@ -57,8 +63,20 @@ export default class TheShell extends Mixins(ShellMixin, SpoolTrackerMixin) {
     @Prop({ type: Boolean, default: false }) declare readonly helm: boolean
 
     compact = false
+    kiosk = false
 
     private compactQuery: MediaQueryList | null = null
+    private kioskQuery: MediaQueryList | null = null
+
+    /** A small landscape display (a 5 in or 3.5 in touchscreen) shows the dedicated print screen while a print runs. */
+    get showPrintScreen(): boolean {
+        return (
+            this.helm &&
+            this.kiosk &&
+            this.shellLocation.page === 'home' &&
+            ['printing', 'paused', 'finished'].includes(this.shellHomeState)
+        )
+    }
 
     get pageComponent(): string {
         return `shell-${this.shellLocation.page}-page`
@@ -110,11 +128,20 @@ export default class TheShell extends Mixins(ShellMixin, SpoolTrackerMixin) {
         this.compactQuery = window.matchMedia(`(max-width: ${SHELL_MIN_WIDTH - 1}px)`)
         this.compact = this.compactQuery.matches
         this.compactQuery.addEventListener('change', this.onCompactChange)
+
+        this.kioskQuery = window.matchMedia(`(max-width: ${SHELL_MIN_WIDTH - 1}px) and (orientation: landscape)`)
+        this.kiosk = this.kioskQuery.matches
+        this.kioskQuery.addEventListener('change', this.onKioskChange)
     }
 
     beforeDestroy(): void {
         EventBus.$off(OPEN_SETTINGS_TAB, this.openSettingsTab)
         this.compactQuery?.removeEventListener('change', this.onCompactChange)
+        this.kioskQuery?.removeEventListener('change', this.onKioskChange)
+    }
+
+    onKioskChange(event: MediaQueryListEvent): void {
+        this.kiosk = event.matches
     }
 
     onCompactChange(event: MediaQueryListEvent): void {

@@ -390,6 +390,53 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
     opacity: 0.5;
 }
 
+/* Narrow windows: the search shrinks to an icon and the chip drops the state word. */
+@media (max-width: 1180px) {
+    .helm-bar {
+        gap: 8px;
+        padding: 6px 12px;
+    }
+
+    .helm-bar__dock {
+        gap: 0;
+    }
+
+    .helm-bar__link {
+        min-width: 0;
+        padding: 0 10px;
+    }
+
+    .helm-bar__stop {
+        min-width: 0;
+        padding: 0 12px;
+    }
+
+    .helm-bar__search {
+        width: 44px;
+        padding: 0;
+        justify-content: center;
+    }
+
+    .helm-bar__search-icon {
+        display: inline-flex;
+    }
+
+    .helm-bar__search-text,
+    .helm-bar__keys {
+        display: none;
+    }
+
+    /* Hidden visually but still read aloud; a paused print keeps its state word. */
+    .helm-bar__job:not(.helm-bar__job--paused) .helm-bar__job-state:not(:last-child) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
 /*
  * Narrow screens: the destinations move to a bar at the bottom, where a thumb reaches them (Fitts), the
  * emergency stop stays in the top corner, and the rarely used tools are left to Settings.
@@ -467,56 +514,44 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .helm-bar__fill {
-        transition: none;
-    }
-}
-
-/* Narrow windows: the search shrinks to an icon and the chip drops the state word. */
-@media (max-width: 1180px) {
-    .helm-bar {
-        gap: 8px;
-        padding: 6px 12px;
+/* Small landscape displays: the name and the chip share a row, and the bars give height back to the page. */
+@media (max-width: 959px) and (orientation: landscape) {
+    .helm-bar__name {
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
     }
 
-    .helm-bar__dock {
-        gap: 0;
+    .helm-bar__job {
+        margin-left: 0;
     }
 
     .helm-bar__link {
-        min-width: 0;
-        padding: 0 10px;
+        min-height: 46px;
+    }
+}
+
+@media (max-width: 959px) and (max-height: 400px) {
+    .helm-bar {
+        padding-block: 0;
+    }
+
+    .helm-bar__dock {
+        padding-block: 2px;
+    }
+
+    .helm-bar__link {
+        min-height: 44px;
     }
 
     .helm-bar__stop {
-        min-width: 0;
-        padding: 0 12px;
+        min-height: 40px;
     }
+}
 
-    .helm-bar__search {
-        width: 44px;
-        padding: 0;
-        justify-content: center;
-    }
-
-    .helm-bar__search-icon {
-        display: inline-flex;
-    }
-
-    .helm-bar__search-text,
-    .helm-bar__keys {
-        display: none;
-    }
-
-    /* Hidden visually but still read aloud; a paused print keeps its state word. */
-    .helm-bar__job:not(.helm-bar__job--paused) .helm-bar__job-state:not(:last-child) {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
+@media (prefers-reduced-motion: reduce) {
+    .helm-bar__fill {
+        transition: none;
     }
 }
 </style>

@@ -551,6 +551,36 @@
             "print": "Print",
             "tune": "Tune"
         },
+        "Print": {
+            "AllLayers": "All layers",
+            "Bed": "Bed",
+            "CustomSpeed": "Custom speed: {percent}%",
+            "Finished": "Print finished",
+            "Layer": "Layer {layer}",
+            "Modes": {
+                "fast": "Fast",
+                "max": "Max",
+                "normal": "Normal",
+                "quiet": "Quiet"
+            },
+            "Nozzle": "Nozzle",
+            "Off": "Off",
+            "On": "On",
+            "Preview": "Model preview",
+            "PreviewAlt": "The model is {percent}% printed",
+            "Speed": "Speed",
+            "Tabs": {
+                "controls": "Controls",
+                "preview": "Preview",
+                "progress": "Progress"
+            },
+            "TimeLeft": "{time} left",
+            "Toggles": {
+                "chamberFan": "Chamber fan",
+                "light": "Light",
+                "partFan": "Part fan"
+            }
+        },
         "Sections": {
             "Label": "Sections"
         }

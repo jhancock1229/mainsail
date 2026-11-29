@@ -135,6 +135,12 @@ const addThermalObjects = () => {
     status[MCU] = sensor(38)
     status[ELECTRONICS_FAN] = { temperature: 32, target: 45, speed: 0 }
     status.heaters.available_sensors.push(CHAMBER, MCU, ELECTRONICS_FAN)
+    status['output_pin caselight'] = { value: 1 }
+    status['fan_generic chamber_fan'] = { speed: 0, rpm: null }
+    Object.assign(status.configfile.settings, {
+        'output_pin caselight': { pwm: false, value: 1, shutdown_value: 0 },
+        'fan_generic chamber_fan': { pin: 'PA8', max_power: 1 },
+    })
     Object.assign(status.configfile.settings, {
         [CHAMBER]: { sensor_type: 'Generic 3950', min_temp: 0, max_temp: 80 },
         [MCU]: { sensor_type: 'temperature_mcu', min_temp: 0, max_temp: 100 },
@@ -582,6 +588,19 @@ const runGcode = (script) => {
                 status.extruder.target = 0
                 status.heater_bed.target = 0
                 break
+            case 'M220':
+                status.gcode_move.speed_factor = Number(param('S') ?? 100) / 100
+                break
+            case 'SET_PIN': {
+                const pin = status[`output_pin ${param('PIN') ?? ''}`]
+                if (pin) pin.value = Number(param('VALUE') ?? 0)
+                break
+            }
+            case 'SET_FAN_SPEED': {
+                const fan = status[`fan_generic ${param('FAN') ?? ''}`]
+                if (fan) fan.speed = Number(param('SPEED') ?? 0)
+                break
+            }
             case 'M106':
                 status.fan.speed = Math.min(1, Number(param('S') ?? 255) / 255)
                 break
