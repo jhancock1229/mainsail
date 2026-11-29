@@ -130,8 +130,10 @@ const storedStateWrite = (
 
         return shown[index]
     })
+    const written = sameArrangement(repairArrangement(state, merged).columns, edited) ? merged : edited
 
-    return sameArrangement(repairArrangement(state, merged).columns, edited) ? merged : edited
+    // A stored column past the screen's columns is neither shown nor edited, so it is kept as it is stored, not dropped.
+    return [...written, ...(stored.slice(edited.length) as HomeColumn[])]
 }
 
 const writeEdit = (context: Context, entry: HomeLayoutEntry, edit: HomeEdit): void => {

@@ -2071,6 +2071,8 @@
             "AllMacros": "All macros",
             "Always": "Always shown",
             "Arrange": "Arrange the blocks",
+            "ArrangementDroppedColumn": "{state}: column {columns} was adjusted, and {block} was left out to fit the screen. Other screens were kept.",
+            "ArrangementDroppedColumns": "{state}: columns {columns} were adjusted, and {block} was left out to fit the screen. Other screens were kept.",
             "ArrangementRepaired": "{state}: the saved arrangement was adjusted to what can be shown. Other screens were kept.",
             "ArrangementRepairedColumn": "{state}: column {columns} was adjusted to what can be shown. Other screens were kept.",
             "ArrangementRepairedColumns": "{state}: columns {columns} were adjusted to what can be shown. Other screens were kept.",

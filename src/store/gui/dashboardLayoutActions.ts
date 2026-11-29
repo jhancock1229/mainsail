@@ -36,6 +36,22 @@ type Context = ActionContext<GuiState, RootState>
 
 const ITEMS_KEY = 'dashboard.namedLayouts.items'
 
+// A failed write to the socket. Only this failure is turned into a refusal by a create; any other error is a bug and
+// surfaces. A plain class, not an Error: it is only ever caught here, and never needs a stack.
+class SocketWriteError {
+    constructor(readonly cause: unknown) {}
+}
+
+const isSocketWriteError = (error: unknown): error is SocketWriteError => error instanceof SocketWriteError
+
+const emitWrite = (send: () => void): void => {
+    try {
+        send()
+    } catch (error) {
+        throw new SocketWriteError(error)
+    }
+}
+
 // Every action that takes a slot in the layout queue. An edit that dispatched one of them from inside the queue would
 // wait for a slot that only it can free, so these are refused as edits.
 const queuedActions = [
@@ -145,6 +161,20 @@ const switchLayout = async (context: Context, id: string): Promise<LayoutSaveRes
     return 'saved'
 }
 
+// Puts the active pointer back to the previous layout when the failed switch had moved it to the new one, then removes the
+// new entry. The removal runs even when the restore write fails: a pointer that names a removed layout is worse than a
+// pointer that is restored later. The removal is an unacknowledged socket message: a server that fails to delete it
+// leaves the entry stored but not active, and it is listed again on the next read.
+const removeFailedCreate = ({ dispatch, state }: Context, id: string, previousActive: string): void => {
+    try {
+        if (resolveNamedLayouts(state.dashboard.namedLayouts).activeId === id) {
+            dispatch('replaceSetting', { name: 'dashboard.namedLayouts.active', value: previousActive })
+        }
+    } finally {
+        dispatch('deleteSettingKey', `${ITEMS_KEY}.${id}`)
+    }
+}
+
 // What a create writes, and what a failed create removes. Always: the new layout's entry under items.<id>, and, when this
 // dashboard never had a stored layout, the entry and the active pointer of its only layout (materializeActiveLayout). When
 // it is activated, the switch also writes the outgoing layout's whole snapshot, the active pointer and the incoming
@@ -195,23 +225,23 @@ const createLayout = async (
     if (activate) {
         // The switch reads the stored copy again. Its result is 'saved' only after it has written the active pointer, so
         // the switch is judged by its result alone. When it is refused, the switch wrote nothing, and the writes of
-        // materializeActiveLayout still describe the active layout, so they are kept. When it throws, it may have written
-        // the pointer first, which is why the pointer is checked below.
+        // materializeActiveLayout still describe the active layout, so they are kept. When a socket write fails inside
+        // it, the pointer may already name the new layout, which is why the rollback below checks it. Any other error is
+        // not expected and is not caught here.
         let switched: LayoutSaveResult
         try {
             switched = await switchLayout(context, id)
-        } catch {
+        } catch (error) {
+            if (!isSocketWriteError(error)) throw error
             switched = 'unavailable'
         }
         if (switched === 'saved') return { id }
 
-        // Restore the previous active layout before the new entry is removed. The removal is an unacknowledged socket
-        // message: a server that fails to delete it leaves the entry stored but not active, and it is listed again on the
-        // next read.
-        if (resolveNamedLayouts(context.state.dashboard.namedLayouts).activeId === id) {
-            dispatch('replaceSetting', { name: 'dashboard.namedLayouts.active', value: previousActive })
+        try {
+            removeFailedCreate(context, id, previousActive)
+        } catch (error) {
+            if (!isSocketWriteError(error)) throw error
         }
-        dispatch('deleteSettingKey', `${ITEMS_KEY}.${id}`)
 
         return { refused: 'unavailable' }
     }
@@ -275,16 +305,18 @@ export const dashboardLayoutActions: ActionTree<GuiState, RootState> = {
 
     replaceSetting({ commit }, payload: { name: string; value: unknown }) {
         commit('replaceSetting', payload)
-        Vue.$socket.emit('server.database.post_item', {
-            namespace: 'mainsail',
-            key: payload.name,
-            value: payload.value,
-        })
+        emitWrite(() =>
+            Vue.$socket.emit('server.database.post_item', {
+                namespace: 'mainsail',
+                key: payload.name,
+                value: payload.value,
+            })
+        )
     },
 
     deleteSettingKey({ commit }, name: string) {
         commit('deleteSetting', { name })
-        Vue.$socket.emit('server.database.delete_item', { namespace: 'mainsail', key: name })
+        emitWrite(() => Vue.$socket.emit('server.database.delete_item', { namespace: 'mainsail', key: name }))
     },
 
     switchDashboardLayout(context, id: string): Promise<LayoutSaveResult> {

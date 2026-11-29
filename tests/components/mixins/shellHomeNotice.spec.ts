@@ -51,15 +51,33 @@ const instanceWith = (home: unknown) => {
     return { instance, store }
 }
 
+// A device's localStorage, as far as the notices use it. Each test starts with an empty one.
+const memoryStorage = () => {
+    const data = new Map<string, string>()
+
+    return {
+        getItem: (key: string): string | null => data.get(key) ?? null,
+        setItem: (key: string, value: string): void => {
+            data.set(key, String(value))
+        },
+        removeItem: (key: string): void => {
+            data.delete(key)
+        },
+        clear: (): void => data.clear(),
+    }
+}
+
 beforeEach(() => {
     target.$toast = toast
     target.$t = translate
     toast.info.mockClear()
+    vi.stubGlobal('localStorage', memoryStorage())
 })
 
 afterEach(() => {
     delete target.$toast
     delete target.$t
+    vi.unstubAllGlobals()
 })
 
 describe('noticing a Home layout that was changed to be read', () => {
@@ -258,5 +276,74 @@ describe('noticing a repair that arrives while Home is open', () => {
         await Vue.nextTick()
 
         expect(toast.info).toHaveBeenCalledTimes(1)
+    })
+})
+
+describe('keeping the notices on the device', () => {
+    const repaired = (id: string) => shellHome(id, { [id]: { name: 'A', order: 0, layout: partial } })
+    const valid = (id: string) => shellHome(id, { [id]: { name: 'A', order: 0, layout: { states: {} } } })
+
+    it('announces a repair once across two mounts, because the first mount saved it on the device', () => {
+        const first = instanceWith(repaired('device-a'))
+        first.instance.noticeHomeResets()
+        const second = instanceWith(repaired('device-a'))
+        second.instance.noticeHomeResets()
+
+        expect(toast.info).toHaveBeenCalledTimes(1)
+        const saved = JSON.parse(String(localStorage.getItem('mainsail.shellHome.notices'))) as string[]
+        expect(saved).toEqual(['v1:device-a:idle:repaired:3'])
+    })
+
+    it('announces a repair again once its column has been edited back to read as it should and is then repaired again', () => {
+        const first = instanceWith(repaired('again-d'))
+        first.instance.noticeHomeResets()
+
+        // The user edits the column, so the stored state reads as it should, and the notice is forgotten.
+        const edited = instanceWith(valid('again-d'))
+        edited.instance.noticeHomeResets()
+
+        const later = instanceWith(repaired('again-d'))
+        later.instance.noticeHomeResets()
+
+        expect(toast.info).toHaveBeenCalledTimes(2)
+    })
+
+    it('still says a repair once per mount when storage throws, and the page keeps working', () => {
+        vi.stubGlobal('localStorage', {
+            getItem: () => {
+                throw new Error('storage is blocked')
+            },
+            setItem: () => {
+                throw new Error('storage is blocked')
+            },
+        })
+
+        const first = instanceWith(repaired('blocked-a'))
+        expect(() => first.instance.noticeHomeResets()).not.toThrow()
+        first.instance.noticeHomeResets()
+        expect(toast.info).toHaveBeenCalledTimes(1)
+
+        const second = instanceWith(repaired('blocked-a'))
+        expect(() => second.instance.noticeHomeResets()).not.toThrow()
+        expect(toast.info).toHaveBeenCalledTimes(2)
+    })
+
+    it('names the block that was dropped, and the columns, when a drop was made to read the state', () => {
+        const review = {
+            states: {
+                printing: [
+                    { mode: 'split', blocks: ['camera', 'console'] },
+                    { mode: 'split', blocks: ['heat', 'spool'] },
+                    { mode: 'split', blocks: ['macros', 'events'] },
+                ],
+            },
+        }
+        const { instance } = instanceWith(shellHome('drop-d', { 'drop-d': { name: 'A', order: 0, layout: review } }))
+
+        instance.noticeHomeResets()
+
+        expect(toast.info).toHaveBeenCalledWith(
+            'Printing: columns 2, 3 were adjusted, and What happened was left out to fit the screen. Other screens were kept.'
+        )
     })
 })

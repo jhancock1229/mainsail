@@ -297,6 +297,18 @@ describe('saving over a repaired column', () => {
         expect(active(store)?.layout.states.printing).toEqual(edited)
     })
 
+    it('keeps a stored column past the screen as it is stored when the state is edited', async () => {
+        const extra = { mode: 'split', blocks: ['console'] }
+        const store = createStore(withPrinting([...storedPrinting, extra]))
+        const shown = active(store)?.layout.states.printing ?? []
+        const edited = [shown[0], { mode: 'split' as const, blocks: ['events'] }, shown[2]]
+        expect(await store.dispatch('gui/saveHomeArrangement', { state: 'printing', columns: edited })).toBe('saved')
+
+        const written = storedStates(store).printing
+        expect(written).toHaveLength(4)
+        expect(written[3]).toEqual(extra)
+    })
+
     it('writes the edited arrangement whole when the stored columns would not read back as it', async () => {
         // Start is in the first column, and the third column also lists it, so the third column reads as heat alone. Taking
         // start out of the first column would let the third column read as heat and start, which is not what was shown.

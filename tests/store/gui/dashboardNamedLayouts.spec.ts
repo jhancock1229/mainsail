@@ -263,38 +263,95 @@ describe('named dashboard layouts', () => {
         expect(String(deleted[0][1].key)).toMatch(/^dashboard\.namedLayouts\.items\.(?!default$)/)
     })
 
-    it('puts the active pointer back to the previous layout before removing a new one whose switch threw after it pointed there', async () => {
+    it('puts the active pointer back to the previous layout, not the default, before removing a new one whose switch threw after it pointed there', async () => {
         const store = createStore((state) => (state.dashboard.desktopLayout1 = [panel('macros')]))
+        // The previous active layout is a second one, so the default layout cannot stand in for the restore.
+        const everyday = idOf(await store.dispatch('gui/createDashboardLayout', { name: 'Everyday' }))
+        expect(activeId(store)).toBe(everyday)
+
         let thrown = false
         // The socket fails on the write that points the active layout at the new one, after the store has taken it.
         emit.mockImplementation((method: string, params: { key: string; value?: unknown }) => {
             if (!thrown && method === 'server.database.post_item' && params.key === 'dashboard.namedLayouts.active') {
-                if (params.value !== 'default') {
+                if (params.value !== everyday) {
                     thrown = true
                     throw new Error('socket closed')
                 }
+            }
+        })
+        const mark = emit.mock.calls.length
+
+        expect(await store.dispatch('gui/createDashboardLayout', { name: 'Calibration' })).toEqual({
+            refused: 'unavailable',
+        })
+        expect(activeId(store)).toBe(everyday)
+        expect(layoutNames(store)).toEqual(['', 'Everyday'])
+
+        // The pointer is written back to the previous layout, and only then is the new entry removed.
+        const calls = emit.mock.calls.slice(mark) as [string, { key?: string; value?: unknown }][]
+        const restore = calls.findIndex(
+            ([method, params]) =>
+                method === 'server.database.post_item' &&
+                params.key === 'dashboard.namedLayouts.active' &&
+                params.value === everyday
+        )
+        const remove = calls.findIndex(([method]) => method === 'server.database.delete_item')
+        expect(restore).toBeGreaterThan(-1)
+        expect(remove).toBeGreaterThan(restore)
+    })
+
+    it('still removes the new entry and returns the refusal when the restore write also fails on the socket', async () => {
+        const store = createStore((state) => (state.dashboard.desktopLayout1 = [panel('macros')]))
+        const everyday = idOf(await store.dispatch('gui/createDashboardLayout', { name: 'Everyday' }))
+        const mark = emit.mock.calls.length
+        // Every write of the active pointer fails: the switch's write, and the restore that follows it.
+        emit.mockImplementation((method: string, params: { key: string }) => {
+            if (method === 'server.database.post_item' && params.key === 'dashboard.namedLayouts.active') {
+                throw new Error('socket closed')
             }
         })
 
         expect(await store.dispatch('gui/createDashboardLayout', { name: 'Calibration' })).toEqual({
             refused: 'unavailable',
         })
-        expect(activeId(store)).toBe('default')
-        expect(layoutNames(store)).toEqual([''])
+        expect(layoutNames(store)).toEqual(['', 'Everyday'])
+        expect(activeId(store)).toBe(everyday)
 
-        // The pointer is written back to the previous layout, and only then is the new entry removed.
-        const calls = emit.mock.calls as [string, { key?: string; value?: unknown }][]
-        const restore = calls
-            .map(
-                ([method, params]) =>
-                    method === 'server.database.post_item' &&
-                    params.key === 'dashboard.namedLayouts.active' &&
-                    params.value === 'default'
-            )
-            .lastIndexOf(true)
-        const remove = calls.findIndex(([method]) => method === 'server.database.delete_item')
-        expect(restore).toBeGreaterThan(-1)
-        expect(remove).toBeGreaterThan(restore)
+        const deleted = emit.mock.calls.slice(mark).filter(([method]) => method === 'server.database.delete_item')
+        expect(deleted).toHaveLength(1)
+        expect(String((deleted[0][1] as { key: string }).key)).toMatch(
+            new RegExp(`^dashboard\\.namedLayouts\\.items\\.(?!default$|${everyday}$)`)
+        )
+    })
+
+    it('lets an error that is not a socket failure surface, rather than turning it into a refusal', async () => {
+        let armed = false
+        const store = new Vuex.Store({
+            modules: {
+                gui: {
+                    namespaced: true,
+                    state: getDefaultState(),
+                    actions,
+                    mutations: {
+                        ...mutations,
+                        // A programming error in the store, thrown from the commit rather than from the socket.
+                        replaceSetting(state: GuiState, payload: { name: string; value: unknown }) {
+                            if (armed && payload.name === 'dashboard.namedLayouts.active') {
+                                throw new TypeError('store bug')
+                            }
+                            ;(mutations.replaceSetting as unknown as (s: GuiState, p: unknown) => void)(state, payload)
+                        },
+                    },
+                },
+            },
+        }) as unknown as Store<{ gui: GuiState }>
+        mounted = store
+        await store.dispatch('gui/createDashboardLayout', { name: 'Everyday' })
+        armed = true
+        const mark = emit.mock.calls.length
+
+        await expect(store.dispatch('gui/createDashboardLayout', { name: 'Calibration' })).rejects.toThrow('store bug')
+        expect(emit.mock.calls.slice(mark).some(([method]) => method === 'server.database.delete_item')).toBe(false)
     })
 
     it('numbers a new name that another layout already has', async () => {

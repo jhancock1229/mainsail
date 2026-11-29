@@ -38,15 +38,41 @@ const whileActionLabels: Record<WhileActionId, string> = {
     console: 'Shell.Home.Actions.console',
 }
 
-// Each notice is said once per session, so a page that is opened again does not repeat it. The key is the layout, the
-// state, the kind (a reset, or a repair) and the column: a repair does not hide a later reset, and a repair of one column
-// does not hide a repair of another.
-const noticedRepairs = new Set<string>()
+// A notice is said once per device, not once per page load: the keys that were said are kept in localStorage, so a repair
+// that was announced is not announced again until the user edits that column. A key is one column's change for one layout,
+// state and kind (a reset, or a repair), with a version prefix. A repair does not hide a later reset, and a repair of one
+// column does not hide a repair of another.
+const NOTICE_VERSION = 'v1'
+const NOTICE_STORAGE_KEY = 'mainsail.shellHome.notices'
+
+// The keys said on this device. Storage can be unavailable (a private window, blocked site data), so every access is
+// guarded, and an empty set is read when it cannot be read.
+const readSavedNotices = (): Set<string> => {
+    try {
+        const parsed: unknown = JSON.parse(localStorage.getItem(NOTICE_STORAGE_KEY) ?? '[]')
+
+        return new Set(Array.isArray(parsed) ? parsed.filter((key): key is string => typeof key === 'string') : [])
+    } catch {
+        return new Set()
+    }
+}
+
+const writeSavedNotices = (keys: Set<string>): void => {
+    try {
+        localStorage.setItem(NOTICE_STORAGE_KEY, JSON.stringify([...keys]))
+    } catch {
+        // Not saved: the notices of this page are still kept for this page, in pageNotices, so none repeats on this page.
+    }
+}
+
+// The keys said on each mounted page. It is the record of what was said when storage cannot be used, and it stops a
+// notice from repeating within the page either way.
+const pageNotices = new WeakMap<object, Set<string>>()
 
 // The keys of one change to a stored state, one for each column that was adjusted. A reset, or a repair that changed no
 // column (the action row, or an extra column), has one key of its own.
 const repairKeys = (repair: HomeLayoutRepair & { layoutId: string }): { key: string; column: number | null }[] => {
-    const base = `${repair.layoutId}:${repair.state}`
+    const base = `${NOTICE_VERSION}:${repair.layoutId}:${repair.state}`
     if (repair.reset) return [{ key: `${base}:reset`, column: null }]
     if (repair.columns.length === 0) return [{ key: `${base}:repaired`, column: null }]
 
@@ -59,11 +85,28 @@ export default class ShellHomeLayoutsMixin extends Mixins(ShellMixin) {
         return resolveHomeLayouts(this.$store.state.gui.shellHome)
     }
 
-    // The notice for one change to a stored state: the state, and the columns that were adjusted when there are any.
+    // The notice for one change to a stored state: the state, the columns that were adjusted when there are any, and the
+    // block that was dropped to make room when one was.
     homeRepairText(repair: HomeLayoutRepair): string {
         const state = this.$t(`Shell.Home.States.${repair.state}`).toString()
         if (repair.reset) return this.$t('Shell.Home.ArrangementReset', { state }).toString()
         if (repair.columns.length === 0) return this.$t('Shell.Home.ArrangementRepaired', { state }).toString()
+        if (repair.dropped !== undefined) {
+            const block = this.homeBlockLabel(repair.dropped.id)
+            if (repair.columns.length === 1) {
+                return this.$t('Shell.Home.ArrangementDroppedColumn', {
+                    state,
+                    columns: repair.columns[0],
+                    block,
+                }).toString()
+            }
+
+            return this.$t('Shell.Home.ArrangementDroppedColumns', {
+                state,
+                columns: repair.columns.join(', '),
+                block,
+            }).toString()
+        }
         if (repair.columns.length === 1) {
             return this.$t('Shell.Home.ArrangementRepairedColumn', { state, columns: repair.columns[0] }).toString()
         }
@@ -78,17 +121,42 @@ export default class ShellHomeLayoutsMixin extends Mixins(ShellMixin) {
     // usable was stored, or one whose stored value was adjusted. A state that was never stored is not reported.
     noticeHomeResets(): void {
         const home = this.homeLayoutStore
+        const pending = home.repairs.filter((repair) => repair.layoutId === home.activeId)
+        const current = new Set(pending.flatMap((repair) => repairKeys(repair).map(({ key }) => key)))
+        const activePrefix = `${NOTICE_VERSION}:${home.activeId}:`
 
-        home.repairs
-            .filter((repair) => repair.layoutId === home.activeId)
-            .forEach((repair) => {
-                const fresh = repairKeys(repair).filter(({ key }) => !noticedRepairs.has(key))
-                if (fresh.length === 0) return
-                fresh.forEach(({ key }) => noticedRepairs.add(key))
+        const shown = pageNotices.get(this) ?? new Set<string>()
+        pageNotices.set(this, shown)
+        const saved = readSavedNotices()
 
-                const columns = fresh.flatMap(({ column }) => (column === null ? [] : [column]))
-                this.$toast.info(this.homeRepairText({ state: repair.state, reset: repair.reset, columns }))
+        // A column that reads as it should again is forgotten, here and on the device. An edit is what makes it read
+        // so, and a later repair of that column is then said again.
+        const forgotten = [...saved, ...shown].filter((key) => key.startsWith(activePrefix) && !current.has(key))
+        forgotten.forEach((key) => {
+            saved.delete(key)
+            shown.delete(key)
+        })
+        let changed = forgotten.length > 0
+
+        pending.forEach((repair) => {
+            const fresh = repairKeys(repair).filter(({ key }) => !shown.has(key) && !saved.has(key))
+            if (fresh.length === 0) return
+            fresh.forEach(({ key }) => {
+                shown.add(key)
+                saved.add(key)
             })
+            changed = true
+
+            // The block is named when the column it was dropped from is one of the notices said now.
+            const dropped =
+                repair.dropped !== undefined && fresh.some(({ column }) => column === repair.dropped?.column)
+                    ? repair.dropped
+                    : undefined
+            const columns = fresh.flatMap(({ column }) => (column === null ? [] : [column]))
+            this.$toast.info(this.homeRepairText({ state: repair.state, reset: repair.reset, columns, dropped }))
+        })
+
+        if (changed) writeSavedNotices(saved)
     }
 
     // Runs on every change to the Home layouts, not only when the active layout changes: a repair can arrive with an edit,

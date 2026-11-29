@@ -471,7 +471,9 @@ const searchPlacement = (state: HomeLayoutState, columns: HomeArrangement, id: H
 
 // The search is exhaustive, so a stored arrangement that needs it is searched again on every read of the Home layouts,
 // several times per edit. The result depends only on the state, the columns, the block and the tab-width constants, so
-// it is kept under a key made from exactly those, and the cache is bounded: the oldest entry goes first.
+// it is kept under a key made from exactly those, and the cache is bounded: the oldest entry goes first. The block
+// catalogue is part of the key too, read on every call: homeBlocks is a mutable export, and a change to a block's id,
+// height, states, required states or scrolling changes the search.
 const PLACEMENT_CACHE_SIZE = 256
 const placementCache = new Map<string, HomeArrangement | null>()
 let placementSearches = 0
@@ -497,8 +499,12 @@ const copyArrangement = (columns: HomeArrangement): HomeArrangement => {
     return columns.map((entry) => ({ mode: entry.mode, blocks: [...entry.blocks] }))
 }
 
+const catalogueFingerprint = (): unknown[] => {
+    return homeBlocks.map((block) => [block.id, block.height, block.states, block.requiredIn, block.scrolls])
+}
+
 const placeEverything = (state: HomeLayoutState, columns: HomeArrangement, id: HomeBlockId): HomeArrangement | null => {
-    const key = JSON.stringify([state, columns, id, placementConfig])
+    const key = JSON.stringify([state, columns, id, placementConfig, catalogueFingerprint()])
     if (placementCache.has(key)) {
         const hit = placementCache.get(key) ?? null
         // Moved to the end, so that the entries used most recently are the last to go.
@@ -534,6 +540,8 @@ export interface HomeArrangementRepair {
     reset: boolean
     // The indexes (0 to 2) of the columns that were changed to read them.
     changed: number[]
+    // Set only when an optional block was dropped to make room for a required one: the block, and its column (0 to 2).
+    dropped?: { column: number; id: HomeBlockId }
 }
 
 const resetArrangement = (state: HomeLayoutState): HomeArrangementRepair => ({
@@ -575,7 +583,9 @@ const dropCandidates = (state: HomeLayoutState, columns: HomeArrangement): { col
 // only when no valid arrangement can be made from what was stored. A state that was never stored (undefined or null)
 // is neither repaired nor reset. The arrangement returned always passes checkArrangement, so an edit can be saved to it.
 export const repairArrangement = (state: HomeLayoutState, raw: unknown): HomeArrangementRepair => {
-    if (isMissing(raw)) return { columns: defaultHomeArrangement(state), repaired: false, reset: false, changed: [] }
+    if (isMissing(raw)) {
+        return { columns: defaultHomeArrangement(state), repaired: false, reset: false, changed: [] }
+    }
     if (!Array.isArray(raw)) return resetArrangement(state)
 
     const used = new Set<HomeBlockId>()
@@ -609,29 +619,42 @@ export const repairArrangement = (state: HomeLayoutState, raw: unknown): HomeArr
     }
 
     let placed = placeAllRequired(columns)
+    let dropped: { column: number; id: HomeBlockId } | null = null
     // Only when no placement keeps every block: one optional block is dropped to make room, the first drop that lets the
     // required blocks in is taken, and the column it was in is reported as changed. Reset only when no drop works.
+    // A second drop is not attempted, even when dropping two optional blocks would keep the rest of the state. The fuzz
+    // in tests/plugins/shellHomeLayout.spec.ts found that case in 10 of 60,000 arrangements. The single-drop rule is kept
+    // because it is predictable and every drop is reported to the user, so a reset is the only other outcome.
     if (placed === null) {
+        // The check of each drop is defensive. It only chooses between candidates, and the last check below is the one that
+        // guarantees the result. In 30,000 seeded arrangements, removing it changed no result, so no test fails without it.
+        // It is kept so that a drop never returns an arrangement that is not valid.
         for (const { column, id } of dropCandidates(state, columns)) {
             const blocks = columns[column].blocks.filter((block) => block !== id)
             const mode: HomeColumnMode = blocks.length < 2 ? 'split' : columns[column].mode
             const attempt = placeAllRequired(replaceColumn(columns, column, { mode, blocks }))
             if (attempt !== null && checkArrangement(state, attempt) === null) {
                 placed = attempt
+                dropped = { column, id }
                 break
             }
         }
     }
 
-    // No separate check of the result against checkArrangement here, and that is not a gap: it cannot fail. Every kept
-    // column passed checkColumn, every repaired column is one of the forms repairColumn checks, a column that receives a
-    // required block is checked by placeInColumn or the search, a drop is checked above, and no block is in two columns.
-    // The seeded test in tests/plugins/shellHomeLayout.spec.ts checks the result of every read against checkArrangement.
-    if (placed === null) return resetArrangement(state)
+    // checkArrangement is the single source of truth for validity. The placed arrangement is checked against it here, as
+    // the last assertion, so an invalid result is reset and never returned, whichever step produced it. The checks inside
+    // the drop and the placement are there to choose between candidates; this one decides what is returned.
+    if (placed === null || checkArrangement(state, placed) !== null) return resetArrangement(state)
 
     const changed = placed.flatMap((entry, index) => (readsAsStored(raw[index], entry) ? [] : [index]))
 
-    return { columns: placed, repaired: changed.length > 0 || raw.length !== HOME_COLUMNS, reset: false, changed }
+    return {
+        columns: placed,
+        repaired: changed.length > 0 || raw.length !== HOME_COLUMNS,
+        reset: false,
+        changed,
+        ...(dropped === null ? {} : { dropped }),
+    }
 }
 
 export const normalizeArrangement = (state: HomeLayoutState, raw: unknown): HomeArrangement => {
@@ -656,6 +679,8 @@ export interface HomeLayoutRepair {
     // The screen columns (1 to 3) that were changed to read. Empty for a reset, and for a repair that changed no column:
     // an extra stored column, or the action row.
     columns: number[]
+    // Set when an optional block was dropped to read the state: the block, and the screen column (1 to 3) it was in.
+    dropped?: { column: number; id: HomeBlockId }
 }
 
 // Reads a stored layout and reports every state whose stored value was changed to read it. The action row is shown
@@ -672,7 +697,14 @@ export const normalizeHomeLayoutReport = (raw: unknown): { layout: HomeLayout; r
             ? resetArrangement(state)
             : repairArrangement(state, isRecord(states) ? states[state] : undefined)
         if (repair.repaired) {
-            repairs.push({ state, reset: repair.reset, columns: repair.changed.map((index) => index + 1) })
+            repairs.push({
+                state,
+                reset: repair.reset,
+                columns: repair.changed.map((index) => index + 1),
+                ...(repair.dropped === undefined
+                    ? {}
+                    : { dropped: { column: repair.dropped.column + 1, id: repair.dropped.id } }),
+            })
         }
 
         return repair.columns

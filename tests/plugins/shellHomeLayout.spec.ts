@@ -584,7 +584,7 @@ describe('making room for a required block on read', () => {
         expect(checkArrangement('printing', result.columns)).toBeNull()
         expect(result.changed).toEqual([1, 2])
         expect(normalizeHomeLayoutReport({ states: { printing: review } }).repairs).toEqual([
-            { state: 'printing', reset: false, columns: [2, 3] },
+            { state: 'printing', reset: false, columns: [2, 3], dropped: { column: 3, id: 'events' } },
         ])
     })
 })
@@ -625,6 +625,27 @@ describe('the placement search', () => {
         first.columns[0].blocks.push('heat')
 
         expect(repairArrangement('printing', review).columns[0].blocks).toEqual(['camera', 'console'])
+    })
+
+    it('searches again when the block catalogue changes, so a cached result is not read for a different catalogue', () => {
+        const first = repairArrangement('printing', review)
+        const job = homeBlocks.find((block) => block.id === 'job')
+        if (job === undefined) throw new Error('no job block in the catalogue')
+        const height = job.height
+        const searches = placementSearchCount()
+
+        try {
+            job.height = height * 4
+            const second = repairArrangement('printing', review)
+
+            expect(placementSearchCount()).toBeGreaterThan(searches)
+            expect(second).not.toEqual(first)
+        } finally {
+            job.height = height
+        }
+
+        // The catalogue is back as it was, and the same input reads the same result as before the change.
+        expect(repairArrangement('printing', review)).toEqual(first)
     })
 })
 
