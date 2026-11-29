@@ -462,6 +462,15 @@ export default class ShellHomePrint extends Mixins(ShellPrintMixin) {
     display: none;
 }
 
+/*
+ * Between 960 and 1119 px the job column is too narrow for an icon beside each action, so the words stand alone and fit.
+ */
+@media (min-width: 960px) and (max-width: 1119px) {
+    .v-icon.shell-job__icon {
+        display: none;
+    }
+}
+
 /* Icons take the colour of their label, which Vuetify would otherwise colour by theme. */
 .v-icon.shell-job__icon {
     color: inherit;

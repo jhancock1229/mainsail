@@ -871,10 +871,15 @@ export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
  * bar. The temperatures come last and scroll if they must, so the toggles and speed modes are never hidden.
  */
 @media (max-height: 340px) {
+    /* No reserved space under the scrolling area, so the speed buttons are not cut off by the bottom bar. */
+    .helm-print--tiny {
+        padding-bottom: 0;
+    }
+
     .helm-print--tiny .helm-print__controls {
         display: flex;
         flex-direction: column;
-        gap: 4px;
+        gap: 2px;
     }
 
     .helm-print--tiny .helm-print__toggle small {
