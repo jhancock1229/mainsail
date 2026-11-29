@@ -5,14 +5,14 @@
 @define-color lines #695674;
 @define-color active #403248;
 @define-color echo #29a352;
-@define-color warning #b4872d;
+@define-color warning #b3872d;
 @define-color error #d97068;
 @define-color color1 #ff85c8;
 @define-color color2 #aa9ab4;
-@define-color color3 #d3c9d9;
+@define-color color3 #785f87;
 @define-color color4 #483a50;
 @define-color switch-scale-bg #ff85c8;
 
-.message_popup_echo, .message_popup_echo button { color: #000000; }
-.message_popup_warning, .message_popup_warning button { color: #000000; }
-.message_popup_error, .message_popup_error button { color: #000000; }
+.message_popup_echo label, .message_popup_echo button { color: #000000; }
+.message_popup_warning label, .message_popup_warning button { color: #000000; }
+.message_popup_error label, .message_popup_error button { color: #000000; }

@@ -9,10 +9,10 @@
 @define-color error #cc3d33;
 @define-color color1 #3c5fff;
 @define-color color2 #4e5476;
-@define-color color3 #151b37;
+@define-color color3 #7282c9;
 @define-color color4 #d6d8e7;
 @define-color switch-scale-bg #3c5fff;
 
-.message_popup_echo, .message_popup_echo button { color: #ffffff; }
-.message_popup_warning, .message_popup_warning button { color: #ffffff; }
-.message_popup_error, .message_popup_error button { color: #ffffff; }
+.message_popup_echo label, .message_popup_echo button { color: #ffffff; }
+.message_popup_warning label, .message_popup_warning button { color: #ffffff; }
+.message_popup_error label, .message_popup_error button { color: #ffffff; }

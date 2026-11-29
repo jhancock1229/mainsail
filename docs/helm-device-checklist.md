@@ -45,8 +45,7 @@ Record the printer, screen size and browser in the table at the end.
 
 ## Colour themes
 
-- [ ] Set `theme:` in KlipperScreen.conf (or pick a Mainsail theme) and confirm the colours are readable in the
-      dark and light versions.
+- [ ] Set `theme:` in KlipperScreen.conf and confirm the colours are readable in the dark and light versions.
 - [ ] Warning and error colours are distinct from the accent colour.
 
 ## Results

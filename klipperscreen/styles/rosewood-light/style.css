@@ -4,15 +4,15 @@
 @define-color text-inv #ffffff;
 @define-color lines #cdc3d2;
 @define-color active #f1eef3;
-@define-color echo #207e3f;
+@define-color echo #218241;
 @define-color warning #8f6b24;
 @define-color error #cc3d33;
 @define-color color1 #dc0079;
 @define-color color2 #65566e;
-@define-color color3 #291c30;
+@define-color color3 #9e7bb2;
 @define-color color4 #dfd9e3;
 @define-color switch-scale-bg #dc0079;
 
-.message_popup_echo, .message_popup_echo button { color: #ffffff; }
-.message_popup_warning, .message_popup_warning button { color: #ffffff; }
-.message_popup_error, .message_popup_error button { color: #ffffff; }
+.message_popup_echo label, .message_popup_echo button { color: #ffffff; }
+.message_popup_warning label, .message_popup_warning button { color: #ffffff; }
+.message_popup_error label, .message_popup_error button { color: #ffffff; }

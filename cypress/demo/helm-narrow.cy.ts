@@ -24,9 +24,12 @@ const noPageScroll = () =>
 const aboveTheDock = (selector: string) =>
     cy.get('.helm-bar__dock').then(($dock) => {
         const dockTop = $dock[0].getBoundingClientRect().top
-        cy.get(selector).should(($el) => {
-            expect($el[0].getBoundingClientRect().bottom, `${selector} above the dock`).to.be.at.most(dockTop + 1)
-        })
+        // A hidden element has a zero-size rect, which would pass the position check on its own.
+        cy.get(selector)
+            .should('be.visible')
+            .should(($el) => {
+                expect($el[0].getBoundingClientRect().bottom, `${selector} above the dock`).to.be.at.most(dockTop + 1)
+            })
     })
 
 const column = (index: number) => cy.get('.sh-columns > *').eq(index)

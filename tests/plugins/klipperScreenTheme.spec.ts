@@ -88,6 +88,18 @@ describe('KlipperScreen themes', () => {
         })
     })
 
+    it.each(themes.map((theme) => theme.folder))('%s has readable text on the updater button', (folder) => {
+        const css = fs.readFileSync(path.join(stylesDir, folder, 'style.css'), 'utf8')
+        expect(contrastRatio(colourOf(css, 'text'), colourOf(css, 'color3'))).toBeGreaterThanOrEqual(
+            KLIPPERSCREEN_MIN_CONTRAST
+        )
+    })
+
+    it.each(themes.map((theme) => theme.folder))('%s sets popup text on the label KlipperScreen draws', (folder) => {
+        const css = fs.readFileSync(path.join(stylesDir, folder, 'style.css'), 'utf8')
+        ;['echo', 'warning', 'error'].forEach((name) => expect(css, name).toContain(`.message_popup_${name} label`))
+    })
+
     it.each(themes.map((theme) => theme.folder))('%s tells information, warning and error apart by hue', (folder) => {
         const css = fs.readFileSync(path.join(stylesDir, folder, 'style.css'), 'utf8')
         const hues = ['echo', 'warning', 'error'].map((name) => hexToHsl(colourOf(css, name))[0])
