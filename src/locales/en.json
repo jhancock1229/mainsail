@@ -336,7 +336,8 @@
             "Switch": "Switch layout",
             "SwitchTo": "Dashboard layout: {name}",
             "TooMany": "No more than {max} layouts can be stored.",
-            "Unavailable": "The saved layout could not be read, so nothing was changed. Try again."
+            "Unavailable": "The saved layout could not be read, so nothing was changed. Try again.",
+            "Unknown": "The change could not be confirmed. Reload the page to see what is saved."
         }
     },
     "DevicesDialog": {

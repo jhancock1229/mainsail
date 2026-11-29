@@ -2,6 +2,7 @@ import { Store } from 'vuex'
 import _Vue from 'vue'
 import { RootState } from '@/store/types'
 import { initableServerComponents } from '@/store/variables'
+import { ReplyTimeoutError } from '@/plugins/replyTimeout'
 import type { RPCMethods, RPCParams, RPCResult } from '@/types/moonraker'
 
 const HEARTBEAT_TIMEOUT = 10_000
@@ -241,7 +242,7 @@ export class WebSocketClient {
             if (options.timeout) {
                 wait.timer = window.setTimeout(() => {
                     this.removeWaitById(id)
-                    reject(new Error(`No reply to ${method} within ${options.timeout} ms`))
+                    reject(new ReplyTimeoutError(`No reply to ${method} within ${options.timeout} ms`))
                 }, options.timeout)
             }
 

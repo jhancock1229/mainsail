@@ -8,8 +8,10 @@ import {
     getAllColumnKeys,
     isDashboardViewport,
     mergeUnavailablePanels,
+    resolveColumns,
 } from '@/plugins/dashboardNamedLayouts'
-import { dashboardLayoutActions } from '@/store/gui/dashboardLayoutActions'
+import { columnCountWrites, dashboardLayoutActions } from '@/store/gui/dashboardLayoutActions'
+import { LayoutSaveResult, PlannedWrite, writePlan } from '@/store/gui/layoutSync'
 import { shellHomeActions } from '@/store/gui/shellHomeActions'
 import { GuiPresetsStatePreset } from '@/store/gui/presets/types'
 import { RootState } from '@/store/types'
@@ -445,20 +447,13 @@ export const actions: ActionTree<GuiState, RootState> = {
         })
     },
 
-    resetLayout({ dispatch }, name: GuiStateDashboardLayoutKey) {
-        const defaultState = getDefaultState()
-        const newVal = defaultState.dashboard[name]
-
-        dispatch('saveSetting', {
-            name: 'dashboard.' + name,
-            value: newVal,
-        })
-    },
-
+    // The edits below are named by editDashboardLayout, which runs them in the queue. They return the planned writes as one
+    // acknowledged operation, so an edit that a write did not reach the server is reported, and not shown as saved.
     saveStateLayout(
-        { dispatch, state, getters },
+        context,
         payload: { layoutState: DashboardLayoutState; viewport: string; column: number; value: GuiStateLayoutoption[] }
-    ) {
+    ): Promise<LayoutSaveResult> {
+        const { state, getters } = context
         const layoutName = payload.column ? `${payload.viewport}Layout${payload.column}` : `${payload.viewport}Layout`
         const shown = getters['getPanels'](
             payload.viewport,
@@ -472,11 +467,10 @@ export const actions: ActionTree<GuiState, RootState> = {
             payload.value
         )
 
-        if (payload.layoutState === 'idle') {
-            dispatch('saveSetting', { name: `dashboard.${layoutName}`, value: edited })
-            return
-        }
+        if (payload.layoutState === 'idle')
+            return writePlan(context, [{ name: `dashboard.${layoutName}`, value: edited }])
 
+        const writes: PlannedWrite[] = []
         const customLayouts = (state.dashboard.stateLayouts?.[payload.layoutState] ?? {}) as Record<string, unknown>
         getActiveColumnKeys(payload.viewport, state.dashboard.columns).forEach((layoutKey) => {
             let value = edited
@@ -486,40 +480,41 @@ export const actions: ActionTree<GuiState, RootState> = {
                 value = getters['getDashboardLayout'](layoutKey, payload.layoutState)
             }
 
-            dispatch('saveSetting', {
-                name: `dashboard.stateLayouts.${payload.layoutState}.${layoutKey}`,
-                value,
-            })
+            writes.push({ name: `dashboard.stateLayouts.${payload.layoutState}.${layoutKey}`, value })
         })
+
+        return writePlan(context, writes)
     },
 
-    resetStateLayout({ commit, dispatch, state }, payload: { layoutState: DashboardLayoutState; viewport: string }) {
+    resetStateLayout(
+        context,
+        payload: { layoutState: DashboardLayoutState; viewport: string }
+    ): Promise<LayoutSaveResult> {
+        const { state } = context
         const layoutState = payload.layoutState
+        const writes: PlannedWrite[] = []
 
         if (layoutState === 'idle' && isDashboardViewport(payload.viewport)) {
-            dispatch('setDashboardColumnCount', {
-                viewport: payload.viewport,
-                count: columnLimits[payload.viewport].default,
-            })
+            const count = resolveColumns(payload.viewport, { count: columnLimits[payload.viewport].default }).count
+            const current = resolveColumns(payload.viewport, state.dashboard.columns?.[payload.viewport])
+            if (count !== current.count) writes.push(...columnCountWrites(state, payload.viewport, count))
             if (state.dashboard.columns?.[payload.viewport] !== undefined) {
-                dispatch('deleteSettingKey', `dashboard.columns.${payload.viewport}`)
+                writes.push({ name: `dashboard.columns.${payload.viewport}` })
             }
         }
 
         ;(getAllColumnKeys(payload.viewport) as GuiStateDashboardLayoutKey[]).forEach((layoutKey) => {
             if (layoutState === 'idle') {
-                dispatch('resetLayout', layoutKey)
+                writes.push({ name: 'dashboard.' + layoutKey, value: getDefaultState().dashboard[layoutKey] })
                 return
             }
 
             if (!Array.isArray(state.dashboard.stateLayouts?.[layoutState]?.[layoutKey])) return
 
-            commit('deleteStateLayout', { layoutState, layoutKey })
-            Vue.$socket.emit('server.database.delete_item', {
-                namespace: 'mainsail',
-                key: `dashboard.stateLayouts.${layoutState}.${layoutKey}`,
-            })
+            writes.push({ name: `dashboard.stateLayouts.${layoutState}.${layoutKey}` })
         })
+
+        return writePlan(context, writes)
     },
 
     ...dashboardLayoutActions,

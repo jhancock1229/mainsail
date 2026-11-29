@@ -226,7 +226,7 @@ describe('named dashboard layouts', () => {
         const result = store.dispatch('gui/createDashboardLayout', { name: 'Calibration' })
         await vi.runAllTimersAsync()
 
-        expect(await result).toEqual({ refused: 'unavailable' })
+        expect(await result).toEqual({ refused: 'unknown' })
         expect(layoutNames(store)).toEqual([''])
         expect(activeId(store)).toBe('default')
         // The materialized entry of the default layout is put back too, so it is deleted as well: the new entry is one of them.
@@ -261,7 +261,7 @@ describe('named dashboard layouts', () => {
         const result = store.dispatch('gui/createDashboardLayout', { name: 'Calibration' })
         await vi.runAllTimersAsync()
 
-        expect(await result).toEqual({ refused: 'unavailable' })
+        expect(await result).toEqual({ refused: 'unknown' })
         expect(activeId(store)).toBe(everyday)
         expect(layoutNames(store)).toEqual(['', 'Everyday'])
 
@@ -321,7 +321,7 @@ describe('named dashboard layouts', () => {
         const result = store.dispatch('gui/switchDashboardLayout', other)
         await vi.runAllTimersAsync()
 
-        expect(await result).toBe('unavailable')
+        expect(await result).toBe('unknown')
         expect(store.state.gui.dashboard.namedLayouts).toEqual(before.namedLayouts)
         expect(store.state.gui.dashboard.desktopLayout1).toEqual([panel('macros')])
         // The result is 'unavailable', not 'inconsistent': every put-back was acknowledged, the last pointer write included.
@@ -407,7 +407,7 @@ describe('named dashboard layouts', () => {
         const result = store.dispatch('gui/createDashboardLayout', { name: 'Copy', sourceId: other })
         await vi.runAllTimersAsync()
 
-        expect(await result).toEqual({ refused: 'unavailable' })
+        expect(await result).toEqual({ refused: 'unknown' })
         expect(store.state.gui.dashboard.desktopLayout1).toEqual([panel('macros')])
         expect(stored('dashboard.desktopLayout1')).toEqual([panel('macros')])
         expect(activeId(store)).toBe('default')
@@ -569,75 +569,120 @@ describe('dashboard columns', () => {
 })
 
 describe('deleting a macro group', () => {
-    const run = async (prepare: (state: GuiState) => void) => {
+    // A root store as the app has it: the gui module with its macros module nested under it, so the group's action reads
+    // the root state, and the group is in the macros state.
+    const groupStore = async (prepare: (state: GuiState) => void): Promise<Store<{ gui: GuiState }>> => {
         const { actions: macroActions } = await import('@/store/gui/macros/actions')
+        const { mutations: macroMutations } = await import('@/store/gui/macros/mutations')
         const state = getDefaultState()
         prepare(state)
-        const dispatch = vi.fn()
-        const commit = vi.fn()
-        ;(macroActions.groupDelete as (...args: unknown[]) => unknown)(
-            { commit, dispatch, rootState: { gui: state } },
-            'g1'
-        )
 
-        return { commit, dispatch }
+        const store = new Vuex.Store({
+            modules: {
+                gui: {
+                    namespaced: true,
+                    state,
+                    actions,
+                    mutations,
+                    modules: {
+                        macros: {
+                            namespaced: true,
+                            state: { mode: 'simple', hiddenMacros: [], macrogroups: { g1: {} } },
+                            actions: macroActions,
+                            mutations: macroMutations,
+                        },
+                    },
+                },
+            },
+        }) as unknown as Store<{ gui: GuiState }>
+        mounted = store
+
+        return store
     }
 
-    it('removes its panel from the added columns, the panel sizes and the stored layouts', async () => {
-        const { commit, dispatch } = await run((state) => {
-            state.dashboard.desktopLayout3 = [panel('macrogroup_g1'), panel('webcam')]
-            state.dashboard.stateLayouts.printing = { widescreenLayout4: [panel('macrogroup_g1')] }
-            state.dashboard.panelDensity = { macrogroup_g1: 'compact' }
-            state.dashboard.namedLayouts = {
-                active: 'a',
-                items: {
-                    a: { name: 'A', order: 0 },
-                    b: {
-                        name: 'B',
-                        order: 1,
-                        snapshot: { panels: { widescreenLayout4: [panel('macrogroup_g1'), panel('macros')] } },
-                    },
-                    c: { name: 'C', order: 2, snapshot: { panels: { mobileLayout: [panel('webcam')] } } },
+    const withPanelInGroup = (state: GuiState) => {
+        state.dashboard.desktopLayout3 = [panel('macrogroup_g1'), panel('webcam')]
+        state.dashboard.stateLayouts.printing = { widescreenLayout4: [panel('macrogroup_g1')] }
+        state.dashboard.panelDensity = { macrogroup_g1: 'compact' }
+        state.dashboard.namedLayouts = {
+            active: 'a',
+            items: {
+                a: { name: 'A', order: 0 },
+                b: {
+                    name: 'B',
+                    order: 1,
+                    snapshot: { panels: { widescreenLayout4: [panel('macrogroup_g1'), panel('macros')] } },
                 },
-            }
-        })
-
-        expect(commit).toHaveBeenCalledWith(
-            'gui/deleteFromDashboardLayout',
-            { layoutname: 'desktopLayout3', index: 0 },
-            { root: true }
-        )
-        expect(dispatch).toHaveBeenCalledWith(
-            'gui/updateSettings',
-            { keyName: 'dashboard.desktopLayout3', newVal: [panel('webcam')] },
-            { root: true }
-        )
-        expect(dispatch).toHaveBeenCalledWith(
-            'gui/saveSetting',
-            { name: 'dashboard.stateLayouts.printing.widescreenLayout4', value: [] },
-            { root: true }
-        )
-        expect(dispatch).toHaveBeenCalledWith('gui/deleteSettingKey', 'dashboard.panelDensity.macrogroup_g1', {
-            root: true,
-        })
-        expect(dispatch).toHaveBeenCalledWith(
-            'gui/replaceSetting',
-            {
-                name: 'dashboard.namedLayouts.items.b',
-                value: { name: 'B', order: 1, snapshot: { panels: { widescreenLayout4: [panel('macros')] } } },
+                c: { name: 'C', order: 2, snapshot: { panels: { mobileLayout: [panel('webcam')] } } },
             },
-            { root: true }
-        )
-        expect(dispatch).not.toHaveBeenCalledWith(
-            'gui/replaceSetting',
-            expect.objectContaining({ name: 'dashboard.namedLayouts.items.c' }),
-            { root: true }
-        )
+        }
+    }
+
+    it('removes its panel from the dashboard with acknowledged writes, and removes the group after them', async () => {
+        const store = await groupStore(withPanelInGroup)
+
+        expect(await store.dispatch('gui/macros/groupDelete', 'g1')).toBe('saved')
+
+        const dashboard = store.state.gui.dashboard
+        expect(dashboard.desktopLayout3).toEqual([panel('webcam')])
+        expect(dashboard.stateLayouts.printing.widescreenLayout4).toEqual([])
+        expect(dashboard.panelDensity).toEqual({})
+        expect(dashboard.namedLayouts?.items?.b?.snapshot).toEqual({
+            panels: { widescreenLayout4: [panel('macros')] },
+        })
+        expect(dashboard.namedLayouts?.items?.c?.snapshot).toEqual({ panels: { mobileLayout: [panel('webcam')] } })
+        expect(store.state.gui.macros?.macrogroups).toEqual({})
+
+        expect(stored('dashboard.desktopLayout3')).toEqual([panel('webcam')])
+        expect(stored('dashboard.namedLayouts.items.b.snapshot')).toEqual({
+            panels: { widescreenLayout4: [panel('macros')] },
+        })
+        expect(socket.emit).toHaveBeenCalledWith('server.database.delete_item', {
+            namespace: 'mainsail',
+            key: 'macros.macrogroups.g1',
+        })
     })
 
-    it('writes nothing to the dashboard when the group has no panel anywhere', async () => {
-        const { dispatch } = await run(() => {})
+    it('shows the failure and leaves the dashboard and the group as they were when a removal is not acknowledged', async () => {
+        vi.useFakeTimers()
+        const store = await groupStore(withPanelInGroup)
+        const before = JSON.parse(JSON.stringify(store.state.gui.dashboard))
+        let dropped = false
+        // The snapshot of the second named layout is dropped, once. The writes before it are acknowledged, so they are put back.
+        socket.dropWhere = (method, params) => {
+            if (dropped || method !== 'server.database.post_item') return false
+            if (params.key !== 'dashboard.namedLayouts.items.b') return false
+            dropped = true
 
-        expect(dispatch).not.toHaveBeenCalled()
+            return true
+        }
+
+        const result = store.dispatch('gui/macros/groupDelete', 'g1')
+        await vi.runAllTimersAsync()
+
+        expect(await result).toBe('unknown')
+        expect(store.state.gui.dashboard).toEqual(before)
+        expect(store.state.gui.macros?.macrogroups).toHaveProperty('g1')
+        expect(socket.emit).not.toHaveBeenCalledWith('server.database.delete_item', {
+            namespace: 'mainsail',
+            key: 'macros.macrogroups.g1',
+        })
+        vi.useRealTimers()
+    })
+
+    it('removes a group with no panel on the dashboard, without writing to the dashboard', async () => {
+        const store = await groupStore(() => {})
+
+        expect(await store.dispatch('gui/macros/groupDelete', 'g1')).toBe('saved')
+
+        const dashboardWrites = socket.sent.mock.calls.filter(([, params]) =>
+            String(params.key).startsWith('dashboard.')
+        )
+        expect(dashboardWrites).toEqual([])
+        expect(store.state.gui.macros?.macrogroups).toEqual({})
+        expect(socket.emit).toHaveBeenCalledWith('server.database.delete_item', {
+            namespace: 'mainsail',
+            key: 'macros.macrogroups.g1',
+        })
     })
 })

@@ -18,21 +18,28 @@ import { isRecord } from '@/plugins/helpers'
 import { sanitizeLayoutName, uniqueLayoutName } from '@/plugins/layoutNames'
 import {
     HomeArrangement,
+    HomeBlockId,
     HomeColumn,
+    HomeColumnMode,
     HomeLayout,
     HomeLayoutEntry,
     HomeLayoutState,
     MAX_HOME_LAYOUTS,
     WhileActionId,
+    addBlock,
     checkArrangement,
     defaultHomeArrangement,
     defaultWhileActions,
     homeLayoutStates,
     normalizeHomeLayout,
     normalizeWhileActions,
+    removeBlock,
     repairArrangement,
+    replaceBlock,
+    reorderBlocks,
     resolveHomeLayouts,
     sameArrangement,
+    setColumnMode,
 } from '@/plugins/shellHomeLayout'
 
 type Context = ActionContext<GuiState, RootState>
@@ -50,6 +57,17 @@ interface HomeEdit {
 }
 
 export type HomeSaveResult = LayoutSaveResult
+
+// A change to one state's arrangement, named by what it does. The store computes the arrangement from the layout as it is when
+// the change reaches the front of the queue, so two changes made before the first is acknowledged both stay in effect.
+export type HomeArrangementIntent =
+    | { kind: 'add'; state: HomeLayoutState; index: number; id: HomeBlockId }
+    | { kind: 'remove'; state: HomeLayoutState; index: number; id: HomeBlockId }
+    | { kind: 'replace'; state: HomeLayoutState; index: number; from: HomeBlockId; to: HomeBlockId }
+    | { kind: 'reorder'; state: HomeLayoutState; index: number; blocks: HomeBlockId[] }
+    | { kind: 'mode'; state: HomeLayoutState; index: number; mode: HomeColumnMode }
+
+export type HomeEditIntent = HomeArrangementIntent | { kind: 'action'; position: number; action: WhileActionId }
 
 type HomeSync = 'current' | 'changed-elsewhere' | 'unavailable'
 
@@ -178,11 +196,59 @@ const stateEdit = (state: HomeLayoutState, columns: HomeArrangement): HomeEdit =
     return { states }
 }
 
-const saveActiveLayout = (context: Context, edit: HomeEdit): Promise<HomeSaveResult> => {
-    return inOrder(() => changeActiveLayout(context, edit))
+// The edit is planned from the active layout as it is read after the sync, so it is never planned from a copy made earlier.
+type EditPlan = (layout: HomeLayout) => HomeEdit | null
+
+const saveActiveLayout = (context: Context, plan: EditPlan): Promise<HomeSaveResult> => {
+    return inOrder(() => changeActiveLayout(context, plan))
 }
 
-const changeActiveLayout = async (context: Context, edit: HomeEdit): Promise<HomeSaveResult> => {
+const fixedEdit =
+    (edit: HomeEdit): EditPlan =>
+    () =>
+        edit
+
+const arrangementFor = (intent: HomeArrangementIntent, columns: HomeArrangement): HomeArrangement | null => {
+    switch (intent.kind) {
+        case 'add':
+            return addBlock(intent.state, columns, intent.index, intent.id)
+        case 'remove':
+            return removeBlock(intent.state, columns, intent.index, intent.id)
+        case 'replace':
+            return replaceBlock(intent.state, columns, intent.index, intent.from, intent.to)
+        case 'reorder':
+            return reorderBlocks(intent.state, columns, intent.index, intent.blocks)
+        case 'mode':
+            return setColumnMode(intent.state, columns, intent.index, intent.mode)
+    }
+}
+
+// The same swap the editor used to make: the action moves to the position, and the one that was there takes its place.
+const swappedActions = (current: WhileActionId[], position: number, action: WhileActionId): WhileActionId[] => {
+    const actions = [...current]
+    const swapWith = actions.indexOf(action)
+    if (swapWith !== -1) actions[swapWith] = actions[position]
+    actions[position] = action
+
+    return actions
+}
+
+const editFor = (intent: HomeEditIntent): EditPlan => {
+    return (layout) => {
+        if (intent.kind === 'action') {
+            const actions = swappedActions(layout.actions, intent.position, intent.action)
+
+            return normalizeWhileActions(actions).join() === actions.join() ? { actions } : null
+        }
+
+        const next = arrangementFor(intent, layout.states[intent.state])
+        if (next === null || checkArrangement(intent.state, next) !== null) return null
+
+        return stateEdit(intent.state, next)
+    }
+}
+
+const changeActiveLayout = async (context: Context, plan: EditPlan): Promise<HomeSaveResult> => {
     const sync = await syncHome(context)
     if (sync === 'unavailable') return 'unavailable'
     if (sync === 'changed-elsewhere') return 'stale'
@@ -190,6 +256,9 @@ const changeActiveLayout = async (context: Context, edit: HomeEdit): Promise<Hom
     const home = resolveHomeLayouts(context.state.shellHome)
     const active = home.layouts.find((entry) => entry.id === home.activeId) ?? home.layouts[0]
     if (!isWritable(context, active.id)) return 'invalid'
+
+    const edit = plan(active.layout)
+    if (edit === null) return 'invalid'
 
     const outcome = await writeTogether(context, async (log) => {
         await writeEdit(log, context, active, edit)
@@ -206,20 +275,25 @@ export const shellHomeActions: ActionTree<GuiState, RootState> = {
     ): Promise<HomeSaveResult> {
         if (checkArrangement(payload.state, payload.columns) !== null) return Promise.resolve('invalid')
 
-        return saveActiveLayout(context, stateEdit(payload.state, payload.columns))
+        return saveActiveLayout(context, fixedEdit(stateEdit(payload.state, payload.columns)))
+    },
+
+    // The editor's changes. Each one is applied to the layout as it is when it reaches the front of the queue.
+    saveHomeEdit(context, intent: HomeEditIntent): Promise<HomeSaveResult> {
+        return saveActiveLayout(context, editFor(intent))
     },
 
     saveHomeActions(context, actions: WhileActionId[]): Promise<HomeSaveResult> {
         if (normalizeWhileActions(actions).join() !== actions.join()) return Promise.resolve('invalid')
 
-        return saveActiveLayout(context, { actions: [...actions] })
+        return saveActiveLayout(context, fixedEdit({ actions: [...actions] }))
     },
 
     resetHomeArrangement(context, state: HomeLayoutState): Promise<HomeSaveResult> {
         const edit = stateEdit(state, defaultHomeArrangement(state))
         if (state === 'printing') edit.actions = [...defaultWhileActions]
 
-        return saveActiveLayout(context, edit)
+        return saveActiveLayout(context, fixedEdit(edit))
     },
 
     createHomeLayout(

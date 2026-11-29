@@ -1,7 +1,7 @@
 import Vue from 'vue'
 import { getDefaultState } from './index'
 import { MutationTree } from 'vuex'
-import { GuiState, GuiStateDashboard, GuiStateDashboardLayoutKey, GuiStateLayoutoption } from '@/store/gui/types'
+import { GuiState, GuiStateDashboardLayoutKey } from '@/store/gui/types'
 import { isRecord, setDataDeep } from '@/plugins/helpers'
 
 export const mutations: MutationTree<GuiState> = {
@@ -73,14 +73,6 @@ export const mutations: MutationTree<GuiState> = {
 
             Vue.set(state.dashboard.nonExpandPanels, payload.viewport, nonExpandPanels)
         }
-    },
-
-    deleteFromDashboardLayout(state, payload) {
-        const layoutArray = [
-            ...(state.dashboard[payload.layoutname as keyof GuiStateDashboard] as GuiStateLayoutoption[]),
-        ]
-        layoutArray.splice(payload.index, 1)
-        Vue.set(state.dashboard, payload.layoutname, layoutArray)
     },
 
     replaceSetting(state, payload: { name: string; value: unknown }) {

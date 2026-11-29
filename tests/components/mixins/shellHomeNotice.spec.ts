@@ -375,6 +375,32 @@ describe('keying the notices by what was repaired', () => {
         expect(savedNotices()).toEqual(['v2:gone-s:idle:reset:abc'])
     })
 
+    it('prunes the store that is read again, so a second printer in the same page load is pruned too', async () => {
+        vi.resetModules()
+        const { pruneHomeNoticesOnce } = await import('@/components/mixins/shellHomeLayouts')
+        localStorage.setItem(
+            'mainsail.shellHome.notices',
+            JSON.stringify(['v2:kept-p:idle:repaired:3:abc', 'v2:gone-q:idle:reset:abc'])
+        )
+        pruneHomeNoticesOnce(shellHome('kept-p', { 'kept-p': { name: 'A', order: 0 } }))
+        expect(savedNotices()).toEqual(['v2:kept-p:idle:repaired:3:abc'])
+
+        // Another printer is read: its layouts do not include kept-p, so its key for kept-p is a deleted layout's.
+        localStorage.setItem(
+            'mainsail.shellHome.notices',
+            JSON.stringify(['v2:kept-p:idle:reset:abc', 'v2:other-s:idle:reset:abc'])
+        )
+        pruneHomeNoticesOnce(shellHome('other-s', { 'other-s': { name: 'B', order: 0 } }))
+        expect(savedNotices()).toEqual(['v2:other-s:idle:reset:abc'])
+
+        // The same store is not pruned twice: a key that appears later for a deleted layout is kept.
+        const same = shellHome('other-s', { 'other-s': { name: 'B', order: 0 } })
+        pruneHomeNoticesOnce(same)
+        localStorage.setItem('mainsail.shellHome.notices', JSON.stringify(['v2:gone-t:idle:reset:abc']))
+        pruneHomeNoticesOnce(same)
+        expect(savedNotices()).toEqual(['v2:gone-t:idle:reset:abc'])
+    })
+
     it('says a state that has a column past the screen, and nothing else wrong, on no device', () => {
         const extra = {
             states: {

@@ -167,7 +167,7 @@ describe('Home layouts in the store', () => {
         const result = store.dispatch('gui/createHomeLayout', { name: 'Calibration' })
         await vi.runAllTimersAsync()
 
-        expect(await result).toEqual({ refused: 'unavailable' })
+        expect(await result).toEqual({ refused: 'unknown' })
         expect(layoutNames(store)).toEqual([''])
         expect(home(store).activeId).toBe('default')
         const deleted = socket.emitAndWait.mock.calls
@@ -192,7 +192,7 @@ describe('Home layouts in the store', () => {
         const result = store.dispatch('gui/saveHomeArrangement', { state: 'idle', columns: customIdle })
         await vi.runAllTimersAsync()
 
-        expect(await result).toBe('unavailable')
+        expect(await result).toBe('unknown')
         expect(store.state.gui.shellHome).toEqual(before)
         expect(home(store).layouts[0].layout.states.idle).toEqual(defaultHomeArrangement('idle'))
         vi.useRealTimers()

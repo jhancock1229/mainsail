@@ -1,4 +1,3 @@
-import Vue from 'vue'
 import { ActionContext, ActionTree } from 'vuex'
 import { v4 as uuidv4 } from 'uuid'
 import { GuiState, GuiStateLayoutoption } from '@/store/gui/types'
@@ -9,26 +8,31 @@ import {
     LayoutCreateResult,
     LayoutSaveResult,
     LayoutWrites,
+    PlannedWrite,
     inOrder,
     isConnected,
     isSameSetting,
     readStoredSetting,
     withStoredValues,
+    writePlan,
     writeTogether,
 } from './layoutSync'
 import {
     DashboardLayoutSnapshot,
+    DashboardViewport,
     MAX_NAMED_LAYOUTS,
     NamedLayouts,
     PanelDensity,
     captureSnapshot,
     columnLimits,
     customLayoutStates,
+    dashboardViewports,
     getAllColumnKeys,
     getStoredSnapshot,
     isDashboardViewport,
     isValidWidths,
     redistributeColumns,
+    removePanelFromSnapshot,
     resolveColumns,
     resolveNamedLayouts,
     sanitizeLayoutName,
@@ -52,6 +56,7 @@ const queuedActions = [
     'renameHomeLayout',
     'deleteHomeLayout',
     'saveHomeArrangement',
+    'saveHomeEdit',
     'saveHomeActions',
     'resetHomeArrangement',
 ]
@@ -242,7 +247,86 @@ const deleteLayout = async (context: Context, id: string): Promise<LayoutSaveRes
     return 'failed' in outcome ? outcome.failed : 'saved'
 }
 
+// The writes that set the columns of a viewport to count. Every column the count changes is planned from the state read here.
+export const columnCountWrites = (state: GuiState, viewport: DashboardViewport, count: number): PlannedWrite[] => {
+    const writes: PlannedWrite[] = []
+    const keys = getAllColumnKeys(viewport)
+    const redistribute = (source: Record<string, unknown>): GuiStateLayoutoption[][] => {
+        const columns = keys.map((key) => (Array.isArray(source[key]) ? source[key] : []))
+
+        return redistributeColumns(columns, count)
+    }
+
+    const idle = state.dashboard as unknown as Record<string, unknown>
+    const idleColumns = redistribute(idle)
+    keys.forEach((key, index) => {
+        const value = idleColumns[index] ?? []
+        if (!isSame(idle[key] ?? [], value)) writes.push({ name: `dashboard.${key}`, value })
+    })
+
+    customLayoutStates.forEach((layoutState) => {
+        const custom = (state.dashboard.stateLayouts?.[layoutState] ?? {}) as Record<string, unknown>
+        if (!keys.some((key) => Array.isArray(custom[key]))) return
+
+        const customColumns = redistribute(custom)
+        keys.forEach((key, index) => {
+            const name = `dashboard.stateLayouts.${layoutState}.${key}`
+            if (index < count) writes.push({ name, value: customColumns[index] })
+            else if (custom[key] !== undefined) writes.push({ name })
+        })
+    })
+
+    writes.push({ name: `dashboard.columns.${viewport}`, value: resolveColumns(viewport, { count }) })
+
+    return writes
+}
+
+// The writes that remove one panel from every dashboard layout that holds it: the columns, the printer state layouts, its
+// density and each named layout's snapshot. Planned from the state read here, so a removal is one acknowledged operation.
+export const panelRemovalWrites = (state: GuiState, panelName: string): PlannedWrite[] => {
+    const writes: PlannedWrite[] = []
+    const layouts = dashboardViewports.flatMap((viewport) => getAllColumnKeys(viewport))
+    const without = (list: GuiStateLayoutoption[]): GuiStateLayoutoption[] =>
+        list.filter((layoutPos) => layoutPos.name !== panelName)
+    const columns = state.dashboard as unknown as Record<string, unknown>
+
+    layouts.forEach((layoutname) => {
+        const layoutArray = columns[layoutname]
+        if (!Array.isArray(layoutArray)) return
+        if (!layoutArray.some((layoutPos: GuiStateLayoutoption) => layoutPos.name === panelName)) return
+
+        writes.push({ name: `dashboard.${layoutname}`, value: without(layoutArray) })
+    })
+
+    customLayoutStates.forEach((layoutState) => {
+        const stateColumns = (state.dashboard.stateLayouts?.[layoutState] ?? {}) as Record<string, unknown>
+        layouts.forEach((layoutname) => {
+            const layoutArray = stateColumns[layoutname]
+            if (!Array.isArray(layoutArray)) return
+            if (!layoutArray.some((layoutPos: GuiStateLayoutoption) => layoutPos.name === panelName)) return
+
+            writes.push({ name: `dashboard.stateLayouts.${layoutState}.${layoutname}`, value: without(layoutArray) })
+        })
+    })
+
+    if (state.dashboard.panelDensity?.[panelName] !== undefined) {
+        writes.push({ name: `dashboard.panelDensity.${panelName}` })
+    }
+
+    const items = state.dashboard.namedLayouts?.items ?? {}
+    Object.keys(items).forEach((layoutId) => {
+        const snapshot = removePanelFromSnapshot(items[layoutId]?.snapshot, panelName)
+        if (snapshot === null) return
+
+        writes.push({ name: `dashboard.namedLayouts.items.${layoutId}`, value: { ...items[layoutId], snapshot } })
+    })
+
+    return writes
+}
+
 export const dashboardLayoutActions: ActionTree<GuiState, RootState> = {
+    // Every edit runs in the queue. Its writes are acknowledged one by one; the outcome is the one the edit reports, so a
+    // dropped write is a failure here and not 'saved'.
     editDashboardLayout(context, edit: { action: string; payload: unknown }): Promise<LayoutSaveResult> {
         if (editRefusal(edit.action) !== null) return Promise.resolve('invalid')
 
@@ -251,25 +335,8 @@ export const dashboardLayoutActions: ActionTree<GuiState, RootState> = {
             if (sync === 'unavailable') return 'unavailable'
             if (sync === 'active-changed') return 'stale'
 
-            const outcome = await context.dispatch(edit.action, edit.payload)
-
-            return outcome === 'invalid' ? 'invalid' : 'saved'
+            return (await context.dispatch(edit.action, edit.payload)) as LayoutSaveResult
         })
-    },
-
-    // Unacknowledged: used by the dashboard edits that are not layout actions. The layout actions above use LayoutWrites.
-    replaceSetting({ commit }, payload: { name: string; value: unknown }) {
-        commit('replaceSetting', payload)
-        Vue.$socket.emit('server.database.post_item', {
-            namespace: 'mainsail',
-            key: payload.name,
-            value: payload.value,
-        })
-    },
-
-    deleteSettingKey({ commit }, name: string) {
-        commit('deleteSetting', { name })
-        Vue.$socket.emit('server.database.delete_item', { namespace: 'mainsail', key: name })
     },
 
     switchDashboardLayout(context, id: string): Promise<LayoutSaveResult> {
@@ -291,69 +358,38 @@ export const dashboardLayoutActions: ActionTree<GuiState, RootState> = {
         return inOrder(() => deleteLayout(context, id))
     },
 
-    setDashboardColumnCount({ dispatch, state }, payload: { viewport: string; count: number }): LayoutSaveResult {
+    setDashboardColumnCount(context, payload: { viewport: string; count: number }): Promise<LayoutSaveResult> {
         const viewport = payload.viewport
-        if (!isDashboardViewport(viewport)) return 'invalid'
+        if (!isDashboardViewport(viewport)) return Promise.resolve('invalid')
 
         const limits = columnLimits[viewport]
         const requested = payload.count
-        if (!Number.isInteger(requested) || requested < limits.min || requested > limits.max) return 'invalid'
-
-        const current = resolveColumns(viewport, state.dashboard.columns?.[viewport])
-        const count = resolveColumns(viewport, { count: requested }).count
-        if (count === current.count) return 'saved'
-
-        const keys = getAllColumnKeys(viewport)
-        const redistribute = (source: Record<string, unknown>): GuiStateLayoutoption[][] => {
-            const columns = keys.map((key) => (Array.isArray(source[key]) ? source[key] : []))
-
-            return redistributeColumns(columns, count)
+        if (!Number.isInteger(requested) || requested < limits.min || requested > limits.max) {
+            return Promise.resolve('invalid')
         }
 
-        const idle = state.dashboard as unknown as Record<string, unknown>
-        const idleColumns = redistribute(idle)
-        keys.forEach((key, index) => {
-            const value = idleColumns[index] ?? []
-            if (!isSame(idle[key] ?? [], value)) dispatch('replaceSetting', { name: `dashboard.${key}`, value })
-        })
+        const current = resolveColumns(viewport, context.state.dashboard.columns?.[viewport])
+        const count = resolveColumns(viewport, { count: requested }).count
+        if (count === current.count) return Promise.resolve('saved')
 
-        customLayoutStates.forEach((layoutState) => {
-            const custom = (state.dashboard.stateLayouts?.[layoutState] ?? {}) as Record<string, unknown>
-            if (!keys.some((key) => Array.isArray(custom[key]))) return
-
-            const customColumns = redistribute(custom)
-            keys.forEach((key, index) => {
-                const name = `dashboard.stateLayouts.${layoutState}.${key}`
-                if (index < count) dispatch('replaceSetting', { name, value: customColumns[index] })
-                else if (custom[key] !== undefined) dispatch('deleteSettingKey', name)
-            })
-        })
-
-        dispatch('replaceSetting', {
-            name: `dashboard.columns.${viewport}`,
-            value: resolveColumns(viewport, { count }),
-        })
-
-        return 'saved'
+        return writePlan(context, columnCountWrites(context.state, viewport, count))
     },
 
     // Widths that are not valid are refused, not replaced: the caller shows the refusal.
-    setDashboardColumnWidths({ dispatch, state }, payload: { viewport: string; widths: number[] }) {
+    setDashboardColumnWidths(context, payload: { viewport: string; widths: number[] }): Promise<LayoutSaveResult> {
         const viewport = payload.viewport
-        if (!isDashboardViewport(viewport)) return 'invalid'
+        if (!isDashboardViewport(viewport)) return Promise.resolve('invalid')
 
-        const current = resolveColumns(viewport, state.dashboard.columns?.[viewport])
-        if (!isValidWidths(payload.widths, current.count)) return 'invalid'
+        const current = resolveColumns(viewport, context.state.dashboard.columns?.[viewport])
+        if (!isValidWidths(payload.widths, current.count)) return Promise.resolve('invalid')
 
         const next = resolveColumns(viewport, { count: current.count, widths: payload.widths })
-        if (isSame(current, next)) return 'saved'
+        if (isSame(current, next)) return Promise.resolve('saved')
 
-        dispatch('replaceSetting', { name: `dashboard.columns.${viewport}`, value: next })
-
-        return 'saved'
+        return writePlan(context, [{ name: `dashboard.columns.${viewport}`, value: next }])
     },
 
-    setDashboardPanelDensity({ dispatch }, payload: { name: string; density: PanelDensity }) {
-        dispatch('saveSetting', { name: `dashboard.panelDensity.${payload.name}`, value: payload.density })
+    setDashboardPanelDensity(context, payload: { name: string; density: PanelDensity }): Promise<LayoutSaveResult> {
+        return writePlan(context, [{ name: `dashboard.panelDensity.${payload.name}`, value: payload.density }])
     },
 }

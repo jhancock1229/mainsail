@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { WebSocketClient } from '@/plugins/webSocketClient'
+import { ReplyTimeoutError } from '@/plugins/replyTimeout'
 
 const OPEN = 1
 
@@ -48,6 +49,25 @@ describe('emitAndWait', () => {
         expect(client.isConnected()).toBe(false)
     })
 
+    // A socket that exists but is not open takes no request: the check is on the state, not on whether a socket exists.
+    it.each([
+        ['connecting', 0],
+        ['closed', 3],
+    ])('rejects at once, and sends nothing, when the socket is %s', async (_name, readyState) => {
+        send = vi.fn()
+        ;(client as unknown as { instance: unknown }).instance = { readyState, send, close: vi.fn() }
+
+        await expect(
+            client.emitAndWait(
+                'server.database.post_item',
+                { namespace: 'mainsail', key: 'a', value: 1 },
+                { timeout: 5000 }
+            )
+        ).rejects.toThrow('WebSocket is not connected')
+        expect(send).not.toHaveBeenCalled()
+        expect(client.isConnected()).toBe(false)
+    })
+
     it('resolves with the reply, and the timeout does not fire afterwards', async () => {
         vi.useFakeTimers()
         open()
@@ -74,6 +94,7 @@ describe('emitAndWait', () => {
         vi.advanceTimersByTime(5000)
 
         expect(await answered).toEqual(new Error('No reply to server.database.delete_item within 5000 ms'))
+        expect(await answered).toBeInstanceOf(ReplyTimeoutError)
         // The late reply finds no wait, so it is passed on as an unmatched message and settles nothing.
         reply(0, {})
         expect(store.dispatch).toHaveBeenCalledWith('socket/onMessage', expect.anything())

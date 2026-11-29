@@ -186,8 +186,6 @@ import {
     homeLayoutStates,
     isDefaultArrangement,
     isDefaultWhileActions,
-    removeBlock,
-    reorderBlocks,
     replaceBlock,
     requiredBlocks,
     setColumnMode,
@@ -294,33 +292,30 @@ export default class ShellHomeEditor extends Mixins(ShellHomeLayoutsMixin) {
         return this.$t(tabbed ? 'Shell.Home.RoomTabs' : 'Shell.Home.Room').toString()
     }
 
+    // Each change names what it does. The store applies it to the layout as it is when the change is written, so a change made
+    // while an earlier one is still being saved is not undone by it.
     add(index: number, id: HomeBlockId): void {
-        this.saveHomeArrangement(this.editState, addBlock(this.editState, this.columns, index, id))
+        this.saveHomeEdit({ kind: 'add', state: this.editState, index, id })
     }
 
     remove(index: number, id: HomeBlockId): void {
-        this.saveHomeArrangement(this.editState, removeBlock(this.editState, this.columns, index, id))
+        this.saveHomeEdit({ kind: 'remove', state: this.editState, index, id })
     }
 
     replace(index: number, from: HomeBlockId, to: HomeBlockId): void {
-        this.saveHomeArrangement(this.editState, replaceBlock(this.editState, this.columns, index, from, to))
+        this.saveHomeEdit({ kind: 'replace', state: this.editState, index, from, to })
     }
 
     reorder(index: number, blocks: HomeBlockId[]): void {
-        this.saveHomeArrangement(this.editState, reorderBlocks(this.editState, this.columns, index, blocks))
+        this.saveHomeEdit({ kind: 'reorder', state: this.editState, index, blocks })
     }
 
     setMode(index: number, mode: HomeColumnMode): void {
-        this.saveHomeArrangement(this.editState, setColumnMode(this.editState, this.columns, index, mode))
+        this.saveHomeEdit({ kind: 'mode', state: this.editState, index, mode })
     }
 
     setAction(position: number, action: WhileActionId): void {
-        const actions = [...this.actions]
-        const swapWith = actions.indexOf(action)
-        if (swapWith !== -1) actions[swapWith] = actions[position]
-        actions[position] = action
-
-        this.saveHomeChange('saveHomeActions', actions)
+        this.saveHomeEdit({ kind: 'action', position, action })
     }
 
     reset(): void {

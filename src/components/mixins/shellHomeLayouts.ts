@@ -2,10 +2,11 @@ import Component from 'vue-class-component'
 import { Mixins, Watch } from 'vue-property-decorator'
 import ShellMixin from '@/components/mixins/shell'
 import type { LayoutCreateResult, LayoutSaveResult } from '@/store/gui/layoutSync'
+import type { HomeEditIntent } from '@/store/gui/shellHomeActions'
+import { isRecord } from '@/plugins/helpers'
 import { uniqueLayoutName } from '@/plugins/layoutNames'
 import { startShellHomeEdit } from '@/plugins/shellHomeEdit'
 import {
-    HomeArrangement,
     HomeBlockId,
     HomeLayout,
     HomeLayoutEntry,
@@ -106,13 +107,15 @@ export const pruneSavedHomeNotices = (layoutIds: Set<string>): void => {
     writeSavedNotices(saved)
 }
 
-let homeNoticesPruned = false
+// The Home layout store objects that were pruned. A store that is read again is a new object, so a second printer in the
+// same page load is pruned too, and the same store is never pruned twice.
+const prunedStores = new WeakSet<object>()
 
-// Runs once per app load, from the App once the layout store has been read. The layouts must be the stored ones: before that,
+// Runs once per store, from the App once the layout store has been read. The layouts must be the stored ones: before that,
 // the store holds only the defaults, and a prune against them would remove the keys of layouts that exist.
 export const pruneHomeNoticesOnce = (shellHome: unknown): void => {
-    if (homeNoticesPruned) return
-    homeNoticesPruned = true
+    if (!isRecord(shellHome) || prunedStores.has(shellHome)) return
+    prunedStores.add(shellHome)
 
     pruneSavedHomeNotices(new Set(resolveHomeLayouts(shellHome).layouts.map((entry) => entry.id)))
 }
@@ -255,8 +258,10 @@ export default class ShellHomeLayoutsMixin extends Mixins(ShellMixin) {
         this.notifyLayoutResult(result, MAX_HOME_LAYOUTS)
     }
 
-    saveHomeArrangement(state: HomeLayoutState, columns: HomeArrangement | null): void {
-        if (columns !== null) this.saveHomeChange('saveHomeArrangement', { state, columns })
+    // The editor names the change. The store works out the arrangement from the layout as it is when the change is applied,
+    // so changes made before an earlier one is acknowledged are not lost.
+    saveHomeEdit(intent: HomeEditIntent): void {
+        this.saveHomeChange('saveHomeEdit', intent)
     }
 
     async renameHomeLayout(payload: { id: string; name: string }): Promise<void> {
