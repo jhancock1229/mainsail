@@ -912,8 +912,17 @@ export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
         margin: 0;
     }
 
+    /* The button is 34 px high to fit; its tap area is 44 px, as tap targets must be (Fitts). */
     .helm-print--tiny .helm-print__mode {
+        position: relative;
         min-height: 34px;
+    }
+
+    /* Extends upward only: below the buttons is the bottom bar, which must not sit on a tap area. */
+    .helm-print--tiny .helm-print__mode::after {
+        content: '';
+        position: absolute;
+        inset: -10px 0 0;
     }
 }
 </style>
