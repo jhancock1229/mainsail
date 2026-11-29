@@ -207,7 +207,7 @@ import {
 } from '@/plugins/kiosk'
 import { askKioskPin } from '@/plugins/kioskGuard'
 import { createPinSalt, setKioskDeviceMode, withLocalKioskChange } from '@/plugins/kioskSession'
-import { resolveInterfaceShell, shellPages, shellTabKey } from '@/plugins/shellNavigation'
+import { resolveInterfaceShell, shellPages, shellTabKey, usesShellStyles } from '@/plugins/shellNavigation'
 
 interface ShellExposure {
     id: string
@@ -241,8 +241,15 @@ export default class SettingsKioskTab extends Mixins(KioskNavigationMixin, Dashb
         return `${window.location.origin}/?kiosk=1`
     }
 
+    /** True when the interface is one of the shell layouts (New or Helm), which the descriptions below refer to. */
     get newShell(): boolean {
-        return resolveInterfaceShell(this.$store.state.gui.uiSettings.interfaceShell) === 'new'
+        const shell = resolveInterfaceShell(
+            this.$store.state.gui.uiSettings.interfaceShell,
+            this.$vuetify.breakpoint.width,
+            this.kioskMode.active
+        )
+
+        return usesShellStyles(shell)
     }
 
     get enableDescription(): string {

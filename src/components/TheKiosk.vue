@@ -13,7 +13,7 @@
 
 <script lang="ts">
 import Component from 'vue-class-component'
-import { Mixins, Watch } from 'vue-property-decorator'
+import { Mixins, Prop, Watch } from 'vue-property-decorator'
 import { NavigationGuardNext, Route } from 'vue-router'
 import KioskMixin from '@/components/mixins/kiosk'
 import ShellMixin from '@/components/mixins/shell'
@@ -22,7 +22,7 @@ import KioskMoreSheet from '@/components/kiosk/KioskMoreSheet.vue'
 import KioskPinDialog from '@/components/kiosk/KioskPinDialog.vue'
 import KioskSuggestion from '@/components/kiosk/KioskSuggestion.vue'
 import { KioskAction, KioskActionRule, routeRule, shellLocationRule, shellLockKey } from '@/plugins/kiosk'
-import { resolveInterfaceShell, resolveShellLocation } from '@/plugins/shellNavigation'
+import { InterfaceShell, resolveShellLocation } from '@/plugins/shellNavigation'
 import { askKioskPin, notifyKioskBlocked } from '@/plugins/kioskGuard'
 import {
     kioskSession,
@@ -47,6 +47,9 @@ const SHELL_ACTIONS: Record<string, KioskAction> = { settings: 'settings', 'mach
     components: { KioskBottomBar, KioskMoreSheet, KioskPinDialog, KioskSuggestion },
 })
 export default class TheKiosk extends Mixins(KioskMixin, ShellMixin) {
+    // resolved by App, so the kiosk and the layout agree on the interface (narrow screens and touch mode included)
+    @Prop({ type: String, default: 'classic' }) declare readonly interfaceShell: InterfaceShell
+
     showMore = false
     removeRouteGuard: (() => void) | null = null
     unlockedKey: string | null = null
@@ -54,7 +57,7 @@ export default class TheKiosk extends Mixins(KioskMixin, ShellMixin) {
     destroyed = false
 
     get classicShell(): boolean {
-        return resolveInterfaceShell(this.$store.state.gui.uiSettings.interfaceShell) === 'classic'
+        return this.interfaceShell === 'classic'
     }
 
     get currentGate(): RouteGate {

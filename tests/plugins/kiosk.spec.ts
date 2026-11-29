@@ -968,7 +968,10 @@ describe('the commands Mainsail itself sends', () => {
                 if (word !== null && isCommandShape(word)) words.add(word)
             })
         }
+        // The theme preview draws its chart lines as SVG path data ('M0 22 C ...'), which reads as the G-code word M0
+        const svgPreviewFile = `${path.sep}settings${path.sep}Appearance${path.sep}ThemeClassicPreview.vue`
         sourceFiles(sourceRoot).forEach((file) => {
+            if (file.endsWith(svgPreviewFile)) return
             const text = fs.readFileSync(file, 'utf8')
             addWords(text, sending)
             addGroupedWords(text)

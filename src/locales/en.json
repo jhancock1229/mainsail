@@ -537,6 +537,57 @@
         "TitleHomeAll": "Home all",
         "Wireframe": "Wireframe"
     },
+    "Helm": {
+        "Bar": {
+            "Job": "{percent}% · {time} left",
+            "Progress": "Print progress",
+            "Stop": "Stop"
+        },
+        "Dock": {
+            "fix": "Fix",
+            "home": "Home",
+            "Label": "Main",
+            "machine": "Machine",
+            "print": "Print",
+            "tune": "Tune"
+        },
+        "Print": {
+            "AllLayers": "All layers",
+            "Bed": "Bed",
+            "Cancelled": "Print cancelled",
+            "CustomSpeed": "Custom speed: {percent}%",
+            "Finished": "Print finished",
+            "Layer": "Layer {layer}",
+            "Modes": {
+                "fast": "Fast",
+                "max": "Max",
+                "normal": "Normal",
+                "quiet": "Quiet"
+            },
+            "Nozzle": "Nozzle",
+            "Off": "Off",
+            "On": "On",
+            "Preview": "Model preview",
+            "PreviewAlt": "The model is {percent}% printed",
+            "Speed": "Speed",
+            "Tabs": {
+                "controls": "Controls",
+                "preview": "Preview",
+                "progress": "Progress"
+            },
+            "TabsLabel": "Print views",
+            "TimeLeft": "{time} left",
+            "Toggles": {
+                "chamberFan": "Chamber fan",
+                "light": "Light",
+                "partFan": "Part fan"
+            }
+        },
+        "Sections": {
+            "Label": "Sections",
+            "Part": "Part {number}"
+        }
+    },
     "History": {
         "AddANote": "Add a note",
         "AddMaintenance": "Add Maintenance",
@@ -1447,6 +1498,161 @@
         "YouCanFindMore": "You can find more details at"
     },
     "Settings": {
+        "AppearanceTab": {
+            "Accent": "Accent color",
+            "AccentAdjustedDark": "This color is shown a little lighter in dark mode so that it stays readable.",
+            "AccentAdjustedLight": "This color is shown a little darker in light mode so that it stays readable.",
+            "AccentDescription": "Used for buttons, links and highlights. This is the primary color from the UI settings.",
+            "Appearance": "Appearance",
+            "ChartPalette": "Chart colors",
+            "ChartPaletteDescription": "Colors of the temperature chart and cards. A color you picked for a single sensor is kept.",
+            "ChartPalettes": {
+                "accessible": "Color-blind friendly",
+                "classic": "Classic",
+                "soft": "Soft",
+                "vivid": "Vivid"
+            },
+            "ContrastDark": "This accent is hard to see in dark mode (contrast {ratio}:1, at least 3:1 is recommended). Pick a lighter color.",
+            "ContrastLight": "This accent is hard to see in light mode (contrast {ratio}:1, at least 3:1 is recommended). Pick a darker color.",
+            "ContrastOnAccent": "Text on accent-colored buttons is hard to read (contrast {ratio}:1). Pick a darker or a much lighter color.",
+            "CustomizeDescription": "Every change is applied immediately. The arrow next to a setting puts it back to the Mainsail default.",
+            "CustomizeTitle": "Customize",
+            "CustomTheme": "Custom",
+            "Densities": {
+                "comfortable": "Comfortable",
+                "compact": "Compact"
+            },
+            "Density": "Spacing",
+            "DensityDescription": "Compact fits more on the screen: smaller gaps and lower controls.",
+            "Export": "Export",
+            "Font": "Font",
+            "FontDescription": "Uses fonts that come with Mainsail or with your device. Nothing is loaded from the internet.",
+            "Fonts": {
+                "humanist": "Humanist",
+                "manrope": "Manrope",
+                "roboto": "Roboto",
+                "rounded": "Rounded",
+                "system": "System"
+            },
+            "Import": "Import",
+            "ImportErrors": {
+                "invalidValue": "The theme was not imported: {value} is not a valid value for \"{key}\".",
+                "notJson": "The theme was not imported: the file is not a JSON file.",
+                "notTheme": "The theme was not imported: the file is not a Mainsail theme.",
+                "otherInterface": "The theme was not imported: it was made for the other interface (classic or new).",
+                "tooLarge": "The theme was not imported: the file is larger than {max} KB.",
+                "unknownKey": "The theme was not imported: it contains the unknown setting \"{key}\".",
+                "unsupportedVersion": "The theme was not imported: version {value} is not supported."
+            },
+            "ImportSuccess": "Theme \"{name}\" imported.",
+            "Presets": {
+                "blueprint": {
+                    "Description": "Sharp outlines, system font and compact.",
+                    "Name": "Blueprint"
+                },
+                "classic": {
+                    "Description": "The Mainsail look you know.",
+                    "Name": "Mainsail Classic"
+                },
+                "ember": {
+                    "Description": "Warm accent on raised, rounded panels.",
+                    "Name": "Ember"
+                },
+                "lagoon": {
+                    "Description": "Flat and calm with soft chart colors.",
+                    "Name": "Lagoon"
+                },
+                "orchid": {
+                    "Description": "Very round, outlined and friendly.",
+                    "Name": "Orchid"
+                },
+                "workshop": {
+                    "Description": "Dense and practical with vivid charts.",
+                    "Name": "Workshop"
+                }
+            },
+            "PresetsDescription": "One click changes the whole look. Light, dark and auto mode keep working with every theme.",
+            "PresetsTitle": "Themes",
+            "Radius": "Corner radius",
+            "RadiusDescription": "How round buttons, inputs, panels and dialogs are.",
+            "ResetTheme": "Reset theme",
+            "ResetThemeButton": "Reset",
+            "ResetThemeDescription": "Go back to {name}. Logo color, background image and custom.css are not touched.",
+            "ResetToken": "Reset to default",
+            "Share": "Share theme",
+            "ShareDescription": "Save the current theme to a file or load one. A theme file only contains the settings on this page.",
+            "ShellPresets": {
+                "ember": {
+                    "Description": "Neutral grey with an orange accent.",
+                    "Name": "Ember"
+                },
+                "graphite": {
+                    "Description": "Neutral grey, compact, with a green accent.",
+                    "Name": "Graphite"
+                },
+                "harbor": {
+                    "Description": "Deep teal-blue with an amber accent.",
+                    "Name": "Harbor"
+                },
+                "ink": {
+                    "Description": "Deep blue with a periwinkle accent and soft charts.",
+                    "Name": "Ink"
+                },
+                "lagoon": {
+                    "Description": "Green-grey with a cyan accent and rounder corners.",
+                    "Name": "Lagoon"
+                },
+                "moss": {
+                    "Description": "Green with a lime accent and clear charts.",
+                    "Name": "Moss"
+                },
+                "pine": {
+                    "Description": "Green-grey with a mint accent and tighter corners.",
+                    "Name": "Pine"
+                },
+                "plum": {
+                    "Description": "Violet-grey with a lilac accent and rounder corners.",
+                    "Name": "Plum"
+                },
+                "rosewood": {
+                    "Description": "Violet-grey with a magenta-pink accent and a rounded font.",
+                    "Name": "Rosewood"
+                },
+                "signal": {
+                    "Description": "Neutral grey with a yellow accent, sharp and compact.",
+                    "Name": "Signal"
+                },
+                "slate": {
+                    "Description": "The standard look: blue-grey with a blue accent.",
+                    "Name": "Slate"
+                }
+            },
+            "Surface": "Panel style",
+            "SurfaceDescription": "How panels stand out from the background.",
+            "Surfaces": {
+                "elevated": "Elevated",
+                "flat": "Flat",
+                "outlined": "Outlined",
+                "standard": "Standard"
+            },
+            "Tint": "Background",
+            "TintDescription": "Tinted mixes a little of the accent color into the backgrounds.",
+            "Tints": {
+                "accent": "Tinted",
+                "neutral": "Neutral"
+            },
+            "Tone": "Background",
+            "ToneDescription": "The color family of the backgrounds, lines and text, in light and dark mode.",
+            "Tones": {
+                "graphite": "Graphite",
+                "harbor": "Harbor",
+                "ink": "Ink",
+                "moss": "Moss",
+                "pine": "Pine",
+                "plum": "Plum",
+                "slate": "Slate"
+            }
+        },
         "CommandPaletteTab": {
             "AddFavourite": "Add a command to the favourites",
             "ClearRecent": "Clear",
@@ -1959,7 +2165,8 @@
             "HideUpdateWarningsDescription": "This option will hide all update warnings in the update manager.",
             "InterfaceShell": "Interface",
             "InterfaceShellClassic": "Classic",
-            "InterfaceShellDescription": "New is the task-based layout that never scrolls. On narrow screens it switches to a compact arrangement. Classic is the stock Mainsail layout.",
+            "InterfaceShellDescription": "New is the task-based layout that never scrolls. Helm has the same pages with a top bar that keeps print progress in view on every page. Classic is the stock Mainsail layout. Phone-width screens use Classic, except Helm, which has its own small-screen layout, and New in touch mode, which switches to a compact arrangement.",
+            "InterfaceShellHelm": "Helm",
             "InterfaceShellNew": "New",
             "LockSliders": "Lock sliders on touchscreen devices",
             "LockSlidersDelay": "Slider lock delay",

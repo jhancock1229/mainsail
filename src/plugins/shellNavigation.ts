@@ -1,7 +1,7 @@
 import type { ShellHomeState } from '@/plugins/shellStatus'
 
 export type ShellPageId = 'home' | 'print' | 'tune' | 'fix' | 'machine' | 'settings'
-export type InterfaceShell = 'new' | 'classic'
+export type InterfaceShell = 'new' | 'helm' | 'classic'
 export type ShellLayout = 'wide' | 'compact'
 
 export const DEFAULT_INTERFACE_SHELL: InterfaceShell = 'new'
@@ -60,6 +60,7 @@ export interface ShellAvailability {
 
 export const settingsTabNames = [
     'general',
+    'appearance',
     'ui-settings',
     'dashboard',
     'webcams',
@@ -220,9 +221,28 @@ export const classicPathFor = (path: string): string | null => {
     return legacy ?? '/'
 }
 
-export const resolveInterfaceShell = (setting: unknown): InterfaceShell => {
+export const isClassicForced = (viewportWidth: number): boolean => viewportWidth < SHELL_MIN_WIDTH
+
+/**
+ * Helm has its own layout for narrow screens, so it is never forced to Classic. Touch mode lifts the narrow-screen
+ * rule for New too: the kiosk runs New in its compact layout on a small display.
+ */
+export const resolveInterfaceShell = (setting: unknown, viewportWidth: number, touchMode = false): InterfaceShell => {
+    if (setting === 'helm') return 'helm'
+    if (isClassicForced(viewportWidth) && !touchMode) return 'classic'
+
     return setting === 'classic' ? 'classic' : DEFAULT_INTERFACE_SHELL
 }
+
+/** The new interfaces share the shell tokens, styles and page content. */
+export const usesShellStyles = (shell: InterfaceShell): boolean => shell !== 'classic'
+
+/**
+ * Helm keeps five destinations in the bar (Miller, Serial Position: Home first,
+ * the rarely used Machine last) and puts Settings behind a gear at the far end.
+ */
+export const helmDockPages = ['home', 'print', 'tune', 'fix', 'machine'] as const
+export type HelmDockPageId = (typeof helmDockPages)[number]
 
 export const resolveShellLayout = (input: { width: number; touchMode: boolean }): ShellLayout => {
     return input.touchMode || input.width < SHELL_MIN_WIDTH ? 'compact' : 'wide'

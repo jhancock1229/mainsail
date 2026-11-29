@@ -7,6 +7,8 @@ import {
     featurePath,
     findShellFeature,
     getShellPage,
+    helmDockPages,
+    isClassicForced,
     isShellTabAvailable,
     MAX_FEATURE_CLICKS,
     resolveInterfaceShell,
@@ -23,6 +25,7 @@ import {
     compactFeatureClicks,
     offeredShellTabs,
     shellSectionEntries,
+    usesShellStyles,
 } from '@/plugins/shellNavigation'
 import { allDashboardPanels } from '@/store/variables'
 
@@ -245,12 +248,35 @@ describe('isShellTabAvailable', () => {
     })
 })
 
+describe('isClassicForced', () => {
+    it('forces the classic interface below 960 px', () => {
+        expect(isClassicForced(400)).toBe(true)
+        expect(isClassicForced(959)).toBe(true)
+        expect(isClassicForced(960)).toBe(false)
+    })
+})
+
 describe('resolveInterfaceShell', () => {
     it('uses the new interface unless the classic one is chosen', () => {
-        expect(resolveInterfaceShell(undefined)).toBe('new')
-        expect(resolveInterfaceShell('new')).toBe('new')
-        expect(resolveInterfaceShell('something else')).toBe('new')
-        expect(resolveInterfaceShell('classic')).toBe('classic')
+        expect(resolveInterfaceShell(undefined, 1440)).toBe('new')
+        expect(resolveInterfaceShell('new', 1280)).toBe('new')
+        expect(resolveInterfaceShell('something else', 1280)).toBe('new')
+        expect(resolveInterfaceShell('classic', 1440)).toBe('classic')
+    })
+
+    it('uses the classic interface on narrow screens unless touch mode is on', () => {
+        expect(resolveInterfaceShell('new', 400)).toBe('classic')
+        expect(resolveInterfaceShell('new', 959)).toBe('classic')
+        expect(resolveInterfaceShell('new', 960)).toBe('new')
+    })
+
+    it('keeps the new interface on a narrow screen in touch mode', () => {
+        expect(resolveInterfaceShell('new', 400, true)).toBe('new')
+        expect(resolveInterfaceShell(undefined, 800, true)).toBe('new')
+    })
+
+    it('keeps a chosen classic interface on a narrow screen in touch mode', () => {
+        expect(resolveInterfaceShell('classic', 400, true)).toBe('classic')
     })
 })
 
@@ -418,5 +444,38 @@ describe('shellFeatures in the compact layout', () => {
 
     it('has the touch and kiosk settings on the settings page', () => {
         expect(findShellFeature('settings:kiosk')).toMatchObject({ place: 'settings', tab: 'kiosk' })
+    })
+})
+
+describe('Helm interface', () => {
+    it('is selectable and survives a reload of the setting', () => {
+        expect(resolveInterfaceShell('helm', 1440)).toBe('helm')
+    })
+
+    it('stays Helm on narrow screens, where it has its own layout', () => {
+        expect(resolveInterfaceShell('helm', 959)).toBe('helm')
+        expect(resolveInterfaceShell('helm', 390)).toBe('helm')
+    })
+
+    it('stays Helm in touch mode, with or without the narrow screen', () => {
+        expect(resolveInterfaceShell('helm', 1024, true)).toBe('helm')
+        expect(resolveInterfaceShell('helm', 390, true)).toBe('helm')
+    })
+
+    it('shares the shell styles but not with classic', () => {
+        expect(usesShellStyles('helm')).toBe(true)
+        expect(usesShellStyles('new')).toBe(true)
+        expect(usesShellStyles('classic')).toBe(false)
+    })
+
+    it('keeps the dock to five destinations that all exist (Miller)', () => {
+        expect(helmDockPages).toHaveLength(5)
+        expect(helmDockPages[0]).toBe('home')
+        helmDockPages.forEach((id) => expect(shellPages.map((page) => page.id)).toContain(id))
+    })
+
+    it('leaves no page unreachable: every page is in the dock or is Settings', () => {
+        const reachable = [...helmDockPages, 'settings']
+        shellPages.forEach((page) => expect(reachable).toContain(page.id))
     })
 })

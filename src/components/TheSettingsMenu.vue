@@ -84,6 +84,7 @@ import SettingsNavigationTab from '@/components/settings/SettingsNavigationTab.v
 import SettingsNotificationsTab from '@/components/settings/SettingsNotificationsTab.vue'
 import SettingsCommandPaletteTab from '@/components/settings/SettingsCommandPaletteTab.vue'
 import SettingsKioskTab from '@/components/settings/SettingsKioskTab.vue'
+import SettingsAppearanceTab from '@/components/settings/SettingsAppearanceTab.vue'
 import { commandPaletteBus, OPEN_SETTINGS_TAB, PaletteSettingsTab } from '@/plugins/commandPaletteBus'
 import { EventBus } from '@/plugins/eventBus'
 
@@ -109,6 +110,7 @@ import {
     mdiGrid,
     mdiKeyboardOutline,
     mdiGestureTap,
+    mdiBrush,
 } from '@mdi/js'
 import SettingsMiscellaneousTab from '@/components/settings/SettingsMiscellaneousTab.vue'
 import SettingsHeightmapTab from '@/components/settings/SettingsHeightmapTab.vue'
@@ -135,6 +137,7 @@ import { OverlayScrollbarsComponent } from 'overlayscrollbars-vue'
         SettingsHeightmapTab,
         SettingsCommandPaletteTab,
         SettingsKioskTab,
+        SettingsAppearanceTab,
     },
 })
 export default class TheSettingsMenu extends Mixins(BaseMixin) {
@@ -232,6 +235,11 @@ export default class TheSettingsMenu extends Mixins(BaseMixin) {
                 icon: mdiGestureTap,
                 name: 'kiosk',
                 title: this.$t('Settings.KioskTab.Kiosk'),
+            },
+            {
+                icon: mdiBrush,
+                name: 'appearance',
+                title: this.$t('Settings.AppearanceTab.Appearance'),
             },
         ]
 
