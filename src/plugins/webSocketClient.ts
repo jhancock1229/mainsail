@@ -180,6 +180,7 @@ export class WebSocketClient {
 
         const wait = this.waits[index]
         if (wait.loading) this.store.dispatch('socket/removeLoading', { name: wait.loading })
+        if (wait.timer) clearTimeout(wait.timer)
         this.waits.splice(index, 1)
     }
 
@@ -213,6 +214,8 @@ export class WebSocketClient {
         )
     }
 
+    // Rejects when the socket is not open, when the connection is lost before the reply, and, with options.timeout, when no
+    // reply comes in time. The server can drop a request on an open socket, so a write that must not be lost passes a timeout.
     emitAndWait<M extends RPCMethods>(
         method: M,
         params?: RPCParams<M>,
@@ -225,7 +228,7 @@ export class WebSocketClient {
             }
 
             const id = this.messageId++
-            this.waits.push({
+            const wait: Wait = {
                 id: id,
                 params: params,
                 action: options.action ?? null,
@@ -233,7 +236,14 @@ export class WebSocketClient {
                 loading: options.loading ?? null,
                 resolve: resolve as (value: unknown) => void,
                 reject,
-            })
+            }
+            this.waits.push(wait)
+            if (options.timeout) {
+                wait.timer = window.setTimeout(() => {
+                    this.removeWaitById(id)
+                    reject(new Error(`No reply to ${method} within ${options.timeout} ms`))
+                }, options.timeout)
+            }
 
             if (options.loading) this.store.dispatch('socket/addLoading', { name: options.loading })
 
@@ -325,6 +335,7 @@ export class WebSocketClient {
 
     private rejectPendingWaits(): void {
         this.waits.forEach((wait) => {
+            if (wait.timer) clearTimeout(wait.timer)
             if (wait.loading) this.store.dispatch('socket/removeLoading', { name: wait.loading })
             wait.reject?.(new Error('WebSocket connection lost'))
         })
@@ -375,6 +386,7 @@ interface Wait {
     loading?: string | null
     resolve?: (value: unknown) => void
     reject?: (reason?: unknown) => void
+    timer?: number
 }
 
 type Params = object
@@ -383,4 +395,6 @@ interface EmitOptions {
     action?: string | null
     actionPayload?: Params
     loading?: string | null
+    // emitAndWait only: milliseconds to wait for the reply before the promise rejects.
+    timeout?: number
 }

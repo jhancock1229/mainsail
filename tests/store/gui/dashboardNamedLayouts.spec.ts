@@ -7,6 +7,7 @@ import { getters } from '@/store/gui/getters'
 import { getDefaultState } from '@/store/gui'
 import { resolveNamedLayouts } from '@/plugins/dashboardNamedLayouts'
 import type { GuiState, GuiStateLayoutoption } from '@/store/gui/types'
+import { layoutSocket, type LayoutSocket } from './layoutSocket'
 
 Vue.use(Vuex)
 
@@ -15,8 +16,7 @@ type AnyFn = (...args: unknown[]) => unknown
 const panel = (name: string, visible = true): GuiStateLayoutoption => ({ name, visible })
 
 let emit: ReturnType<typeof vi.fn>
-// Whether the fake socket is open. While it is not, emit does nothing, as the real client's does.
-let connected = true
+let socket: LayoutSocket
 // The store the test is using: reads from the socket answer with what it holds, as the server would.
 let mounted: Store<{ gui: GuiState }> | null = null
 
@@ -60,21 +60,9 @@ const activeId = (store: Store<{ gui: GuiState }>) =>
     resolveNamedLayouts(store.state.gui.dashboard.namedLayouts).activeId
 
 beforeEach(() => {
-    connected = true
-    emit = vi.fn()
-    const emitAndWait = vi.fn(async (_method: string, params: { key: string }) => {
-        const value = (mounted?.state.gui as unknown as Record<string, unknown> | undefined)?.[params.key]
-        if (value === undefined) throw { code: 404, message: 'not found' }
-
-        return { value: JSON.parse(JSON.stringify(value)) }
-    })
-    ;(Vue as unknown as { $socket: unknown }).$socket = {
-        emit: vi.fn((...args: unknown[]) => {
-            if (connected) (emit as unknown as (...params: unknown[]) => void)(...args)
-        }),
-        emitAndWait,
-        isConnected: () => connected,
-    }
+    socket = layoutSocket((key) => (mounted?.state.gui as unknown as Record<string, unknown> | undefined)?.[key])
+    emit = socket.sent
+    ;(Vue as unknown as { $socket: unknown }).$socket = socket
 })
 
 describe('named dashboard layouts', () => {
@@ -220,79 +208,60 @@ describe('named dashboard layouts', () => {
         expect(layoutNames(store)).toEqual([''])
     })
 
-    it('refuses a create whose switch reads back a copy without the new layout, and removes that layout', async () => {
+    it('removes the new entry with an acknowledged delete when the switch that follows it is not acknowledged', async () => {
+        vi.useFakeTimers()
         const store = createStore((state) => (state.dashboard.desktopLayout1 = [panel('macros')]))
-        // The dashboard as stored before the create: it has no entry for the new layout.
-        const before = JSON.parse(JSON.stringify(store.state.gui.dashboard))
-        type EmitAndWait = (method: string, params: { key: string }) => Promise<unknown>
-        const socket = (Vue as unknown as { $socket: { emitAndWait: EmitAndWait } }).$socket
-        const live = socket.emitAndWait
-        let reads = 0
-        // The create's sync and probe read the live copy. The switch that follows reads the copy from before the create.
-        socket.emitAndWait = vi.fn(async (method: string, params: { key: string }) => {
-            reads += 1
-            if (reads <= 2 || params.key !== 'dashboard') return live(method, params)
+        let dropped = false
+        // The switch's pointer write (to the new layout, not the default one the create materializes) is dropped once.
+        socket.dropWhere = (method, params) => {
+            if (dropped || method !== 'server.database.post_item' || params.key !== 'dashboard.namedLayouts.active') {
+                return false
+            }
+            if (params.value === 'default') return false
+            dropped = true
 
-            return { value: before }
-        })
+            return true
+        }
 
-        expect(await store.dispatch('gui/createDashboardLayout', { name: 'Calibration' })).toEqual({
-            refused: 'unavailable',
-        })
+        const result = store.dispatch('gui/createDashboardLayout', { name: 'Calibration' })
+        await vi.runAllTimersAsync()
+
+        expect(await result).toEqual({ refused: 'unavailable' })
         expect(layoutNames(store)).toEqual([''])
         expect(activeId(store)).toBe('default')
-        expect(emit).toHaveBeenCalledWith(
-            'server.database.delete_item',
-            expect.objectContaining({ namespace: 'mainsail' })
-        )
+        // The materialized entry of the default layout is put back too, so it is deleted as well: the new entry is one of them.
+        const deleted = socket.emitAndWait.mock.calls
+            .filter(([method]) => method === 'server.database.delete_item')
+            .map(([, params]) => String(params.key))
+        expect(deleted.filter((key) => key !== 'dashboard.namedLayouts.items.default')).toHaveLength(1)
+        expect(deleted).toContainEqual(expect.stringMatching(/^dashboard\.namedLayouts\.items\.(?!default$)/))
+        vi.useRealTimers()
     })
 
-    it('removes a create whose switch is unavailable after the first layout was materialized, and leaves the active layout as it was', async () => {
-        const store = createStore((state) => (state.dashboard.desktopLayout1 = [panel('macros')]))
-        type EmitAndWait = (method: string, params: { key: string }) => Promise<unknown>
-        const socket = (Vue as unknown as { $socket: { emitAndWait: EmitAndWait } }).$socket
-        const live = socket.emitAndWait
-        let reads = 0
-        // The create's sync and probe read the live copy. The switch's own read fails, so the switch is unavailable.
-        socket.emitAndWait = vi.fn(async (method: string, params: { key: string }) => {
-            reads += 1
-            if (reads <= 2 || params.key !== 'dashboard') return live(method, params)
-
-            throw { code: 500, message: 'unavailable' }
-        })
-
-        expect(await store.dispatch('gui/createDashboardLayout', { name: 'Calibration' })).toEqual({
-            refused: 'unavailable',
-        })
-        expect(layoutNames(store)).toEqual([''])
-        expect(activeId(store)).toBe('default')
-        // materializeActiveLayout wrote the only layout's entry and pointer; the new entry is the one removed
-        const deleted = emit.mock.calls.filter(([method]) => method === 'server.database.delete_item')
-        expect(deleted).toHaveLength(1)
-        expect(String(deleted[0][1].key)).toMatch(/^dashboard\.namedLayouts\.items\.(?!default$)/)
-    })
-
-    it('puts the active pointer back to the previous layout, not the default, before removing a new one whose switch threw after it pointed there', async () => {
+    it('puts the active pointer back to the previous layout, not the default, before removing a new one whose pointer write is not acknowledged', async () => {
+        vi.useFakeTimers()
         const store = createStore((state) => (state.dashboard.desktopLayout1 = [panel('macros')]))
         // The previous active layout is a second one, so the default layout cannot stand in for the restore.
         const everyday = idOf(await store.dispatch('gui/createDashboardLayout', { name: 'Everyday' }))
         expect(activeId(store)).toBe(everyday)
 
-        let thrown = false
-        // The socket fails on the write that points the active layout at the new one, after the store has taken it.
-        emit.mockImplementation((method: string, params: { key: string; value?: unknown }) => {
-            if (!thrown && method === 'server.database.post_item' && params.key === 'dashboard.namedLayouts.active') {
-                if (params.value !== everyday) {
-                    thrown = true
-                    throw new Error('socket closed')
-                }
+        let dropped = false
+        // The server never answers the pointer write to the new layout. It is dropped once.
+        socket.dropWhere = (method, params) => {
+            if (dropped || method !== 'server.database.post_item' || params.key !== 'dashboard.namedLayouts.active') {
+                return false
             }
-        })
+            if (params.value === everyday) return false
+            dropped = true
+
+            return true
+        }
         const mark = emit.mock.calls.length
 
-        expect(await store.dispatch('gui/createDashboardLayout', { name: 'Calibration' })).toEqual({
-            refused: 'unavailable',
-        })
+        const result = store.dispatch('gui/createDashboardLayout', { name: 'Calibration' })
+        await vi.runAllTimersAsync()
+
+        expect(await result).toEqual({ refused: 'unavailable' })
         expect(activeId(store)).toBe(everyday)
         expect(layoutNames(store)).toEqual(['', 'Everyday'])
 
@@ -307,30 +276,61 @@ describe('named dashboard layouts', () => {
         const remove = calls.findIndex(([method]) => method === 'server.database.delete_item')
         expect(restore).toBeGreaterThan(-1)
         expect(remove).toBeGreaterThan(restore)
+        vi.useRealTimers()
     })
 
-    it('still removes the new entry and returns the refusal when the restore write also fails on the socket', async () => {
+    it('reports the layout as possibly inconsistent, not restored, when the put-back is not acknowledged either', async () => {
+        vi.useFakeTimers()
         const store = createStore((state) => (state.dashboard.desktopLayout1 = [panel('macros')]))
         const everyday = idOf(await store.dispatch('gui/createDashboardLayout', { name: 'Everyday' }))
-        const mark = emit.mock.calls.length
-        // Every write of the active pointer fails: the switch's write, and the restore that follows it.
-        emit.mockImplementation((method: string, params: { key: string }) => {
-            if (method === 'server.database.post_item' && params.key === 'dashboard.namedLayouts.active') {
-                throw new Error('socket closed')
-            }
-        })
+        const errors = vi.fn()
+        vi.stubGlobal('window', { console: { error: errors } })
+        let dropping = false
+        // The first write of the switch is dropped, and so is every write after it, the put-back included.
+        socket.dropWhere = (method, params) => {
+            if (method === 'server.database.post_item' && params.key === 'dashboard.namedLayouts.active')
+                dropping = true
 
-        expect(await store.dispatch('gui/createDashboardLayout', { name: 'Calibration' })).toEqual({
-            refused: 'unavailable',
-        })
-        expect(layoutNames(store)).toEqual(['', 'Everyday'])
+            return dropping
+        }
+
+        const result = store.dispatch('gui/createDashboardLayout', { name: 'Calibration' })
+        await vi.runAllTimersAsync()
+
+        expect(await result).toEqual({ refused: 'inconsistent' })
+        expect(errors).toHaveBeenCalledWith(expect.stringContaining('not restored'))
         expect(activeId(store)).toBe(everyday)
+        vi.unstubAllGlobals()
+        vi.useRealTimers()
+    })
 
-        const deleted = emit.mock.calls.slice(mark).filter(([method]) => method === 'server.database.delete_item')
-        expect(deleted).toHaveLength(1)
-        expect(String((deleted[0][1] as { key: string }).key)).toMatch(
-            new RegExp(`^dashboard\\.namedLayouts\\.items\\.(?!default$|${everyday}$)`)
+    it('does not report a switch saved when a write in its middle is dropped, and puts the pointer and panels back', async () => {
+        vi.useFakeTimers()
+        const store = createStore((state) => (state.dashboard.desktopLayout1 = [panel('macros')]))
+        const other = idOf(await store.dispatch('gui/createDashboardLayout', { name: 'Other' }))
+        await store.dispatch('gui/switchDashboardLayout', 'default')
+        const before = JSON.parse(JSON.stringify(store.state.gui.dashboard))
+        // The third write of the switch is dropped, after the outgoing layout and the pointer have been written.
+        let sent = 0
+        socket.dropWhere = () => {
+            sent += 1
+
+            return sent === 4
+        }
+
+        const result = store.dispatch('gui/switchDashboardLayout', other)
+        await vi.runAllTimersAsync()
+
+        expect(await result).toBe('unavailable')
+        expect(store.state.gui.dashboard.namedLayouts).toEqual(before.namedLayouts)
+        expect(store.state.gui.dashboard.desktopLayout1).toEqual([panel('macros')])
+        // The result is 'unavailable', not 'inconsistent': every put-back was acknowledged, the last pointer write included.
+        const pointerWrites = socket.emitAndWait.mock.calls.filter(
+            ([method, params]) =>
+                method === 'server.database.post_item' && params.key === 'dashboard.namedLayouts.active'
         )
+        expect(pointerWrites.at(-1)?.[1].value).toBe('default')
+        vi.useRealTimers()
     })
 
     it('removes the new entry, then lets a store bug surface as a rejection', async () => {
@@ -371,7 +371,7 @@ describe('named dashboard layouts', () => {
         const other = idOf(await store.dispatch('gui/createDashboardLayout', { name: 'Other' }))
         await store.dispatch('gui/switchDashboardLayout', 'default')
         const mark = emit.mock.calls.length
-        connected = false
+        socket.closed = true
 
         expect(await store.dispatch('gui/createDashboardLayout', { name: 'Calibration' })).toEqual({
             refused: 'unavailable',
@@ -387,27 +387,32 @@ describe('named dashboard layouts', () => {
         expect(activeId(store)).toBe('default')
     })
 
-    it('puts back the panels of the active layout when a copy fails part way through its switch', async () => {
+    it('puts back the panels of the active layout when a copy is not acknowledged part way through its switch', async () => {
+        vi.useFakeTimers()
         const store = createStore((state) => (state.dashboard.desktopLayout1 = [panel('macros')]))
         const other = idOf(await store.dispatch('gui/createDashboardLayout', { name: 'Other' }))
         await store.dispatch('gui/replaceSetting', { name: 'dashboard.desktopLayout1', value: [panel('console')] })
         await store.dispatch('gui/switchDashboardLayout', 'default')
         expect(store.state.gui.dashboard.desktopLayout1).toEqual([panel('macros')])
 
-        // The panels are written, then the column count fails on the socket: the switch is part way through.
-        emit.mockImplementation((method: string, params: { key: string }) => {
-            if (method === 'server.database.post_item' && params.key === 'dashboard.columns') {
-                throw new Error('socket closed')
-            }
-        })
+        let dropped = false
+        // The columns are written after the panels, and that one write is not acknowledged. Once only: the put-back is not.
+        socket.dropWhere = (method, params) => {
+            if (dropped || params.key !== 'dashboard.columns') return false
+            dropped = true
 
-        expect(await store.dispatch('gui/createDashboardLayout', { name: 'Copy', sourceId: other })).toEqual({
-            refused: 'unavailable',
-        })
+            return true
+        }
+
+        const result = store.dispatch('gui/createDashboardLayout', { name: 'Copy', sourceId: other })
+        await vi.runAllTimersAsync()
+
+        expect(await result).toEqual({ refused: 'unavailable' })
         expect(store.state.gui.dashboard.desktopLayout1).toEqual([panel('macros')])
         expect(stored('dashboard.desktopLayout1')).toEqual([panel('macros')])
         expect(activeId(store)).toBe('default')
         expect(stored('dashboard.namedLayouts.active')).toBe('default')
+        vi.useRealTimers()
     })
 
     it('numbers a new name that another layout already has', async () => {

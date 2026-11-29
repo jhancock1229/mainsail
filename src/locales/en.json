@@ -318,6 +318,7 @@
                 "unsupported-version": "it was made by a newer version (format {detail})"
             },
             "ImportFailed": "Layout not imported: {reason}.",
+            "Inconsistent": "A layout change could not be saved or undone, so the saved layouts may not match this screen. Reload the page to see what is saved.",
             "Layouts": "Layouts",
             "Manage": "Manage layouts…",
             "MoreColumns": "More columns",

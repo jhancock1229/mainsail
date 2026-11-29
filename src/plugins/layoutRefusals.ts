@@ -11,6 +11,7 @@ export const layoutNotice = (result: LayoutSaveResult | LayoutCreateResult): Lay
         if (!('refused' in result)) return null
         if (result.refused === 'limit') return { level: 'error', key: 'Dashboard.Layouts.TooMany' }
         if (result.refused === 'unavailable') return { level: 'error', key: 'Dashboard.Layouts.Unavailable' }
+        if (result.refused === 'inconsistent') return { level: 'error', key: 'Dashboard.Layouts.Inconsistent' }
 
         return { level: 'error', key: 'Dashboard.Layouts.Refused' }
     }
@@ -18,6 +19,7 @@ export const layoutNotice = (result: LayoutSaveResult | LayoutCreateResult): Lay
     if (result === 'saved') return null
     if (result === 'stale') return { level: 'info', key: 'Dashboard.Layouts.ChangedElsewhere' }
     if (result === 'unavailable') return { level: 'error', key: 'Dashboard.Layouts.Unavailable' }
+    if (result === 'inconsistent') return { level: 'error', key: 'Dashboard.Layouts.Inconsistent' }
 
     return { level: 'error', key: 'Dashboard.Layouts.Refused' }
 }

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Vue from 'vue'
 import Vuex from 'vuex'
 import en from '../../../src/locales/en.json'
-import ShellHomeLayoutsMixin from '@/components/mixins/shellHomeLayouts'
+import ShellHomeLayoutsMixin, { pruneSavedHomeNotices } from '@/components/mixins/shellHomeLayouts'
 
 Vue.use(Vuex)
 
@@ -346,16 +346,33 @@ describe('keying the notices by what was repaired', () => {
         expect(savedNotices().some((key) => /^v2:bump-b:idle:repaired:3:[0-9a-z]+$/.test(key))).toBe(true)
     })
 
-    it('removes the keys of a layout that was deleted, and the keys of an earlier version, when the page mounts', () => {
+    it('removes the keys of a layout that was deleted, and the keys of an earlier version, when they are pruned', () => {
         localStorage.setItem(
             'mainsail.shellHome.notices',
             JSON.stringify(['v2:kept-p:idle:repaired:3:abc', 'v2:gone-q:idle:reset:abc', 'v1:kept-p:idle:repaired:3'])
         )
-        const { instance } = instanceWith(shellHome('kept-p', { 'kept-p': { name: 'A', order: 0 } }))
 
-        instance.pruneHomeNotices()
+        pruneSavedHomeNotices(new Set(['kept-p']))
 
         expect(savedNotices()).toEqual(['v2:kept-p:idle:repaired:3:abc'])
+    })
+
+    it('prunes once per app load, after the store has been read, and leaves the keys of existing layouts alone', async () => {
+        vi.resetModules()
+        const { pruneHomeNoticesOnce } = await import('@/components/mixins/shellHomeLayouts')
+        const stored = shellHome('kept-p', { 'kept-p': { name: 'A', order: 0 }, 'other-r': { name: 'B', order: 1 } })
+        localStorage.setItem(
+            'mainsail.shellHome.notices',
+            JSON.stringify(['v2:kept-p:idle:repaired:3:abc', 'v2:gone-q:idle:reset:abc', 'v2:other-r:idle:reset:abc'])
+        )
+
+        pruneHomeNoticesOnce(stored)
+        expect(savedNotices()).toEqual(['v2:kept-p:idle:repaired:3:abc', 'v2:other-r:idle:reset:abc'])
+
+        // A key for a deleted layout that appears later is not removed: the prune has already run for this app load.
+        localStorage.setItem('mainsail.shellHome.notices', JSON.stringify(['v2:gone-s:idle:reset:abc']))
+        pruneHomeNoticesOnce(stored)
+        expect(savedNotices()).toEqual(['v2:gone-s:idle:reset:abc'])
     })
 
     it('says a state that has a column past the screen, and nothing else wrong, on no device', () => {
@@ -435,7 +452,7 @@ describe('keeping the notices on the device', () => {
         })
 
         const first = instanceWith(repaired('blocked-a'))
-        expect(() => first.instance.pruneHomeNotices()).not.toThrow()
+        expect(() => pruneSavedHomeNotices(new Set(['blocked-a']))).not.toThrow()
         expect(() => first.instance.noticeHomeResets()).not.toThrow()
         expect(() => first.instance.noticeHomeResets()).not.toThrow()
         // The page still renders: the active layout reads as its stored states, with the repaired one included.
@@ -449,7 +466,6 @@ describe('keeping the notices on the device', () => {
 
         // A second mount says the repair once more, since nothing could be saved on the device.
         const second = instanceWith(repaired('blocked-a'))
-        expect(() => second.instance.pruneHomeNotices()).not.toThrow()
         expect(() => second.instance.noticeHomeResets()).not.toThrow()
         expect(toast.info).toHaveBeenCalledTimes(2)
 

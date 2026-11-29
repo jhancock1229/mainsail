@@ -16,6 +16,16 @@ export interface ServerRPC {
     }>
 
     /**
+     * Store a value in the Moonraker database. The reply is sent once the value is stored.
+     */
+    'server.database.post_item': (params: { namespace: string; key: string; value: unknown }) => Promise<unknown>
+
+    /**
+     * Remove a key from the Moonraker database. The reply is sent once the key is removed.
+     */
+    'server.database.delete_item': (params: { namespace: string; key: string }) => Promise<unknown>
+
+    /**
      * Identify the client connection to Moonraker.
      * This should be called immediately after the websocket connection is established.
      */

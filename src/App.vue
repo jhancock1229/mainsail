@@ -54,6 +54,7 @@ import { resolveDarkMode, systemPrefersDarkQuery } from '@/plugins/themeMode'
 import TheShell from '@/components/shell/TheShell.vue'
 import { classicPathFor, InterfaceShell, isClassicForced, resolveInterfaceShell } from '@/plugins/shellNavigation'
 import { commandPaletteBus } from '@/plugins/commandPaletteBus'
+import { pruneHomeNoticesOnce } from '@/components/mixins/shellHomeLayouts'
 
 @Component({
     components: {
@@ -213,6 +214,12 @@ export default class App extends Mixins(BaseMixin, ThemeMixin) {
 
     get progressAsFavicon() {
         return this.$store.state.gui.uiSettings.progressAsFavicon
+    }
+
+    // The keys of deleted Home layouts are removed once, when the store has been read.
+    @Watch('guiIsReady', { immediate: true })
+    pruneHomeNotices(ready: boolean): void {
+        if (ready) pruneHomeNoticesOnce(this.$store.state.gui.shellHome)
     }
 
     @Watch('title', { immediate: true })

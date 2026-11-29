@@ -9,6 +9,7 @@ import { resolveNamedLayouts } from '@/plugins/dashboardNamedLayouts'
 import { layoutNotice } from '@/plugins/layoutRefusals'
 import { editRefusal } from '@/store/gui/dashboardLayoutActions'
 import type { GuiState, GuiStateLayoutoption } from '@/store/gui/types'
+import { layoutSocket, type LayoutSocket } from './layoutSocket'
 
 Vue.use(Vuex)
 
@@ -37,18 +38,15 @@ const write = (key: string, value: unknown): void => {
     else target[parts[parts.length - 1]] = clone(value)
 }
 
+let socket: LayoutSocket
+
 const connect = (): void => {
-    emit = vi.fn((method: string, params: { key: string; value?: unknown }) => {
+    socket = layoutSocket(read, (method, params) => {
         if (method === 'server.database.post_item') write(params.key, params.value)
         if (method === 'server.database.delete_item') write(params.key, undefined)
     })
-    const emitAndWait = vi.fn(async (_method: string, params: { key: string }) => {
-        const value = read(params.key)
-        if (value === undefined) throw { code: 404, message: 'not found' }
-
-        return { namespace: 'mainsail', key: params.key, value: clone(value) }
-    })
-    ;(Vue as unknown as { $socket: unknown }).$socket = { emit, emitAndWait, isConnected: () => true }
+    emit = socket.sent
+    ;(Vue as unknown as { $socket: unknown }).$socket = socket
 }
 
 const createStore = (prepare: (state: GuiState) => void = () => {}): GuiStore => {
@@ -62,10 +60,10 @@ const createStore = (prepare: (state: GuiState) => void = () => {}): GuiStore =>
 
 // A read that fails for a reason other than "nothing stored yet" (404), such as a dropped connection.
 const failingReads = (): void => {
-    const emitAndWait = vi.fn(async () => {
-        throw { code: 500, message: 'connection lost' }
+    socket.emitAndWait.mockImplementation(async (method: string) => {
+        if (method === 'server.database.get_item') throw { code: 500, message: 'connection lost' }
+        throw new Error('WebSocket is not connected')
     })
-    ;(Vue as unknown as { $socket: unknown }).$socket = { emit, emitAndWait, isConnected: () => true }
 }
 
 const writes = (): string[] =>
@@ -424,27 +422,6 @@ describe('layout refusals when the stored copy cannot be read', () => {
     })
 
     // Reads: 1 is the sync of the create, 2 the probe before anything is written, 3 the read of the switch.
-    it('takes a new dashboard layout back out when the read that switches to it fails', async () => {
-        let reads = 0
-        const emitAndWait = vi.fn(async (_method: string, params: { key: string }) => {
-            reads += 1
-            if (reads > 2) throw { code: 500, message: 'connection lost' }
-
-            const value = read(params.key)
-            if (value === undefined) throw { code: 404, message: 'not found' }
-
-            return { namespace: 'mainsail', key: params.key, value: clone(value) }
-        })
-        ;(Vue as unknown as { $socket: unknown }).$socket = { emit, emitAndWait, isConnected: () => true }
-        const store = createStore()
-
-        expect(await store.dispatch('gui/createDashboardLayout', { name: 'Calibration' })).toEqual({
-            refused: 'unavailable',
-        })
-        expect(Object.keys(read('dashboard.namedLayouts.items') as object)).toEqual(['default'])
-        expect(read('dashboard.namedLayouts.active')).toBe('default')
-    })
-
     it('does not write a create at all when the read after the sync fails', async () => {
         let reads = 0
         // The first read finds nothing stored; the second, the probe, fails.

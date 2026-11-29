@@ -95,6 +95,28 @@ const isLiveNoticeKey = (key: string, layoutIds: Set<string>): boolean => {
     return version === NOTICE_VERSION && layoutIds.has(layoutId)
 }
 
+// Removes the saved notice keys that can no longer match a notice: those of a layout that was deleted, and those of an
+// earlier version. Storage that cannot be read or written is left as it is.
+export const pruneSavedHomeNotices = (layoutIds: Set<string>): void => {
+    const saved = readSavedNotices()
+    const stale = [...saved].filter((key) => !isLiveNoticeKey(key, layoutIds))
+    if (stale.length === 0) return
+
+    stale.forEach((key) => saved.delete(key))
+    writeSavedNotices(saved)
+}
+
+let homeNoticesPruned = false
+
+// Runs once per app load, from the App once the layout store has been read. The layouts must be the stored ones: before that,
+// the store holds only the defaults, and a prune against them would remove the keys of layouts that exist.
+export const pruneHomeNoticesOnce = (shellHome: unknown): void => {
+    if (homeNoticesPruned) return
+    homeNoticesPruned = true
+
+    pruneSavedHomeNotices(new Set(resolveHomeLayouts(shellHome).layouts.map((entry) => entry.id)))
+}
+
 @Component
 export default class ShellHomeLayoutsMixin extends Mixins(ShellMixin) {
     get homeLayoutStore(): HomeLayouts {
@@ -173,28 +195,6 @@ export default class ShellHomeLayoutsMixin extends Mixins(ShellMixin) {
         })
 
         if (changed) writeSavedNotices(saved)
-    }
-
-    // Removes the notice keys that can no longer match a notice: those of a layout that was deleted, and those of an earlier
-    // version. Runs on each mount, here and on the device. Storage that cannot be read or written is left as it is.
-    pruneHomeNotices(): void {
-        const layoutIds = new Set(this.homeLayoutStore.layouts.map((entry) => entry.id))
-        const saved = readSavedNotices()
-        const shown = pageNotices.get(this) ?? new Set<string>()
-        pageNotices.set(this, shown)
-
-        const stale = [...saved, ...shown].filter((key) => !isLiveNoticeKey(key, layoutIds))
-        if (stale.length === 0) return
-
-        stale.forEach((key) => {
-            saved.delete(key)
-            shown.delete(key)
-        })
-        writeSavedNotices(saved)
-    }
-
-    mounted(): void {
-        this.pruneHomeNotices()
     }
 
     // Runs on every change to the Home layouts, not only when the active layout changes: a repair can arrive with an edit,

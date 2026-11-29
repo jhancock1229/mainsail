@@ -5,8 +5,14 @@ import type { LayoutCreateResult, LayoutSaveResult } from '@/store/gui/layoutSyn
 
 const UNAVAILABLE = { level: 'error', key: 'Dashboard.Layouts.Unavailable' }
 const REFUSED = { level: 'error', key: 'Dashboard.Layouts.Refused' }
+const INCONSISTENT = { level: 'error', key: 'Dashboard.Layouts.Inconsistent' }
 
 describe('layoutNotice', () => {
+    it('asks the user to reload when a change could be neither saved nor undone', () => {
+        expect(layoutNotice('inconsistent')).toEqual(INCONSISTENT)
+        expect(layoutNotice({ refused: 'inconsistent' })).toEqual(INCONSISTENT)
+    })
+
     it('says nothing when the change was saved or a layout was created', () => {
         expect(layoutNotice('saved')).toBeNull()
         expect(layoutNotice({ id: 'calibration' })).toBeNull()

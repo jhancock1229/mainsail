@@ -12,14 +12,14 @@ import {
     resolveHomeLayouts,
 } from '@/plugins/shellHomeLayout'
 import type { GuiState } from '@/store/gui/types'
+import { layoutSocket, type LayoutSocket } from './layoutSocket'
 
 Vue.use(Vuex)
 
 type GuiStore = Store<{ gui: GuiState }>
 
 let emit: ReturnType<typeof vi.fn>
-// Whether the fake socket is open. While it is not, emit does nothing, as the real client's does.
-let connected = true
+let socket: LayoutSocket
 // The store the test is using: reads from the socket answer with what it holds, as the server would.
 let mounted: GuiStore | null = null
 
@@ -47,21 +47,9 @@ const customIdle: HomeArrangement = [
 ]
 
 beforeEach(() => {
-    connected = true
-    emit = vi.fn()
-    const emitAndWait = vi.fn(async (_method: string, params: { key: string }) => {
-        const value = (mounted?.state.gui as unknown as Record<string, unknown> | undefined)?.[params.key]
-        if (value === undefined) throw { code: 404, message: 'not found' }
-
-        return { value: JSON.parse(JSON.stringify(value)) }
-    })
-    ;(Vue as unknown as { $socket: unknown }).$socket = {
-        emit: vi.fn((...args: unknown[]) => {
-            if (connected) (emit as unknown as (...params: unknown[]) => void)(...args)
-        }),
-        emitAndWait,
-        isConnected: () => connected,
-    }
+    socket = layoutSocket((key) => (mounted?.state.gui as unknown as Record<string, unknown> | undefined)?.[key])
+    emit = socket.sent
+    ;(Vue as unknown as { $socket: unknown }).$socket = socket
 })
 
 describe('Home layouts in the store', () => {
@@ -142,7 +130,7 @@ describe('Home layouts in the store', () => {
         const other = idOf(await store.dispatch('gui/createHomeLayout', { name: 'Other' }))
         await store.dispatch('gui/switchHomeLayout', 'default')
         const mark = emit.mock.calls.length
-        connected = false
+        socket.closed = true
 
         expect(await store.dispatch('gui/createHomeLayout', { name: 'Calibration' })).toEqual({
             refused: 'unavailable',
@@ -156,10 +144,58 @@ describe('Home layouts in the store', () => {
         expect(await store.dispatch('gui/saveHomeActions', ['macros', 'console', 'limits', 'speed'])).toBe(
             'unavailable'
         )
+        expect(await store.dispatch('gui/resetHomeArrangement', 'idle')).toBe('unavailable')
 
         expect(emit.mock.calls.slice(mark)).toEqual([])
         expect(layoutNames(store)).toEqual(['', 'Other'])
         expect(home(store).activeId).toBe('default')
+    })
+
+    it('removes a Home layout whose pointer write is not acknowledged, with an acknowledged delete', async () => {
+        vi.useFakeTimers()
+        const store = createStore()
+        let dropped = false
+        // The pointer write to the new layout is dropped once. The default layout's pointer is not the one dropped.
+        socket.dropWhere = (method, params) => {
+            if (dropped || method !== 'server.database.post_item' || params.key !== 'shellHome.active') return false
+            if (params.value === 'default') return false
+            dropped = true
+
+            return true
+        }
+
+        const result = store.dispatch('gui/createHomeLayout', { name: 'Calibration' })
+        await vi.runAllTimersAsync()
+
+        expect(await result).toEqual({ refused: 'unavailable' })
+        expect(layoutNames(store)).toEqual([''])
+        expect(home(store).activeId).toBe('default')
+        const deleted = socket.emitAndWait.mock.calls
+            .filter(([method]) => method === 'server.database.delete_item')
+            .map(([, params]) => String(params.key))
+        expect(deleted.filter((key) => key !== 'shellHome.items.default')).toHaveLength(1)
+        vi.useRealTimers()
+    })
+
+    it('does not save a Home arrangement whose state write is not acknowledged, and puts the stored layout back', async () => {
+        vi.useFakeTimers()
+        const store = createStore()
+        const before = JSON.parse(JSON.stringify(store.state.gui.shellHome))
+        // The second write of the edit (the state) is dropped; the first (the layout's entry) is acknowledged.
+        let sent = 0
+        socket.dropWhere = () => {
+            sent += 1
+
+            return sent === 2
+        }
+
+        const result = store.dispatch('gui/saveHomeArrangement', { state: 'idle', columns: customIdle })
+        await vi.runAllTimersAsync()
+
+        expect(await result).toBe('unavailable')
+        expect(store.state.gui.shellHome).toEqual(before)
+        expect(home(store).layouts[0].layout.states.idle).toEqual(defaultHomeArrangement('idle'))
+        vi.useRealTimers()
     })
 
     it('duplicates another layout without switching, numbers a used name and refuses an empty one', async () => {
