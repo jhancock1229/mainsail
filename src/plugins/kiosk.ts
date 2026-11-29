@@ -132,6 +132,27 @@ export const resolveKioskMode = (input: {
     return { active: input.smallScreens === 'apply', suggest: input.smallScreens === 'suggest' }
 }
 
+// Touch mode that is on while this device has no stored choice becomes the device's choice, so it stays on when the
+// viewport grows, on a zoom or on the desktop site. Returns the value to store, or null when nothing is to be stored.
+export const deviceModeToRemember = (active: boolean, deviceMode: KioskDeviceMode): 'on' | null => {
+    return active && deviceMode === null ? 'on' : null
+}
+
+export type UrlKioskRequest = 'enable' | 'leave' | null
+
+// What a ?kiosk= parameter asks for. ?kiosk=off only ever leaves touch mode that is on. Where touch mode has never
+// applied on this device there is nothing to leave, so nothing is stored: a stored 'off' would otherwise keep a small
+// screen from entering touch mode by itself later. A decline made in the suggestion is a choice of its own and is kept.
+export const urlKioskRequest = (requested: 'on' | 'off' | null, active: boolean): UrlKioskRequest => {
+    if (requested === 'on') return 'enable'
+    if (requested === 'off' && active) return 'leave'
+
+    return null
+}
+
+// While touch mode is active on this device the PIN is the only way out, so a reset of a forgotten PIN is not offered
+export const canResetKioskPin = (active: boolean): boolean => !active
+
 // True where clearing this browser's data brings touch mode back by itself, because the screen applies it on its own
 export const entersTouchModeByItself = (
     smallScreens: KioskSmallScreens,
@@ -282,7 +303,12 @@ export const unguardedRequests: Record<string, string> = {
     'server.database.list': READS,
     'server.database.get_item': READS,
     'server.database.item': PREFERENCES,
+    // Deliberate gap: the kiosk.pin entry lives in the Moonraker database, so a direct RPC to post_item or delete_item
+    // can change or remove the PIN without the guard seeing it. The guard is client-side only and is not a security
+    // boundary. The threat model is stated in the UI ("Pin.Honesty" in en.json): the PIN stops accidental taps and
+    // casual use, not someone who can reach the printer on the network. The test for this gap is kept on purpose.
     'server.database.post_item': PREFERENCES,
+    // Same deliberate gap as post_item above: deleting kiosk.pin over RPC removes the PIN.
     'server.database.delete_item': PREFERENCES,
     'server.files.list': READS,
     'server.files.get_directory': READS,
@@ -373,29 +399,42 @@ export const classifyGcode = (
     const found = new Set<KioskAction>()
 
     script.split('\n').forEach((raw) => {
-        const remote = /action_call_remote_method\(\s*["'](\w+)["']/.exec(raw)
-        if (remote && hasOwn(remoteMethodActions, remote[1])) {
-            remoteMethodActions[remote[1]].forEach((action) => found.add(action))
-        }
+        // Every remote call on the line is read. One the table does not list is not known to be harmless, so it is
+        // guarded by every action, the same as an unlisted request.
+        const remoteCalls = raw.match(/action_call_remote_method\([^)]*\)/gi) ?? []
+        remoteCalls.forEach((call) => {
+            const name = /^action_call_remote_method\(\s*["'](\w+)["']/i.exec(call)
+            if (name && hasOwn(remoteMethodActions, name[1])) {
+                remoteMethodActions[name[1]].forEach((action) => found.add(action))
+            } else {
+                unclassified().forEach((action) => found.add(action))
+            }
+        })
 
-        const line = commandLine(raw)
-        const command = line.split(/[\s;]/)[0].toUpperCase()
-        if (command === '') return
-
-        // A command that still holds a template, such as {c}_PRINT or the {params.CMD} body of a macro, cannot be
-        // resolved here, so it is guarded by every action rather than read as an ordinary command. The one template
-        // that is resolved is a remote method call, which the check above has already read.
-        if (command.includes('{')) {
-            if (!/^\{\s*action_call_remote_method\(/i.test(line)) unclassified().forEach((action) => found.add(action))
+        // Only a resolved remote call is removed; a remote call left in any other form, and any template left
+        // anywhere on the line, is unresolved and guarded by every action.
+        const stripped = raw.replace(/\{\s*action_call_remote_method\([^)]*\)\s*\}/gi, ' ')
+        const line = commandLine(stripped)
+        if (/action_call_remote_method/i.test(line) || line.includes('{')) {
+            unclassified().forEach((action) => found.add(action))
             return
         }
+
+        const command = line.split(/[\s;]/)[0].toUpperCase()
+        if (command === '') return
 
         const original = hasOwn(macros.renamed, command) ? macros.renamed[command] : command
         if (hasOwn(gcodeActions, original)) gcodeActions[original].forEach((action) => found.add(action))
         if (hasOwn(gcodeActions, command)) gcodeActions[command].forEach((action) => found.add(action))
 
         const key = command === DELAYED_KEY.trim() ? delayedKey(line) : command
-        if (key === null || !hasOwn(macros.bodies, key) || path.includes(key) || depth >= MACRO_DEPTH_LIMIT) return
+        if (key === null || !hasOwn(macros.bodies, key) || path.includes(key)) return
+
+        // A chain deeper than the limit is not followed, so what it runs is unknown and is guarded by every action
+        if (depth >= MACRO_DEPTH_LIMIT) {
+            unclassified().forEach((action) => found.add(action))
+            return
+        }
 
         classifyGcode(macros.bodies[key], macros, depth + 1, [...path, key]).forEach((action) => found.add(action))
     })

@@ -123,9 +123,13 @@
                     :data-action="action.name"
                     class="kiosk-action-row"
                     :mobile-second-row="true">
+                    <div v-if="action.name === 'settings'" class="kiosk-action-fixed text-body-2">
+                        {{ ruleLabel(action.rule) }}
+                    </div>
                     <v-select
+                        v-else
                         :value="action.rule"
-                        :items="ruleItemsFor(action.name)"
+                        :items="ruleItems"
                         hide-details
                         outlined
                         dense
@@ -197,6 +201,7 @@ import {
     KioskSmallScreens,
     kioskSmallScreenOptions,
     canRecoverOnSmallScreen,
+    effectiveActionRule,
     PIN_MAX_LENGTH,
     PIN_MIN_LENGTH,
 } from '@/plugins/kiosk'
@@ -318,21 +323,25 @@ export default class SettingsKioskTab extends Mixins(KioskNavigationMixin, Dashb
     }
 
     // The settings are the way back to these rules, so they can ask for the PIN but never be blocked
-    ruleItemsFor(action: KioskAction): { value: KioskActionRule; text: string }[] {
-        return kioskActionRules
-            .filter((value) => action !== 'settings' || value !== 'block')
-            .map((value) => ({
-                value,
-                text: this.$t(`Settings.KioskTab.Rules.${value}`).toString(),
-            }))
+    get ruleItems(): { value: KioskActionRule; text: string }[] {
+        return kioskActionRules.map((value) => ({ value, text: this.ruleLabel(value) }))
+    }
+
+    ruleLabel(rule: KioskActionRule): string {
+        return this.$t(`Settings.KioskTab.Rules.${rule}`).toString()
     }
 
     get actionRows(): ActionRow[] {
+        // The settings rule is not chosen: they are never blocked and always ask for the PIN when one is set. The row
+        // shows that effective rule as text, so a stored 'block' for them is never displayed.
         return kioskActions.map((name) => ({
             name,
             title: this.$t(`Kiosk.Actions.${name}`).toString(),
             description: this.$t(`Settings.KioskTab.ActionDescriptions.${name}`).toString(),
-            rule: this.kioskSettings.actions[name],
+            rule:
+                name === 'settings'
+                    ? effectiveActionRule('settings', this.kioskSettings)
+                    : this.kioskSettings.actions[name],
         }))
     }
 

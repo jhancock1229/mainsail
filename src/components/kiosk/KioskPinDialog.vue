@@ -1,7 +1,8 @@
 <template>
     <v-dialog :value="open" max-width="340" persistent scrollable content-class="kiosk-pin-dialog">
         <v-card v-if="open">
-            <v-card-title class="text-subtitle-1 font-weight-medium d-flex flex-nowrap align-start pb-1">
+            <v-card-title
+                class="kiosk-pin-dialog__heading text-subtitle-1 font-weight-medium d-flex flex-nowrap align-start pb-1">
                 <v-icon left class="mt-1">{{ mdiLockOutline }}</v-icon>
                 <span class="kiosk-pin-dialog__title">{{ title }}</span>
             </v-card-title>
@@ -13,7 +14,7 @@
                     :disabled="lockoutSeconds > 0"
                     @input="wrong = false"
                     @submit="submit" />
-                <div class="text-center mt-3">
+                <div class="kiosk-pin-dialog__forgot-row text-center mt-3">
                     <a class="kiosk-pin-dialog__forgot text-body-2" role="button" @click="showRecovery = !showRecovery">
                         {{ $t('Kiosk.Pin.Forgot') }}
                     </a>
@@ -34,7 +35,7 @@
                     </div>
                 </v-expand-transition>
             </v-card-text>
-            <v-card-actions class="pt-0">
+            <v-card-actions class="kiosk-pin-dialog__actions pt-0">
                 <v-btn block text large class="kiosk-pin-dialog__cancel" @click="cancel">
                     {{ $t('Buttons.Cancel') }}
                 </v-btn>
@@ -49,7 +50,7 @@ import { Mixins, Ref, Watch } from 'vue-property-decorator'
 import { mdiLockOutline } from '@mdi/js'
 import KioskMixin from '@/components/mixins/kiosk'
 import KioskPinPad from '@/components/kiosk/KioskPinPad.vue'
-import { entersTouchModeByItself } from '@/plugins/kiosk'
+import { canResetKioskPin, entersTouchModeByItself } from '@/plugins/kiosk'
 import { kioskPinLockout, kioskSession, settleKioskPin, submitKioskPin } from '@/plugins/kioskSession'
 
 const MS_PER_SECOND = 1000
@@ -141,8 +142,7 @@ export default class KioskPinDialog extends Mixins(KioskMixin) {
     }
 
     reset(): void {
-        // While touch mode is active on this device the PIN is the only way out, so a reset is never offered then
-        if (this.kioskActive) return
+        if (!canResetKioskPin(this.kioskActive)) return
 
         this.$store.dispatch('gui/removeKioskPin')
         settleKioskPin(true)
@@ -158,5 +158,25 @@ export default class KioskPinDialog extends Mixins(KioskMixin) {
 
 .kiosk-pin-dialog__forgot {
     text-decoration: underline;
+}
+
+/* On a short screen the whole prompt fits above the page without scrolling: the spacing is tightened */
+@media (max-height: 520px) {
+    .kiosk-pin-dialog__heading {
+        padding-top: 8px !important;
+        padding-bottom: 0 !important;
+    }
+
+    .kiosk-pin-dialog__forgot-row {
+        margin-top: 4px !important;
+    }
+
+    .kiosk-pin-dialog__actions {
+        padding-bottom: 0 !important;
+    }
+
+    .kiosk-pin-dialog__cancel {
+        height: 40px !important;
+    }
 }
 </style>

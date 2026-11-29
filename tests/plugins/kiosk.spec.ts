@@ -2,8 +2,12 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
+    canResetKioskPin,
     classifyRequest,
     createPinRecord,
+    deviceModeToRemember,
+    KioskDeviceMode,
+    urlKioskRequest,
     effectiveActionRule,
     getDefaultKioskSettings,
     hasPin,
@@ -92,13 +96,77 @@ describe('resolveKioskMode', () => {
         })
     })
 
-    it('keeps touch mode the device chose when the viewport grows, zooms or asks for the desktop site', () => {
+    it('keeps a stored choice on a desktop, whatever the screen setting says', () => {
         expect(resolveKioskMode({ deviceMode: 'on', smallScreens: 'apply', ...desktop }).active).toBe(true)
         expect(resolveKioskMode({ deviceMode: 'on', smallScreens: 'off', ...desktop }).active).toBe(true)
         expect(resolveKioskMode({ deviceMode: 'on', smallScreens: 'suggest', ...desktop })).toEqual({
             active: true,
             suggest: false,
         })
+    })
+
+    // Each visit reads the stored mode and then remembers an applied one, as TheKiosk does on mount and on change
+    describe('touch mode once applied stays on', () => {
+        const visit = (
+            device: { deviceMode: KioskDeviceMode },
+            screen: { smallTouchScreen: boolean },
+            smallScreens: 'suggest' | 'apply' | 'off'
+        ): boolean => {
+            const mode = resolveKioskMode({ deviceMode: device.deviceMode, smallScreens, ...screen })
+            const remembered = deviceModeToRemember(mode.active, device.deviceMode)
+            if (remembered !== null) device.deviceMode = remembered
+
+            return mode.active
+        }
+        const phone = { smallTouchScreen: true }
+        const desktop = { smallTouchScreen: false }
+
+        it('stays on when the viewport grows, on a zoom and on the desktop site', () => {
+            const device = { deviceMode: null as KioskDeviceMode }
+
+            expect(visit(device, phone, 'apply')).toBe(true)
+            expect(device.deviceMode).toBe('on')
+            expect(visit(device, desktop, 'apply')).toBe(true)
+            expect(visit(device, desktop, 'off')).toBe(true)
+            expect(visit(device, phone, 'suggest')).toBe(true)
+        })
+
+        it('is not remembered where it was never applied, so a later small screen can still apply it', () => {
+            const device = { deviceMode: null as KioskDeviceMode }
+
+            expect(visit(device, desktop, 'apply')).toBe(false)
+            expect(device.deviceMode).toBeNull()
+            expect(visit(device, phone, 'apply')).toBe(true)
+        })
+
+        it('is left only by a choice made on this device', () => {
+            const device = { deviceMode: 'off' as KioskDeviceMode }
+
+            expect(visit(device, desktop, 'apply')).toBe(false)
+            expect(visit(device, phone, 'apply')).toBe(false)
+        })
+    })
+
+    it('remembers touch mode only while it is on and no choice is stored', () => {
+        expect(deviceModeToRemember(true, null)).toBe('on')
+        expect(deviceModeToRemember(true, 'on')).toBeNull()
+        expect(deviceModeToRemember(true, 'off')).toBeNull()
+        expect(deviceModeToRemember(false, null)).toBeNull()
+    })
+
+    // Rule: ?kiosk=off only leaves touch mode that is on. Where it never applied on this device nothing is stored,
+    // so a stored 'off' cannot keep a small screen from entering touch mode by itself later.
+    it('acts on the kiosk url parameter', () => {
+        expect(urlKioskRequest('on', false)).toBe('enable')
+        expect(urlKioskRequest('on', true)).toBe('enable')
+        expect(urlKioskRequest('off', true)).toBe('leave')
+        expect(urlKioskRequest('off', false)).toBeNull()
+        expect(urlKioskRequest(null, true)).toBeNull()
+    })
+
+    it('offers a reset of a forgotten PIN only where touch mode is not active', () => {
+        expect(canResetKioskPin(false)).toBe(true)
+        expect(canResetKioskPin(true)).toBe(false)
     })
 
     it('only leaves touch mode by a choice made on this device', () => {
@@ -520,17 +588,57 @@ describe('classifyGcode', () => {
 
     it('sees a host shutdown or reboot that a macro asks Moonraker for', () => {
         expect(classifyGcode('POWER_OFF', macros)).toEqual(['restart'])
-        expect(classifyGcode('LIGHTS', macros)).toEqual([])
+    })
+
+    it('guards a macro that asks Moonraker for a remote method the table does not list', () => {
+        expect(classifyGcode('LIGHTS', macros)).toEqual(kioskActions)
     })
 
     it('does not hang on macros that call each other', () => {
         expect(classifyGcode('LOOP_A', macros)).toEqual(['restart'])
     })
 
-    it('stops looking after six nested macros', () => {
+    it('reads a macro chain up to the depth limit', () => {
         expect(MACRO_DEPTH_LIMIT).toBe(6)
         expect(classifyGcode('D2', macros)).toEqual(['restart'])
-        expect(classifyGcode('D1', macros)).toEqual([])
+    })
+
+    it('guards every action beyond the depth limit, because what runs there is not known', () => {
+        expect(classifyGcode('D1', macros)).toEqual(kioskActions)
+    })
+
+    it('guards eight nested macros that end in FIRMWARE_RESTART', () => {
+        const nested = buildKioskMacros({
+            'gcode_macro N1': { gcode: 'N2' },
+            'gcode_macro N2': { gcode: 'N3' },
+            'gcode_macro N3': { gcode: 'N4' },
+            'gcode_macro N4': { gcode: 'N5' },
+            'gcode_macro N5': { gcode: 'N6' },
+            'gcode_macro N6': { gcode: 'N7' },
+            'gcode_macro N7': { gcode: 'N8' },
+            'gcode_macro N8': { gcode: 'FIRMWARE_RESTART' },
+        })
+
+        expect(classifyGcode('N1', nested)).toEqual(kioskActions)
+    })
+
+    it('guards a remote call to a method the table does not list', () => {
+        expect(classifyGcode('{action_call_remote_method("set_device_power", device="printer", state="off")}')).toEqual(
+            kioskActions
+        )
+        expect(classifyGcode('{action_call_remote_method("made_up_method")}')).toEqual(kioskActions)
+    })
+
+    it('guards a remote call to an unlisted method even when a listed one is on the same line', () => {
+        expect(classifyGcode('{action_call_remote_method("reboot_machine")} {action_call_remote_method("x")}')).toEqual(
+            kioskActions
+        )
+    })
+
+    it('scans the whole line for an unresolved template, not only the part before a remote call', () => {
+        expect(classifyGcode('{action_call_remote_method("x")} {c}_PRINT')).toEqual(kioskActions)
+        expect(classifyGcode('{action_call_remote_method("shutdown_machine")} {c}_PRINT')).toEqual(kioskActions)
+        expect(classifyGcode('{action_call_remote_method("x")} G28')).toEqual(kioskActions)
     })
 
     it('reads the macros of a request to run a script', () => {

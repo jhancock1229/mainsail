@@ -22,12 +22,14 @@ import KioskMoreSheet from '@/components/kiosk/KioskMoreSheet.vue'
 import KioskPinDialog from '@/components/kiosk/KioskPinDialog.vue'
 import KioskSuggestion from '@/components/kiosk/KioskSuggestion.vue'
 import {
+    deviceModeToRemember,
     KioskAction,
     KioskActionRule,
     parseKioskUrlParam,
     routeRule,
     shellLocationRule,
     shellLockKey,
+    urlKioskRequest,
 } from '@/plugins/kiosk'
 import { resolveInterfaceShell, resolveShellLocation } from '@/plugins/shellNavigation'
 import { askKioskPin, notifyKioskBlocked } from '@/plugins/kioskGuard'
@@ -103,7 +105,8 @@ export default class TheKiosk extends Mixins(KioskMixin, ShellMixin) {
     // Touch mode that a small screen applied by itself becomes this device's choice. Otherwise a viewport that grows
     // again, a zoom or the desktop site would switch it off without a PIN. Leaving it is then a choice that asks for it.
     rememberAppliedMode(active: boolean): void {
-        if (active && kioskSession.deviceMode === null) setKioskDeviceMode('on')
+        const remembered = deviceModeToRemember(active, kioskSession.deviceMode)
+        if (remembered !== null) setKioskDeviceMode(remembered)
     }
 
     beforeDestroy(): void {
@@ -117,10 +120,9 @@ export default class TheKiosk extends Mixins(KioskMixin, ShellMixin) {
         if (!kioskSession.urlParameterApplied) {
             kioskSession.urlParameterApplied = true
 
-            const requested = parseKioskUrlParam(window.location.search)
-            if (requested === 'on') setKioskDeviceMode('on')
-            else if (requested === 'off' && this.kioskActive) kioskSession.urlLeavePending = true
-            else if (requested === 'off' && kioskSession.deviceMode === null) setKioskDeviceMode('off')
+            const request = urlKioskRequest(parseKioskUrlParam(window.location.search), this.kioskActive)
+            if (request === 'enable') setKioskDeviceMode('on')
+            else if (request === 'leave') kioskSession.urlLeavePending = true
         }
 
         if (kioskSession.urlLeavePending) this.leaveAsTheUrlAsks()

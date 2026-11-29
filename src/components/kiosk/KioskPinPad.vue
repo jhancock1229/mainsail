@@ -172,9 +172,30 @@ export default class KioskPinPad extends Vue {
     grid-row: 4;
 }
 
+/* On a short screen the keys go in two rows of six, so the whole prompt fits above the page without scrolling */
 @media (max-height: 520px) {
+    .kiosk-pin-pad__dots {
+        height: 20px !important;
+        margin-bottom: 4px !important;
+    }
+
+    .kiosk-pin-pad__message {
+        margin-bottom: 4px !important;
+    }
+
+    .kiosk-pin-pad__keys {
+        grid-template-columns: repeat(6, 1fr);
+    }
+
     .kiosk-pin-pad__key {
-        height: 46px !important;
+        height: 40px !important;
+    }
+
+    .kiosk-pin-pad__key--back,
+    .kiosk-pin-pad__key--zero,
+    .kiosk-pin-pad__key--ok {
+        grid-column: auto;
+        grid-row: auto;
     }
 }
 </style>
