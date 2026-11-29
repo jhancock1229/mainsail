@@ -410,7 +410,11 @@ describe('Small-screen shell: touch mode and the operator view', () => {
         openTouchScreen('/', 400, 850)
         cy.get('.shell-rail__leave').should('exist')
 
+        // Touch mode is sticky: a larger window does not switch it off, so leaving needs the PIN.
         openTouchScreen('/settings/kiosk', 1024, 768)
+        cy.get('.shell-rail__leave').should('exist').click()
+        cy.contains('.kiosk-pin-dialog', 'Enter the PIN to leave touch mode')
+        enterPin(PIN)
         cy.get('.shell-rail__leave').should('not.exist')
         cy.get('.kiosk-pin-set').click()
         cy.get('.kiosk-pin-dialog__forgot').click()
