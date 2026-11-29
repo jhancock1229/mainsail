@@ -227,6 +227,134 @@ html.shell-new.theme--light ::-webkit-scrollbar-thumb {
     grid-template-columns: 208px minmax(0, 1fr);
 }
 
+/* Short screens (a 1024x600 printer display) get the compact spacing the Density setting offers. */
+@media (max-height: 640px) {
+    html.shell-new {
+        --shell-pad-x: 20px;
+        --shell-pad-y: 14px;
+        --shell-gap: 10px;
+        --shell-control: 44px;
+        --shell-control-large: 48px;
+    }
+}
+
+/*
+ * Helm on narrow screens: one column of a page at a time (the section row picks it), a bottom bar of
+ * destinations, and a page that scrolls inside its column when it must.
+ */
+@media (max-width: 959px) {
+    .shell.shell--helm {
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+    }
+
+    .shell.shell--helm .shell__main {
+        display: flex;
+        flex-direction: column;
+        padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .shell.shell--kiosk .shell__main {
+        padding-bottom: calc(55px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* The page's own parts become flex items of the main area, so the section row can sit between them. */
+    .shell.shell--helm .shell__main > .sh-page {
+        display: contents;
+    }
+
+    .shell.shell--helm .helm-sections {
+        order: 5;
+        flex: none;
+    }
+
+    .shell.shell--helm .shell__main .sh-columns {
+        order: 6;
+        flex: 1 1 0;
+    }
+
+    .shell.shell--helm .shell__main .shell-while {
+        order: 7;
+    }
+
+    .shell.shell--helm .sh-columns {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr);
+    }
+
+    .shell.shell--helm .sh-columns > * {
+        min-height: 0;
+        overflow-y: auto;
+    }
+
+    .shell.shell--helm .sh-col {
+        padding: 12px var(--shell-pad-x);
+    }
+
+    .shell.shell--helm .sh-columns > [data-helm-hidden] {
+        display: none;
+    }
+
+    .shell.shell--helm .shell-header {
+        flex-wrap: wrap;
+        gap: 4px 16px;
+        padding-top: 12px;
+        padding-bottom: 10px;
+    }
+
+    .shell.shell--helm .shell-header__title {
+        font-size: 22px;
+    }
+
+    .shell.shell--helm .shell-while {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        padding: 10px var(--shell-pad-x);
+    }
+
+    .shell.shell--helm .shell-while__label {
+        grid-column: 1 / -1;
+        padding: 0;
+    }
+
+    .shell.shell--helm .shell-settings__columns {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    .shell.shell--helm .shell-settings__tabs {
+        flex-direction: row;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 8px 12px;
+    }
+
+    .shell.shell--helm .shell-settings__tab {
+        width: auto;
+        flex: 0 0 auto;
+        min-height: 44px;
+        white-space: nowrap;
+    }
+
+    .shell.shell--helm .shell-settings__content {
+        overflow-y: auto;
+        min-height: 0;
+    }
+}
+
+@media (max-width: 959px) and (max-height: 400px) {
+    .shell.shell--kiosk .shell__main {
+        padding-bottom: calc(53px + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+@media (max-width: 959px) and (max-height: 300px) {
+    .shell.shell--kiosk .shell__main {
+        padding-bottom: calc(46px + env(safe-area-inset-bottom, 0px));
+    }
+}
+
 /* Helm: the bar moves to the top, so the page gets the full width. */
 .shell.shell--helm {
     grid-template-columns: minmax(0, 1fr);

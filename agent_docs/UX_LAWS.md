@@ -282,3 +282,33 @@ The Helm interface (Settings > UI Settings > Interface) applies the laws above. 
 | Bar groups: name and state left, destinations centre, tools and stop right | Proximity, Common Region, Similarity |
 | Only the emergency stop is outlined in the danger colour                   | Von Restorff                         |
 | Same pages, tabs and tokens as New, so nothing has to be relearned         | Jakob, Mental Model                  |
+
+## Helm on Narrow Screens
+
+Below 960 px Helm keeps its own layout instead of falling back to Classic (phones, a 7" printer display, a portrait tablet). It is applied with CSS media queries and a live width query, so rotating a tablet switches layouts.
+
+| Decision                                                                                    | Law                            |
+| ------------------------------------------------------------------------------------------- | ------------------------------ |
+| The five destinations move to a bar at the bottom, where a thumb reaches them               | Fitts, Miller, Serial Position |
+| The emergency stop stays in the top corner, shortened to "Stop"                             | Fitts, Von Restorff            |
+| One column of a page at a time, chosen from a row of tabs, or with a swipe                  | Chunking, Cognitive Load, Hick |
+| The print chip and progress line stay in the top bar                                        | Goal-Gradient, Doherty         |
+| Controls are at least 44 px, and the chip's tap area is widened without growing it          | Fitts                          |
+| Search, the mode toggle and About are left out of the bar; they are keyboard or hover tools | Occam, Pareto                  |
+| A column that does not fit scrolls inside itself; the page never scrolls sideways           | Postel                         |
+
+## Print Screen on Small Landscape Displays
+
+On a landscape display below 960 px wide (a 5 in or 3.5 in touchscreen), Home shows a dedicated print screen while a print runs, is paused or has finished. An error keeps the normal error page, which explains the cause. Portrait phones keep the sections layout above.
+
+| Decision                                                                                                                                                                                               | Law                      |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------ |
+| No live video. The model fills up from the bottom as layers print, over the slicer's thumbnail                                                                                                         | Goal-Gradient, Zeigarnik |
+| A thin line marks the layer being printed                                                                                                                                                              | Von Restorff             |
+| One progress card: percent, time left and the time it will finish                                                                                                                                      | Chunking, Doherty        |
+| Four named speeds (Quiet, Normal, Fast, Max) set Klipper's speed factor                                                                                                                                | Hick, Miller             |
+| Only the toggles the printer has: light, part fan, chamber fan                                                                                                                                         | Occam, Postel            |
+| Pause is the only filled button; Resume takes the accent colour; Cancel asks first                                                                                                                     | Von Restorff, Hick       |
+| A finished print offers "Print it again" first and says how long it took                                                                                                                               | Peak-End                 |
+| On a screen 400 px high or less the same parts become three tabs: Progress, Preview, Controls. Pause and Cancel are on the first two. At 300 px or less Pause comes first and the Controls tab scrolls | Chunking, Cognitive Load |
+| Tap targets are at least 44 px, except the four speed buttons (40 px, each about 100 px wide) and, on screens 300 px high or less, the bar controls (40 px)                                            | Fitts                    |

@@ -271,8 +271,9 @@ describe('Helm interface', () => {
         expect(resolveInterfaceShell('helm', 1440)).toBe('helm')
     })
 
-    it('falls back to classic on narrow screens like the other new interface', () => {
-        expect(resolveInterfaceShell('helm', 959)).toBe('classic')
+    it('stays Helm on narrow screens, where it has its own layout', () => {
+        expect(resolveInterfaceShell('helm', 959)).toBe('helm')
+        expect(resolveInterfaceShell('helm', 390)).toBe('helm')
     })
 
     it('shares the shell styles but not with classic', () => {
