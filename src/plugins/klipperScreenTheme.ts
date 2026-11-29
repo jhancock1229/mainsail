@@ -90,7 +90,8 @@ export const klipperScreenTheme = (preset: ShellThemePreset, dark: boolean): Kli
     ]
 
     // KlipperScreen's base stylesheet sets `* { color: @text }`, which reaches the popup's inner label directly,
-    // so the popup colour has to be set on the label as well as on the button that holds it.
+    // so the popup colour has to be set on the label. The `button` selector is kept for any popup that is built
+    // with a button inside it; the label rule is the one that takes effect.
     const popups = (['echo', 'warning', 'error'] as const).map((level) => {
         const text = popupTextOn({ echo, warning, error }[level])
         return `.message_popup_${level} label, .message_popup_${level} button { color: ${text}; }`
