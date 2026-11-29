@@ -357,7 +357,7 @@ export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
         return resolveHelmToggles(Object.keys(this.$store.state.printer))
     }
 
-    /** Each speed mode has a picture that matches its feel: a leaf for quiet, a dial that climbs for the faster ones. */
+    /** Each speed mode has a picture that matches its feel: a leaf for quiet, a dial that climbs for the faster ones, and a rocket for Max. */
     speedIcon(mode: HelmSpeedModeId): string {
         const icons: Record<HelmSpeedModeId, string> = {
             fast: this.mdiSpeedometer,
@@ -369,7 +369,7 @@ export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
         return icons[mode]
     }
 
-    /** A light shows a filled bulb while it is on and an outline while it is off. Fans turn, so they keep one picture. */
+    /** A light shows a filled bulb while it is on and an outline while it is off. The part fan and the chamber fan each have their own picture. */
     toggleIcon(toggle: HelmToggle): string {
         if (toggle.id === 'light') return this.isOn(toggle) ? this.mdiLightbulbOn : this.mdiLightbulbOutline
 

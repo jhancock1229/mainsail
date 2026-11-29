@@ -148,18 +148,6 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
     mdiTuneVariant = mdiTuneVariant
     mdiWrenchOutline = mdiWrenchOutline
 
-    dockIcon(id: HelmDockPageId): string {
-        const icons: Record<HelmDockPageId, string> = {
-            fix: this.mdiWrenchOutline,
-            home: this.mdiHomeOutline,
-            machine: this.mdiFolderOutline,
-            print: this.mdiPrinter3d,
-            tune: this.mdiTuneVariant,
-        }
-
-        return icons[id]
-    }
-
     get pages(): { id: string; path: string; title: string; icon: string }[] {
         return helmDockPages.map((id) => ({
             id,
@@ -201,6 +189,18 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
         const key = this.$vuetify.theme.dark ? 'App.TopBar.SwitchToLightMode' : 'App.TopBar.SwitchToDarkMode'
 
         return this.$t(key).toString()
+    }
+
+    dockIcon(id: HelmDockPageId): string {
+        const icons: Record<HelmDockPageId, string> = {
+            fix: this.mdiWrenchOutline,
+            home: this.mdiHomeOutline,
+            machine: this.mdiFolderOutline,
+            print: this.mdiPrinter3d,
+            tune: this.mdiTuneVariant,
+        }
+
+        return icons[id]
     }
 
     openPalette(): void {
@@ -652,8 +652,8 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
 }
 
 /*
- * Between 960 and 1599 px the top bar is full: its destinations keep their labels and lose their pictures, so the
- * tools keep their 44 px targets (the Settings button was 20 px wide with the pictures).
+ * Between 960 and 1599 px the top bar is full: its destinations and its Stop button keep their labels and lose their
+ * pictures, so the tools keep their 44 px targets (the Settings button was 20 px wide with the pictures).
  */
 @media (min-width: 960px) and (max-width: 1599px) {
     .helm-bar__dock .helm-bar__link-icon,
