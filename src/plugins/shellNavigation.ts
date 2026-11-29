@@ -184,7 +184,8 @@ export const usesShellStyles = (shell: InterfaceShell): boolean => shell !== 'cl
  * Helm keeps five destinations in the bar (Miller, Serial Position: Home first,
  * the rarely used Machine last) and puts Settings behind a gear at the far end.
  */
-export const helmDockPages: ShellPageId[] = ['home', 'print', 'tune', 'fix', 'machine']
+export const helmDockPages = ['home', 'print', 'tune', 'fix', 'machine'] as const
+export type HelmDockPageId = (typeof helmDockPages)[number]
 
 export type ShellFeaturePlace = ShellPageId | 'rail'
 

@@ -22,7 +22,8 @@
                 :class="{ 'helm-bar__link--active': page.id === shellLocation.page }"
                 :data-page="page.id"
                 :aria-current="page.id === shellLocation.page ? 'page' : null">
-                {{ page.title }}
+                <v-icon class="helm-bar__link-icon" aria-hidden="true">{{ page.icon }}</v-icon>
+                <span class="helm-bar__link-text">{{ page.title }}</span>
             </router-link>
         </nav>
         <div class="helm-bar__tools">
@@ -71,6 +72,7 @@
             :aria-label="$t('Shell.Rail.EmergencyStop')"
             :disabled="loadings.includes('topbarEmergencyStop')"
             @click="btnEmergencyStop">
+            <v-icon class="helm-bar__stop-icon" aria-hidden="true">{{ mdiAlertOctagon }}</v-icon>
             <span class="helm-bar__stop-long">{{ $t('Shell.Rail.EmergencyStop') }}</span>
             <span class="helm-bar__stop-short" aria-hidden="true">{{ $t('Helm.Bar.Stop') }}</span>
         </button>
@@ -91,7 +93,18 @@
 <script lang="ts">
 import Component from 'vue-class-component'
 import { Mixins, Ref } from 'vue-property-decorator'
-import { mdiCogOutline, mdiMagnify, mdiWeatherNight, mdiWeatherSunny } from '@mdi/js'
+import {
+    mdiAlertOctagon,
+    mdiCogOutline,
+    mdiFolderOutline,
+    mdiHomeOutline,
+    mdiMagnify,
+    mdiPrinter3d,
+    mdiTuneVariant,
+    mdiWeatherNight,
+    mdiWeatherSunny,
+    mdiWrenchOutline,
+} from '@mdi/js'
 import ShellPrintMixin from '@/components/mixins/shellPrint'
 import CommandPaletteMixin from '@/components/mixins/commandPalette'
 import TheCommandPalette from '@/components/TheCommandPalette.vue'
@@ -100,8 +113,16 @@ import TheTopCornerMenu from '@/components/TheTopCornerMenu.vue'
 import AboutDialog from '@/components/dialogs/AboutDialog.vue'
 import EmergencyStopDialog from '@/components/dialogs/EmergencyStopDialog.vue'
 import PrinterSelector from '@/components/ui/PrinterSelector.vue'
-import { getShellPage, helmDockPages } from '@/plugins/shellNavigation'
+import { getShellPage, helmDockPages, HelmDockPageId } from '@/plugins/shellNavigation'
 import { systemPrefersDarkQuery, toggledThemeMode } from '@/plugins/themeMode'
+
+const DOCK_ICONS: Record<HelmDockPageId, string> = {
+    fix: mdiWrenchOutline,
+    home: mdiHomeOutline,
+    machine: mdiFolderOutline,
+    print: mdiPrinter3d,
+    tune: mdiTuneVariant,
+}
 
 @Component({
     components: {
@@ -114,6 +135,7 @@ import { systemPrefersDarkQuery, toggledThemeMode } from '@/plugins/themeMode'
     },
 })
 export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin) {
+    mdiAlertOctagon = mdiAlertOctagon
     mdiCogOutline = mdiCogOutline
     mdiMagnify = mdiMagnify
     mdiWeatherNight = mdiWeatherNight
@@ -123,11 +145,16 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
 
     @Ref() readonly palette!: TheCommandPalette
 
-    get pages(): { id: string; path: string; title: string }[] {
+    /**
+     * Each destination pairs its label with a picture of what it is: a house for Home, a printer for Print, and so on
+     * (Jakob's Law: people recognise these from other tools). The label stays, so nothing has to be learned.
+     */
+    get pages(): { id: string; path: string; title: string; icon: string }[] {
         return helmDockPages.map((id) => ({
             id,
             path: getShellPage(id).path,
             title: this.$t(`Helm.Dock.${id}`).toString(),
+            icon: DOCK_ICONS[id],
         }))
     }
 
@@ -261,6 +288,7 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
 }
 
 .helm-bar__link {
+    gap: 6px;
     min-height: 44px;
     min-width: 72px;
     padding: 0 16px;
@@ -573,6 +601,31 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
 @media (prefers-reduced-motion: reduce) {
     .helm-bar__fill {
         transition: none;
+    }
+}
+
+.helm-bar__link-icon {
+    flex: none;
+    font-size: 20px;
+}
+
+.helm-bar__stop {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.helm-bar__stop-icon {
+    flex: none;
+    font-size: 20px;
+}
+
+/* On a phone the destinations stack their picture above the label, so five fit across the bottom bar. */
+@media (max-width: 959px) {
+    .helm-bar__dock .helm-bar__link {
+        flex-direction: column;
+        gap: 2px;
     }
 }
 </style>
