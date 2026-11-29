@@ -259,14 +259,14 @@ describe('Theming of the new interface', () => {
 
     it('exports the theme to a file that can be imported again', () => {
         cy.get(`${tab} .appearance-export`).click()
-        cy.readFile('cypress/downloads/mainsail-theme.json').should((file) => {
+        cy.readFile('dist-demo/downloads/mainsail-theme.json').should((file) => {
             expect(file.name).to.equal('Slate')
             expect(file.tokens).not.to.have.property('accent')
         })
 
         preset('ink').click()
         cy.get(`${tab} .appearance-export`).click()
-        cy.readFile('cypress/downloads/mainsail-theme.json').should('deep.equal', inkFile)
+        cy.readFile('dist-demo/downloads/mainsail-theme.json').should('deep.equal', inkFile)
 
         cy.get(`${tab} .appearance-reset-all`).click()
         approvedLook()

@@ -186,7 +186,7 @@ describe('Theming system', () => {
         openAppearance()
         preset('ember').click()
         cy.get(`${dialog} .appearance-export`).click()
-        cy.readFile('cypress/downloads/mainsail-theme.json').should('deep.equal', emberFile)
+        cy.readFile('dist-demo/downloads/mainsail-theme.json').should('deep.equal', emberFile)
 
         cy.window().then((win) => {
             const store = (

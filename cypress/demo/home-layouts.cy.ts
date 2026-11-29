@@ -7,6 +7,7 @@ import {
     blocksForState,
     checkArrangement,
     defaultHomeArrangement,
+    defaultHomeLayout,
     listColumnChoices,
     requiredBlocks,
 } from '../../src/plugins/shellHomeLayout'
@@ -89,14 +90,17 @@ const homeDoesNotScroll = () => {
     })
 }
 
+// Any arrangement can be shown, not only one the editor can reach in a few steps, so the layout is written as the other demo
+// specs write their settings: through gui/saveSetting. The layout is the approved default with this one state replaced.
 const saveArrangement = (state: HomeLayoutState, columns: HomeArrangement) =>
-    cy.window().then(async (win) => {
-        const app = win.document.querySelector('#app') as unknown as {
-            __vue__: { $store: { dispatch: (name: string, payload: unknown) => Promise<string> } }
+    cy.get('#app').then(($app) => {
+        const app = $app[0] as unknown as {
+            __vue__: { $store: { dispatch: (name: string, payload: unknown) => Promise<void> } }
         }
+        const layout = defaultHomeLayout()
+        layout.states[state] = columns
 
-        const result = await app.__vue__.$store.dispatch('gui/saveHomeArrangement', { state, columns })
-        expect(result, `saving the ${state} arrangement`).to.equal('saved')
+        return app.__vue__.$store.dispatch('gui/saveSetting', { name: 'shellHome.items.default.layout', value: layout })
     })
 
 const arrangementWith = (state: HomeLayoutState, position: number, entry: HomeColumn): HomeArrangement => {
@@ -117,14 +121,31 @@ const arrangementWith = (state: HomeLayoutState, position: number, entry: HomeCo
     return columns
 }
 
-const tabGroups = (state: HomeLayoutState): HomeBlockId[][] => {
-    const ids = blocksForState(state)
-        .map((block) => block.id)
-        .filter((id) => !requiredBlocks(state).includes(id))
-    const groups: HomeBlockId[][] = []
-    for (let start = 0; start < ids.length; start += 4) groups.push(ids.slice(start, start + 4))
-
-    return groups.map((group) => (group.length > 1 ? group : [...group, ids[0]]))
+// The blocks of each state that can be tabs, two to a strip: a strip of three or four labels is wider than the narrowest column
+// with the locale margin (checkColumn), so no strip of more is shown. Every optional block of the state is in one pair.
+const tabPairs: Record<HomeLayoutState, HomeBlockId[][]> = {
+    idle: [
+        ['start', 'heat'],
+        ['ready', 'console'],
+        ['last', 'camera'],
+        ['spool', 'macros'],
+    ],
+    printing: [
+        ['camera', 'console'],
+        ['heat', 'spool'],
+        ['events', 'macros'],
+    ],
+    finished: [
+        ['start', 'heat'],
+        ['ready', 'console'],
+        ['camera', 'spool'],
+        ['events', 'macros'],
+    ],
+    error: [
+        ['camera', 'console'],
+        ['heat', 'spool'],
+        ['events', 'macros'],
+    ],
 }
 
 const seeds: Record<HomeLayoutState, string[]> = {
@@ -302,7 +323,9 @@ describe('Home layouts: edit mode', () => {
     it('edits the printing Home while idle, with its own actions', () => {
         startEdit()
         editState('Printing')
-        addBlock(2, 'macros')
+        // A third tab does not fit this column, so the console tab is swapped for macros
+        column(2).find('.shell-edit-block[data-block="console"] .shell-edit-block__name').click()
+        cy.get('.menuable__content__active [data-block="macros"]').click()
         cy.get('.shell-edit-actions__action[data-position="1"]').click()
         cy.get('.menuable__content__active [data-action="macros"]').click()
         cy.get('.shell-edit-actions__action[data-position="3"]').click()
@@ -320,7 +343,7 @@ describe('Home layouts: edit mode', () => {
 
         cy.request(`${Cypress.env('demoUrl')}/print`)
         cy.get('.shell-home').should('have.attr', 'data-state', 'printing')
-        tabsIn(2, (ids) => expect(ids).to.deep.equal(['camera', 'console', 'macros']))
+        tabsIn(2, (ids) => expect(ids).to.deep.equal(['camera', 'macros']))
         cy.get('.shell-job__pause').should('be.visible')
         cy.get('.shell-while .sh-btn').should(($buttons) =>
             expect($buttons.toArray().map((button) => button.getAttribute('data-action'))).to.deep.equal([
@@ -421,8 +444,10 @@ describe('Home layouts: named layouts', () => {
                     { force: true }
                 )
         const column = (...blocks: string[]) => ({ mode: 'split', blocks })
+        // An idle state that is not a list of columns cannot be read, so the file is refused. A too-tall split is not refused:
+        // the screen shows it as tabs when they fit, and an import keeps what the screen would keep.
         const states = {
-            idle: [column('start'), column('ready', 'spool'), column('camera')],
+            idle: 'nonsense',
             printing: [column('job'), column('camera'), column('heat')],
             finished: [column('job'), column('camera'), column('heat')],
             error: [column('problem'), column('camera'), column('heat')],
@@ -437,7 +462,7 @@ describe('Home layouts: named layouts', () => {
             name: 'Scrolls',
             layout: { states, actions: ['nudge', 'speed', 'filament', 'queue'] },
         })
-        cy.contains('.v-toast', 'an arrangement is not valid (idle: too-tall)')
+        cy.contains('.v-toast', 'an arrangement is not valid (idle: not-usable)')
         layoutNames((names) => expect(names).to.deep.equal(['Default']))
     })
 
@@ -507,7 +532,7 @@ describe('Home layouts: named layouts', () => {
         cy.get('.shell-home .shell-slot').should('not.exist')
 
         switchTo('Too tall')
-        tabsIn(2, (ids) => expect(ids).to.deep.equal(['ready', 'spool', 'heat']))
+        tabsIn(2, (ids) => expect(ids).to.deep.equal(['ready', 'spool']))
         blocksIn(3, (ids) => expect(ids).to.deep.equal(['camera']))
         homeDoesNotScroll()
     })
@@ -554,7 +579,7 @@ describe('Home layouts: nothing scrolls, whatever is chosen', () => {
                 openShell('/', seeds[state])
                 cy.get('.shell-home').should('have.attr', 'data-state', state)
 
-                tabGroups(state).forEach((blocks) => {
+                tabPairs[state].forEach((blocks) => {
                     ;[0, 1, 2].forEach((position) => {
                         saveArrangement(state, arrangementWith(state, position, { mode: 'tabs', blocks }))
                         blocks.forEach((id) => {

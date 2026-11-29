@@ -1052,7 +1052,7 @@ const homeLayoutSeeds = {
                     states: {
                         idle: [
                             homeColumn('split', 'start'),
-                            homeColumn('split', 'ready', 'spool', 'heat'),
+                            homeColumn('split', 'ready', 'spool'),
                             homeColumn('split', 'camera', 'unknown-block'),
                         ],
                     },
