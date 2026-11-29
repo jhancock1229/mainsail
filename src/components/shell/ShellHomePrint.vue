@@ -463,11 +463,17 @@ export default class ShellHomePrint extends Mixins(ShellPrintMixin) {
 }
 
 /*
- * Between 960 and 1119 px the job column is too narrow for an icon beside each action, so the words stand alone and fit.
+ * Between 960 and 1239 px the job column is too narrow for an icon beside each action (Resume is wider than Pause),
+ * so the words stand alone and fit.
  */
-@media (min-width: 960px) and (max-width: 1119px) {
+@media (min-width: 960px) and (max-width: 1239px) {
     .v-icon.shell-job__icon {
         display: none;
+    }
+
+    /* At the narrowest width the two actions may wrap rather than run past the column. */
+    .shell-job__actions {
+        flex-wrap: wrap;
     }
 }
 
