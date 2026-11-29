@@ -243,11 +243,7 @@ export default class SettingsKioskTab extends Mixins(KioskNavigationMixin, Dashb
 
     /** True when the interface is one of the shell layouts (New or Helm), which the descriptions below refer to. */
     get newShell(): boolean {
-        const shell = resolveInterfaceShell(
-            this.$store.state.gui.uiSettings.interfaceShell,
-            this.$vuetify.breakpoint.width,
-            this.kioskMode.active
-        )
+        const shell = resolveInterfaceShell(this.$store.state.gui.uiSettings.interfaceShell)
 
         return usesShellStyles(shell)
     }

@@ -74,13 +74,7 @@ import {
     ThemeTokens,
 } from '@/plugins/themeTokens'
 import TheShell from '@/components/shell/TheShell.vue'
-import {
-    classicPathFor,
-    InterfaceShell,
-    isClassicForced,
-    resolveInterfaceShell,
-    usesShellStyles,
-} from '@/plugins/shellNavigation'
+import { classicPathFor, InterfaceShell, resolveInterfaceShell, usesShellStyles } from '@/plugins/shellNavigation'
 import { commandPaletteBus } from '@/plugins/commandPaletteBus'
 
 @Component({
@@ -165,8 +159,6 @@ export default class App extends Mixins(BaseMixin, ThemeMixin, KioskMixin) {
         return resolveDarkMode(this.mode, this.systemPrefersDark)
     }
 
-    widthAtLoad = window.innerWidth
-
     get interfaceReady(): boolean {
         return this.socketIsConnected && this.guiIsReady
     }
@@ -174,11 +166,7 @@ export default class App extends Mixins(BaseMixin, ThemeMixin, KioskMixin) {
     get interfaceShell(): InterfaceShell {
         if (!this.interfaceReady) return 'classic'
 
-        return resolveInterfaceShell(
-            this.$store.state.gui.uiSettings.interfaceShell,
-            this.widthAtLoad,
-            this.kioskActive
-        )
+        return resolveInterfaceShell(this.$store.state.gui.uiSettings.interfaceShell)
     }
 
     get usesShell(): boolean {
@@ -370,9 +358,7 @@ export default class App extends Mixins(BaseMixin, ThemeMixin, KioskMixin) {
     interfaceShellChanged(shell: InterfaceShell): void {
         document.documentElement.classList.toggle('shell-new', usesShellStyles(shell))
         document.documentElement.classList.toggle('shell-helm', shell === 'helm')
-        // touch mode lifts the narrow-screen rule, so the palette may switch the interface there too
-        const locked = isClassicForced(this.widthAtLoad) && !this.kioskActive
-        commandPaletteBus.switchableShell = locked ? null : shell === 'helm' ? 'new' : shell
+        commandPaletteBus.switchableShell = shell === 'helm' ? 'new' : shell
     }
 
     @Watch('classicRedirect', { immediate: true })

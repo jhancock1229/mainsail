@@ -221,15 +221,12 @@ export const classicPathFor = (path: string): string | null => {
     return legacy ?? '/'
 }
 
-export const isClassicForced = (viewportWidth: number): boolean => viewportWidth < SHELL_MIN_WIDTH
-
 /**
- * Helm has its own layout for narrow screens, so it is never forced to Classic. Touch mode lifts the narrow-screen
- * rule for New too: the kiosk runs New in its compact layout on a small display.
+ * Only the Interface setting chooses the shell. No screen width forces Classic: phones and other narrow screens get New
+ * in its compact layout (see resolveShellLayout), and Helm keeps its own small-screen layout.
  */
-export const resolveInterfaceShell = (setting: unknown, viewportWidth: number, touchMode = false): InterfaceShell => {
+export const resolveInterfaceShell = (setting: unknown): InterfaceShell => {
     if (setting === 'helm') return 'helm'
-    if (isClassicForced(viewportWidth) && !touchMode) return 'classic'
 
     return setting === 'classic' ? 'classic' : DEFAULT_INTERFACE_SHELL
 }

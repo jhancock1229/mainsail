@@ -540,6 +540,13 @@ describe('Redesigned shell: interface switch', () => {
         cy.get(paletteDialog).should('contain', 'Switch to the new interface')
     })
 
+    it('keeps the classic interface on phone-width screens when it is chosen', () => {
+        cy.viewport(400, 850)
+        openDashboard()
+        cy.get('.v-app-bar', { timeout: 15000 }).should('be.visible')
+        cy.get('.shell').should('not.exist')
+    })
+
     it('sends an address of the new shell to the matching classic page', () => {
         openDashboard()
         cy.visit('/print/files')

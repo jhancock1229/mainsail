@@ -8,7 +8,6 @@ import {
     findShellFeature,
     getShellPage,
     helmDockPages,
-    isClassicForced,
     isShellTabAvailable,
     MAX_FEATURE_CLICKS,
     resolveInterfaceShell,
@@ -248,35 +247,24 @@ describe('isShellTabAvailable', () => {
     })
 })
 
-describe('isClassicForced', () => {
-    it('forces the classic interface below 960 px', () => {
-        expect(isClassicForced(400)).toBe(true)
-        expect(isClassicForced(959)).toBe(true)
-        expect(isClassicForced(960)).toBe(false)
-    })
-})
-
 describe('resolveInterfaceShell', () => {
     it('uses the new interface unless the classic one is chosen', () => {
-        expect(resolveInterfaceShell(undefined, 1440)).toBe('new')
-        expect(resolveInterfaceShell('new', 1280)).toBe('new')
-        expect(resolveInterfaceShell('something else', 1280)).toBe('new')
-        expect(resolveInterfaceShell('classic', 1440)).toBe('classic')
+        expect(resolveInterfaceShell(undefined)).toBe('new')
+        expect(resolveInterfaceShell('new')).toBe('new')
+        expect(resolveInterfaceShell('something else')).toBe('new')
+        expect(resolveInterfaceShell('classic')).toBe('classic')
     })
 
-    it('uses the classic interface on narrow screens unless touch mode is on', () => {
-        expect(resolveInterfaceShell('new', 400)).toBe('classic')
-        expect(resolveInterfaceShell('new', 959)).toBe('classic')
-        expect(resolveInterfaceShell('new', 960)).toBe('new')
+    it('uses the new interface on phone-width screens outside touch mode, in its compact layout', () => {
+        // no screen width picks the shell any more: the width only decides the layout of New
+        expect(resolveShellLayout({ width: 400, touchMode: false })).toBe('compact')
+        expect(resolveShellLayout({ width: 959, touchMode: false })).toBe('compact')
+        expect(resolveInterfaceShell(undefined)).toBe('new')
+        expect(resolveInterfaceShell('new')).toBe('new')
     })
 
-    it('keeps the new interface on a narrow screen in touch mode', () => {
-        expect(resolveInterfaceShell('new', 400, true)).toBe('new')
-        expect(resolveInterfaceShell(undefined, 800, true)).toBe('new')
-    })
-
-    it('keeps a chosen classic interface on a narrow screen in touch mode', () => {
-        expect(resolveInterfaceShell('classic', 400, true)).toBe('classic')
+    it('keeps a chosen classic interface on a phone-width screen', () => {
+        expect(resolveInterfaceShell('classic')).toBe('classic')
     })
 })
 
@@ -449,17 +437,11 @@ describe('shellFeatures in the compact layout', () => {
 
 describe('Helm interface', () => {
     it('is selectable and survives a reload of the setting', () => {
-        expect(resolveInterfaceShell('helm', 1440)).toBe('helm')
+        expect(resolveInterfaceShell('helm')).toBe('helm')
     })
 
-    it('stays Helm on narrow screens, where it has its own layout', () => {
-        expect(resolveInterfaceShell('helm', 959)).toBe('helm')
-        expect(resolveInterfaceShell('helm', 390)).toBe('helm')
-    })
-
-    it('stays Helm in touch mode, with or without the narrow screen', () => {
-        expect(resolveInterfaceShell('helm', 1024, true)).toBe('helm')
-        expect(resolveInterfaceShell('helm', 390, true)).toBe('helm')
+    it('stays Helm on narrow screens and in touch mode, where it has its own layout', () => {
+        expect(resolveInterfaceShell('helm')).toBe('helm')
     })
 
     it('shares the shell styles but not with classic', () => {

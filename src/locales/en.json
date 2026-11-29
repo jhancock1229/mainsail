@@ -2165,7 +2165,7 @@
             "HideUpdateWarningsDescription": "This option will hide all update warnings in the update manager.",
             "InterfaceShell": "Interface",
             "InterfaceShellClassic": "Classic",
-            "InterfaceShellDescription": "New is the task-based layout that never scrolls. Helm has the same pages with a top bar that keeps print progress in view on every page. Classic is the stock Mainsail layout. Phone-width screens use Classic, except Helm, which has its own small-screen layout, and New in touch mode, which switches to a compact arrangement.",
+            "InterfaceShellDescription": "New is the task-based layout that never scrolls. On a phone or other narrow screen it switches to a compact layout with the pages in a bottom bar. Helm has the same pages with a top bar that keeps print progress in view on every page, and its own small-screen layout. Classic is the stock Mainsail layout and is only shown when chosen here.",
             "InterfaceShellHelm": "Helm",
             "InterfaceShellNew": "New",
             "LockSliders": "Lock sliders on touchscreen devices",
