@@ -15,6 +15,7 @@ import { isRecord } from '@/plugins/helpers'
 import { sanitizeLayoutName, uniqueLayoutName } from '@/plugins/layoutNames'
 import {
     HomeArrangement,
+    HomeColumn,
     HomeLayout,
     HomeLayoutEntry,
     HomeLayoutState,
@@ -26,15 +27,20 @@ import {
     homeLayoutStates,
     normalizeHomeLayout,
     normalizeWhileActions,
+    repairArrangement,
     resolveHomeLayouts,
+    sameArrangement,
 } from '@/plugins/shellHomeLayout'
 
 type Context = ActionContext<GuiState, RootState>
 
 const ITEMS_KEY = 'shellHome.items'
 
-// What one change touches. Only the states and actions it names are written; everything else stays as it was stored,
-// including states that were repaired when they were read.
+// What one change touches. Only the states and actions it names are written. A state is written as its stored columns, with
+// only the columns the edit changed replaced (storedStateWrite), so a column that was repaired when it was read is written
+// again only when the user edits that column. The one exception is the whole-layout write (needsWholeLayout): a layout that
+// is not an object, or whose states are not, cannot hold a single state, so all four states are written as they read,
+// repaired and reset ones included.
 interface HomeEdit {
     states?: Partial<Record<HomeLayoutState, HomeArrangement>>
     actions?: WhileActionId[]
@@ -70,7 +76,8 @@ const isWritable = (context: Context, id: string): boolean => {
 }
 
 // A stored layout, or its states, that is not an object cannot take a state written into it, so the whole layout is
-// written instead. Every state of such a layout was reset on read, so the layout is stored as it reads with the edit.
+// written instead. Every state of such a layout was reset on read, so the layout is stored as it reads with the edit:
+// this is the one write that stores the repaired or reset states that the edit does not touch.
 const needsWholeLayout = (context: Context, id: string): boolean => {
     const item: unknown = context.state.shellHome?.items?.[id]
     if (!isRecord(item) || isAbsent(item.layout)) return false
@@ -96,6 +103,37 @@ const storeItemIfMissing = (context: Context, entry: HomeLayoutEntry): void => {
     })
 }
 
+// The value stored for one state, as it is stored. Undefined when the layout or the state is not stored.
+const storedState = (context: Context, id: string, state: HomeLayoutState): unknown => {
+    const item: unknown = context.state.shellHome?.items?.[id]
+    const layout = isRecord(item) ? item.layout : undefined
+    const states = isRecord(layout) ? layout.states : undefined
+
+    return isRecord(states) ? states[state] : undefined
+}
+
+// The value a state is written with. The columns the edit did not change keep their stored values, as they are stored, so a
+// column that was repaired on read is not written in its repaired form. The columns that changed are the edit's. When the
+// result would not read back as the edited arrangement, the edited arrangement is written whole instead, so the screen never
+// shows something other than what was saved; the columns that the edit did not change are then written as they read.
+const storedStateWrite = (
+    state: HomeLayoutState,
+    shown: HomeArrangement,
+    stored: unknown,
+    edited: HomeArrangement
+): HomeArrangement => {
+    if (!Array.isArray(stored)) return edited
+
+    const merged = edited.map((column, index) => {
+        if (!sameArrangement([column], [shown[index]])) return column
+        if (index < stored.length) return stored[index] as HomeColumn
+
+        return shown[index]
+    })
+
+    return sameArrangement(repairArrangement(state, merged).columns, edited) ? merged : edited
+}
+
 const writeEdit = (context: Context, entry: HomeLayoutEntry, edit: HomeEdit): void => {
     const { dispatch } = context
     storeItemIfMissing(context, entry)
@@ -108,9 +146,15 @@ const writeEdit = (context: Context, entry: HomeLayoutEntry, edit: HomeEdit): vo
 
     homeLayoutStates.forEach((state) => {
         const columns = edit.states?.[state]
-        if (columns !== undefined) {
-            dispatch('replaceSetting', { name: `${itemKey(entry.id)}.layout.states.${state}`, value: columns })
-        }
+        if (columns === undefined) return
+
+        const value = storedStateWrite(
+            state,
+            entry.layout.states[state],
+            storedState(context, entry.id, state),
+            columns
+        )
+        dispatch('replaceSetting', { name: `${itemKey(entry.id)}.layout.states.${state}`, value })
     })
     if (edit.actions !== undefined) {
         dispatch('replaceSetting', { name: `${itemKey(entry.id)}.layout.actions`, value: edit.actions })

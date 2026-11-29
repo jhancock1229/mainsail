@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import en from '../../src/locales/en.json'
 import {
     HOME_LOCALE_MARGIN,
@@ -15,6 +15,7 @@ import {
     blocksForState,
     checkArrangement,
     checkColumn,
+    clearPlacementCache,
     columnBudget,
     columnHeight,
     defaultHomeArrangement,
@@ -33,6 +34,7 @@ import {
     normalizeHomeLayoutReport,
     normalizeWhileActions,
     parseHomeLayoutImport,
+    placementSearchCount,
     removeBlock,
     repairArrangement,
     reorderBlocks,
@@ -59,6 +61,15 @@ import {
 import { buildShellSettingsTabs } from '@/components/shell/settingsTabs'
 
 const names = (columns: HomeArrangement | null): HomeBlockId[][] => (columns ?? []).map((column) => column.blocks)
+
+// mulberry32: a small seeded generator, so a randomised test is the same on every run.
+const mulberry32 = (seed: number) => (): number => {
+    seed = (seed + 0x6d2b79f5) | 0
+    let t = Math.imul(seed ^ (seed >>> 15), seed | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+}
 
 describe('the approved default Home', () => {
     it('shows what the shell showed before Home could be arranged', () => {
@@ -467,24 +478,42 @@ describe('normalizeArrangement', () => {
         ])
     })
 
-    it('never reads an arrangement that the save check would refuse', () => {
-        const samples: HomeArrangement[] = [
-            [
-                { mode: 'split', blocks: ['start', 'ready'] },
-                { mode: 'split', blocks: ['camera'] },
-                { mode: 'split', blocks: ['heat'] },
-            ],
-            [
-                { mode: 'tabs', blocks: ['start', 'ready'] },
-                { mode: 'split', blocks: ['last'] },
-                { mode: 'split', blocks: ['camera'] },
-            ],
-        ]
+    it('never reads an arrangement that the save check would refuse, and reading it again changes nothing', () => {
+        // A seeded generator, so that every run reads the same random stored values, in every state.
+        const random = mulberry32(20260612)
+        const pick = <T>(items: readonly T[]): T => items[Math.floor(random() * items.length)]
+        const allIds: string[] = [...homeBlocks.map((block) => block.id), 'nonsense']
+        const randomColumn = (): unknown => {
+            const roll = random()
+            if (roll < 0.05) return null
+            if (roll < 0.08) return 'junk'
+            const blocks = Array.from({ length: Math.floor(random() * 7) }, () => pick(allIds))
 
-        samples.forEach((columns) => {
-            const result = repairArrangement('idle', columns)
-            expect(checkArrangement('idle', result.columns)).toBeNull()
-        })
+            return { mode: pick(['split', 'tabs', 'other']), blocks }
+        }
+        const randomStored = (): unknown => {
+            const roll = random()
+            if (roll < 0.03) return undefined
+            if (roll < 0.06) return pick(['broken', null, 7])
+
+            return Array.from({ length: Math.floor(random() * 5) }, randomColumn)
+        }
+
+        const cases = 2000
+        for (let index = 0; index < cases; index++) {
+            for (const state of homeLayoutStates) {
+                const stored = randomStored()
+                const first = repairArrangement(state, stored)
+                const label = JSON.stringify({ index, state, stored })
+
+                expect(checkArrangement(state, first.columns), label).toBeNull()
+
+                const again = repairArrangement(state, first.columns)
+                expect(again.columns, label).toEqual(first.columns)
+                expect(again.repaired, label).toBe(false)
+                expect(again.reset, label).toBe(false)
+            }
+        }
     })
 
     it('turns a split that does not fit into tabs instead of letting the column scroll', () => {
@@ -535,32 +564,67 @@ describe('making room for a required block on read', () => {
         expect(blocksOf(result.columns)).toEqual(['camera', 'console', 'events', 'heat', 'job', 'macros', 'spool'])
     })
 
-    it('resets the printing layout of review, because no arrangement keeps its six blocks and the job', () => {
-        // An exhaustive search over every placement of these seven blocks finds none that passes the check, so the reset
-        // is the only arrangement left, and it is reported as a reset.
-        const result = repairArrangement('printing', [
+    const review: HomeArrangement = [
+        { mode: 'split', blocks: ['camera', 'console'] },
+        { mode: 'split', blocks: ['heat', 'spool'] },
+        { mode: 'split', blocks: ['macros', 'events'] },
+    ]
+
+    it('keeps the six blocks of a review print that lacks its job by dropping one optional block, and names its column', () => {
+        // The job cannot share a column with any other block, and no placement of all seven keeps them. The last optional
+        // block in reading order, events in column 3, is dropped, and the repair reports the columns that changed.
+        const result = repairArrangement('printing', review)
+
+        expect(result.reset).toBe(false)
+        expect(result.columns).toEqual([
             { mode: 'split', blocks: ['camera', 'console'] },
-            { mode: 'split', blocks: ['heat', 'spool'] },
+            { mode: 'tabs', blocks: ['heat', 'spool', 'macros'] },
+            { mode: 'split', blocks: ['job'] },
+        ])
+        expect(checkArrangement('printing', result.columns)).toBeNull()
+        expect(result.changed).toEqual([1, 2])
+        expect(normalizeHomeLayoutReport({ states: { printing: review } }).repairs).toEqual([
+            { state: 'printing', reset: false, columns: [2, 3] },
+        ])
+    })
+})
+
+describe('the placement search', () => {
+    const review: HomeArrangement = [
+        { mode: 'split', blocks: ['camera', 'console'] },
+        { mode: 'split', blocks: ['heat', 'spool'] },
+        { mode: 'split', blocks: ['macros', 'events'] },
+    ]
+
+    beforeEach(() => clearPlacementCache())
+
+    it('is not searched again for an input it has already placed, and reads the same result', () => {
+        const first = repairArrangement('printing', review)
+        const searches = placementSearchCount()
+        expect(searches).toBeGreaterThan(0)
+
+        const second = repairArrangement('printing', review)
+        expect(placementSearchCount()).toBe(searches)
+        expect(second).toEqual(first)
+    })
+
+    it('searches again for an input that differs, even by one block', () => {
+        repairArrangement('printing', review)
+        const searches = placementSearchCount()
+
+        repairArrangement('printing', [
+            { mode: 'split', blocks: ['camera', 'console'] },
+            { mode: 'split', blocks: ['heat'] },
             { mode: 'split', blocks: ['macros', 'events'] },
         ])
+        expect(placementSearchCount()).toBeGreaterThan(searches)
+    })
 
-        expect(result).toEqual({
-            columns: defaultHomeArrangement('printing'),
-            repaired: true,
-            reset: true,
-            changed: [],
-        })
-        // and the report says so, which is what the notice is made from
-        const report = normalizeHomeLayoutReport({
-            states: {
-                printing: [
-                    { mode: 'split', blocks: ['camera', 'console'] },
-                    { mode: 'split', blocks: ['heat', 'spool'] },
-                    { mode: 'split', blocks: ['macros', 'events'] },
-                ],
-            },
-        })
-        expect(report.repairs).toEqual([{ state: 'printing', reset: true, columns: [] }])
+    it('hands out a copy, so changing a result does not change what is cached', () => {
+        const first = repairArrangement('printing', review)
+        first.columns[0].blocks.push('heat')
+
+        expect(repairArrangement('printing', review).columns[0].blocks).toEqual(['camera', 'console'])
     })
 })
 
@@ -867,15 +931,20 @@ describe('export and import', () => {
         ]
 
         const result = importOf(data)
-        const screen = normalizeHomeLayout(data.layout)
 
+        // The tab strip of start and ready is too wide, and a split of them is too tall, so column 2 keeps its first block.
         expect(result).toEqual({
             ok: true,
             name: 'Calibration',
-            layout: screen,
+            layout: expect.any(Object),
             repairs: [{ state: 'idle', reset: false, columns: [2] }],
         })
-        expect(checkArrangement('idle', screen.states.idle)).toBeNull()
+        expect(result.ok && result.layout.states.idle).toEqual([
+            { mode: 'split', blocks: ['last'] },
+            { mode: 'split', blocks: ['start'] },
+            { mode: 'split', blocks: ['camera'] },
+        ])
+        expect(result.ok && checkArrangement('idle', result.layout.states.idle)).toBeNull()
     })
 
     it('builds a safe file name', () => {
@@ -920,21 +989,47 @@ describe('export and import', () => {
         const extraKey = exported()
         extraKey.layout.states.idle[0] = { mode: 'split', blocks: ['ready'], onclick: 'x' }
         expect(importOf(extraKey)).toMatchObject({ ok: true, repairs: [] })
+    })
 
-        // a required block that is missing is placed, as on read
+    it('imports a print whose job is missing with the job placed and one optional block dropped, as the screen reads it', () => {
+        // The default printing arrangement with its job column replaced by macros: the job has no column of its own, so
+        // the last optional block in reading order (events) is dropped to make room, and the import keeps the rest.
         const missingJob = exported()
         missingJob.layout.states.printing[0] = { mode: 'split', blocks: ['macros'] }
-        expect(importOf(missingJob)).toMatchObject({ error: 'invalid-arrangement', detail: 'printing: not-usable' })
+
+        expect(importOf(missingJob)).toEqual({
+            ok: true,
+            name: 'Calibration',
+            layout: expect.any(Object),
+            repairs: [{ state: 'printing', reset: false, columns: [1, 3] }],
+        })
+        const imported = importOf(missingJob)
+        expect(imported.ok && imported.layout.states.printing).toEqual([
+            { mode: 'split', blocks: ['job'] },
+            { mode: 'tabs', blocks: ['camera', 'console'] },
+            { mode: 'tabs', blocks: ['macros', 'heat', 'spool'] },
+        ])
     })
 
     it('refuses an arrangement that is not a list, which the screen would reset', () => {
         const broken = exported()
         broken.layout.states.idle = 'broken'
         expect(importOf(broken)).toMatchObject({ error: 'invalid-arrangement', detail: 'idle: not-usable' })
+    })
 
+    it('imports a state stored as null as not stored: the default is kept and nothing is refused or reported', () => {
+        // The screen shows the default for a state that is null, so the import does the same.
         const missing = exported()
         missing.layout.states.error = null
-        expect(importOf(missing)).toMatchObject({ error: 'invalid-arrangement', detail: 'error: not-usable' })
+
+        expect(importOf(missing)).toEqual({
+            ok: true,
+            name: 'Calibration',
+            layout: expect.any(Object),
+            repairs: [],
+        })
+        const imported = importOf(missing)
+        expect(imported.ok && imported.layout.states.error).toEqual(defaultHomeArrangement('error'))
     })
 
     it('rejects an invalid action row', () => {

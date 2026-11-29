@@ -238,6 +238,65 @@ describe('named dashboard layouts', () => {
         )
     })
 
+    it('removes a create whose switch is unavailable after the first layout was materialized, and leaves the active layout as it was', async () => {
+        const store = createStore((state) => (state.dashboard.desktopLayout1 = [panel('macros')]))
+        type EmitAndWait = (method: string, params: { key: string }) => Promise<unknown>
+        const socket = (Vue as unknown as { $socket: { emitAndWait: EmitAndWait } }).$socket
+        const live = socket.emitAndWait
+        let reads = 0
+        // The create's sync and probe read the live copy. The switch's own read fails, so the switch is unavailable.
+        socket.emitAndWait = vi.fn(async (method: string, params: { key: string }) => {
+            reads += 1
+            if (reads <= 2 || params.key !== 'dashboard') return live(method, params)
+
+            throw { code: 500, message: 'unavailable' }
+        })
+
+        expect(await store.dispatch('gui/createDashboardLayout', { name: 'Calibration' })).toEqual({
+            refused: 'unavailable',
+        })
+        expect(layoutNames(store)).toEqual([''])
+        expect(activeId(store)).toBe('default')
+        // materializeActiveLayout wrote the only layout's entry and pointer; the new entry is the one removed
+        const deleted = emit.mock.calls.filter(([method]) => method === 'server.database.delete_item')
+        expect(deleted).toHaveLength(1)
+        expect(String(deleted[0][1].key)).toMatch(/^dashboard\.namedLayouts\.items\.(?!default$)/)
+    })
+
+    it('puts the active pointer back to the previous layout before removing a new one whose switch threw after it pointed there', async () => {
+        const store = createStore((state) => (state.dashboard.desktopLayout1 = [panel('macros')]))
+        let thrown = false
+        // The socket fails on the write that points the active layout at the new one, after the store has taken it.
+        emit.mockImplementation((method: string, params: { key: string; value?: unknown }) => {
+            if (!thrown && method === 'server.database.post_item' && params.key === 'dashboard.namedLayouts.active') {
+                if (params.value !== 'default') {
+                    thrown = true
+                    throw new Error('socket closed')
+                }
+            }
+        })
+
+        expect(await store.dispatch('gui/createDashboardLayout', { name: 'Calibration' })).toEqual({
+            refused: 'unavailable',
+        })
+        expect(activeId(store)).toBe('default')
+        expect(layoutNames(store)).toEqual([''])
+
+        // The pointer is written back to the previous layout, and only then is the new entry removed.
+        const calls = emit.mock.calls as [string, { key?: string; value?: unknown }][]
+        const restore = calls
+            .map(
+                ([method, params]) =>
+                    method === 'server.database.post_item' &&
+                    params.key === 'dashboard.namedLayouts.active' &&
+                    params.value === 'default'
+            )
+            .lastIndexOf(true)
+        const remove = calls.findIndex(([method]) => method === 'server.database.delete_item')
+        expect(restore).toBeGreaterThan(-1)
+        expect(remove).toBeGreaterThan(restore)
+    })
+
     it('numbers a new name that another layout already has', async () => {
         const store = createStore()
         const id = idOf(await store.dispatch('gui/createDashboardLayout', { name: 'Calibration', activate: false }))

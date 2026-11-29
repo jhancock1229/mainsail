@@ -145,10 +145,12 @@ const switchLayout = async (context: Context, id: string): Promise<LayoutSaveRes
     return 'saved'
 }
 
-// What a create writes. Always: the new layout's entry under items.<id>, and, when this dashboard never had a stored layout,
-// the entry and the active pointer of its only layout (materializeActiveLayout). When it is activated, the switch also
-// writes the outgoing layout's whole snapshot, the active pointer and the incoming snapshot's settings. A create that
-// cannot be completed removes the new entry under items.<id> and nothing else.
+// What a create writes, and what a failed create removes. Always: the new layout's entry under items.<id>, and, when this
+// dashboard never had a stored layout, the entry and the active pointer of its only layout (materializeActiveLayout). When
+// it is activated, the switch also writes the outgoing layout's whole snapshot, the active pointer and the incoming
+// snapshot's settings. A refused create that wrote nothing returns before any write. A create that fails after it wrote
+// removes the new entry under items.<id>, and first puts the active pointer back to the previous layout when the switch
+// had already pointed it at the new one, so the pointer never names a layout that was removed.
 const createLayout = async (
     context: Context,
     payload: { name: string; snapshot?: DashboardLayoutSnapshot; sourceId?: string; activate?: boolean }
@@ -166,6 +168,7 @@ const createLayout = async (
     const activate = payload.activate ?? true
     if (activate && (await readStoredSetting('dashboard')) === null) return { refused: 'unavailable' }
 
+    const previousActive = named.activeId
     materializeActiveLayout(context, named)
 
     const fallback = getDefaultSnapshot()
@@ -190,18 +193,27 @@ const createLayout = async (
     })
 
     if (activate) {
-        // The switch reads the stored copy again. If that copy lacks the new layout, or the switch is refused, the new
-        // layout is not active and its entry is removed. The switch writes nothing when it is refused, and the writes
-        // of materializeActiveLayout still describe the active layout, so they are kept. The removal is an
-        // unacknowledged socket message: a server that fails to delete it leaves the entry stored but not active, and it
-        // is listed again on the next read.
-        const switched = await switchLayout(context, id)
-        const activeAfter = resolveNamedLayouts(context.state.dashboard.namedLayouts).activeId
-        if (switched !== 'saved' || activeAfter !== id) {
-            dispatch('deleteSettingKey', `${ITEMS_KEY}.${id}`)
-
-            return { refused: 'unavailable' }
+        // The switch reads the stored copy again. Its result is 'saved' only after it has written the active pointer, so
+        // the switch is judged by its result alone. When it is refused, the switch wrote nothing, and the writes of
+        // materializeActiveLayout still describe the active layout, so they are kept. When it throws, it may have written
+        // the pointer first, which is why the pointer is checked below.
+        let switched: LayoutSaveResult
+        try {
+            switched = await switchLayout(context, id)
+        } catch {
+            switched = 'unavailable'
         }
+        if (switched === 'saved') return { id }
+
+        // Restore the previous active layout before the new entry is removed. The removal is an unacknowledged socket
+        // message: a server that fails to delete it leaves the entry stored but not active, and it is listed again on the
+        // next read.
+        if (resolveNamedLayouts(context.state.dashboard.namedLayouts).activeId === id) {
+            dispatch('replaceSetting', { name: 'dashboard.namedLayouts.active', value: previousActive })
+        }
+        dispatch('deleteSettingKey', `${ITEMS_KEY}.${id}`)
+
+        return { refused: 'unavailable' }
     }
 
     return { id }

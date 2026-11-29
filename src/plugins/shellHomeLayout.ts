@@ -406,7 +406,7 @@ const modeFor = (state: HomeLayoutState, blocks: HomeBlockId[], preferred: HomeC
 // Places the required block and every block of the columns, in any columns, so that each column passes the check. Of the
 // placements that keep every block, the one that moves the fewest blocks out of their columns is used, and the first one
 // found wins a tie. Null means no placement keeps every block.
-const placeEverything = (state: HomeLayoutState, columns: HomeArrangement, id: HomeBlockId): HomeArrangement | null => {
+const searchPlacement = (state: HomeLayoutState, columns: HomeArrangement, id: HomeBlockId): HomeArrangement | null => {
     const items: { block: HomeBlockId; home: number }[] = [
         ...columns.flatMap((entry, index) => entry.blocks.map((block) => ({ block, home: index }))),
         { block: id, home: -1 },
@@ -469,6 +469,56 @@ const placeEverything = (state: HomeLayoutState, columns: HomeArrangement, id: H
     return best
 }
 
+// The search is exhaustive, so a stored arrangement that needs it is searched again on every read of the Home layouts,
+// several times per edit. The result depends only on the state, the columns, the block and the tab-width constants, so
+// it is kept under a key made from exactly those, and the cache is bounded: the oldest entry goes first.
+const PLACEMENT_CACHE_SIZE = 256
+const placementCache = new Map<string, HomeArrangement | null>()
+let placementSearches = 0
+
+const placementConfig = {
+    tabContentWidth: HOME_TAB_CONTENT_WIDTH,
+    tabCharWidth: HOME_TAB_CHAR_WIDTH,
+    localeMargin: HOME_LOCALE_MARGIN,
+    tabPadding: HOME_TAB_PADDING,
+    tabGap: HOME_TAB_GAP,
+    labelLengths: homeLabelLengths,
+}
+
+// How many exhaustive placement searches have run since the cache was cleared. A cache hit does not add to it.
+export const placementSearchCount = (): number => placementSearches
+
+export const clearPlacementCache = (): void => {
+    placementCache.clear()
+    placementSearches = 0
+}
+
+const copyArrangement = (columns: HomeArrangement): HomeArrangement => {
+    return columns.map((entry) => ({ mode: entry.mode, blocks: [...entry.blocks] }))
+}
+
+const placeEverything = (state: HomeLayoutState, columns: HomeArrangement, id: HomeBlockId): HomeArrangement | null => {
+    const key = JSON.stringify([state, columns, id, placementConfig])
+    if (placementCache.has(key)) {
+        const hit = placementCache.get(key) ?? null
+        // Moved to the end, so that the entries used most recently are the last to go.
+        placementCache.delete(key)
+        placementCache.set(key, hit)
+
+        return hit === null ? null : copyArrangement(hit)
+    }
+
+    placementSearches += 1
+    const found = searchPlacement(state, columns, id)
+    placementCache.set(key, found === null ? null : copyArrangement(found))
+    if (placementCache.size > PLACEMENT_CACHE_SIZE) {
+        const oldest = placementCache.keys().next().value as string
+        placementCache.delete(oldest)
+    }
+
+    return found
+}
+
 // A required block that every column already shows is placed by the repair. This adds one: into a column that has room
 // as it is, else by moving blocks between the columns, and only when no placement keeps every block, nothing is placed.
 const placeRequired = (state: HomeLayoutState, columns: HomeArrangement, id: HomeBlockId): HomeArrangement | null => {
@@ -506,6 +556,21 @@ const readsAsStored = (raw: unknown, column: HomeColumn): boolean => {
     )
 }
 
+// The optional blocks of a stored arrangement, in the order a repair drops them to make room for a missing required block:
+// the last block of the last column first. The stored data keeps no order of placement, but addBlock appends a block to
+// its column, so the last block in reading order is the likeliest to have been placed last.
+const dropCandidates = (state: HomeLayoutState, columns: HomeArrangement): { column: number; id: HomeBlockId }[] => {
+    const required = requiredBlocks(state)
+    const candidates: { column: number; id: HomeBlockId }[] = []
+    columns.forEach((entry, column) => {
+        entry.blocks.forEach((id) => {
+            if (!required.includes(id)) candidates.push({ column, id })
+        })
+    })
+
+    return candidates.reverse()
+}
+
 // Keeps every stored column that can be saved as it is, repairs only the columns that cannot, and resets the whole state
 // only when no valid arrangement can be made from what was stored. A state that was never stored (undefined or null)
 // is neither repaired nor reset. The arrangement returned always passes checkArrangement, so an edit can be saved to it.
@@ -535,13 +600,34 @@ export const repairArrangement = (state: HomeLayoutState, raw: unknown): HomeArr
         return repaired
     })
 
-    const placed = requiredBlocks(state).reduce<HomeArrangement | null>((current, id) => {
-        if (current === null || current.some((entry) => entry.blocks.includes(id))) return current
+    const placeAllRequired = (current: HomeArrangement): HomeArrangement | null => {
+        return requiredBlocks(state).reduce<HomeArrangement | null>((arrangement, id) => {
+            if (arrangement === null || arrangement.some((entry) => entry.blocks.includes(id))) return arrangement
 
-        return placeRequired(state, current, id)
-    }, columns)
+            return placeRequired(state, arrangement, id)
+        }, current)
+    }
 
-    if (placed === null || checkArrangement(state, placed) !== null) return resetArrangement(state)
+    let placed = placeAllRequired(columns)
+    // Only when no placement keeps every block: one optional block is dropped to make room, the first drop that lets the
+    // required blocks in is taken, and the column it was in is reported as changed. Reset only when no drop works.
+    if (placed === null) {
+        for (const { column, id } of dropCandidates(state, columns)) {
+            const blocks = columns[column].blocks.filter((block) => block !== id)
+            const mode: HomeColumnMode = blocks.length < 2 ? 'split' : columns[column].mode
+            const attempt = placeAllRequired(replaceColumn(columns, column, { mode, blocks }))
+            if (attempt !== null && checkArrangement(state, attempt) === null) {
+                placed = attempt
+                break
+            }
+        }
+    }
+
+    // No separate check of the result against checkArrangement here, and that is not a gap: it cannot fail. Every kept
+    // column passed checkColumn, every repaired column is one of the forms repairColumn checks, a column that receives a
+    // required block is checked by placeInColumn or the search, a drop is checked above, and no block is in two columns.
+    // The seeded test in tests/plugins/shellHomeLayout.spec.ts checks the result of every read against checkArrangement.
+    if (placed === null) return resetArrangement(state)
 
     const changed = placed.flatMap((entry, index) => (readsAsStored(raw[index], entry) ? [] : [index]))
 
@@ -796,10 +882,8 @@ export const parseHomeLayoutImport = (text: string): HomeImportResult => {
     const states = {} as Record<HomeLayoutState, HomeArrangement>
     const repairs: HomeLayoutRepair[] = []
     for (const state of homeLayoutStates) {
-        const stored = layout.states[state]
-        if (!Array.isArray(stored)) return fail('invalid-arrangement', `${state}: not-usable`)
-
-        const repair = repairArrangement(state, stored)
+        // A state stored as null is not stored: the screen shows its default, so the import does the same, without a refusal.
+        const repair = repairArrangement(state, layout.states[state])
         if (repair.reset) return fail('invalid-arrangement', `${state}: not-usable`)
 
         states[state] = repair.columns

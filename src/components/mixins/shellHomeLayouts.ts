@@ -38,9 +38,20 @@ const whileActionLabels: Record<WhileActionId, string> = {
     console: 'Shell.Home.Actions.console',
 }
 
-// Each notice is said once per session, so a page that is opened again does not repeat it. A reset and a repair of the
-// same state are different notices, so a repair does not hide a later reset.
+// Each notice is said once per session, so a page that is opened again does not repeat it. The key is the layout, the
+// state, the kind (a reset, or a repair) and the column: a repair does not hide a later reset, and a repair of one column
+// does not hide a repair of another.
 const noticedRepairs = new Set<string>()
+
+// The keys of one change to a stored state, one for each column that was adjusted. A reset, or a repair that changed no
+// column (the action row, or an extra column), has one key of its own.
+const repairKeys = (repair: HomeLayoutRepair & { layoutId: string }): { key: string; column: number | null }[] => {
+    const base = `${repair.layoutId}:${repair.state}`
+    if (repair.reset) return [{ key: `${base}:reset`, column: null }]
+    if (repair.columns.length === 0) return [{ key: `${base}:repaired`, column: null }]
+
+    return repair.columns.map((column) => ({ key: `${base}:repaired:${column}`, column }))
+}
 
 @Component
 export default class ShellHomeLayoutsMixin extends Mixins(ShellMixin) {
@@ -71,17 +82,19 @@ export default class ShellHomeLayoutsMixin extends Mixins(ShellMixin) {
         home.repairs
             .filter((repair) => repair.layoutId === home.activeId)
             .forEach((repair) => {
-                const key = `${repair.layoutId}:${repair.state}:${repair.reset ? 'reset' : 'repaired'}`
-                if (noticedRepairs.has(key)) return
-                noticedRepairs.add(key)
+                const fresh = repairKeys(repair).filter(({ key }) => !noticedRepairs.has(key))
+                if (fresh.length === 0) return
+                fresh.forEach(({ key }) => noticedRepairs.add(key))
 
-                this.$toast.info(this.homeRepairText(repair))
+                const columns = fresh.flatMap(({ column }) => (column === null ? [] : [column]))
+                this.$toast.info(this.homeRepairText({ state: repair.state, reset: repair.reset, columns }))
             })
     }
 
-    // Runs whenever the active Home layout changes, from the menu, the command palette or settings, not only on mount.
-    @Watch('homeLayoutStore.activeId')
-    onHomeLayoutChanged(): void {
+    // Runs on every change to the Home layouts, not only when the active layout changes: a repair can arrive with an edit,
+    // an import or a change made elsewhere, and it is said then too.
+    @Watch('homeLayoutStore')
+    onHomeLayoutsChanged(): void {
         this.noticeHomeResets()
     }
 

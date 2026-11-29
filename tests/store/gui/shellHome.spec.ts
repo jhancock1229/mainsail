@@ -262,3 +262,72 @@ describe('Home layouts in the store', () => {
         expect(layoutNames(store)).toEqual([''])
     })
 })
+
+describe('saving over a repaired column', () => {
+    // Printing: the job is first, the middle column is macros, and the third is a tab strip too wide for its column, so it
+    // is shown with its first three blocks. The stored third column keeps all four blocks.
+    const storedPrinting: unknown[] = [
+        { mode: 'split', blocks: ['job'] },
+        { mode: 'split', blocks: ['macros'] },
+        { mode: 'tabs', blocks: ['heat', 'spool', 'camera', 'console'] },
+    ]
+    const withPrinting = (columns: unknown[]) => (state: GuiState) => {
+        state.shellHome = {
+            active: 'default',
+            showMenu: true,
+            items: { default: { name: '', order: 0, layout: { states: { printing: columns } } } },
+        } as unknown as GuiState['shellHome']
+    }
+    const storedStates = (store: GuiStore) =>
+        (store.state.gui.shellHome as { items: Record<string, { layout: { states: Record<string, unknown[]> } }> })
+            .items.default.layout.states
+
+    it('writes only the column the user edited, and keeps the repaired column as it is stored', async () => {
+        const store = createStore(withPrinting(storedPrinting))
+        const shown = active(store)?.layout.states.printing ?? []
+        expect(shown[2]).toEqual({ mode: 'tabs', blocks: ['heat', 'spool', 'camera'] })
+
+        const edited = [shown[0], { mode: 'split' as const, blocks: ['events'] }, shown[2]]
+        expect(await store.dispatch('gui/saveHomeArrangement', { state: 'printing', columns: edited })).toBe('saved')
+
+        const written = storedStates(store).printing
+        expect(written[1]).toEqual({ mode: 'split', blocks: ['events'] })
+        // The column the user did not touch is written back exactly as it was stored, and not as it reads
+        expect(written[2]).toEqual(storedPrinting[2])
+        expect(active(store)?.layout.states.printing).toEqual(edited)
+    })
+
+    it('writes the edited arrangement whole when the stored columns would not read back as it', async () => {
+        // Start is in the first column, and the third column also lists it, so the third column reads as heat alone. Taking
+        // start out of the first column would let the third column read as heat and start, which is not what was shown.
+        const store = createStore((state) => {
+            state.shellHome = {
+                active: 'default',
+                showMenu: true,
+                items: {
+                    default: {
+                        name: '',
+                        order: 0,
+                        layout: {
+                            states: {
+                                idle: [
+                                    { mode: 'split', blocks: ['start', 'camera'] },
+                                    { mode: 'split', blocks: ['ready'] },
+                                    { mode: 'split', blocks: ['heat', 'start'] },
+                                ],
+                            },
+                        },
+                    },
+                },
+            } as unknown as GuiState['shellHome']
+        })
+        const shown = active(store)?.layout.states.idle ?? []
+        expect(shown[2]).toEqual({ mode: 'split', blocks: ['heat'] })
+
+        const edited = [{ mode: 'split' as const, blocks: ['camera', 'last'] }, shown[1], shown[2]]
+        expect(await store.dispatch('gui/saveHomeArrangement', { state: 'idle', columns: edited })).toBe('saved')
+
+        expect(storedStates(store).idle).toEqual(edited)
+        expect(active(store)?.layout.states.idle).toEqual(edited)
+    })
+})

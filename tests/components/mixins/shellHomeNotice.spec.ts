@@ -206,3 +206,57 @@ describe('noticing a Home layout that was changed to be read', () => {
         )
     })
 })
+
+describe('noticing a repair that arrives while Home is open', () => {
+    it('says a repair that arrives after the page is mounted, with an edit, and not only on mount', async () => {
+        const { store } = instanceWith(shellHome('late-a', { 'late-a': { name: 'A', order: 0 } }))
+        expect(toast.info).not.toHaveBeenCalled()
+
+        // A save from this session, or from another one, stores the repaired column's state while the page is open.
+        store.state.gui.shellHome = shellHome('late-a', { 'late-a': { name: 'A', order: 0, layout: partial } })
+        await Vue.nextTick()
+
+        expect(toast.info).toHaveBeenCalledTimes(1)
+        expect(toast.info).toHaveBeenCalledWith(
+            'Idle: column 3 was adjusted to what can be shown. Other screens were kept.'
+        )
+    })
+
+    it('says each column repair of the same state, because each column has its own notice', async () => {
+        // Column 1 is too tall as a split and cannot be tabs, so it is adjusted first.
+        const { instance, store } = instanceWith(
+            shellHome('two-a', { 'two-a': { name: 'A', order: 0, layout: tallColumn } })
+        )
+        instance.noticeHomeResets()
+        expect(toast.info).toHaveBeenLastCalledWith(
+            'Idle: column 1 was adjusted to what can be shown. Other screens were kept.'
+        )
+
+        // Then column 2 is too tall as a split and too wide as tabs, so it is adjusted, and column 1 is not.
+        const second = {
+            states: {
+                idle: [
+                    { mode: 'split', blocks: ['camera'] },
+                    { mode: 'split', blocks: ['start', 'ready'] },
+                    { mode: 'split', blocks: ['heat'] },
+                ],
+            },
+        }
+        store.state.gui.shellHome = shellHome('two-a', { 'two-a': { name: 'A', order: 0, layout: second } })
+        await Vue.nextTick()
+
+        expect(toast.info).toHaveBeenCalledTimes(2)
+        expect(toast.info).toHaveBeenLastCalledWith(
+            'Idle: column 2 was adjusted to what can be shown. Other screens were kept.'
+        )
+    })
+
+    it('says nothing again for a column that was already said, when the same repair is read again', async () => {
+        const { store } = instanceWith(shellHome('again-a', { 'again-a': { name: 'A', order: 0, layout: tallColumn } }))
+        await Vue.nextTick()
+        store.state.gui.shellHome = shellHome('again-a', { 'again-a': { name: 'A', order: 0, layout: tallColumn } })
+        await Vue.nextTick()
+
+        expect(toast.info).toHaveBeenCalledTimes(1)
+    })
+})
