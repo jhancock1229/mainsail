@@ -7,8 +7,7 @@
 </template>
 
 <script lang="ts">
-import Vue from 'vue'
-import { Component, Watch } from 'vue-property-decorator'
+import { Component, Watch, toNative, Vue } from 'vue-facing-decorator'
 
 type Status = 'pending' | 'loading' | 'loaded' | 'failed'
 
@@ -17,7 +16,7 @@ type Status = 'pending' | 'loading' | 'loaded' | 'failed'
  * and #error when it failed. The #image slot must contain an element with a src (or data-src) attribute.
  */
 @Component
-export default class LoadImage extends Vue {
+class LoadImage extends Vue {
     status: Status = 'pending'
     src: string | null = null
     crossOrigin: string | undefined = undefined
@@ -42,7 +41,7 @@ export default class LoadImage extends Vue {
         if (this.src !== received) this.readSource()
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         this.destroyLoader()
     }
 
@@ -91,4 +90,5 @@ export default class LoadImage extends Vue {
         }
     }
 }
+export default toNative(LoadImage)
 </script>

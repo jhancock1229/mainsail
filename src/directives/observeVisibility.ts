@@ -106,8 +106,9 @@ class VisibilityState {
         const observe = () => {
             if (this.observer === observer) observer.observe(this.el)
         }
-        if (vnode.context) vnode.context.$nextTick(observe)
-        else Promise.resolve().then(observe)
+        // B0: vnode.context does not exist on Vue 3
+        void vnode
+        Promise.resolve().then(observe)
     }
 
     destroyObserver() {
@@ -178,3 +179,10 @@ export const ObserveVisibility = {
         unbindObserver(el)
     },
 }
+
+// B0: Vue 3 directive hook names (A2's directive only has the Vue 2 names bind/update/unbind)
+Object.assign(ObserveVisibility, {
+    mounted: ObserveVisibility.bind,
+    updated: ObserveVisibility.update,
+    unmounted: ObserveVisibility.unbind,
+})

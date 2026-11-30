@@ -1,12 +1,17 @@
 <template>
-    <v-btn :disabled="printerIsPrintingOnly" dense class="flex-grow-1 px-0" :style="buttonStyle" @click="changeTool">
+    <v-btn
+        :disabled="printerIsPrintingOnly"
+        density="compact"
+        class="flex-grow-1 px-0"
+        :style="buttonStyle"
+        @click="changeTool">
         <span v-if="color != null" class="_extruderColorState mr-1" :style="dotStyle" />
         {{ name.toUpperCase() }}
     </v-btn>
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import ControlMixin from '@/components/mixins/control'
 import { ServerSpoolmanStateSpool } from '@/store/server/spoolman/types'
@@ -14,7 +19,7 @@ import { ServerSpoolmanStateSpool } from '@/store/server/spoolman/types'
 @Component({
     components: {},
 })
-export default class ExtruderControlPanel extends Mixins(BaseMixin, ControlMixin) {
+class ExtruderControlPanel extends mixins(BaseMixin, ControlMixin) {
     @Prop({ type: String }) name!: string
 
     get macro() {
@@ -98,6 +103,7 @@ export default class ExtruderControlPanel extends Mixins(BaseMixin, ControlMixin
         this.doSend(this.name.toUpperCase())
     }
 }
+export default toNative(ExtruderControlPanel)
 </script>
 
 <style lang="scss" scoped>

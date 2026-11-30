@@ -1,4 +1,4 @@
-import Vue from 'vue'
+import { toast } from '@/plugins/toast'
 import router from '@/plugins/router'
 import { ActionTree } from 'vuex'
 import { ServerState, ServerStateEvent } from '@/store/server/types'
@@ -292,7 +292,7 @@ export const actions: ActionTree<ServerState, RootState> = {
                 !['/', '/console'].includes(router.currentRoute.path) &&
                 message.startsWith('!! ')
             ) {
-                Vue.$toast.error(formatMessage)
+                toast.error(formatMessage)
             }
         }
     },

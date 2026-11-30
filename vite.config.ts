@@ -1,10 +1,10 @@
-import vue from '@pedrolamas/plugin-vue2'
+import vue from '@vitejs/plugin-vue'
+import vuetify from 'vite-plugin-vuetify'
+import legacy from '@vitejs/plugin-legacy'
 import version from 'vite-plugin-package-version'
 import { defineConfig } from 'vitest/config'
 
 import Components from 'unplugin-vue-components/vite'
-import { VuetifyResolver } from 'unplugin-vue-components/resolvers'
-import { checker } from 'vite-plugin-checker'
 
 import path from 'path'
 import buildVersion from './src/plugins/build-version.ts'
@@ -80,16 +80,18 @@ export default defineConfig({
         buildVersion(),
         buildReleaseInfo(),
         vue(),
+        // B0: Vuetify 3 components and directives are auto-imported by vite-plugin-vuetify
+        vuetify({ autoImport: true }),
         version(),
-        checker({
-            typescript: {
-                root: path.resolve(import.meta.dirname),
-                buildMode: false,
-            },
-        }),
+        // B0: vite-plugin-checker (plain tsc) dropped; vue-tsc runs separately
         Components({
-            dts: true, // enabled by default if `typescript` is installed
-            resolvers: [VuetifyResolver()],
+            dts: true, // local components only, no VuetifyResolver
+        }),
+        // B0: the A9 floor setup (A9 is not merged yet): core-js usage polyfills for Safari 13
+        legacy({
+            renderLegacyChunks: false,
+            modernPolyfills: true,
+            modernTargets: ['safari >= 13', 'ios_saf >= 13'],
         }),
     ],
 
@@ -110,7 +112,7 @@ export default defineConfig({
     },
 
     build: {
-        target: 'safari12',
+        target: 'safari13',
         rolldownOptions: {
             output: {
                 manualChunks: (id: string) => {
@@ -130,11 +132,14 @@ export default defineConfig({
 
     envPrefix: 'VUE_',
     resolve: {
-        alias: {
-            '@': path.resolve(import.meta.dirname, './src'),
-            stream: 'stream-browserify',
-            events: 'events',
-        },
+        alias: [
+            { find: '@', replacement: path.resolve(import.meta.dirname, './src') },
+            // B0: vue-toast-notification 3 ships only a UMD build whose require('vue') resolves to
+            // vue.cjs.prod.js and drags the template compiler into the bundle. Pin `vue` to the runtime build.
+            { find: /^vue$/, replacement: 'vue/dist/vue.runtime.esm-bundler.js' },
+            { find: 'stream', replacement: 'stream-browserify' },
+            { find: 'events', replacement: 'events' },
+        ],
     },
 
     // 'global' is required by node polyfills (stream-browserify, events) at runtime

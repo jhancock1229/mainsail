@@ -4,7 +4,6 @@
         :loading="loading">
         <v-toolbar
             flat
-            dense
             :color="toolbarColor"
             :class="getToolbarClass"
             :height="panelToolbarHeight"
@@ -13,7 +12,7 @@
             <slot name="buttons-left" />
             <v-toolbar-title class="d-flex align-center">
                 <slot v-if="hasIconSlot" name="icon" />
-                <v-icon v-if="icon !== null && !hasIconSlot" left>{{ icon }}</v-icon>
+                <v-icon v-if="icon !== null && !hasIconSlot" start>{{ icon }}</v-icon>
                 <span v-if="title" class="subheading">{{ title }}</span>
             </v-toolbar-title>
             <slot name="buttons-title" />
@@ -36,15 +35,14 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { panelToolbarHeight } from '@/store/variables'
 import { mdiChevronDown } from '@mdi/js'
 import { TranslateResult } from 'vue-i18n'
 
 @Component
-export default class Panel extends Mixins(BaseMixin) {
+class Panel extends mixins(BaseMixin) {
     mdiChevronDown = mdiChevronDown
     panelToolbarHeight = panelToolbarHeight
 
@@ -83,9 +81,10 @@ export default class Panel extends Mixins(BaseMixin) {
     }
 
     get additionalStyle() {
-        return this.$vuetify.theme.dark ? '' : 'border-bottom: 1px solid #A8A8A8'
+        return this.$vuetify.theme.global.current.dark ? '' : 'border-bottom: 1px solid #A8A8A8'
     }
 }
+export default toNative(Panel)
 </script>
 
 <style scoped>
