@@ -6,13 +6,25 @@
 import fs from 'node:fs'
 import { collectFiles, formatReport, isMain, parseArgs, runCodemods } from './lib/run.mjs'
 import { codemod as classComponents } from './class-components.mjs'
+import { codemod as classFieldThis } from './class-field-this.mjs'
 import { codemod as activatorSlots } from './activator-slots.mjs'
 import { codemod as modelProps, scanModelComponents } from './model-props.mjs'
 import { codemod as vuetifyTemplate } from './vuetify-template.mjs'
 import { codemod as vuetifyRuntimeApi } from './vuetify-runtime-api.mjs'
+import { codemod as templateVForKey } from './template-v-for-key.mjs'
+import { codemod as privateMembers } from './private-members.mjs'
 import { checkFiles } from './check-vue2-idioms.mjs'
 
-export const CODEMODS = [classComponents, activatorSlots, modelProps, vuetifyTemplate, vuetifyRuntimeApi]
+export const CODEMODS = [
+    classComponents,
+    classFieldThis,
+    activatorSlots,
+    modelProps,
+    vuetifyTemplate,
+    vuetifyRuntimeApi,
+    templateVForKey,
+    privateMembers,
+]
 
 export function runAll(paths, { write = false } = {}) {
     const files = collectFiles(paths)
