@@ -13,9 +13,9 @@ import LoadImage from '@/components/ui/LoadImage.vue'
 //vue-toast-notifications
 import VueToast from 'vue-toast-notification'
 import 'vue-toast-notification/dist/theme-sugar.css'
-//overlayerscrollbars-vue
-import { OverlayScrollbarsPlugin } from 'overlayscrollbars-vue'
-import 'overlayscrollbars/css/OverlayScrollbars.css'
+//overlayscrollbars
+import OverlayScrollbars from '@/components/ui/OverlayScrollbars.vue'
+import 'overlayscrollbars/styles/overlayscrollbars.css'
 // Directives
 import './directives/longpress'
 import './directives/responsive-class'
@@ -42,15 +42,7 @@ Vue.use(VueToast, {
     duration: 3000,
 })
 
-const isSafari = navigator.userAgent.includes('Safari') && navigator.userAgent.search('Chrome') === -1
-const isTouch = 'ontouchstart' in window || (navigator.maxTouchPoints > 0 && navigator.maxTouchPoints !== 256)
-Vue.use(OverlayScrollbarsPlugin, {
-    className: 'os-theme-light',
-    scrollbars: {
-        visibility: 'auto',
-        autoHide: isSafari && isTouch ? 'scroll' : 'move',
-    },
-})
+Vue.component('OverlayScrollbars', OverlayScrollbars)
 
 use([SVGRenderer, LineChart, BarChart, LegendComponent, PieChart, DatasetComponent, GridComponent, TooltipComponent])
 Vue.component('EChart', ECharts)

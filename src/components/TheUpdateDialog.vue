@@ -76,11 +76,11 @@ import { Mixins, Ref, Watch } from 'vue-property-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { ServerUpdateManagerStateMessages } from '@/store/server/updateManager/types'
 import { mdiUpdate } from '@mdi/js'
-import { OverlayScrollbarsComponent } from 'overlayscrollbars-vue'
+import OverlayScrollbars from '@/components/ui/OverlayScrollbars.vue'
 
 @Component
 export default class TheUpdateDialog extends Mixins(BaseMixin) {
-    @Ref() readonly updaterLogScroll!: OverlayScrollbarsComponent
+    @Ref() readonly updaterLogScroll!: OverlayScrollbars
     @Ref() readonly updaterLog!: HTMLDivElement
 
     mdiUpdate = mdiUpdate
@@ -167,7 +167,7 @@ export default class TheUpdateDialog extends Mixins(BaseMixin) {
     @Watch('messages')
     messagesChanged() {
         setTimeout(() => {
-            this.updaterLogScroll.osInstance()?.scroll({ y: '100%' })
+            this.updaterLogScroll?.scrollTo({ y: '100%' })
         }, 50)
     }
 }

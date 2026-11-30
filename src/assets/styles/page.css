@@ -135,10 +135,8 @@ html.theme--light ::-webkit-scrollbar-thumb {
     border-color: #ffffff;
 }
 
-html.theme--light .os-theme-light > .os-scrollbar > .os-scrollbar-track > .os-scrollbar-handle {
-    background: rgba(0, 0, 0, 0.4) !important;
-}
-
-html.theme--light .os-theme-light > .os-scrollbar > .os-scrollbar-track > .os-scrollbar-handle:hover {
-    background: rgba(0, 0, 0, 0.55) !important;
+html.theme--light .os-scrollbar.os-theme-light {
+    --os-handle-bg: rgba(0, 0, 0, 0.4);
+    --os-handle-bg-hover: rgba(0, 0, 0, 0.55);
+    --os-handle-bg-active: rgba(0, 0, 0, 0.55);
 }
