@@ -219,11 +219,28 @@ export default class PrintHeroTimeline extends Mixins(BaseMixin) {
     line-height: 1.5;
 }
 
+@supports not (inset: 0) {
+    .print-hero-timeline__events > * {
+        margin-right: 16px;
+        margin-bottom: 4px;
+    }
+
+    .print-hero-timeline__events {
+        margin-bottom: -4px;
+    }
+}
+
 .print-hero-timeline__event {
     display: flex;
     align-items: center;
     gap: 6px;
     white-space: nowrap;
+}
+
+@supports not (inset: 0) {
+    .print-hero-timeline__event > * + * {
+        margin-left: 6px;
+    }
 }
 
 .print-hero-timeline__event--latest {

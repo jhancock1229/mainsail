@@ -82,6 +82,12 @@ export default class ShellHomeMacros extends Mixins(ShellMixin) {
     min-height: 0;
 }
 
+@supports not (inset: 0) {
+    .shell-macros > * + * {
+        margin-top: 14px;
+    }
+}
+
 .shell-macros__all {
     font-size: 13px;
     color: var(--shell-muted);

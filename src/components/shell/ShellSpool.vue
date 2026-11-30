@@ -159,6 +159,12 @@ export default class ShellSpool extends Mixins(SpoolTrackerMixin) {
     gap: 14px;
 }
 
+@supports not (inset: 0) {
+    .shell-spool > * + * {
+        margin-top: 14px;
+    }
+}
+
 .shell-spool__subtitle {
     font-size: 13px;
     color: var(--shell-muted);
@@ -185,6 +191,17 @@ export default class ShellSpool extends Mixins(SpoolTrackerMixin) {
     flex-wrap: wrap;
 }
 
+@supports not (inset: 0) {
+    .shell-spool__amount > * {
+        margin-right: 10px;
+        margin-bottom: 10px;
+    }
+
+    .shell-spool__amount {
+        margin-bottom: -10px;
+    }
+}
+
 .shell-spool__left {
     font-size: 26px;
     line-height: 1.2;
@@ -203,6 +220,17 @@ export default class ShellSpool extends Mixins(SpoolTrackerMixin) {
     gap: 2px 12px;
     font-size: 13px;
     line-height: 1.5;
+}
+
+@supports not (inset: 0) {
+    .shell-spool__detail > * {
+        margin-right: 12px;
+        margin-bottom: 2px;
+    }
+
+    .shell-spool__detail {
+        margin-bottom: -2px;
+    }
 }
 
 .shell-spool__detail > span {

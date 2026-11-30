@@ -86,6 +86,12 @@ export default class ThemePresetCard extends Mixins(BaseMixin) {
     margin-top: 8px;
 }
 
+@supports not (inset: 0) {
+    .theme-preset-card__label > * + * {
+        margin-left: 4px;
+    }
+}
+
 .theme-preset-card__name {
     font-weight: 500;
     overflow: hidden;

@@ -74,6 +74,12 @@ export default class DashboardColumnControls extends Mixins(DashboardLayoutsMixi
     min-width: 0;
 }
 
+@supports not (inset: 0) {
+    .column-controls > * + * {
+        margin-left: 12px;
+    }
+}
+
 .column-controls__count {
     display: flex;
     flex: 0 0 auto;
