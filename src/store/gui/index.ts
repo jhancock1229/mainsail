@@ -31,6 +31,7 @@ import { getDefaultPaletteSettings } from '@/plugins/commandPalette'
 import { defaultStoredThemeTokens } from '@/plugins/themeTokens'
 import { defaultShellStoredTokens } from '@/plugins/shellTheme'
 import { getDefaultTemperatureCardSettings } from '@/plugins/temperatureCards'
+import { getDefaultKioskSettings } from '@/plugins/kiosk'
 import { getDefaultSpoolTrackerSettings } from '@/plugins/spoolTracker'
 import { DEFAULT_INTERFACE_SHELL } from '@/plugins/shellNavigation'
 
@@ -146,6 +147,7 @@ export const getDefaultState = (): GuiState => {
             tabSize: 2,
             fileStructureSidebar: true,
         },
+        kiosk: getDefaultKioskSettings(),
         gcodeViewer: {
             extruderColors: ['#E76F51FF', '#F4A261FF', '#E9C46AFF', '#2A9D8FFF', '#264653FF'],
             gridColor: '#B3B3B3',
