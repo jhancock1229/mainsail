@@ -11,6 +11,7 @@
         "allowImportingTsExtensions": true,
         "allowSyntheticDefaultImports": true,
         "experimentalDecorators": true,
+        "allowJs": true,
         "noEmit": true,
         "sourceMap": true,
         "skipLibCheck": true,
