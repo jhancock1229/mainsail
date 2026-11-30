@@ -1,5 +1,5 @@
+import '@/polyfills' // must stay the first import: installs APIs missing on the Safari 13 browser floor
 import 'regenerator-runtime' // async polyfill used by the gcodeviewer
-import 'resize-observer-polyfill' // polyfill needed by the responsive class detection
 import Vue from 'vue'
 import App from '@/App.vue'
 import vuetify from '@/plugins/vuetify'
