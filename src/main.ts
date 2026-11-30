@@ -8,10 +8,8 @@ import store from '@/store'
 import router from '@/plugins/router'
 import { WebSocketPlugin } from '@/plugins/webSocketClient'
 import { installKioskGuards } from '@/plugins/kioskGuard'
-// vue-observe-visibility
-import { ObserveVisibility } from 'vue-observe-visibility'
-//vue-load-image
-import VueLoadImage from 'vue-load-image'
+import { ObserveVisibility } from '@/directives/observeVisibility'
+import LoadImage from '@/components/ui/LoadImage.vue'
 //vue-toast-notifications
 import VueToast from 'vue-toast-notification'
 import 'vue-toast-notification/dist/theme-sugar.css'
@@ -38,7 +36,7 @@ Vue.config.productionTip = false
 
 Vue.directive('observe-visibility', ObserveVisibility)
 
-Vue.component('VueLoadImage', VueLoadImage.default ?? VueLoadImage)
+Vue.component('LoadImage', LoadImage)
 
 Vue.use(VueToast, {
     duration: 3000,

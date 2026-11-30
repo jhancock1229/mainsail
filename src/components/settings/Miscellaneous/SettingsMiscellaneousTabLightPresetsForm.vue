@@ -106,7 +106,7 @@ import { caseInsensitiveSort } from '@/plugins/helpers'
 import { GuiMiscellaneousStateEntry, GuiMiscellaneousStateEntryPreset } from '@/store/gui/miscellaneous/types'
 import { ColorPickerProps } from '@jaames/iro/dist/ColorPicker'
 import iro from '@jaames/iro'
-import { Debounce } from 'vue-debounce-decorator'
+import { Debounce } from '@/plugins/debounce'
 import { IroColor } from '@irojs/iro-core'
 
 interface ColorData {

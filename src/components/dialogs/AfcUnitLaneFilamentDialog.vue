@@ -50,7 +50,7 @@ import { mdiCloseThick } from '@mdi/js'
 import AfcMixin from '@/components/mixins/afc'
 import { afcIconLogo } from '@/plugins/afcIcons'
 import { VColorPickerColor } from '@/types/vuetify'
-import { Debounce } from 'vue-debounce-decorator'
+import { Debounce } from '@/plugins/debounce'
 
 @Component({
     components: { Panel },

@@ -36,41 +36,47 @@
                         <template v-if="thumbnailSmall && thumbnailBig">
                             <v-tooltip top content-class="tooltip__content-opacity1">
                                 <template #activator="{ on, attrs }">
-                                    <vue-load-image class="d-flex">
-                                        <img
-                                            slot="image"
-                                            :src="thumbnailSmall"
-                                            width="32"
-                                            height="32"
-                                            :alt="current_filename"
-                                            v-bind="attrs"
-                                            v-on="on" />
-                                        <div slot="preloader">
-                                            <v-progress-circular indeterminate color="primary" />
-                                        </div>
-                                        <div slot="error">
-                                            <v-icon>{{ mdiFile }}</v-icon>
-                                        </div>
-                                    </vue-load-image>
+                                    <load-image class="d-flex">
+                                        <template #image>
+                                            <img
+                                                :src="thumbnailSmall"
+                                                width="32"
+                                                height="32"
+                                                :alt="current_filename"
+                                                v-bind="attrs"
+                                                v-on="on" />
+                                        </template>
+                                        <template #preloader>
+                                            <div>
+                                                <v-progress-circular indeterminate color="primary" />
+                                            </div>
+                                        </template>
+                                        <template #error>
+                                            <div>
+                                                <v-icon>{{ mdiFile }}</v-icon>
+                                            </div>
+                                        </template>
+                                    </load-image>
                                 </template>
                                 <span><img :src="thumbnailBig" width="250" :alt="current_filename" /></span>
                             </v-tooltip>
                         </template>
                         <template v-else-if="thumbnailSmall">
-                            <vue-load-image>
-                                <img
-                                    slot="image"
-                                    :src="thumbnailSmall"
-                                    width="32"
-                                    height="32"
-                                    :alt="current_filename" />
-                                <div slot="preloader">
-                                    <v-progress-circular indeterminate color="primary" />
-                                </div>
-                                <div slot="error">
-                                    <v-icon>{{ mdiFile }}</v-icon>
-                                </div>
-                            </vue-load-image>
+                            <load-image>
+                                <template #image>
+                                    <img :src="thumbnailSmall" width="32" height="32" :alt="current_filename" />
+                                </template>
+                                <template #preloader>
+                                    <div>
+                                        <v-progress-circular indeterminate color="primary" />
+                                    </div>
+                                </template>
+                                <template #error>
+                                    <div>
+                                        <v-icon>{{ mdiFile }}</v-icon>
+                                    </div>
+                                </template>
+                            </load-image>
                         </template>
                     </v-col>
                 </v-row>
@@ -85,7 +91,7 @@ import { Mixins, Prop, Ref, Watch } from 'vue-property-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { defaultBigThumbnailBackground, thumbnailBigMin, thumbnailSmallMax, thumbnailSmallMin } from '@/store/variables'
 import { mdiFileOutline, mdiFile } from '@mdi/js'
-import { Debounce } from 'vue-debounce-decorator'
+import { Debounce } from '@/plugins/debounce'
 import { escapePath } from '@/plugins/helpers'
 import { FileStateFileThumbnail } from '@/store/files/types'
 import Vue from 'vue'

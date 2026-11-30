@@ -148,7 +148,7 @@
 import { Component, Mixins } from 'vue-property-decorator'
 import BaseMixin from '@/components/mixins/base'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
-import { Debounce } from 'vue-debounce-decorator'
+import { Debounce } from '@/plugins/debounce'
 import Vue from 'vue'
 import { clearColorObject, ColorPickerValue } from '@/plugins/helpers'
 

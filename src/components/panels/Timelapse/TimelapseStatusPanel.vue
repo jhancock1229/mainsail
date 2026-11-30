@@ -3,22 +3,27 @@
         <v-card-text v-if="framesCount">
             <v-row v-if="frameUrl">
                 <v-col class="pb-0">
-                    <vue-load-image class="d-flex align-center justify-center">
-                        <img
-                            ref="timelapsePreview"
-                            slot="image"
-                            :src="frameUrl"
-                            :alt="$t('Timelapse.Preview').toString()"
-                            class="w-100"
-                            :style="webcamStyle"
-                            @load="calcRatio" />
-                        <div slot="preloader">
-                            <v-progress-circular indeterminate color="primary" />
-                        </div>
-                        <div slot="error">
-                            <v-icon>{{ mdiFile }}</v-icon>
-                        </div>
-                    </vue-load-image>
+                    <load-image class="d-flex align-center justify-center">
+                        <template #image>
+                            <img
+                                ref="timelapsePreview"
+                                :src="frameUrl"
+                                :alt="$t('Timelapse.Preview').toString()"
+                                class="w-100"
+                                :style="webcamStyle"
+                                @load="calcRatio" />
+                        </template>
+                        <template #preloader>
+                            <div>
+                                <v-progress-circular indeterminate color="primary" />
+                            </div>
+                        </template>
+                        <template #error>
+                            <div>
+                                <v-icon>{{ mdiFile }}</v-icon>
+                            </div>
+                        </template>
+                    </load-image>
                 </v-col>
             </v-row>
             <v-row>
