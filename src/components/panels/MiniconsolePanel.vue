@@ -92,7 +92,7 @@ import CommandHelpModal from '@/components/console/CommandHelpModal.vue'
 import ConsoleMixin from '@/components/mixins/console'
 import DashboardPanelDensityMixin from '@/components/mixins/dashboardPanelDensity'
 import ConsoleTextarea from '@/components/inputs/ConsoleTextarea.vue'
-import { OverlayScrollbarsComponent } from 'overlayscrollbars-vue'
+import OverlayScrollbars from '@/components/ui/OverlayScrollbars.vue'
 
 @Component({
     components: {
@@ -106,7 +106,7 @@ export default class MiniconsolePanel extends Mixins(BaseMixin, ConsoleMixin, Da
     mdiConsoleLine = mdiConsoleLine
     mdiCog = mdiCog
 
-    @Ref() readonly miniConsoleScroll?: OverlayScrollbarsComponent
+    @Ref() readonly miniConsoleScroll?: OverlayScrollbars
     @Ref() readonly gcodeCommandField!: ConsoleTextarea
 
     autoscrollTimer: number | null = null
@@ -161,8 +161,7 @@ export default class MiniconsolePanel extends Mixins(BaseMixin, ConsoleMixin, Da
     scrollTo(position: number) {
         if (!this.miniConsoleScroll) return
 
-        const instance = this.miniConsoleScroll.osInstance()
-        instance?.scroll({ y: `${position}%` })
+        this.miniConsoleScroll.scrollTo({ y: `${position}%` })
     }
 
     beforeDestroy() {

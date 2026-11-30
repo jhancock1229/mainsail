@@ -80,11 +80,11 @@ export default class HistoryListPanelNoteDialog extends Mixins(BaseMixin) {
 </script>
 
 <style scoped>
-::v-deep .os-content .row:first-child {
+::v-deep [data-overlayscrollbars-viewport] .row:first-child {
     margin-top: 1em !important;
 }
 
-::v-deep .os-content .row:last-child {
+::v-deep [data-overlayscrollbars-viewport] .row:last-child {
     margin-bottom: 1em !important;
 }
 </style>

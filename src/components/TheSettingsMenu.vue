@@ -114,7 +114,7 @@ import {
 } from '@mdi/js'
 import SettingsMiscellaneousTab from '@/components/settings/SettingsMiscellaneousTab.vue'
 import SettingsHeightmapTab from '@/components/settings/SettingsHeightmapTab.vue'
-import { OverlayScrollbarsComponent } from 'overlayscrollbars-vue'
+import OverlayScrollbars from '@/components/ui/OverlayScrollbars.vue'
 
 @Component({
     components: {
@@ -141,7 +141,7 @@ import { OverlayScrollbarsComponent } from 'overlayscrollbars-vue'
     },
 })
 export default class TheSettingsMenu extends Mixins(BaseMixin) {
-    @Ref() readonly settingsScroll!: OverlayScrollbarsComponent
+    @Ref() readonly settingsScroll!: OverlayScrollbars
 
     mdiCloseThick = mdiCloseThick
     mdiCogs = mdiCogs
@@ -284,7 +284,7 @@ export default class TheSettingsMenu extends Mixins(BaseMixin) {
     }
 
     scrollToTop() {
-        this.settingsScroll?.osInstance()?.scroll({ y: '0%' })
+        this.settingsScroll?.scrollTo({ y: '0%' })
     }
 
     openTab(name: string): void {

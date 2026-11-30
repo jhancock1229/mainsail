@@ -87,7 +87,7 @@ import CommandHelpModal from '@/components/console/CommandHelpModal.vue'
 import { mdiCog, mdiTrashCan } from '@mdi/js'
 import ConsoleMixin from '@/components/mixins/console'
 import ConsoleTextarea from '@/components/inputs/ConsoleTextarea.vue'
-import { OverlayScrollbarsComponent } from 'overlayscrollbars-vue'
+import OverlayScrollbars from '@/components/ui/OverlayScrollbars.vue'
 
 @Component({
     components: {
@@ -99,7 +99,7 @@ export default class PageConsole extends Mixins(BaseMixin, ConsoleMixin) {
     mdiCog = mdiCog
     mdiTrashCan = mdiTrashCan
 
-    @Ref() readonly consoleScroll!: OverlayScrollbarsComponent
+    @Ref() readonly consoleScroll!: OverlayScrollbars
     @Ref() readonly gcodeCommandField!: ConsoleTextarea
 
     get events() {
@@ -132,8 +132,7 @@ export default class PageConsole extends Mixins(BaseMixin, ConsoleMixin) {
         this.$nextTick(() => {
             if (!this.consoleScroll) return
 
-            const overlayscroll = this.consoleScroll.osInstance()
-            overlayscroll?.scroll({ y: '100%' })
+            this.consoleScroll.scrollTo({ y: '100%' })
         })
     }
 }
