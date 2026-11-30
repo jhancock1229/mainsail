@@ -1,9 +1,9 @@
 <template>
-    <v-app :style="cssVars">
+    <v-app :style="cssVars" :class="{ 'kiosk-mode': kioskActive }">
         <template v-if="socketIsConnected && guiIsReady">
             <the-shell v-if="usesShell" :helm="interfaceShell === 'helm'" />
             <template v-else>
-                <the-sidebar />
+                <the-sidebar v-if="!kioskActive" />
                 <the-topbar />
                 <v-main id="content" :style="mainStyle">
                     <v-container id="page-container" fluid :class="containerClasses">
@@ -22,6 +22,7 @@
             <the-screws-tilt-adjust-dialog />
             <the-macro-prompt />
             <the-event-notifier />
+            <the-kiosk :interface-shell="interfaceShell" />
         </template>
         <the-select-printer-dialog v-else-if="instancesDB !== 'moonraker'" />
         <the-connecting-dialog v-else />
@@ -51,6 +52,8 @@ import TheMacroPrompt from '@/components/dialogs/TheMacroPrompt.vue'
 import { AppRoute } from '@/routes'
 import TheEventNotifier from '@/components/TheEventNotifier.vue'
 import { resolveDarkMode, systemPrefersDarkQuery } from '@/plugins/themeMode'
+import TheKiosk from '@/components/TheKiosk.vue'
+import KioskMixin from '@/components/mixins/kiosk'
 import {
     resolveShellTokens,
     shellCssVariableNames,
@@ -71,19 +74,14 @@ import {
     ThemeTokens,
 } from '@/plugins/themeTokens'
 import TheShell from '@/components/shell/TheShell.vue'
-import {
-    classicPathFor,
-    InterfaceShell,
-    isClassicForced,
-    resolveInterfaceShell,
-    usesShellStyles,
-} from '@/plugins/shellNavigation'
+import { classicPathFor, InterfaceShell, resolveInterfaceShell, usesShellStyles } from '@/plugins/shellNavigation'
 import { commandPaletteBus } from '@/plugins/commandPaletteBus'
 import { pruneHomeNoticesOnce } from '@/components/mixins/shellHomeLayouts'
 
 @Component({
     components: {
         TheEventNotifier,
+        TheKiosk,
         TheMacroPrompt,
         TheTimelapseRenderingSnackbar,
         TheEditor,
@@ -100,7 +98,7 @@ import { pruneHomeNoticesOnce } from '@/components/mixins/shellHomeLayouts'
         TheShell,
     },
 })
-export default class App extends Mixins(BaseMixin, ThemeMixin) {
+export default class App extends Mixins(BaseMixin, ThemeMixin, KioskMixin) {
     get title(): string {
         let title = this.$store.getters['getTitle']
 
@@ -127,7 +125,7 @@ export default class App extends Mixins(BaseMixin, ThemeMixin) {
         }
 
         // overwrite padding left for the sidebar
-        if (this.naviDrawer && !this.$vuetify.breakpoint.mdAndDown) {
+        if (this.naviDrawer && !this.$vuetify.breakpoint.mdAndDown && !this.kioskActive) {
             if (this.navigationStyle === 'iconsAndText') style.paddingLeft = '220px'
             if (this.navigationStyle === 'iconsOnly') style.paddingLeft = '56px'
         }
@@ -162,8 +160,6 @@ export default class App extends Mixins(BaseMixin, ThemeMixin) {
         return resolveDarkMode(this.mode, this.systemPrefersDark)
     }
 
-    widthAtLoad = window.innerWidth
-
     get interfaceReady(): boolean {
         return this.socketIsConnected && this.guiIsReady
     }
@@ -171,7 +167,7 @@ export default class App extends Mixins(BaseMixin, ThemeMixin) {
     get interfaceShell(): InterfaceShell {
         if (!this.interfaceReady) return 'classic'
 
-        return resolveInterfaceShell(this.$store.state.gui.uiSettings.interfaceShell, this.widthAtLoad)
+        return resolveInterfaceShell(this.$store.state.gui.uiSettings.interfaceShell)
     }
 
     get usesShell(): boolean {
@@ -375,7 +371,7 @@ export default class App extends Mixins(BaseMixin, ThemeMixin) {
     interfaceShellChanged(shell: InterfaceShell): void {
         document.documentElement.classList.toggle('shell-new', usesShellStyles(shell))
         document.documentElement.classList.toggle('shell-helm', shell === 'helm')
-        commandPaletteBus.switchableShell = isClassicForced(this.widthAtLoad) ? null : shell === 'helm' ? 'new' : shell
+        commandPaletteBus.switchableShell = shell === 'helm' ? 'new' : shell
     }
 
     @Watch('classicRedirect', { immediate: true })
@@ -576,6 +572,7 @@ export default class App extends Mixins(BaseMixin, ThemeMixin) {
 @import './assets/styles/updateManager.css';
 @import './assets/styles/themeTokens.css';
 @import './assets/styles/shell.css';
+@import './assets/styles/shell-compact.css';
 
 :root {
     --app-height: 100%;

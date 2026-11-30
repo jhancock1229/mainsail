@@ -1,36 +1,44 @@
 <template>
     <div :class="{ 'dashboard-layout-changed': layoutChanged, 'dashboard--editing': editing }">
-        <dashboard-layout-bar v-if="showDashboardLayoutBar || editing" :layout-viewport="viewport" />
-        <v-row>
-            <v-col v-for="column in columns" :key="column.key" class="dashboard-column" :style="column.style">
-                <status-panel v-if="column.index === 0" />
-                <draggable
-                    :value="column.panels"
-                    class="dashboard-column__panels"
-                    handle=".dashboard-slot__handle"
-                    ghost-class="dashboard-slot--ghost"
-                    :group="'dashboard-' + viewport"
-                    :disabled="!editing"
-                    :animation="150"
-                    :force-fallback="true"
-                    :data-empty-text="$t('Dashboard.Layouts.EmptyColumn')"
-                    @input="saveColumn(column, $event)">
-                    <dashboard-panel-slot
-                        v-for="component in column.panels"
-                        :key="'dashboard-' + column.key + '-' + component.name"
-                        :name="component.name"
-                        :visible="component.visible"
-                        :editing="editing"
-                        :density="getPanelDensity(component.name)"
-                        @cycle-density="cyclePanelDensity(component.name)"
-                        @toggle-visible="toggleVisible(column, component.name)">
-                        <component
-                            :is="extractPanelName(component.name)"
-                            :panel-id="extractPanelId(component.name)"></component>
-                    </dashboard-panel-slot>
-                </draggable>
-            </v-col>
-        </v-row>
+        <kiosk-dashboard-frame v-if="kioskActive">
+            <template #panel="{ panel }">
+                <status-panel v-if="panel === 'status'" />
+                <component :is="extractPanelName(panel)" v-else :panel-id="extractPanelId(panel)"></component>
+            </template>
+        </kiosk-dashboard-frame>
+        <template v-else>
+            <dashboard-layout-bar v-if="showDashboardLayoutBar || editing" :layout-viewport="viewport" />
+            <v-row>
+                <v-col v-for="column in columns" :key="column.key" class="dashboard-column" :style="column.style">
+                    <status-panel v-if="column.index === 0" />
+                    <draggable
+                        :value="column.panels"
+                        class="dashboard-column__panels"
+                        handle=".dashboard-slot__handle"
+                        ghost-class="dashboard-slot--ghost"
+                        :group="'dashboard-' + viewport"
+                        :disabled="!editing"
+                        :animation="150"
+                        :force-fallback="true"
+                        :data-empty-text="$t('Dashboard.Layouts.EmptyColumn')"
+                        @input="saveColumn(column, $event)">
+                        <dashboard-panel-slot
+                            v-for="component in column.panels"
+                            :key="'dashboard-' + column.key + '-' + component.name"
+                            :name="component.name"
+                            :visible="component.visible"
+                            :editing="editing"
+                            :density="getPanelDensity(component.name)"
+                            @cycle-density="cyclePanelDensity(component.name)"
+                            @toggle-visible="toggleVisible(column, component.name)">
+                            <component
+                                :is="extractPanelName(component.name)"
+                                :panel-id="extractPanelId(component.name)"></component>
+                        </dashboard-panel-slot>
+                    </draggable>
+                </v-col>
+            </v-row>
+        </template>
     </div>
 </template>
 
@@ -62,6 +70,8 @@ import StatusPanel from '@/components/panels/StatusPanel.vue'
 import ToolheadControlPanel from '@/components/panels/ToolheadControlPanel.vue'
 import TemperaturePanel from '@/components/panels/TemperaturePanel.vue'
 import WebcamPanel from '@/components/panels/WebcamPanel.vue'
+import KioskDashboardFrame from '@/components/kiosk/KioskDashboardFrame.vue'
+import KioskMixin from '@/components/mixins/kiosk'
 
 interface DashboardColumn {
     index: number
@@ -93,9 +103,10 @@ interface DashboardColumn {
         ToolheadControlPanel,
         TemperaturePanel,
         WebcamPanel,
+        KioskDashboardFrame,
     },
 })
-export default class PageDashboard extends Mixins(DashboardLayoutsMixin) {
+export default class PageDashboard extends Mixins(DashboardLayoutsMixin, KioskMixin) {
     layoutChanged = false
     layoutChangedTimeout: number | null = null
 

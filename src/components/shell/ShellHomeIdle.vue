@@ -1,6 +1,10 @@
 <template>
     <div :class="block ? 'sh-block-host' : 'sh-columns sh-columns--755'">
-        <section v-if="shows('start')" :aria-label="$t('Shell.Idle.Start')" class="sh-col shell-start">
+        <section
+            v-if="shows('start')"
+            :aria-label="$t('Shell.Idle.Start')"
+            data-section="start"
+            class="sh-col shell-start">
             <div class="sh-row shell-start__head">
                 <h2 class="sh-h2">{{ $t('Shell.Idle.Start') }}</h2>
                 <button
@@ -40,6 +44,7 @@
         <section
             v-if="shows('ready')"
             :aria-label="$t('Shell.Idle.GetReady')"
+            data-section="ready"
             class="sh-col sh-col--gap-12 shell-ready">
             <h2 class="sh-h2">{{ $t('Shell.Idle.GetReady') }}</h2>
             <template v-if="presets.length">
@@ -87,7 +92,11 @@
             </button>
         </section>
 
-        <section v-if="shows('last')" :aria-label="$t('Shell.Idle.CameraAndLast')" class="sh-col shell-last">
+        <section
+            v-if="shows('last')"
+            :aria-label="$t('Shell.Idle.CameraAndLast')"
+            data-section="camera"
+            class="sh-col shell-last">
             <template v-if="!block">
                 <h2 class="sh-h2">{{ $t('Shell.Print.Views.camera') }}</h2>
                 <shell-camera />

@@ -1,0 +1,89 @@
+.kiosk-mode .topbar .v-app-bar__nav-icon,
+.kiosk-mode .topbar .command-palette-activator,
+.kiosk-mode .topbar .mode-toggle-button,
+.kiosk-mode .topbar .topbar-settings-menu {
+    display: none !important;
+}
+
+.kiosk-mode .topbar .v-toolbar__title {
+    padding-left: 16px !important;
+}
+
+.kiosk-mode .topbar .emergency-button {
+    min-width: 72px !important;
+    width: auto !important;
+    background-color: var(--v-error-base);
+    color: #fff !important;
+}
+
+.kiosk-mode .v-main .v-btn:not(.v-btn--icon):not(.v-btn--fab).v-size--default,
+.kiosk-mode .v-main .v-btn:not(.v-btn--icon):not(.v-btn--fab).v-size--small {
+    min-height: 44px;
+}
+
+.kiosk-mode .v-main .v-btn--icon.v-size--default,
+.kiosk-mode .v-main .v-btn--icon.v-size--small {
+    min-height: 44px;
+    min-width: 44px;
+}
+
+.kiosk-mode .v-menu__content .v-list-item {
+    min-height: 48px !important;
+}
+
+.kiosk-mode .v-menu__content .v-list-item .v-btn--icon {
+    min-height: 44px;
+    min-width: 44px;
+}
+
+.kiosk-mode .v-main .v-input--selection-controls {
+    min-height: 44px;
+    align-items: center;
+}
+
+/* The PIN prompt darkens the page. While it is open, the emergency stop stays above that overlay: the classic top bar
+   is raised as a whole, and in the compact shell the stop itself is raised, because the rail is display: contents and
+   its own z-index does nothing there. The prompt is kept below a strip at the top of the screen, so neither the top
+   bar nor the stop ever covers it. Stops are never guarded, see classifyRequest. */
+.kiosk-pin-open {
+    --kiosk-pin-top-strip: 48px;
+}
+
+body.kiosk-pin-open header.topbar {
+    z-index: 1000 !important;
+}
+
+.kiosk-pin-open .shell--compact .shell-rail__stop {
+    position: relative;
+    z-index: 1000;
+}
+
+/* The strip is set on the PIN card itself (.kiosk-pin-dialog is the v-dialog element, content-class), so no ancestor
+   selector is needed: the has selector is missing in Safari before 15.4 and Firefox before 121, and there a rule keyed
+   on it was dropped, leaving the card under the raised top bar. The card is centred in its wrapper, so the top margin moves
+   it down by half the strip and its top edge stays at or below the strip for any height up to the max-height. Other
+   open dialogs, such as the fullscreen editor, are not moved.
+
+   Specificity: Vuetify sets .v-dialog:not(.v-dialog--fullscreen) { max-height: 90% }, which is (0,2,0), the same as
+   .kiosk-pin-open .kiosk-pin-dialog. A tie is settled by source order, which is not ours to rely on, so the selector
+   adds .v-dialog to reach (0,3,0). That wins regardless of order, and no !important is needed.
+
+   Geometry, with the strip S = 48px, the margins 4px and H the viewport height: the wrapper is H tall and the card is
+   centred, so its margin box (52 + h + 4) is centred. Its top edge is (H - (56 + h)) / 2 + 52 = H/2 - h/2 + 24, and its
+   bottom edge is H/2 + h/2 + 24. The top edge is at or below 52 when h <= H - 56, and the bottom edge is at or above
+   H - 4 when h <= H - 56. The max-height of H - 56 (calc(100% - S - 8px)) is that bound, so it is exact at both ends.
+   Residual: the wrapper is 100% of the viewport, which some mobile browsers report differently while the address bar
+   moves; and the box is taken as border-box, which Vuetify's reset sets. Neither was checked in a browser. */
+.kiosk-pin-open .v-dialog.kiosk-pin-dialog {
+    margin: 4px;
+    margin-top: calc(var(--kiosk-pin-top-strip) + 4px);
+    max-height: calc(100% - var(--kiosk-pin-top-strip) - 8px);
+}
+
+/* Toasts are a full-screen layer (vue-toast-notification, z-index 1052) and their items sit at the top right, where the
+   stop is. While the prompt is open that layer is lowered beneath the stop and the prompt, not hidden: toasts stay
+   visible under the darkened page and keep their timing, and they cover neither the stop nor the prompt. Once the
+   prompt closes the class is gone and the toasts are back at their normal layer. */
+body.kiosk-pin-open .v-toast {
+    z-index: 0;
+}
