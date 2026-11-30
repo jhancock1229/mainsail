@@ -258,12 +258,16 @@ export default class ShellHomeEditor extends Mixins(ShellHomeLayoutsMixin) {
         return requiredBlocks(this.editState).includes(id)
     }
 
+    // A mode is offered only when the store would accept the column in it (setColumnMode, the check the store applies to a mode
+    // change), so the editor never offers a strip of tabs that is too wide or a stack that is too tall. The column's own mode is
+    // always shown, so the control has a selected option.
     modeTabs(index: number): ShellTabItem[] {
-        const splitFits = setColumnMode(this.editState, this.columns, index, 'split') !== null
-        const tabs: ShellTabItem[] = [{ id: 'tabs', label: this.$t('Shell.Home.Modes.tabs').toString() }]
-        if (splitFits) tabs.push({ id: 'split', label: this.$t('Shell.Home.Modes.split').toString() })
+        const current = this.columns[index]?.mode
+        const modes: HomeColumnMode[] = ['tabs', 'split']
 
-        return tabs
+        return modes
+            .filter((mode) => mode === current || setColumnMode(this.editState, this.columns, index, mode) !== null)
+            .map((mode) => ({ id: mode, label: this.$t(`Shell.Home.Modes.${mode}`).toString() }))
     }
 
     addOptions(index: number): BlockOption[] {

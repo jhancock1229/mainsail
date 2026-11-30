@@ -312,9 +312,14 @@ describe('Home layouts: edit mode', () => {
             })
         editedBlocks(3, (ids) => expect(ids).to.deep.equal(['last', 'camera', 'spool']))
 
+        // A strip of three tabs is wider than this column (checkColumn), so the editor offers no Tabs for it. The last block of
+        // the new order is removed, and the first two, which fit as a strip (tabPairs), are switched to tabs in that order.
+        column(3).find('[role="tab"]').should('have.length', 1).and('contain', 'Stacked')
+        column(3).find('.shell-edit-block[data-block="spool"] .shell-edit-block__remove').click()
+        editedBlocks(3, (ids) => expect(ids).to.deep.equal(['last', 'camera']))
         cy.contains('[data-column="3"] [role="tab"]', 'Tabs').click()
         finishEdit()
-        tabsIn(3, (ids) => expect(ids).to.deep.equal(['last', 'camera', 'spool']))
+        tabsIn(3, (ids) => expect(ids).to.deep.equal(['last', 'camera']))
         column(3).find('[data-tab="camera"]').click()
         column(3).find('.shell-camera img').should('be.visible')
         homeDoesNotScroll()
