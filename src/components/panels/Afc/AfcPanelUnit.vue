@@ -82,4 +82,15 @@ export default class AfcPanelUnit extends Mixins(BaseMixin, AfcMixin) {
 .afc-unit-container {
     gap: 16px;
 }
+
+@supports not (inset: 0) {
+    .afc-unit-container > * {
+        margin-right: 16px;
+        margin-bottom: 16px;
+    }
+
+    .afc-unit-container {
+        margin-bottom: -16px;
+    }
+}
 </style>

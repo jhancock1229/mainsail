@@ -147,6 +147,12 @@ export default class HelmSections extends Vue {
     scrollbar-width: none;
 }
 
+@supports not (inset: 0) {
+    .helm-sections > * + * {
+        margin-left: 4px;
+    }
+}
+
 .helm-sections::-webkit-scrollbar {
     display: none;
 }

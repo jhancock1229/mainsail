@@ -74,6 +74,13 @@ export default class ThemeShellPreview extends Mixins(BaseMixin) {
     background: var(--preview-bg);
 }
 
+@supports not (inset: 0) {
+    .theme-shell-preview__rail > * + *,
+    .theme-shell-preview__column > * + * {
+        margin-top: var(--preview-gap);
+    }
+}
+
 .theme-shell-preview__nav {
     height: 4px;
     width: 70%;
