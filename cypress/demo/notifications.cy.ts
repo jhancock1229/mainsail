@@ -1,4 +1,5 @@
 import { demo } from './support'
+import { sel } from './selectors'
 
 interface ShownNotification {
     title: string
@@ -91,7 +92,7 @@ const visit = (permission: Permission = 'default') => {
         cy.wrap(removeServiceWorkers(win)).then(() => cy.reload())
     })
     cy.window().should('have.property', 'shownNotifications')
-    cy.get('.v-main .panel', { timeout: 15000 })
+    cy.get(`${sel.main} .panel`, { timeout: 15000 })
 }
 
 const open = (permission: Permission = 'default') => {
@@ -106,22 +107,22 @@ const startPrint = () => {
 }
 
 const openNotificationSettings = () => {
-    cy.get('.v-app-bar button').eq(-2).click()
-    cy.contains('.v-dialog--active .v-tab', /^\s*Notifications\s*$/i).click()
-    cy.contains('.v-dialog--active', 'Notify me about printer events')
+    cy.get(`${sel.appBar} button`).eq(-2).click()
+    cy.contains(`${sel.activeDialog} ${sel.tab}`, /^\s*Notifications\s*$/i).click()
+    cy.contains(sel.activeDialog, 'Notify me about printer events')
 }
 
 const closeSettings = () => {
     cy.get('.settings-menu-dialog .panel-toolbar button').last().click()
-    cy.get('.v-dialog--active').should('not.exist')
+    cy.get(sel.activeDialog).should('not.exist')
 }
 
 const channel = (event: string, name: string) => cy.get(`[data-event=${event}] [data-channel=${name}] input`)
 const toggleChannel = (event: string, name: string) => channel(event, name).click({ force: true })
-const toast = (text: string) => cy.contains('.v-toast__item', text, { timeout: 10000 })
+const toast = (text: string) => cy.contains(sel.toastItem, text, { timeout: 10000 })
 const expectNoToast = (text: string) => {
     cy.wait(2500)
-    cy.contains('.v-toast__item', text).should('not.exist')
+    cy.contains(sel.toastItem, text).should('not.exist')
 }
 
 const untranslated = /(ErrorExplainer|PrinterEvents|NotificationsTab|KlippyStatePanel)\./
@@ -144,10 +145,10 @@ describe('Error explainer', () => {
         it(`explains the Klipper error "${name}" and keeps the original message one click away`, () => {
             demo(`error/${name}`)
 
-            cy.contains('.v-alert .error-explainer__title', title, { timeout: 15000 })
-            cy.get('.v-alert .error-explainer__cause').invoke('text').should('have.length.greaterThan', 40)
-            cy.get('.v-alert .error-explainer__fix').invoke('text').should('have.length.greaterThan', 20)
-            cy.get('.v-alert').invoke('text').should('not.match', untranslated)
+            cy.contains(`${sel.alert} .error-explainer__title`, title, { timeout: 15000 })
+            cy.get(`${sel.alert} .error-explainer__cause`).invoke('text').should('have.length.greaterThan', 40)
+            cy.get(`${sel.alert} .error-explainer__fix`).invoke('text').should('have.length.greaterThan', 20)
+            cy.get(sel.alert).invoke('text').should('not.match', untranslated)
 
             cy.contains('.error-explainer__raw', raw).should('not.be.visible')
             cy.contains('.error-explainer button', 'Show original message').click()
@@ -158,7 +159,7 @@ describe('Error explainer', () => {
     it('shows the raw text of an unknown Klipper error right away', () => {
         demo('error/unknown')
 
-        cy.contains('.v-alert .error-explainer__title', 'The printer reported an error')
+        cy.contains(`${sel.alert} .error-explainer__title`, 'The printer reported an error')
         cy.contains('.error-explainer__raw', 'Stepper too far in past').should('be.visible')
         cy.contains('.error-explainer button', 'Show original message').should('not.exist')
     })
@@ -170,9 +171,9 @@ describe('Error explainer', () => {
         cy.get('.error-explainer [data-action=klipperLog]')
             .should('have.attr', 'href')
             .and('match', /\/server\/files\/klippy\.log$/)
-        cy.contains('.v-alert .v-btn', /^\s*Restart\s*$/)
-        cy.contains('.v-alert a.v-btn', 'Moonraker Log')
-        cy.get('.v-alert').find('.v-btn:contains("Firmware Restart")').should('have.length', 1)
+        cy.contains(`${sel.alert} ${sel.btn}`, /^\s*Restart\s*$/)
+        cy.contains(`${sel.alert} a${sel.btn}`, 'Moonraker Log')
+        cy.get(sel.alert).find(`${sel.btn}:contains("Firmware Restart")`).should('have.length', 1)
 
         cy.get('.error-explainer [data-action=firmwareRestart]').click()
         cy.contains('.panel-toolbar', 'Standby', { timeout: 15000 })
@@ -184,8 +185,8 @@ describe('Error explainer', () => {
         cy.contains('.error-explainer__title', 'There is a mistake in the configuration', { timeout: 15000 })
 
         cy.get('.error-explainer [data-action=openConfig]').click()
-        cy.contains('.v-dialog--active', 'printer.cfg')
-        cy.contains('.v-dialog--active .cm-content', 'kinematics', { timeout: 15000 })
+        cy.contains(sel.activeDialog, 'printer.cfg')
+        cy.contains(`${sel.activeDialog} .cm-content`, 'kinematics', { timeout: 15000 })
         cy.get('body').type('{esc}')
 
         cy.get('.error-explainer [data-action=restart]').click()
@@ -225,7 +226,7 @@ describe('Error explainer', () => {
 
     it('shows the raw messages as before when the explanations are switched off', () => {
         openNotificationSettings()
-        cy.get('.v-dialog--active [data-setting=explainErrors]').click({ force: true })
+        cy.get(`${sel.activeDialog} [data-setting=explainErrors]`).click({ force: true })
         closeSettings()
 
         startPrint()
@@ -234,12 +235,12 @@ describe('Error explainer', () => {
         cy.get('.error-explainer').should('not.exist')
 
         demo('error/timer-too-close')
-        cy.contains('.v-alert pre', "MCU 'mcu' shutdown: Timer too close")
+        cy.contains(`${sel.alert} pre`, "MCU 'mcu' shutdown: Timer too close")
         cy.get('.error-explainer').should('not.exist')
-        cy.contains('.v-alert .v-btn', /^\s*Restart\s*$/)
-        cy.contains('.v-alert .v-btn', 'Firmware Restart')
-        cy.contains('.v-alert .v-btn', 'Klipper Log')
-        cy.contains('.v-alert .v-btn', 'Moonraker Log')
+        cy.contains(`${sel.alert} ${sel.btn}`, /^\s*Restart\s*$/)
+        cy.contains(`${sel.alert} ${sel.btn}`, 'Firmware Restart')
+        cy.contains(`${sel.alert} ${sel.btn}`, 'Klipper Log')
+        cy.contains(`${sel.alert} ${sel.btn}`, 'Moonraker Log')
     })
 })
 
@@ -261,7 +262,7 @@ describe('Printer event notifications', () => {
         demo('fail/heater')
         toast('Print failed').should('contain', 'A heater is not heating up as expected')
 
-        cy.get('.v-toast').invoke('text').should('not.match', untranslated)
+        cy.get(sel.toast).invoke('text').should('not.match', untranslated)
         expectStubs((win) => {
             expect(win.playedTones).to.have.length(0)
             expect(win.shownNotifications).to.have.length(0)
@@ -276,7 +277,7 @@ describe('Printer event notifications', () => {
 
         toast('Klipper stopped with an error').should('contain', 'The connection to the controller board was lost')
         expectNoToast('Print failed')
-        cy.get('.v-toast__item:contains("Klipper stopped with an error")').should('have.length.at.most', 1)
+        cy.get(`${sel.toastItem}:contains("Klipper stopped with an error")`).should('have.length.at.most', 1)
     })
 
     it('tells about a filament runout once, without a second toast for the pause', () => {
@@ -314,7 +315,7 @@ describe('Printer event notifications', () => {
 
         cy.wait(4500)
         cy.contains('.panel-toolbar', 'Printing')
-        cy.contains('.v-toast__item', 'Print paused').should('not.exist')
+        cy.contains(sel.toastItem, 'Print paused').should('not.exist')
 
         demo('pause')
         toast('Print paused')
@@ -331,7 +332,7 @@ describe('Printer event notifications', () => {
 
         toast('Print paused')
         cy.wait(2500)
-        cy.get('.v-toast__item:contains("Print paused")').should('have.length', 1)
+        cy.get(`${sel.toastItem}:contains("Print paused")`).should('have.length', 1)
     })
 
     it('tells about the failed print when a Klipper error stops it and Klipper errors are silenced', () => {
@@ -345,7 +346,7 @@ describe('Printer event notifications', () => {
         demo('error/lost-communication')
 
         toast('Print failed').should('contain', 'The connection to the controller board was lost')
-        cy.contains('.v-toast__item', 'Klipper stopped with an error').should('not.exist')
+        cy.contains(sel.toastItem, 'Klipper stopped with an error').should('not.exist')
     })
 
     it('stays quiet on page load for a print that has failed already', () => {
@@ -356,7 +357,7 @@ describe('Printer event notifications', () => {
 
         cy.contains('.status-panel .error-explainer__title', 'A heater is not heating up as expected')
         cy.wait(2500)
-        cy.get('.v-toast__item').should('not.exist')
+        cy.get(sel.toastItem).should('not.exist')
     })
 
     it('stays quiet on page load for a Klipper that is shut down already', () => {
@@ -366,13 +367,13 @@ describe('Printer event notifications', () => {
 
         cy.contains('.error-explainer__title', 'A temperature sensor reported an impossible value')
         cy.wait(2500)
-        cy.get('.v-toast__item').should('not.exist')
+        cy.get(sel.toastItem).should('not.exist')
     })
 
     it('lets the rules be customized per event: sound and browser notification instead of a toast', () => {
         open()
         openNotificationSettings()
-        cy.get('.v-dialog--active').invoke('text').should('not.match', untranslated)
+        cy.get(sel.activeDialog).invoke('text').should('not.match', untranslated)
         channel('printFinished', 'toast').should('be.checked')
         channel('printFinished', 'sound').should('not.be.checked')
         channel('printFinished', 'browser').should('not.be.checked')
@@ -414,7 +415,7 @@ describe('Printer event notifications', () => {
     it('sends nothing when the master switch is off', () => {
         open()
         openNotificationSettings()
-        cy.get('.v-dialog--active [data-setting=notifyEnabled]').click({ force: true })
+        cy.get(`${sel.activeDialog} [data-setting=notifyEnabled]`).click({ force: true })
         channel('printStarted', 'toast').should('be.disabled')
         cy.get('[data-event=printStarted] [data-action=test]').should('be.disabled')
         closeSettings()
@@ -423,7 +424,7 @@ describe('Printer event notifications', () => {
         demo('fail/heater')
         cy.contains('.panel-toolbar', 'Error')
         cy.wait(2500)
-        cy.get('.v-toast__item').should('not.exist')
+        cy.get(sel.toastItem).should('not.exist')
     })
 
     it('has a test button per event that uses the rules of the event', () => {
@@ -448,14 +449,14 @@ describe('Printer event notifications', () => {
 
     it('opens the dashboard from the toast of an error, but not from a test notification', () => {
         open()
-        cy.contains('.v-navigation-drawer a', 'Console').click()
+        cy.contains(`${sel.navigationDrawer} a`, 'Console').click()
         cy.location('pathname').should('eq', '/console')
 
         openNotificationSettings()
         cy.get('[data-event=printFailed] [data-action=test]').click()
         closeSettings()
         toast('This is a test notification.').click()
-        cy.contains('.v-toast__item', 'This is a test notification.').should('not.exist')
+        cy.contains(sel.toastItem, 'This is a test notification.').should('not.exist')
         cy.location('pathname').should('eq', '/console')
 
         demo('print')
@@ -471,19 +472,19 @@ describe('Printer event notifications', () => {
         toggleChannel('printPaused', 'sound')
         channel('printPaused', 'sound').should('be.checked')
 
-        cy.contains('.v-dialog--active .v-tab', /^\s*General\s*$/i).click()
-        cy.contains('.v-dialog--active .v-btn', /^\s*Backup\s*$/i).click()
+        cy.contains(`${sel.activeDialog} ${sel.tab}`, /^\s*General\s*$/i).click()
+        cy.contains(`${sel.activeDialog} ${sel.btn}`, /^\s*Backup\s*$/i).click()
         cy.contains('.mainsail-backup-dialog', 'Notification Rules')
     })
 
     it('falls back to a toast and says why when browser notifications are blocked', () => {
         open('denied')
         openNotificationSettings()
-        cy.contains('.v-dialog--active', 'Browser notifications are blocked').should('not.exist')
+        cy.contains(sel.activeDialog, 'Browser notifications are blocked').should('not.exist')
 
         toggleChannel('printFinished', 'browser')
         toggleChannel('printFinished', 'toast')
-        cy.contains('.v-dialog--active', 'Browser notifications are blocked for this page')
+        cy.contains(sel.activeDialog, 'Browser notifications are blocked for this page')
         closeSettings()
 
         startPrint()

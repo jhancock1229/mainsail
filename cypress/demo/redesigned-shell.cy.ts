@@ -1,7 +1,8 @@
 import { demo, openDashboard, openShell } from './support'
+import { sel } from './selectors'
 
 const rawKey = /\b(Shell|Settings|Panels|App|CommandPalette)\.[A-Z]\w*\.\w+/
-const paletteDialog = '.v-dialog--active.command-palette'
+const paletteDialog = `${sel.activeDialog}.command-palette`
 const pages = ['home', 'print', 'tune', 'fix', 'machine', 'settings']
 const titles = ['Print something', 'Tune and calibrate', 'Fix a problem', 'Machine and files', 'Settings']
 
@@ -48,7 +49,7 @@ describe('Redesigned shell: navigation', () => {
             expect($links.toArray().map((link) => link.getAttribute('data-page'))).to.deep.equal(pages)
         })
         rail('home').should('have.attr', 'aria-current', 'page')
-        cy.get('.v-app-bar').should('not.exist')
+        cy.get(sel.appBar).should('not.exist')
         noRawKeys()
     })
 
@@ -115,7 +116,7 @@ describe('Redesigned shell: navigation', () => {
         cy.viewport(800, 700)
         cy.get('.shell.shell--compact').should('be.visible')
         cy.get('.shell-rail__links').should('be.visible')
-        cy.get('.v-app-bar').should('not.exist')
+        cy.get(sel.appBar).should('not.exist')
         cy.location('pathname').should('eq', '/tune/limits')
         cy.get('.machine-settings-panel').should('be.visible')
 
@@ -150,7 +151,7 @@ describe('Redesigned shell: navigation', () => {
         cy.document().should((doc) => expect(doc.fonts.check('500 16px Manrope')).to.equal(true))
 
         cy.get('.shell-rail .mode-toggle-button').click()
-        cy.get('html').should('have.class', 'theme--light')
+        cy.get('html').should('have.class', sel.themeLight)
         cy.get('.shell').should('have.css', 'background-color', 'rgb(246, 247, 249)')
         rail('home').should('have.css', 'background-color', 'rgb(28, 36, 48)')
     })
@@ -207,17 +208,17 @@ describe('Redesigned shell: nothing scrolls', () => {
 describe('Redesigned shell: three clicks to any feature', () => {
     const deepFeatures: [string, string, string, string][] = [
         ['motion limits', 'tune', 'limits', '.machine-settings-panel input'],
-        ['macros', 'tune', 'macros', '.macros-panel .v-item-group .v-btn'],
+        ['macros', 'tune', 'macros', `.macros-panel ${sel.itemGroup} ${sel.btn}`],
         ['pressure advance', 'tune', 'extruder', '.extruder-control-panel input'],
         ['bed mesh profiles', 'tune', 'bed-level', '.heightmap-profiles-panel'],
         ['heater tuning', 'tune', 'heater-tuning', '.shell-tune [data-heater="extruder"]'],
-        ['log files', 'fix', 'logs', '.machine-logfiles-panel a, .machine-logfiles-panel .v-btn'],
+        ['log files', 'fix', 'logs', `.machine-logfiles-panel a, .machine-logfiles-panel ${sel.btn}`],
         ['console', 'fix', 'console', '.shell-fix textarea'],
         ['system load', 'machine', 'system', '.machine-systemload-panel'],
         ['print history', 'machine', 'history', '.history-list-panel'],
         ['job queue', 'print', 'queue', '.jobqueue-panel'],
-        ['preheat presets', 'settings', 'presets', '.shell-settings__content .v-btn'],
-        ['notification rules', 'settings', 'notifications', '.shell-settings__content .v-input'],
+        ['preheat presets', 'settings', 'presets', `.shell-settings__content ${sel.btn}`],
+        ['notification rules', 'settings', 'notifications', `.shell-settings__content ${sel.input}`],
     ]
 
     beforeEach(() => openShell())
@@ -249,7 +250,7 @@ describe('Redesigned shell: three clicks to any feature', () => {
     it('runs a macro on the third click', () => {
         rail('tune').click()
         tab('macros').click()
-        cy.contains('.macros-panel .v-item-group .v-btn', /LIGHTS ON/i).click()
+        cy.contains(`.macros-panel ${sel.itemGroup} ${sel.btn}`, /LIGHTS ON/i).click()
         gcodeLog((log) => expect(log).to.include('LIGHTS_ON'))
     })
 
@@ -284,7 +285,7 @@ describe('Redesigned shell: Home', () => {
         openShell()
         cy.get('.shell-start__file').should('have.length', 5)
         cy.contains('.shell-start__file', 'benchy.gcode').should('contain', '1 h 12 min · 9 g').click()
-        cy.contains('.v-dialog--active .v-btn', /print/i).click()
+        cy.contains(`${sel.activeDialog} ${sel.btn}`, /print/i).click()
 
         cy.get('.shell-home').should('have.attr', 'data-state', 'printing')
         headline()
@@ -316,9 +317,9 @@ describe('Redesigned shell: Home', () => {
             { contents: Cypress.Buffer.from('G28\n'), fileName: 'uploaded_part.gcode' },
             { force: true }
         )
-        cy.get('.v-dialog--active').should('contain', 'uploaded_part.gcode')
+        cy.get(sel.activeDialog).should('contain', 'uploaded_part.gcode')
         cy.contains('.shell-start__file', 'uploaded_part.gcode').should('exist')
-        cy.contains('.v-dialog--active .v-btn', /print/i).click()
+        cy.contains(`${sel.activeDialog} ${sel.btn}`, /print/i).click()
         cy.get('.shell-header__status').should('contain', 'uploaded_part.gcode')
     })
 
@@ -327,7 +328,7 @@ describe('Redesigned shell: Home', () => {
         cy.get('.shell-last__name').should('have.text', 'phone_stand.gcode')
         cy.get('.shell-last__meta').should('contain', '1 h 52 min')
         cy.get('.shell-last__again').click()
-        cy.contains('.v-dialog--active .v-btn', /print/i).click()
+        cy.contains(`${sel.activeDialog} ${sel.btn}`, /print/i).click()
         cy.get('.shell-header__status').should('contain', 'phone_stand.gcode')
     })
 
@@ -338,8 +339,8 @@ describe('Redesigned shell: Home', () => {
             { force: true }
         )
         rail('tune').click({ force: true })
-        cy.get('.v-dialog--active').should('contain', 'left_home.gcode')
-        cy.contains('.v-dialog--active .v-btn', /print/i).click()
+        cy.get(sel.activeDialog).should('contain', 'left_home.gcode')
+        cy.contains(`${sel.activeDialog} ${sel.btn}`, /print/i).click()
         headline()
             .invoke('text')
             .should('match', /^(Warming up for your print|Your print is \d+% done)$/)
@@ -363,10 +364,10 @@ describe('Redesigned shell: Home', () => {
     it('asks before cancelling a running print', () => {
         openShell('/', ['print'])
         cy.get('.shell-job__cancel').click()
-        cy.contains('.v-dialog--active .v-btn', 'No').click()
+        cy.contains(`${sel.activeDialog} ${sel.btn}`, 'No').click()
         cy.get('.shell-home').should('have.attr', 'data-state', 'printing')
         cy.get('.shell-job__cancel').click()
-        cy.contains('.v-dialog--active .v-btn', 'Yes').click()
+        cy.contains(`${sel.activeDialog} ${sel.btn}`, 'Yes').click()
         headline().should('have.text', 'The print was cancelled')
     })
 
@@ -381,7 +382,7 @@ describe('Redesigned shell: Home', () => {
     it('opens speed and flow without leaving Home', () => {
         openShell('/', ['print'])
         cy.get('.shell-while [data-action="speed"]').click()
-        cy.get('.v-dialog--active').should('contain', 'Speed factor').and('contain', 'Extrusion factor')
+        cy.get(sel.activeDialog).should('contain', 'Speed factor').and('contain', 'Extrusion factor')
     })
 
     it('preheats with a preset and homes from the get ready column', () => {
@@ -415,7 +416,7 @@ describe('Redesigned shell: spool tracker', () => {
         cy.get('.shell-spool-dialog__size input').should('have.value', '1000')
         cy.get('.shell-spool-dialog__name input').type('Red PETG')
         cy.get('.shell-spool-dialog__material').click()
-        cy.contains('.menuable__content__active .v-list-item', 'PETG').click()
+        cy.contains(`${sel.activeMenu} ${sel.listItem}`, 'PETG').click()
         cy.get('.shell-spool-dialog__size input').clear().type('750')
         cy.get('.shell-spool-dialog__save').click()
 
@@ -497,9 +498,9 @@ describe('Redesigned shell: interface switch', () => {
     it('switches to the classic interface in the settings and back from the command palette', () => {
         openShell('/settings/ui-settings')
         cy.get('.interface-shell-select').click()
-        cy.contains('.menuable__content__active .v-list-item', 'Classic').click()
+        cy.contains(`${sel.activeMenu} ${sel.listItem}`, 'Classic').click()
 
-        cy.get('.v-app-bar', { timeout: 15000 }).should('be.visible')
+        cy.get(sel.appBar, { timeout: 15000 }).should('be.visible')
         cy.get('.shell').should('not.exist')
         cy.contains('.panel-toolbar', 'Standby')
         cy.get('html').should('not.have.class', 'shell-new')
@@ -512,7 +513,7 @@ describe('Redesigned shell: interface switch', () => {
         cy.get(`${paletteDialog} .command-palette-row--selected`).should('contain', 'Switch to the new interface')
         cy.get(`${paletteDialog} .command-palette__input`).type('{enter}')
         cy.get('.shell .shell-rail').should('be.visible')
-        cy.get('.v-app-bar').should('not.exist')
+        cy.get(sel.appBar).should('not.exist')
     })
 
     it('offers the classic interface in the command palette of the new shell', () => {
@@ -521,7 +522,7 @@ describe('Redesigned shell: interface switch', () => {
         cy.get(`${paletteDialog} .command-palette__input`).type('classic')
         cy.get(`${paletteDialog} .command-palette-row--selected`).should('contain', 'Switch to the classic interface')
         cy.get(`${paletteDialog} .command-palette__input`).type('{enter}')
-        cy.get('.v-app-bar').should('be.visible')
+        cy.get(sel.appBar).should('be.visible')
     })
 
     it('uses the new interface on phone-width screens as well', () => {
@@ -529,7 +530,7 @@ describe('Redesigned shell: interface switch', () => {
         openShell()
         cy.get('.shell.shell--compact').should('be.visible')
         cy.get('html').should('have.class', 'shell-new')
-        cy.get('.v-app-bar').should('not.exist')
+        cy.get(sel.appBar).should('not.exist')
     })
 
     it('offers the new interface on a phone-width screen that uses the classic one', () => {
@@ -543,7 +544,7 @@ describe('Redesigned shell: interface switch', () => {
     it('keeps the classic interface on phone-width screens when it is chosen', () => {
         cy.viewport(400, 850)
         openDashboard()
-        cy.get('.v-app-bar', { timeout: 15000 }).should('be.visible')
+        cy.get(sel.appBar, { timeout: 15000 }).should('be.visible')
         cy.get('.shell').should('not.exist')
     })
 

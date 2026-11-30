@@ -1,3 +1,4 @@
+import { sel } from './selectors'
 // Chrome reports this harmless layout notice as an error
 Cypress.on('uncaught:exception', (error) => !error.message.includes('ResizeObserver loop'))
 
@@ -27,7 +28,7 @@ export const openShell = (path = '/', seed: string[] = []) => {
 
 export const columnPanels = (column: number, check: (titles: string[]) => void) =>
     cy
-        .get('.v-main .row')
+        .get(`${sel.main} .row`)
         .first()
         .children()
         .eq(column - 1)
@@ -41,6 +42,6 @@ export const openDashboard = () => {
 }
 
 export const openDashboardSettings = () => {
-    cy.get('.v-app-bar button').eq(-2).click()
-    cy.contains('.v-dialog--active .v-tab, .v-dialog--active .v-list-item', /^\s*Dashboard\s*$/i).click()
+    cy.get(`${sel.appBar} button`).eq(-2).click()
+    cy.contains(`${sel.activeDialog} ${sel.tab}, ${sel.activeDialog} ${sel.listItem}`, /^\s*Dashboard\s*$/i).click()
 }

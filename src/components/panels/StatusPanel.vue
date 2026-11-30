@@ -108,16 +108,16 @@
                 <v-divider class="mt-0 mb-0" />
             </template>
             <v-tabs v-model="visibleTab" fixed-tabs>
-                <v-tab v-if="showStatusTab" href="#status">
+                <v-tab v-if="showStatusTab" href="#status" data-tab="status">
                     <v-icon>{{ mdiSpeedometer }}</v-icon>
                 </v-tab>
-                <v-tab v-if="displayFilesTab" href="#files">
+                <v-tab v-if="displayFilesTab" href="#files" data-tab="files">
                     <v-icon>{{ mdiFileDocumentMultipleOutline }}</v-icon>
                 </v-tab>
-                <v-tab v-if="displayHistoryTab" href="#history">
+                <v-tab v-if="displayHistoryTab" href="#history" data-tab="history">
                     <v-icon>{{ mdiHistory }}</v-icon>
                 </v-tab>
-                <v-tab href="#jobqueue">
+                <v-tab href="#jobqueue" data-tab="jobqueue">
                     <v-badge :color="jobQueueBadgeColor" :content="jobsCount.toString()" :inline="true">
                         <v-icon color="disabled">{{ mdiTrayFull }}</v-icon>
                     </v-badge>

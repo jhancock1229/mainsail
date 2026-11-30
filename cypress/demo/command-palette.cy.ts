@@ -1,9 +1,10 @@
 import { demo, openDashboard } from './support'
+import { sel } from './selectors'
 
 const mod = Cypress.platform === 'darwin' ? '{meta}' : '{ctrl}'
 const modLabel = Cypress.platform === 'darwin' ? '⌘' : 'Ctrl'
 
-const paletteDialog = '.v-dialog--active.command-palette'
+const paletteDialog = `${sel.activeDialog}.command-palette`
 const input = () => cy.get(`${paletteDialog} .command-palette__input`)
 const openPalette = () => {
     cy.get('body').type(`${mod}k`)
@@ -54,12 +55,12 @@ const dispatch = (action: string, payload: unknown) =>
 const openPaletteSettings = () => {
     openPalette()
     search('settings commands{enter}')
-    cy.contains('.v-dialog--active .v-tab--active', /commands/i)
-    cy.contains('.v-dialog--active', 'Enable the command palette')
+    cy.contains(`${sel.activeDialog} ${sel.activeTab}`, /commands/i)
+    cy.contains(sel.activeDialog, 'Enable the command palette')
 }
 const closeSettings = () => {
     cy.get('.settings-menu-dialog .panel-toolbar button').last().click()
-    cy.get('.v-dialog--active').should('not.exist')
+    cy.get(sel.activeDialog).should('not.exist')
 }
 
 describe('Command palette', () => {
@@ -109,7 +110,7 @@ describe('Command palette', () => {
         input().type('{enter}')
 
         paletteIsClosed()
-        cy.contains('.v-main', 'Toolhead parked')
+        cy.contains(sel.main, 'Toolhead parked')
         gcodeLog((scripts) => expect(scripts).to.include('PARK_TOOLHEAD'))
 
         openPalette()
@@ -144,12 +145,12 @@ describe('Command palette', () => {
         openPalette()
         search('benchy{enter}')
         paletteIsClosed()
-        cy.contains('.v-dialog--active', 'Do you want to start benchy.gcode?')
+        cy.contains(sel.activeDialog, 'Do you want to start benchy.gcode?')
         printerStatus((status) => expect(status).to.contain('print: standby'))
 
         // Cypress does not press buttons with Enter
         cy.focused().should('have.class', 'v-btn').and('contain', 'print').click()
-        cy.get('.v-dialog--active').should('not.exist')
+        cy.get(sel.activeDialog).should('not.exist')
         cy.contains('.panel-toolbar', 'Printing')
 
         openPalette()
@@ -160,7 +161,7 @@ describe('Command palette', () => {
         )
         search('demo.gcode')
         cy.contains(`${paletteDialog} .command-palette-row--disabled`, 'demo.gcode').click()
-        cy.contains('.v-dialog--active', 'Do you want to start').should('not.exist')
+        cy.contains(sel.activeDialog, 'Do you want to start').should('not.exist')
         search('preheat pla')
         cy.contains(`${paletteDialog} .command-palette-row--disabled`, 'Preheat PLA').should(
             'contain',
@@ -201,7 +202,7 @@ describe('Command palette', () => {
         cy.contains(`${paletteDialog} button`, 'Emergency stop').click()
         paletteIsClosed()
         printerStatus((status) => expect(status).to.contain('klipper: shutdown'))
-        cy.contains('.v-main', 'Printer is shutdown')
+        cy.contains(sel.main, 'Printer is shutdown')
 
         openPalette()
         search('load_filament')
@@ -278,7 +279,7 @@ describe('Command palette', () => {
         search('settings webcams{enter}')
 
         paletteIsClosed()
-        cy.contains('.v-dialog--active .v-tab--active', /webcams/i)
+        cy.contains(`${sel.activeDialog} ${sel.activeTab}`, /webcams/i)
     })
 
     it('pins favourites to the top, keeps them after a reload, and unpins them in the settings', () => {
@@ -296,19 +297,19 @@ describe('Command palette', () => {
         input().type('{esc}')
 
         openPaletteSettings()
-        noRawKeys('.v-dialog--active')
-        cy.contains('.v-dialog--active .command-palette-favourite', 'PURGE_LINE')
+        noRawKeys(sel.activeDialog)
+        cy.contains(`${sel.activeDialog} .command-palette-favourite`, 'PURGE_LINE')
         cy.get('.command-palette-add-favourite input[type=text]').type('lights_on')
-        cy.contains('.menuable__content__active .v-list-item', 'LIGHTS_ON').click()
-        cy.get('.v-dialog--active .command-palette-favourite').should(($rows) =>
+        cy.contains(`${sel.activeMenu} ${sel.listItem}`, 'LIGHTS_ON').click()
+        cy.get(`${sel.activeDialog} .command-palette-favourite`).should(($rows) =>
             expect($rows.toArray().map((row) => row.innerText.split('\n')[0].trim())).to.deep.equal([
                 'PURGE_LINE',
                 'LIGHTS_ON',
             ])
         )
 
-        cy.contains('.v-dialog--active .command-palette-favourite', 'PURGE_LINE').find('button').click()
-        cy.contains('.v-dialog--active .command-palette-favourite', 'PURGE_LINE').should('not.exist')
+        cy.contains(`${sel.activeDialog} .command-palette-favourite`, 'PURGE_LINE').find('button').click()
+        cy.contains(`${sel.activeDialog} .command-palette-favourite`, 'PURGE_LINE').should('not.exist')
         closeSettings()
 
         openPalette()
@@ -330,7 +331,7 @@ describe('Command palette', () => {
     it('lets the shortcut be changed and reset', () => {
         openPaletteSettings()
         cy.get('.command-palette-shortcut').should('contain', modLabel).and('contain', 'K').click()
-        cy.contains('.v-dialog--active', 'Press the new key combination')
+        cy.contains(sel.activeDialog, 'Press the new key combination')
 
         cy.get('body').type('j')
         cy.get('.command-palette-shortcut-error').should('contain', 'together with another key')
@@ -340,7 +341,7 @@ describe('Command palette', () => {
         cy.get('body').type(`${mod}{shift}p`)
         cy.get('.command-palette-shortcut-error').should('not.exist')
         cy.get('.command-palette-shortcut').should('contain', 'P').and('not.contain', 'K')
-        cy.contains('.v-dialog--active', 'Enable the command palette')
+        cy.contains(sel.activeDialog, 'Enable the command palette')
         paletteIsClosed()
         closeSettings()
 
@@ -355,7 +356,7 @@ describe('Command palette', () => {
         cy.contains('.panel-toolbar', 'Standby', { timeout: 15000 })
         cy.get('body').type(`${mod}{shift}p`)
         search('settings commands{enter}')
-        cy.contains('.v-dialog--active button', 'Reset').click()
+        cy.contains(`${sel.activeDialog} button`, 'Reset').click()
         cy.get('.command-palette-shortcut').should('contain', 'K')
         closeSettings()
         openPalette()
@@ -367,21 +368,21 @@ describe('Command palette', () => {
         cy.get('body').type('{esc}')
 
         cy.get('.command-palette-shortcut').should('contain', 'K')
-        cy.contains('.v-dialog--active', 'Enable the command palette')
+        cy.contains(sel.activeDialog, 'Enable the command palette')
     })
 
     it('can be turned off and on again', () => {
         openPaletteSettings()
-        cy.get('.command-palette-enable .v-input--selection-controls__ripple').click()
+        cy.get(`.command-palette-enable ${sel.selectionRipple}`).click()
         closeSettings()
 
         cy.get('.command-palette-trigger').should('not.exist')
         cy.get('body').type(`${mod}k`)
         paletteIsClosed()
 
-        cy.get('.v-app-bar button').eq(-2).click()
-        cy.contains('.v-dialog--active .v-tab', /^\s*Commands\s*$/i).click()
-        cy.get('.command-palette-enable .v-input--selection-controls__ripple').click()
+        cy.get(`${sel.appBar} button`).eq(-2).click()
+        cy.contains(`${sel.activeDialog} ${sel.tab}`, /^\s*Commands\s*$/i).click()
+        cy.get(`.command-palette-enable ${sel.selectionRipple}`).click()
         closeSettings()
 
         cy.get('.command-palette-trigger').should('exist')
@@ -390,7 +391,7 @@ describe('Command palette', () => {
 
     it('leaves the shortcut to the search of the code editor', () => {
         cy.visit('/config')
-        cy.contains('.v-main td', 'printer.cfg', { timeout: 15000 }).click()
+        cy.contains(`${sel.main} td`, 'printer.cfg', { timeout: 15000 }).click()
         // the file is longer than the window, so the center of the editor is not in view
         cy.get('.cm-content', { timeout: 15000 }).should('contain', 'kinematics').type(`${mod}f`, { force: true })
         cy.get('.cm-search input[name=search]').type(`stepper${mod}k`)
@@ -403,8 +404,8 @@ describe('Command palette', () => {
     })
 
     it('does not open while typing the shortcut key without the modifier', () => {
-        cy.get('.v-main textarea').first().type('k')
-        cy.get('.v-main textarea').first().should('have.value', 'k')
+        cy.get(`${sel.main} textarea`).first().type('k')
+        cy.get(`${sel.main} textarea`).first().should('have.value', 'k')
         paletteIsClosed()
     })
 })

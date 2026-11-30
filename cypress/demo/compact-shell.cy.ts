@@ -1,4 +1,5 @@
 import { openShell, useTouchScreen } from './support'
+import { sel } from './selectors'
 
 const PIN = '4821'
 const rawKey = /\b(Shell|Settings|Panels|App|Kiosk)\.[A-Z]\w*\.\w+/
@@ -47,7 +48,7 @@ const setPin = (pin: string) => {
 
 const chooseRule = (action: string, rule: string) => {
     cy.get(`.kiosk-action-${action}`).click()
-    cy.contains(`.kiosk-action-${action} .v-list-item`, rule).click()
+    cy.contains(`.kiosk-action-${action} ${sel.listItem}`, rule).click()
 }
 
 const fitsTheScreen = (label: string) => {
@@ -124,7 +125,7 @@ describe('Small-screen shell: layout', () => {
                 'Settings',
             ])
         })
-        cy.get('.v-app-bar').should('not.exist')
+        cy.get(sel.appBar).should('not.exist')
 
         pages.forEach((page) => {
             nav(page).click()
@@ -240,7 +241,7 @@ describe('Small-screen shell: layout', () => {
         })
         cy.get('.shell-job__pause').should('be.visible')
         cy.get('.shell-while [data-action="speed"]').should('be.visible').click()
-        cy.get('.v-dialog--active .shell-speed-flow').should('be.visible')
+        cy.get(`${sel.activeDialog} .shell-speed-flow`).should('be.visible')
         cy.get('body').type('{esc}')
 
         section(':console').click()
@@ -298,8 +299,8 @@ describe('Small-screen shell: touch mode and the operator view', () => {
     it('hides the pages and tabs the owner unticks', () => {
         openShell('/settings/kiosk?kiosk=1')
         noRawKeys()
-        cy.contains('.kiosk-shell-page .v-label', 'Machine and files').click()
-        cy.contains('.kiosk-shell-tabs .v-label', 'Resonance').click()
+        cy.contains(`.kiosk-shell-page ${sel.label}`, 'Machine and files').click()
+        cy.contains(`.kiosk-shell-tabs ${sel.label}`, 'Resonance').click()
 
         cy.get('.shell-rail__link').should(($links) => {
             expect($links.toArray().map((link) => link.getAttribute('data-page'))).to.deep.equal([
@@ -331,7 +332,7 @@ describe('Small-screen shell: touch mode and the operator view', () => {
 
         nav('fix').click()
         cy.get('.shell-fix [data-action="firmware-restart"]').click()
-        cy.contains('.v-dialog--active button', 'Yes').click()
+        cy.contains(`${sel.activeDialog} button`, 'Yes').click()
         cy.contains('.kiosk-pin-dialog', 'Enter the PIN to restart, power off or update')
         enterPin('1111')
         cy.contains('.kiosk-pin-dialog', 'Wrong PIN')
@@ -339,13 +340,13 @@ describe('Small-screen shell: touch mode and the operator view', () => {
         demoRequest('status').its('body').should('contain', 'klipper: ready')
 
         cy.get('.shell-rail__stop').click()
-        cy.get('.kiosk-pin-dialog.v-dialog--active').should('not.exist')
+        cy.get(`.kiosk-pin-dialog${sel.activeDialog}`).should('not.exist')
         nav('home').click()
         headline().should('have.text', 'The printer has shut down')
 
         nav('fix').click()
         cy.get('.shell-fix [data-action="firmware-restart"]').click()
-        cy.contains('.v-dialog--active button', 'Yes').click()
+        cy.contains(`${sel.activeDialog} button`, 'Yes').click()
         enterPin(PIN)
         nav('home').click()
         headline().should('have.text', 'Ready to print')
@@ -359,7 +360,7 @@ describe('Small-screen shell: touch mode and the operator view', () => {
         cy.location('pathname').should('eq', '/settings')
         cy.get('.shell-settings__tab[data-tab="kiosk"]').click()
         cy.get('.settings-kiosk-tab').should('be.visible')
-        cy.get('.kiosk-pin-dialog.v-dialog--active').should('not.exist')
+        cy.get(`.kiosk-pin-dialog${sel.activeDialog}`).should('not.exist')
     })
 
     it('guards the config files and blocks what the owner blocks', () => {
@@ -374,11 +375,11 @@ describe('Small-screen shell: touch mode and the operator view', () => {
         cy.location('pathname').should('eq', '/settings/kiosk')
 
         nav('print').click()
-        cy.contains('.v-data-table tr', 'benchy.gcode').rightclick()
-        cy.contains('.v-menu__content .v-list-item', 'Delete').click()
-        cy.contains('.v-dialog--active button', 'Delete').click()
-        cy.contains('.v-toast', 'not available in touch mode')
-        cy.contains('.v-data-table tr', 'benchy.gcode').should('exist')
+        cy.contains(`${sel.dataTable} tr`, 'benchy.gcode').rightclick()
+        cy.contains(`${sel.menuContent} ${sel.listItem}`, 'Delete').click()
+        cy.contains(`${sel.activeDialog} button`, 'Delete').click()
+        cy.contains(sel.toast, 'not available in touch mode')
+        cy.contains(`${sel.dataTable} tr`, 'benchy.gcode').should('exist')
 
         cy.get('.shell-rail__leave').click()
         cy.contains('.kiosk-pin-dialog', 'Enter the PIN to leave touch mode')
@@ -394,7 +395,7 @@ describe('Small-screen shell: touch mode and the operator view', () => {
         cy.get('.shell').should('not.have.class', 'shell--compact')
         cy.get('.kiosk-lockout-warning').should('not.exist')
         cy.get('.kiosk-small-screens').click()
-        cy.contains('.kiosk-small-screens .v-list-item', 'Switch to touch mode automatically').click()
+        cy.contains(`.kiosk-small-screens ${sel.listItem}`, 'Switch to touch mode automatically').click()
         setPin(PIN)
         cy.contains('.kiosk-lockout-warning', 'cannot leave touch mode without the PIN')
 

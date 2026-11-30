@@ -1,4 +1,5 @@
 import { openShell } from './support'
+import { sel } from './selectors'
 
 const rawKey = /\b(Shell|Settings|AppearanceTab|ImportErrors)\.[A-Z]\w*/
 const tab = '.appearance-tab'
@@ -9,7 +10,7 @@ const currentTheme = () => cy.get(`${tab} .appearance-current-theme`)
 const resetButton = (token: string) => cy.get(`${tab} .appearance-reset[data-token="${token}"]`)
 const select = (selector: string, option: string) => {
     cy.get(`${tab} ${selector}`).click()
-    cy.contains('.menuable__content__active .v-list-item', option).click()
+    cy.contains(`${sel.activeMenu} ${sel.listItem}`, option).click()
 }
 const inlineVariable = (name: string, check: (value: string) => void) =>
     cy.document().should((doc) => check(doc.documentElement.style.getPropertyValue(name).trim()))
@@ -45,7 +46,7 @@ const store = () =>
         return app.__vue__.$store
     })
 const appVariable = (name: string, check: (value: string) => void) =>
-    cy.get('.v-application').should(($app) => check(getComputedStyle($app[0]).getPropertyValue(name).trim()))
+    cy.get(sel.application).should(($app) => check(getComputedStyle($app[0]).getPropertyValue(name).trim()))
 const classicAccentIs = (color: string) =>
     store().should(($store) => expect($store.state.gui.uiSettings.primary.toLowerCase()).to.equal(color))
 const pageDoesNotScroll = (tabListFits: boolean) =>
@@ -139,15 +140,15 @@ describe('Theming of the new interface', () => {
         })
 
         cy.get('.mode-toggle-button').click()
-        cy.get('html').should('have.class', 'theme--light')
+        cy.get('html').should('have.class', sel.themeLight)
         inlineVariable('--shell-text', (value) => expect(value).to.match(/^#[0-3]/))
         inlineVariable('--shell-accent', isColorOtherThan('#8ea2ff'))
         appVariable('--v-primary-base', isColorOtherThan('#8ea2ff'))
         cy.get('.mode-toggle-button').click()
-        cy.get('html').should('have.class', 'theme--dark')
+        cy.get('html').should('have.class', sel.themeDark)
         appVariable('--v-primary-base', (value) => expect(value).to.equal('#8ea2ff'))
         cy.get('.mode-toggle-button').click()
-        cy.get('html').should('have.class', 'theme--light')
+        cy.get('html').should('have.class', sel.themeLight)
         store().should(($store) => {
             expect($store.getters['printer/tempHistory/getDatasetColor']('heater_bed')).to.equal('#4a7fa5')
         })
@@ -159,7 +160,7 @@ describe('Theming of the new interface', () => {
     })
 
     it('updates the interface while single tokens are edited and resets each of them', () => {
-        cy.get(`${tab} .appearance-radius .v-slider__thumb-container`)
+        cy.get(`${tab} .appearance-radius ${sel.sliderThumbContainer}`)
             .focus()
             .type('{rightarrow}{rightarrow}', { force: true })
         inlineVariable('--shell-radius', (value) => expect(value).to.equal('10px'))
@@ -168,7 +169,7 @@ describe('Theming of the new interface', () => {
         resetButton('radius').click()
         cy.get('.shell-settings__tab[aria-selected="true"]').should('have.css', 'border-radius', '8px')
 
-        cy.contains(`${tab} .appearance-density .v-btn`, 'Compact').click()
+        cy.contains(`${tab} .appearance-density ${sel.btn}`, 'Compact').click()
         inlineVariable('--shell-pad-x', (value) => expect(value).to.equal('20px'))
         cy.get('.shell-header').should('have.css', 'padding-left', '20px')
         resetButton('density').click()
@@ -180,8 +181,8 @@ describe('Theming of the new interface', () => {
         cy.get('body').should('have.css', 'background-color', 'rgb(35, 40, 50)')
 
         cy.get(`${tab} .appearance-font`).click()
-        cy.get('.menuable__content__active').should('contain', 'Manrope').and('not.contain', 'Monospace')
-        cy.contains('.menuable__content__active .v-list-item', 'Roboto').click()
+        cy.get(sel.activeMenu).should('contain', 'Manrope').and('not.contain', 'Monospace')
+        cy.contains(`${sel.activeMenu} ${sel.listItem}`, 'Roboto').click()
         cy.get('.shell')
             .should('have.css', 'font-family')
             .and('match', /^Roboto/)
@@ -204,7 +205,7 @@ describe('Theming of the new interface', () => {
         cy.get(`${tab} .appearance-contrast-warning`).should('not.exist')
 
         cy.get(`${tab} .appearance-accent`).click()
-        cy.get('.appearance-accent-picker .v-color-picker__input input').first().clear().type('#0a3d91{enter}').blur()
+        cy.get(`.appearance-accent-picker ${sel.colorPickerInput} input`).first().clear().type('#0a3d91{enter}').blur()
         cy.get(`${tab} .appearance-contrast-warning`).should('contain', 'a little lighter in dark mode')
         inlineVariable('--shell-accent', isColorOtherThan('#0a3d91'))
         cy.get('body').type('{esc}')
@@ -223,15 +224,15 @@ describe('Theming of the new interface', () => {
 
     it('puts readable text on buttons in the accent colour', () => {
         cy.get('.mode-toggle-button').click()
-        cy.get('html').should('have.class', 'theme--light')
+        cy.get('html').should('have.class', sel.themeLight)
         cy.get(`${tab} .appearance-accent`).click()
-        cy.get('.appearance-accent-picker .v-color-picker__input input').first().clear().type('#ffe600{enter}').blur()
+        cy.get(`.appearance-accent-picker ${sel.colorPickerInput} input`).first().clear().type('#ffe600{enter}').blur()
         cy.get('body').type('{esc}')
 
         inlineVariable('--shell-accent', isColorOtherThan('#ffe600'))
         cy.document().should((doc) => {
             const accent = doc.documentElement.style.getPropertyValue('--shell-accent').trim()
-            const app = getComputedStyle(doc.querySelector('.v-application') as HTMLElement)
+            const app = getComputedStyle(doc.querySelector(sel.application) as HTMLElement)
 
             expect(app.getPropertyValue('--color-primary').trim(), 'button colour').to.equal(accent)
             expect(app.getPropertyValue('--v-primary-base').trim(), 'Vuetify primary').to.equal(accent)

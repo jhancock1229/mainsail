@@ -1,4 +1,5 @@
 import { demo, openDashboard } from './support'
+import { sel } from './selectors'
 
 const EXTRUDER = 'extruder'
 const BED = 'heater_bed'
@@ -9,25 +10,24 @@ const MCU = 'temperature_sensor mcu_temp'
 const card = (objectName: string) => cy.get(`.temperature-card[data-object="${objectName}"]`)
 const cardState = (objectName: string) => card(objectName).find('.temperature-card__state')
 const preset = (objectName: string, label: string) =>
-    card(objectName).contains('.temperature-card__presets .v-chip', label)
+    card(objectName).contains(`.temperature-card__presets ${sel.chip}`, label)
 
 const cardOrder = (check: (objectNames: string[]) => void) =>
     cy
         .get('.temperature-panel')
         .should(($panel) => check([...$panel.find('.temperature-card')].map((el) => el.dataset.object ?? '')))
 
-const menu = () => cy.get('.menuable__content__active')
+const menu = () => cy.get(sel.activeMenu)
 const openSettings = () => {
-    cy.get('.temperature-panel .panel-toolbar button.v-btn--icon').first().click()
+    cy.get(`.temperature-panel .panel-toolbar button${sel.iconBtn}`).first().click()
     menu().should('contain', 'View')
 }
 const closeSettings = () => {
     cy.get('.temperature-panel .panel-toolbar .subheading').click()
-    cy.get('.menuable__content__active').should('not.exist')
+    cy.get(sel.activeMenu).should('not.exist')
 }
 const cardOption = (name: string) => menu().contains('.temperature-settings-cards__card', name)
-const toggleCheckbox = (label: string) =>
-    menu().contains('.v-list-item', label).find('.v-input--selection-controls__ripple').click()
+const toggleCheckbox = (label: string) => menu().contains(sel.listItem, label).find(sel.selectionRipple).click()
 const noRawKeys = (subject: Cypress.Chainable<JQuery<HTMLElement>>) =>
     subject.invoke('text').should('not.match', /Panels\.TemperaturePanel/)
 
@@ -62,7 +62,7 @@ describe('Temperature cards', () => {
 
     it('sets a target with one tap on a preset and switches the heater off again', () => {
         card(EXTRUDER)
-            .find('.temperature-card__presets .v-chip')
+            .find(`.temperature-card__presets ${sel.chip}`)
             .should(($chips) =>
                 expect($chips.toArray().map((chip) => chip.innerText.trim())).to.deep.equal([
                     '250°',
@@ -122,7 +122,7 @@ describe('Temperature cards', () => {
         menu().contains('button', 'Table').click()
         closeSettings()
         cy.contains('.temperature-panel-table tr', 'Electronics').find('.state div').trigger('mouseenter')
-        cy.get('.v-tooltip__content.menuable__content__active')
+        cy.get(`${sel.tooltipContent}${sel.activeMenu}`)
             .invoke('text')
             .should('match', /Avg: [1-9]\d* %/)
     })
@@ -174,7 +174,7 @@ describe('Temperature cards', () => {
 
     it('hides and reorders single cards and resets them', () => {
         openSettings()
-        cardOption('Mcu Temp').find('.v-input--selection-controls__ripple').click()
+        cardOption('Mcu Temp').find(sel.selectionRipple).click()
         cardOrder((objectNames) => expect(objectNames).to.deep.equal([EXTRUDER, BED, FAN, CHAMBER]))
 
         cardOption('Chamber').find('button[title="Move up"]').click()
@@ -198,12 +198,12 @@ describe('Temperature cards', () => {
 
         openSettings()
         ;['Extruder', 'Heater Bed', 'Electronics', 'Chamber', 'Mcu Temp'].forEach((name) => {
-            cardOption(name).find('.v-input--selection-controls__ripple').click()
+            cardOption(name).find(sel.selectionRipple).click()
         })
         cy.get('.temperature-card').should('not.exist')
         cy.get('.temperature-panel').should('contain', 'All cards are hidden')
 
-        cardOption('Chamber').find('.v-input--selection-controls__ripple').click()
+        cardOption('Chamber').find(sel.selectionRipple).click()
         cardOrder((objectNames) => expect(objectNames).to.deep.equal([CHAMBER]))
         cy.get('.temperature-panel').should('not.contain', 'All cards are hidden')
     })

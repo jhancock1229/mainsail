@@ -1,5 +1,6 @@
 import { sha256 } from 'js-sha256'
 import { demo, openShell, useTouchScreen } from './support'
+import { sel } from './selectors'
 
 const PIN = '4821'
 
@@ -38,7 +39,7 @@ const setPin = (pin: string) => {
 
 const chooseRule = (action: string, rule: string) => {
     cy.get(`.kiosk-action-${action}`).click()
-    cy.contains(`.kiosk-action-${action} .v-list-item`, rule).click()
+    cy.contains(`.kiosk-action-${action} ${sel.listItem}`, rule).click()
 }
 
 const visiblePanelTitles = (check: (titles: string[]) => void) =>
@@ -71,21 +72,21 @@ describe('Touch and kiosk mode', () => {
         cy.visit('/')
         cy.contains('.panel-toolbar', 'Standby', { timeout: 15000 })
 
-        cy.get('.v-application').should('not.have.class', 'kiosk-mode')
+        cy.get(sel.application).should('not.have.class', 'kiosk-mode')
         cy.get('.kiosk-bottom-bar').should('not.exist')
         cy.get('.kiosk-suggestion').should('not.exist')
         cy.get('.kiosk-dashboard').should('not.exist')
-        cy.get('.v-navigation-drawer').should('exist')
-        cy.get('.v-app-bar__nav-icon').should('be.visible')
-        cy.get('.v-main .row').first().children().should('have.length', 2)
+        cy.get(sel.navigationDrawer).should('exist')
+        cy.get(sel.appBarNavIcon).should('be.visible')
+        cy.get(`${sel.main} .row`).first().children().should('have.length', 2)
     })
 
     it('starts in touch mode with the url parameter and stays in it after a reload', () => {
         openKiosk()
 
-        cy.get('.v-application').should('have.class', 'kiosk-mode')
-        cy.get('.v-navigation-drawer').should('not.exist')
-        cy.get('.v-app-bar__nav-icon').should('not.be.visible')
+        cy.get(sel.application).should('have.class', 'kiosk-mode')
+        cy.get(sel.navigationDrawer).should('not.exist')
+        cy.get(sel.appBarNavIcon).should('not.be.visible')
         cy.get('.emergency-button').should('be.visible')
         cy.get('.kiosk-bottom-bar .kiosk-bottom-bar__item').should(($items) => {
             expect($items.toArray().map((item) => item.innerText.trim())).to.deep.equal([
@@ -95,7 +96,7 @@ describe('Touch and kiosk mode', () => {
                 'Webcam',
             ])
         })
-        noRawKeys('.v-application')
+        noRawKeys(sel.application)
 
         cy.visit('/')
         cy.get('.kiosk-bottom-bar', { timeout: 15000 })
@@ -130,7 +131,7 @@ describe('Touch and kiosk mode', () => {
         visiblePanelTitles((titles) => expect(titles).to.deep.equal(['Standby']))
 
         cy.get('.kiosk-dashboard__tab[data-panel="toolhead-control"]').click()
-        swipe('.kiosk-dashboard__panel:visible .v-slider', 320, 80)
+        swipe(`.kiosk-dashboard__panel:visible ${sel.slider}`, 320, 80)
         cy.get('.kiosk-dashboard__tab[data-panel="toolhead-control"]').should('have.class', 'v-tab--active')
     })
 
@@ -165,14 +166,14 @@ describe('Touch and kiosk mode', () => {
         openTouchPhone()
         cy.get('.kiosk-suggestion').should('be.visible')
         noRawKeys('.kiosk-suggestion')
-        cy.get('.v-application').should('not.have.class', 'kiosk-mode')
+        cy.get(sel.application).should('not.have.class', 'kiosk-mode')
 
         cy.get('.kiosk-suggestion__decline').click()
         cy.get('.kiosk-suggestion').should('not.exist')
 
         openTouchPhone()
         cy.get('.kiosk-suggestion').should('not.exist')
-        cy.get('.v-application').should('not.have.class', 'kiosk-mode')
+        cy.get(sel.application).should('not.have.class', 'kiosk-mode')
     })
 
     it('switches to touch mode when the suggestion is accepted', () => {
@@ -192,7 +193,7 @@ describe('Touch and kiosk mode', () => {
         openKioskSettings()
         noRawKeys('.settings-menu-dialog')
         cy.get('.kiosk-small-screens').click()
-        cy.contains('.kiosk-small-screens .v-list-item', 'Switch to touch mode automatically').click()
+        cy.contains(`.kiosk-small-screens ${sel.listItem}`, 'Switch to touch mode automatically').click()
         closeSettings()
 
         cy.clearLocalStorage()
@@ -204,13 +205,13 @@ describe('Touch and kiosk mode', () => {
     it('can be switched on and off in the settings', () => {
         cy.visit('/')
         cy.contains('.panel-toolbar', 'Standby', { timeout: 15000 })
-        cy.get('.v-app-bar button').eq(-2).click()
-        cy.contains('.v-dialog--active .v-tab', /Touch & kiosk/i).click()
+        cy.get(`${sel.appBar} button`).eq(-2).click()
+        cy.contains(`${sel.activeDialog} ${sel.tab}`, /Touch & kiosk/i).click()
         cy.get('.kiosk-enable-switch').click()
-        cy.get('.v-application').should('have.class', 'kiosk-mode')
+        cy.get(sel.application).should('have.class', 'kiosk-mode')
 
         cy.get('.kiosk-enable-switch').click()
-        cy.get('.v-application').should('not.have.class', 'kiosk-mode')
+        cy.get(sel.application).should('not.have.class', 'kiosk-mode')
         cy.get('.kiosk-bottom-bar').should('not.exist')
     })
 
@@ -219,11 +220,11 @@ describe('Touch and kiosk mode', () => {
         openKioskSettings()
 
         cy.get('.kiosk-bottom-bar-select').click()
-        cy.contains('.kiosk-bottom-bar-select .v-list-item', 'Webcam').click()
-        cy.contains('.kiosk-bottom-bar-select .v-list-item', 'History').click()
+        cy.contains(`.kiosk-bottom-bar-select ${sel.listItem}`, 'Webcam').click()
+        cy.contains(`.kiosk-bottom-bar-select ${sel.listItem}`, 'History').click()
         cy.get('body').type('{esc}')
-        cy.contains('.kiosk-pages .v-label', 'Console').click()
-        cy.contains('.kiosk-panels .v-label', 'Console').click()
+        cy.contains(`.kiosk-pages ${sel.label}`, 'Console').click()
+        cy.contains(`.kiosk-panels ${sel.label}`, 'Console').click()
         closeSettings()
 
         cy.get('.kiosk-bottom-bar .kiosk-bottom-bar__item').should(($items) => {
@@ -264,24 +265,24 @@ describe('Touch and kiosk mode', () => {
         })
 
         cy.get('.topbar-corner-menu button').click()
-        cy.contains('.v-menu__content .v-list-item', 'Firmware Restart').click()
+        cy.contains(`${sel.menuContent} ${sel.listItem}`, 'Firmware Restart').click()
         cy.contains('.kiosk-pin-dialog', 'Enter the PIN to restart, power off or update')
         noRawKeys('.kiosk-pin-dialog')
 
         enterPin('1111')
         cy.contains('.kiosk-pin-dialog', 'Wrong PIN')
         cy.get('.kiosk-pin-dialog__cancel').click()
-        cy.get('.kiosk-pin-dialog.v-dialog--active').should('not.exist')
+        cy.get(`.kiosk-pin-dialog${sel.activeDialog}`).should('not.exist')
         demo('status').its('body').should('contain', 'klipper: ready')
 
         cy.get('.emergency-button').click()
-        cy.get('.kiosk-pin-dialog.v-dialog--active').should('not.exist')
+        cy.get(`.kiosk-pin-dialog${sel.activeDialog}`).should('not.exist')
         cy.contains('.kiosk-dashboard__panel:visible', 'Shutdown', { timeout: 10000 })
 
         cy.get('.topbar-corner-menu button').click()
-        cy.contains('.v-menu__content .v-list-item', 'Firmware Restart').click()
+        cy.contains(`${sel.menuContent} ${sel.listItem}`, 'Firmware Restart').click()
         enterPin(PIN)
-        cy.get('.kiosk-pin-dialog.v-dialog--active').should('not.exist')
+        cy.get(`.kiosk-pin-dialog${sel.activeDialog}`).should('not.exist')
         visiblePanelTitles((titles) => expect(titles).to.deep.equal(['Standby']))
     })
 
@@ -293,11 +294,11 @@ describe('Touch and kiosk mode', () => {
         closeSettings()
 
         cy.get('.kiosk-bottom-bar__item[data-page="gcodefiles"]').click()
-        cy.contains('.v-data-table tr', 'benchy.gcode').rightclick()
-        cy.contains('.v-menu__content .v-list-item', 'Delete').click()
-        cy.contains('.v-dialog--active button', 'Delete').click()
-        cy.contains('.v-toast', 'not available in touch mode')
-        cy.contains('.v-data-table tr', 'benchy.gcode').should('exist')
+        cy.contains(`${sel.dataTable} tr`, 'benchy.gcode').rightclick()
+        cy.contains(`${sel.menuContent} ${sel.listItem}`, 'Delete').click()
+        cy.contains(`${sel.activeDialog} button`, 'Delete').click()
+        cy.contains(sel.toast, 'not available in touch mode')
+        cy.contains(`${sel.dataTable} tr`, 'benchy.gcode').should('exist')
 
         cy.get('.kiosk-bottom-bar__more').click()
         cy.get('.kiosk-more-sheet__item[data-page="machine"]').click()
@@ -321,15 +322,15 @@ describe('Touch and kiosk mode', () => {
         enterPin('0000')
         cy.contains('.kiosk-pin-dialog', 'Wrong PIN')
         cy.get('.kiosk-pin-dialog__cancel').click()
-        cy.get('.v-application').should('have.class', 'kiosk-mode')
+        cy.get(sel.application).should('have.class', 'kiosk-mode')
 
         cy.visit('/?kiosk=0')
         cy.contains('.kiosk-pin-dialog', 'Enter the PIN to leave touch mode', { timeout: 15000 })
-        cy.get('.v-application').should('have.class', 'kiosk-mode')
+        cy.get(sel.application).should('have.class', 'kiosk-mode')
         enterPin(PIN)
-        cy.get('.v-application').should('not.have.class', 'kiosk-mode')
+        cy.get(sel.application).should('not.have.class', 'kiosk-mode')
         cy.get('.kiosk-bottom-bar').should('not.exist')
-        cy.get('.v-navigation-drawer').should('exist')
+        cy.get(sel.navigationDrawer).should('exist')
     })
 
     it('locks the keypad after too many attempts, also for the address that leaves touch mode', () => {
@@ -344,12 +345,12 @@ describe('Touch and kiosk mode', () => {
         cy.contains('.kiosk-pin-dialog', 'Too many wrong attempts')
         cy.get('.kiosk-pin-dialog [data-key="1"]').should('be.disabled')
         cy.get('.kiosk-pin-dialog__cancel').click()
-        cy.get('.v-application').should('have.class', 'kiosk-mode')
+        cy.get(sel.application).should('have.class', 'kiosk-mode')
 
         cy.visit('/?kiosk=0')
         cy.contains('.kiosk-pin-dialog', 'Too many wrong attempts', { timeout: 15000 })
         cy.get('.kiosk-pin-dialog [data-key="1"]').should('be.disabled')
-        cy.get('.v-application').should('have.class', 'kiosk-mode')
+        cy.get(sel.application).should('have.class', 'kiosk-mode')
     })
 
     it('leaves without a pin when none is set', () => {
@@ -357,8 +358,8 @@ describe('Touch and kiosk mode', () => {
         cy.get('.kiosk-bottom-bar__more').click()
         cy.get('.kiosk-more-sheet__exit').click()
 
-        cy.get('.kiosk-pin-dialog.v-dialog--active').should('not.exist')
-        cy.get('.v-application').should('not.have.class', 'kiosk-mode')
+        cy.get(`.kiosk-pin-dialog${sel.activeDialog}`).should('not.exist')
+        cy.get(sel.application).should('not.have.class', 'kiosk-mode')
     })
 
     it('recovers from a forgotten pin on a device that is not in touch mode', () => {
@@ -378,9 +379,9 @@ describe('Touch and kiosk mode', () => {
         cy.clearLocalStorage()
         cy.visit('/')
         cy.contains('.panel-toolbar', 'Standby', { timeout: 15000 })
-        cy.get('.v-application').should('not.have.class', 'kiosk-mode')
-        cy.get('.v-app-bar button').eq(-2).click()
-        cy.contains('.v-dialog--active .v-tab', /Touch & kiosk/i).click()
+        cy.get(sel.application).should('not.have.class', 'kiosk-mode')
+        cy.get(`${sel.appBar} button`).eq(-2).click()
+        cy.contains(`${sel.activeDialog} ${sel.tab}`, /Touch & kiosk/i).click()
         cy.contains('.settings-kiosk-tab', 'A PIN is set')
         cy.get('.kiosk-pin-set').click()
         cy.get('.kiosk-pin-dialog__forgot').click()
@@ -392,8 +393,8 @@ describe('Touch and kiosk mode', () => {
         openKiosk()
         cy.get('.kiosk-bottom-bar__more').click()
         cy.get('.kiosk-more-sheet__exit').click()
-        cy.get('.kiosk-pin-dialog.v-dialog--active').should('not.exist')
-        cy.get('.v-application').should('not.have.class', 'kiosk-mode')
+        cy.get(`.kiosk-pin-dialog${sel.activeDialog}`).should('not.exist')
+        cy.get(sel.application).should('not.have.class', 'kiosk-mode')
     })
 })
 
@@ -419,10 +420,10 @@ describe('Emergency stop under the PIN prompt', () => {
     }
 
     const openPinPromptFromCompactRail = () => {
-        cy.get('.kiosk-pin-dialog.v-dialog--active').should('not.exist')
+        cy.get(`.kiosk-pin-dialog${sel.activeDialog}`).should('not.exist')
         cy.get('.shell-fix [data-action="firmware-restart"]').click()
-        cy.contains('.v-dialog--active button', 'Yes').click()
-        cy.get('.kiosk-pin-dialog.v-dialog--active').should('be.visible')
+        cy.contains(`${sel.activeDialog} button`, 'Yes').click()
+        cy.get(`.kiosk-pin-dialog${sel.activeDialog}`).should('be.visible')
         cy.get('body').should('have.class', 'kiosk-pin-open')
     }
 
@@ -447,8 +448,8 @@ describe('Emergency stop under the PIN prompt', () => {
         cy.get('.kiosk-bottom-bar', { timeout: 15000 })
 
         cy.get('.topbar-corner-menu button').click()
-        cy.contains('.v-menu__content .v-list-item', 'Firmware Restart').click()
-        cy.get('.kiosk-pin-dialog.v-dialog--active').should('be.visible')
+        cy.contains(`${sel.menuContent} ${sel.listItem}`, 'Firmware Restart').click()
+        cy.get(`.kiosk-pin-dialog${sel.activeDialog}`).should('be.visible')
         cy.get('body').should('have.class', 'kiosk-pin-open')
         expectStopIsHit('.topbar .emergency-button')
     })
