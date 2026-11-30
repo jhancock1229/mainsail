@@ -45,6 +45,12 @@ Visit [docs.mainsail.xyz/setup](https://docs.mainsail.xyz/setup) to get started 
 Mainsail is also available in remote mode on [http://my.mainsail.xyz](http://my.mainsail.xyz). Find
 out [more](https://docs.mainsail.xyz/setup#mymainsailxyz).
 
+## Browser Support
+
+Mainsail builds for current evergreen browsers and, at minimum, Safari 13 / iOS 13. Missing APIs on older browsers are
+polyfilled (core-js and ResizeObserver). Safari older than 16.5.2 still shows the "Outdated Browser" warning, because
+some features, such as the G-code viewer, are only tested on newer versions.
+
 ## Documentation
 
 Visit [docs.mainsail.xyz](https://docs.mainsail.xyz) to view the full documentation.  
