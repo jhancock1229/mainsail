@@ -1,7 +1,7 @@
-import Vue from 'vue'
+import { reactive } from 'vue'
 
 export type ShellHomeView = 'camera' | 'console'
 
-export const shellCompactState = Vue.observable({
+export const shellCompactState = reactive({
     homeView: null as ShellHomeView | null,
 })

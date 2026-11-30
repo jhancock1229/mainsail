@@ -1,7 +1,7 @@
-import Vue from 'vue'
 import type { HomeLayoutState } from '@/plugins/shellHomeLayout'
+import { reactive } from 'vue'
 
-export const shellHomeEdit = Vue.observable({
+export const shellHomeEdit = reactive({
     editing: false,
     state: 'idle' as HomeLayoutState,
 })

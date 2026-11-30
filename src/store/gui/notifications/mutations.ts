@@ -1,7 +1,7 @@
 import { getDefaultState } from './index'
 import { MutationTree } from 'vuex'
 import { GuiNotificationState } from './types'
-import Vue from 'vue'
+import { set } from '@/plugins/reactivity'
 
 export const mutations: MutationTree<GuiNotificationState> = {
     reset(state) {
@@ -12,7 +12,7 @@ export const mutations: MutationTree<GuiNotificationState> = {
         const dismiss = [...state.dismiss]
         dismiss.push(payload)
 
-        Vue.set(state, 'dismiss', dismiss)
+        set(state, 'dismiss', dismiss)
     },
 
     removeDismiss(state, payload) {
@@ -23,6 +23,6 @@ export const mutations: MutationTree<GuiNotificationState> = {
         )
         if (index !== -1) dismiss.splice(index)
 
-        Vue.set(state, 'dismiss', dismiss)
+        set(state, 'dismiss', dismiss)
     },
 }

@@ -1,8 +1,8 @@
 import { getDefaultState } from './index'
 import { MutationTree } from 'vuex'
 import { GuiNavigationState, GuiNavigationStateEntry } from './types'
-import Vue from 'vue'
 import { NaviPoint } from '@/components/mixins/navigation'
+import { set } from '@/plugins/reactivity'
 
 export const mutations: MutationTree<GuiNavigationState> = {
     reset(state) {
@@ -32,7 +32,7 @@ export const mutations: MutationTree<GuiNavigationState> = {
         // add new entry
         entries.push(newEntry)
         // set new array
-        Vue.set(state, 'entries', entries)
+        set(state, 'entries', entries)
     },
 
     changeVisibility(state, payload: NaviPoint) {
@@ -60,6 +60,6 @@ export const mutations: MutationTree<GuiNavigationState> = {
         // add new entry
         entries.push(newEntry)
         // set new array
-        Vue.set(state, 'entries', entries)
+        set(state, 'entries', entries)
     },
 }

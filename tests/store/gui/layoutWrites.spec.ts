@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Vue from 'vue'
+import { setSocket } from '@/plugins/socket'
+import type { WebSocketClient } from '@/plugins/webSocketClient'
 import Vuex, { Store } from 'vuex'
 import { actions } from '@/store/gui/actions'
 import { mutations } from '@/store/gui/mutations'
@@ -91,7 +93,7 @@ beforeEach(() => {
         if (method === 'server.database.post_item') write(params.key, params.value)
         if (method === 'server.database.delete_item') write(params.key, undefined)
     })
-    ;(Vue as unknown as { $socket: unknown }).$socket = socket
+    setSocket(socket as unknown as WebSocketClient)
 })
 
 afterEach(() => {

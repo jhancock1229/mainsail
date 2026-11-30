@@ -1,7 +1,7 @@
 import { getDefaultState } from './index'
 import { MutationTree } from 'vuex'
-import Vue from 'vue'
 import { GuiRemoteprintersState } from '@/store/gui/remoteprinters/types'
+import { del, set } from '@/plugins/reactivity'
 
 export const mutations: MutationTree<GuiRemoteprintersState> = {
     reset(state) {
@@ -9,7 +9,7 @@ export const mutations: MutationTree<GuiRemoteprintersState> = {
     },
 
     store(state, payload) {
-        Vue.set(state.printers, payload.id, payload.values)
+        set(state.printers, payload.id, payload.values)
     },
 
     update(state, payload) {
@@ -17,13 +17,13 @@ export const mutations: MutationTree<GuiRemoteprintersState> = {
             const preset = { ...state.printers[payload.id] }
             Object.assign(preset, payload.values)
 
-            Vue.set(state.printers, payload.id, preset)
+            set(state.printers, payload.id, preset)
         }
     },
 
     delete(state, payload) {
         if (payload in state.printers) {
-            Vue.delete(state.printers, payload)
+            del(state.printers, payload)
         }
     },
 }

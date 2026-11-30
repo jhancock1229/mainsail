@@ -1,7 +1,7 @@
 import { getDefaultState } from './index'
 import { MutationTree } from 'vuex'
-import Vue from 'vue'
 import { GuiGcodehistoryState } from '@/store/gui/gcodehistory/types'
+import { set } from '@/plugins/reactivity'
 
 export const mutations: MutationTree<GuiGcodehistoryState> = {
     reset(state) {
@@ -9,6 +9,6 @@ export const mutations: MutationTree<GuiGcodehistoryState> = {
     },
 
     updateHistory(state, payload) {
-        Vue.set(state, 'entries', payload)
+        set(state, 'entries', payload)
     },
 }

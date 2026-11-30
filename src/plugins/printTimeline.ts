@@ -1,6 +1,6 @@
-import Vue from 'vue'
 import type { Store } from 'vuex'
 import type { RootState } from '@/store/types'
+import { reactive } from 'vue'
 
 export type PrintTimelineEventType =
     'warmup' | 'started' | 'first-layer' | 'milestone' | 'paused' | 'resumed' | 'complete' | 'cancelled' | 'error'
@@ -224,7 +224,7 @@ export const createPrintTimelineSnapshot = (input: PrintTimelineSnapshotInput): 
     }
 }
 
-export const recordedPrintTimeline = Vue.observable<{ timeline: PrintTimeline | null }>({ timeline: null })
+export const recordedPrintTimeline = reactive<{ timeline: PrintTimeline | null }>({ timeline: null })
 let recordedStore: Store<RootState> | null = null
 
 const readSnapshot = (store: Store<RootState>): PrintTimelineSnapshot | null => {

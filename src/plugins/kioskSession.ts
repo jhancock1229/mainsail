@@ -13,6 +13,7 @@ import {
     UrlKioskRequest,
     verifyPin,
 } from '@/plugins/kiosk'
+import { reactive } from 'vue'
 
 export type KioskPinReason = KioskAction | 'exit' | 'changePin'
 export type KioskPinRefusal = 'busy' | 'unavailable'
@@ -69,7 +70,7 @@ const detectTouch = (): boolean => {
     return 'ontouchstart' in window || (navigator.maxTouchPoints > 0 && navigator.maxTouchPoints !== 256)
 }
 
-export const kioskSession = Vue.observable({
+export const kioskSession = reactive({
     deviceMode: readDeviceMode(),
     width: hasWindow ? window.innerWidth : 0,
     height: hasWindow ? window.innerHeight : 0,

@@ -1,7 +1,7 @@
 import { getDefaultState } from './index'
 import { MutationTree } from 'vuex'
 import { GuiWebcamState } from '@/store/gui/webcams/types'
-import Vue from 'vue'
+import { set } from '@/plugins/reactivity'
 
 export const mutations: MutationTree<GuiWebcamState> = {
     reset(state) {
@@ -9,6 +9,6 @@ export const mutations: MutationTree<GuiWebcamState> = {
     },
 
     initStore(state, payload) {
-        Vue.set(state, 'webcams', payload)
+        set(state, 'webcams', payload)
     },
 }

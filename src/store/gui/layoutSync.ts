@@ -1,6 +1,6 @@
-import Vue from 'vue'
 import { isRecord, setDataDeep } from '@/plugins/helpers'
 import { ReplyTimeoutError } from '@/plugins/replyTimeout'
+import { getSocket } from '@/plugins/socket'
 
 const NOT_FOUND = 404
 
@@ -31,7 +31,7 @@ export const LAYOUT_REPLY_TIMEOUT = 5_000
 // Returns null when the read failed for any reason other than "nothing stored yet" (404).
 export const readStoredSetting = async (key: string): Promise<{ value: unknown } | null> => {
     try {
-        const result = await Vue.$socket.emitAndWait(
+        const result = await getSocket().emitAndWait(
             'server.database.get_item',
             { namespace: 'mainsail', key },
             { timeout: LAYOUT_REPLY_TIMEOUT }
@@ -45,7 +45,7 @@ export const readStoredSetting = async (key: string): Promise<{ value: unknown }
 
 // A write is sent only while the socket is open: emit drops it silently otherwise. Layout actions check this before a write,
 // after every await, so an offline write is refused and not lost.
-export const isConnected = (): boolean => Vue.$socket.isConnected()
+export const isConnected = (): boolean => getSocket().isConnected()
 
 export const withStoredValues = <T>(defaults: T, stored: unknown): T => {
     setDataDeep(defaults, isRecord(stored) ? stored : {})
@@ -102,9 +102,9 @@ const acknowledge = async (name: string, value: unknown, absentIsDone = false): 
     const params = { namespace: 'mainsail', key: name }
     try {
         if (value === undefined) {
-            await Vue.$socket.emitAndWait('server.database.delete_item', params, { timeout: LAYOUT_REPLY_TIMEOUT })
+            await getSocket().emitAndWait('server.database.delete_item', params, { timeout: LAYOUT_REPLY_TIMEOUT })
         } else {
-            await Vue.$socket.emitAndWait(
+            await getSocket().emitAndWait(
                 'server.database.post_item',
                 { ...params, value },
                 { timeout: LAYOUT_REPLY_TIMEOUT }

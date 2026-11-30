@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import Vue from 'vue'
+import { setSocket } from '@/plugins/socket'
+import type { WebSocketClient } from '@/plugins/webSocketClient'
 import Vuex, { Store } from 'vuex'
 import type { HomeEditIntent } from '@/store/gui/shellHomeActions'
 import { actions } from '@/store/gui/actions'
@@ -52,7 +54,7 @@ const customIdle: HomeArrangement = [
 beforeEach(() => {
     socket = layoutSocket((key) => (mounted?.state.gui as unknown as Record<string, unknown> | undefined)?.[key])
     emit = socket.sent
-    ;(Vue as unknown as { $socket: unknown }).$socket = socket
+    setSocket(socket as unknown as WebSocketClient)
 })
 
 describe('Home layouts in the store', () => {

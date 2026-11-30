@@ -1,7 +1,7 @@
 import { getDefaultState } from './index'
 import { MutationTree } from 'vuex'
-import Vue from 'vue'
 import { GuiConsoleState } from '@/store/gui/console/types'
+import { del, set } from '@/plugins/reactivity'
 
 export const mutations: MutationTree<GuiConsoleState> = {
     reset(state) {
@@ -9,11 +9,11 @@ export const mutations: MutationTree<GuiConsoleState> = {
     },
 
     clear(state, payload) {
-        Vue.set(state, 'cleared_since', payload.cleared_since)
+        set(state, 'cleared_since', payload.cleared_since)
     },
 
     filterStore(state, payload) {
-        Vue.set(state.consolefilters, payload.id, payload.values)
+        set(state.consolefilters, payload.id, payload.values)
     },
 
     filterUpdate(state, payload) {
@@ -22,12 +22,12 @@ export const mutations: MutationTree<GuiConsoleState> = {
         const preset = { ...state.consolefilters[payload.id] }
         Object.assign(preset, payload.values)
 
-        Vue.set(state.consolefilters, payload.id, preset)
+        set(state.consolefilters, payload.id, preset)
     },
 
     filterDelete(state, payload) {
         if (!(payload in state.consolefilters)) return
 
-        Vue.delete(state.consolefilters, payload)
+        del(state.consolefilters, payload)
     },
 }
