@@ -1,7 +1,7 @@
-import Vue from 'vue'
 import type { DashboardLayoutState } from '@/plugins/dashboardLayoutState'
+import { reactive } from 'vue'
 
-export const dashboardEditBus = Vue.observable({
+export const dashboardEditBus = reactive({
     editing: false,
     layoutState: null as DashboardLayoutState | null,
     previewWidths: null as number[] | null,

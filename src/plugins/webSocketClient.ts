@@ -3,6 +3,7 @@ import _Vue from 'vue'
 import { RootState } from '@/store/types'
 import { initableServerComponents } from '@/store/variables'
 import { ReplyTimeoutError } from '@/plugins/replyTimeout'
+import { setSocket } from '@/plugins/socket'
 import type { RPCMethods, RPCParams, RPCResult } from '@/types/moonraker'
 
 const HEARTBEAT_TIMEOUT = 10_000
@@ -392,6 +393,7 @@ export function WebSocketPlugin(Vue: typeof _Vue, options: WebSocketPluginOption
     const socket = new WebSocketClient(options)
     Vue.prototype.$socket = socket
     Vue.$socket = socket
+    setSocket(socket)
 }
 
 export interface WebSocketPluginOptions {

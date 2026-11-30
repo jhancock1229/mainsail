@@ -9,6 +9,7 @@ import { escapePath, formatFilesize, windowBeforeUnloadFunction } from '@/plugin
 import { CONFIG_ROOT } from '@/plugins/kiosk'
 import { authorizeKiosk } from '@/plugins/kioskGuard'
 import { setKioskGrant } from '@/plugins/kioskSession'
+import { getSocket } from '@/plugins/socket'
 
 export const actions: ActionTree<EditorState, RootState> = {
     reset({ commit }) {
@@ -120,11 +121,11 @@ export const actions: ActionTree<EditorState, RootState> = {
                 Vue.$toast.success(i18n.t('Editor.SuccessfullySaved', { filename: data.item.path }).toString())
                 if (payload.restartServiceName === 'klipper') {
                     const klipperRestartMethod = getters['getKlipperRestartMethod']
-                    Vue.$socket.emit('printer.gcode.script', { script: klipperRestartMethod })
+                    getSocket().emit('printer.gcode.script', { script: klipperRestartMethod })
                 } else if (payload.restartServiceName === 'moonraker') {
-                    Vue.$socket.emit('server.restart', {})
+                    getSocket().emit('server.restart', {})
                 } else if (payload.restartServiceName !== null) {
-                    Vue.$socket.emit('machine.services.restart', { service: payload.restartServiceName })
+                    getSocket().emit('machine.services.restart', { service: payload.restartServiceName })
                 }
 
                 commit('updateLoadedHash', payload.content)

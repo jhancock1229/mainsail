@@ -1,4 +1,4 @@
-import Vue from 'vue'
+import { reactive } from 'vue'
 
 export interface PaletteSettingsTab {
     name: string
@@ -6,7 +6,7 @@ export interface PaletteSettingsTab {
     icon: string
 }
 
-export const commandPaletteBus = Vue.observable({
+export const commandPaletteBus = reactive({
     settingsTabs: [] as PaletteSettingsTab[],
     recordingShortcut: false,
     switchableShell: null as 'new' | 'classic' | null,

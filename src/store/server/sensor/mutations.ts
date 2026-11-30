@@ -1,7 +1,7 @@
-import Vue from 'vue'
 import { getDefaultState } from './index'
 import { MutationTree } from 'vuex'
 import { ServerSensorState } from '@/store/server/sensor/types'
+import { set } from '@/plugins/reactivity'
 
 export const mutations: MutationTree<ServerSensorState> = {
     reset(state) {
@@ -9,12 +9,12 @@ export const mutations: MutationTree<ServerSensorState> = {
     },
 
     setSensors(state, payload) {
-        Vue.set(state, 'sensors', payload)
+        set(state, 'sensors', payload)
     },
 
     updateSensor(state, payload) {
         if (!(payload.key in state.sensors)) return
 
-        Vue.set(state.sensors[payload.key], 'values', payload.value)
+        set(state.sensors[payload.key], 'values', payload.value)
     },
 }

@@ -1,7 +1,7 @@
-import Vue from 'vue'
 import axios, { AxiosProgressEvent, CancelTokenSource } from 'axios'
+import { reactive } from 'vue'
 
-export const shellUpload = Vue.observable({
+export const shellUpload = reactive({
     uploading: false,
     percent: 0,
     uploadedFilename: null as string | null,

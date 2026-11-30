@@ -12,6 +12,7 @@ import i18n from '@/plugins/i18n'
 import { hiddenDirectories, validGcodeExtensions } from '@/store/variables'
 import axios, { AxiosProgressEvent, AxiosResponse } from 'axios'
 import { BatchMessage } from '@/plugins/webSocketClient'
+import { getSocket } from '@/plugins/socket'
 
 export const actions: ActionTree<FileState, RootState> = {
     reset({ commit }) {
@@ -25,7 +26,7 @@ export const actions: ActionTree<FileState, RootState> = {
                     name: dirname,
                     permissions: 'r',
                 })
-                Vue.$socket.emit('server.files.get_directory', { path: dirname }, { action: 'files/getDirectory' })
+                getSocket().emit('server.files.get_directory', { path: dirname }, { action: 'files/getDirectory' })
             }
         })
     },
@@ -86,7 +87,7 @@ export const actions: ActionTree<FileState, RootState> = {
                             },
                         })
 
-                        Vue.$socket.emit(
+                        getSocket().emit(
                             'server.files.get_directory',
                             { path: requestPath + '/' + dir.dirname },
                             { action: 'files/getDirectory' }
@@ -144,7 +145,7 @@ export const actions: ActionTree<FileState, RootState> = {
         if (rootPath === 'gcodes') {
             const requestFilename = payload.filename.slice(7)
             commit('setMetadataRequested', { filename: requestFilename })
-            Vue.$socket.emit(
+            getSocket().emit(
                 'server.files.metascan',
                 { filename: requestFilename },
                 { action: 'files/getScanMetadata' }
@@ -166,7 +167,7 @@ export const actions: ActionTree<FileState, RootState> = {
         let messages: BatchMessage[] = []
         for (const { filename } of payload) {
             if (messages.length >= 100) {
-                Vue.$socket.emitBatch(messages)
+                getSocket().emitBatch(messages)
                 messages = []
             }
             const rootPath = filename.slice(0, filename.indexOf('/'))
@@ -180,7 +181,7 @@ export const actions: ActionTree<FileState, RootState> = {
                 })
             }
         }
-        Vue.$socket.emitBatch(messages)
+        getSocket().emitBatch(messages)
     },
 
     getMetadata({ commit, rootState }, payload) {
@@ -238,7 +239,7 @@ export const actions: ActionTree<FileState, RootState> = {
                 commit('setCreateDir', payload)
 
                 // Request directory details to update disk usage
-                Vue.$socket.emit(
+                getSocket().emit(
                     'server.files.get_directory',
                     { path: `${payload.item.root}/${payload.item.path}` },
                     { action: 'files/getDirectory' }
@@ -385,7 +386,7 @@ export const actions: ActionTree<FileState, RootState> = {
         })
 
         setTimeout(() => {
-            Vue.$socket.emit('server.files.get_directory', { path: 'logs' }, { action: 'files/getDirectory' })
+            getSocket().emit('server.files.get_directory', { path: 'logs' }, { action: 'files/getDirectory' })
         }, 500)
     },
 }

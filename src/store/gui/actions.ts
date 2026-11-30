@@ -1,4 +1,3 @@
-import Vue from 'vue'
 import { ActionTree } from 'vuex'
 import { GuiState, GuiStateDashboard, GuiStateDashboardLayoutKey, GuiStateLayoutoption } from '@/store/gui/types'
 import { DashboardLayoutState } from '@/plugins/dashboardLayoutState'
@@ -18,6 +17,7 @@ import { RootState } from '@/store/types'
 import { getDefaultState } from './index'
 import { excludeKeys, themeDir } from '@/store/variables'
 import { deletePath, isRecord } from '@/plugins/helpers'
+import { getSocket } from '@/plugins/socket'
 
 export const actions: ActionTree<GuiState, RootState> = {
     reset({ commit, dispatch }) {
@@ -32,7 +32,7 @@ export const actions: ActionTree<GuiState, RootState> = {
 
     init() {
         window.console.debug('init gui')
-        Vue.$socket.emit('server.database.get_item', { namespace: 'mainsail' }, { action: 'gui/initStore' })
+        getSocket().emit('server.database.get_item', { namespace: 'mainsail' }, { action: 'gui/initStore' })
     },
 
     async initStore({ commit, dispatch, rootGetters, rootState }, payload) {
@@ -192,7 +192,7 @@ export const actions: ActionTree<GuiState, RootState> = {
         commit('saveSetting', payload)
         if (excludeKeys.includes(payload.name)) return
 
-        Vue.$socket.emit('server.database.post_item', {
+        getSocket().emit('server.database.post_item', {
             namespace: 'mainsail',
             key: payload.name,
             value: payload.value,
@@ -210,7 +210,7 @@ export const actions: ActionTree<GuiState, RootState> = {
         )
             newState = Object.assign(payload.value[keyName], { ...newState })
 
-        Vue.$socket.emit('server.database.post_item', { namespace: 'mainsail', key: keyName, value: newState })
+        getSocket().emit('server.database.post_item', { namespace: 'mainsail', key: keyName, value: newState })
     },
 
     setGcodefilesMetadata({ commit, dispatch, state }, data) {
@@ -522,7 +522,7 @@ export const actions: ActionTree<GuiState, RootState> = {
 
     removeKioskPin({ commit }) {
         commit('saveSetting', { name: 'kiosk.pin', value: null })
-        Vue.$socket.emit('server.database.delete_item', { namespace: 'mainsail', key: 'kiosk.pin' })
+        getSocket().emit('server.database.delete_item', { namespace: 'mainsail', key: 'kiosk.pin' })
     },
 
     updateGcodeviewerCache({ dispatch, state }, payload) {

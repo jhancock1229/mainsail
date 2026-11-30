@@ -3,9 +3,9 @@ import { RootState } from '@/store/types'
 import { panelRemovalWrites, planInOrder } from '@/store/gui/dashboardLayoutActions'
 import { LayoutSaveResult } from '@/store/gui/layoutSync'
 import { v4 as uuidv4 } from 'uuid'
-import Vue from 'vue'
 import { GuiMacrosState } from '@/store/gui/macros/types'
 import { GuiState } from '@/store/gui/types'
+import { getSocket } from '@/plugins/socket'
 
 export const actions: ActionTree<GuiMacrosState, RootState> = {
     reset({ commit }) {
@@ -24,7 +24,7 @@ export const actions: ActionTree<GuiMacrosState, RootState> = {
     },
 
     groupUpload({ state }, id) {
-        Vue.$socket.emit('server.database.post_item', {
+        getSocket().emit('server.database.post_item', {
             namespace: 'mainsail',
             key: 'macros.macrogroups.' + id,
             value: state.macrogroups[id],

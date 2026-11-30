@@ -1,8 +1,8 @@
-import Vue from 'vue'
 import { getDefaultState } from './index'
 import { MutationTree } from 'vuex'
 import { GuiState } from '@/store/gui/types'
 import { isRecord, setDataDeep } from '@/plugins/helpers'
+import { del, set } from '@/plugins/reactivity'
 
 export const mutations: MutationTree<GuiState> = {
     reset(state) {
@@ -32,15 +32,15 @@ export const mutations: MutationTree<GuiState> = {
         if (data.value && index !== -1) array.splice(index, 1)
         else if (!data.value && index === -1) array.push(data.name)
 
-        Vue.set(state.view.gcodefiles, 'hideMetadataColumns', array)
+        set(state.view.gcodefiles, 'hideMetadataColumns', array)
     },
 
     setGcodefilesShowHiddenFiles(state, value) {
-        Vue.set(state.view.gcodefiles, 'showHiddenFiles', value)
+        set(state.view.gcodefiles, 'showHiddenFiles', value)
     },
 
     setCurrentWebcam(state, payload) {
-        Vue.set(state.view.webcam.currentCam, payload.page, payload.value)
+        set(state.view.webcam.currentCam, payload.page, payload.value)
     },
 
     setHistoryColumns(state, data) {
@@ -52,7 +52,7 @@ export const mutations: MutationTree<GuiState> = {
     },
 
     setHistoryHidePrintStatus(state, payload) {
-        Vue.set(state.view.history, 'hidePrintStatus', payload)
+        set(state.view.history, 'hidePrintStatus', payload)
     },
 
     addClosePanel(state, payload) {
@@ -61,7 +61,7 @@ export const mutations: MutationTree<GuiState> = {
         if (!nonExpandPanels.includes(payload.name)) {
             nonExpandPanels.push(payload.name)
 
-            Vue.set(state.dashboard.nonExpandPanels, payload.viewport, nonExpandPanels)
+            set(state.dashboard.nonExpandPanels, payload.viewport, nonExpandPanels)
         }
     },
 
@@ -71,7 +71,7 @@ export const mutations: MutationTree<GuiState> = {
         if (index > -1) {
             nonExpandPanels.splice(index, 1)
 
-            Vue.set(state.dashboard.nonExpandPanels, payload.viewport, nonExpandPanels)
+            set(state.dashboard.nonExpandPanels, payload.viewport, nonExpandPanels)
         }
     },
 
@@ -79,10 +79,10 @@ export const mutations: MutationTree<GuiState> = {
         const keys = payload.name.split('.')
         let target = state as unknown as Record<string, unknown>
         keys.slice(0, -1).forEach((key) => {
-            if (!isRecord(target[key])) Vue.set(target, key, {})
+            if (!isRecord(target[key])) set(target, key, {})
             target = target[key] as Record<string, unknown>
         })
-        Vue.set(target, keys[keys.length - 1], payload.value)
+        set(target, keys[keys.length - 1], payload.value)
     },
 
     deleteSetting(state, payload: { name: string }) {
@@ -91,7 +91,7 @@ export const mutations: MutationTree<GuiState> = {
         keys.slice(0, -1).forEach((key) => {
             target = isRecord(target) ? target[key] : undefined
         })
-        if (isRecord(target)) Vue.delete(target, keys[keys.length - 1])
+        if (isRecord(target)) del(target, keys[keys.length - 1])
     },
 
     setChartDatasetStatus(state, payload: { objectName: string; dataset: string; value: boolean }) {
@@ -100,11 +100,11 @@ export const mutations: MutationTree<GuiState> = {
             const newVal: Record<string, boolean> = {}
             newVal[payload.dataset] = payload.value
 
-            Vue.set(state.view.tempchart.datasetSettings, payload.objectName, newVal)
+            set(state.view.tempchart.datasetSettings, payload.objectName, newVal)
             return
         }
 
-        Vue.set(state.view.tempchart.datasetSettings[payload.objectName], payload.dataset, payload.value)
+        set(state.view.tempchart.datasetSettings[payload.objectName], payload.dataset, payload.value)
     },
 
     setDatasetAdditionalSensorStatus(state, payload: { objectName: string; dataset: string; value: boolean }) {
@@ -113,7 +113,7 @@ export const mutations: MutationTree<GuiState> = {
             const newVal: { additionalSensors: Record<string, boolean> } = { additionalSensors: {} }
             newVal.additionalSensors[payload.dataset] = payload.value
 
-            Vue.set(state.view.tempchart.datasetSettings, payload.objectName, newVal)
+            set(state.view.tempchart.datasetSettings, payload.objectName, newVal)
             return
         }
 
@@ -122,11 +122,11 @@ export const mutations: MutationTree<GuiState> = {
             const newVal: Record<string, boolean> = {}
             newVal[payload.dataset] = payload.value
 
-            Vue.set(state.view.tempchart.datasetSettings[payload.objectName], 'additionalSensors', newVal)
+            set(state.view.tempchart.datasetSettings[payload.objectName], 'additionalSensors', newVal)
             return
         }
 
-        Vue.set(
+        set(
             state.view.tempchart.datasetSettings[payload.objectName].additionalSensors as Record<string, boolean>,
             payload.dataset,
             payload.value
