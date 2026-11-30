@@ -73,6 +73,24 @@ jobs:
       - name: Run unit tests
         run: npm run test:unit
 
+  typecheck:
+    name: Typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Install node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run typecheck
+        run: npm run typecheck
+
   demo:
     name: Demo Tests
     runs-on: ubuntu-latest
