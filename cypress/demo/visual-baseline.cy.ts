@@ -1,4 +1,4 @@
-import { openDashboard, openDashboardSettings, openShell } from './support'
+import { openDashboard, openShell } from './support'
 import { sel } from './selectors'
 
 // Screenshots only. This spec asserts nothing about the interface: it records how every page, the settings
@@ -37,6 +37,15 @@ const visibleValues = (selector: string, attribute: string) =>
 const openRailPage = (page: string) => {
     cy.get(`.shell-rail [data-page="${page}"]`).scrollIntoView().click({ force: true })
     cy.get('.shell__main .sh-page', { timeout: 10000 })
+}
+
+// like openDashboardSettings in support.ts, but the narrow layout shows the dialog tabs as a scrolling bar whose arrow can
+// cover the Dashboard tab, so the click is forced here (a screenshot step does not depend on the click being real)
+const openDashboardSettings = () => {
+    cy.get(`${sel.appBar} button`).eq(-2).click()
+    cy.contains(`${sel.activeDialog} ${sel.tab}, ${sel.activeDialog} ${sel.listItem}`, /^\s*Dashboard\s*$/i).click({
+        force: true,
+    })
 }
 
 const closeSettingsDialog = () => {
