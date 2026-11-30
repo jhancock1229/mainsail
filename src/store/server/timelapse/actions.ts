@@ -2,6 +2,7 @@ import Vue from 'vue'
 import { ActionTree } from 'vuex'
 import { ServerTimelapseState } from '@/store/server/timelapse/types'
 import { RootState } from '@/store/types'
+import { getSocket } from '@/plugins/socket'
 
 export const actions: ActionTree<ServerTimelapseState, RootState> = {
     reset({ commit }) {
@@ -9,8 +10,8 @@ export const actions: ActionTree<ServerTimelapseState, RootState> = {
     },
 
     init() {
-        Vue.$socket.emit('machine.timelapse.get_settings', {}, { action: 'server/timelapse/initSettings' })
-        Vue.$socket.emit('machine.timelapse.lastframeinfo', {}, { action: 'server/timelapse/initLastFrameinfo' })
+        getSocket().emit('machine.timelapse.get_settings', {}, { action: 'server/timelapse/initSettings' })
+        getSocket().emit('machine.timelapse.lastframeinfo', {}, { action: 'server/timelapse/initLastFrameinfo' })
     },
 
     async initSettings({ commit, dispatch }, payload) {
@@ -49,7 +50,7 @@ export const actions: ActionTree<ServerTimelapseState, RootState> = {
     },
 
     saveSetting(_, payload) {
-        Vue.$socket.emit('machine.timelapse.post_settings', payload, { action: 'server/timelapse/initSettings' })
+        getSocket().emit('machine.timelapse.post_settings', payload, { action: 'server/timelapse/initSettings' })
     },
 
     updateCamSettings({ dispatch, state }, payload) {

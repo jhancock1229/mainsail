@@ -1,35 +1,35 @@
-import Vue from 'vue'
 import { getDefaultState } from './index'
 import { MutationTree } from 'vuex'
 import { SocketState } from '@/store/socket/types'
+import { set } from '@/plugins/reactivity'
 
 export const mutations: MutationTree<SocketState> = {
     reset(state) {
         const defaults = getDefaultState()
 
-        Vue.set(state, 'initializationList', defaults.initializationList)
+        set(state, 'initializationList', defaults.initializationList)
     },
 
     setConnected(state) {
-        Vue.set(state, 'isConnected', true)
-        Vue.set(state, 'isConnecting', false)
-        Vue.set(state, 'connectingFailed', false)
+        set(state, 'isConnected', true)
+        set(state, 'isConnecting', false)
+        set(state, 'connectingFailed', false)
     },
 
     setDisconnected(state, message?: string) {
-        Vue.set(state, 'isConnected', false)
-        Vue.set(state, 'isConnecting', false)
-        Vue.set(state, 'connectingFailed', true)
-        Vue.set(state, 'connection_id', null)
+        set(state, 'isConnected', false)
+        set(state, 'isConnecting', false)
+        set(state, 'connectingFailed', true)
+        set(state, 'connection_id', null)
 
-        if (message) Vue.set(state, 'connectionFailedMessage', message)
+        if (message) set(state, 'connectionFailedMessage', message)
     },
 
     setData(state, payload) {
         if ('socket' in payload) payload = payload.socket
 
         Object.entries(payload).forEach(([key, value]) => {
-            Vue.set(state, key, value)
+            set(state, key, value)
         })
     },
 
@@ -43,7 +43,7 @@ export const mutations: MutationTree<SocketState> = {
     },
 
     clearLoadings(state) {
-        if (state.loadings.length) Vue.set(state, 'loadings', [])
+        if (state.loadings.length) set(state, 'loadings', [])
     },
 
     addInitModule(state, payload) {
@@ -52,7 +52,7 @@ export const mutations: MutationTree<SocketState> = {
         if (index > -1) return
 
         list.push(payload)
-        Vue.set(state, 'initializationList', list)
+        set(state, 'initializationList', list)
     },
 
     removeInitModule(state, payload) {
@@ -61,7 +61,7 @@ export const mutations: MutationTree<SocketState> = {
         if (index === -1) return
 
         list.splice(index, 1)
-        Vue.set(state, 'initializationList', list)
+        set(state, 'initializationList', list)
     },
 
     removeInitComponent(state, payload) {
@@ -79,6 +79,6 @@ export const mutations: MutationTree<SocketState> = {
         // remove all items
         indexes.forEach((index) => list.splice(index, 1))
 
-        Vue.set(state, 'initializationList', list)
+        set(state, 'initializationList', list)
     },
 }

@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import Vue from 'vue'
+import { setSocket } from '@/plugins/socket'
+import type { WebSocketClient } from '@/plugins/webSocketClient'
 import Vuex, { Store } from 'vuex'
 import { actions } from '@/store/gui/actions'
 import { mutations } from '@/store/gui/mutations'
@@ -47,7 +49,7 @@ const connect = (): void => {
         if (method === 'server.database.delete_item') write(params.key, undefined)
     })
     emit = socket.sent
-    ;(Vue as unknown as { $socket: unknown }).$socket = socket
+    setSocket(socket as unknown as WebSocketClient)
 }
 
 const createStore = (prepare: (state: GuiState) => void = () => {}): GuiStore => {
@@ -181,7 +183,7 @@ describe('dashboard layouts with a second session', () => {
     })
 
     it('refuses to write when the stored copy cannot be read', async () => {
-        ;(Vue as unknown as { $socket: unknown }).$socket = { emit, isConnected: () => true }
+        setSocket({ emit, isConnected: () => true } as unknown as WebSocketClient)
         const store = staleStore()
 
         expect(
@@ -435,7 +437,7 @@ describe('layout refusals when the stored copy cannot be read', () => {
 
             throw { code: 404, message: 'not found' }
         })
-        ;(Vue as unknown as { $socket: unknown }).$socket = { emit, emitAndWait, isConnected: () => true }
+        setSocket({ emit, emitAndWait, isConnected: () => true } as unknown as WebSocketClient)
         const store = createStore()
 
         expect(await store.dispatch('gui/createDashboardLayout', { name: 'Calibration' })).toEqual({

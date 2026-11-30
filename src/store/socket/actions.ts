@@ -1,7 +1,7 @@
-import Vue from 'vue'
 import { ActionTree } from 'vuex'
 import { SocketState } from '@/store/socket/types'
 import { RootState } from '@/store/types'
+import { getSocket } from '@/plugins/socket'
 
 export const actions: ActionTree<SocketState, RootState> = {
     reset({ commit }) {
@@ -20,9 +20,9 @@ export const actions: ActionTree<SocketState, RootState> = {
         const normPath = payload.path.replaceAll(/(^\/*)|(\/*$)/g, '')
         const path = normPath.length > 0 ? `/${normPath}` : ''
 
-        Vue.$socket.close()
-        Vue.$socket.setUrl(state.protocol + '://' + payload.hostname + ':' + payload.port + path + '/websocket')
-        Vue.$socket.reconnect()
+        getSocket().close()
+        getSocket().setUrl(state.protocol + '://' + payload.hostname + ':' + payload.port + path + '/websocket')
+        getSocket().reconnect()
     },
 
     onOpen({ commit, dispatch, rootState }) {

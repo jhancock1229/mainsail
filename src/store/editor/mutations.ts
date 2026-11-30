@@ -1,8 +1,8 @@
 import { getDefaultState } from './index'
 import { MutationTree } from 'vuex'
 import { EditorState } from '@/store/editor/types'
-import Vue from 'vue'
 import { sha256 } from 'js-sha256'
+import { set } from '@/plugins/reactivity'
 
 export const mutations: MutationTree<EditorState> = {
     reset(state) {
@@ -10,50 +10,50 @@ export const mutations: MutationTree<EditorState> = {
     },
 
     updateCancelTokenSource(state, source) {
-        Vue.set(state, 'cancelToken', source)
+        set(state, 'cancelToken', source)
     },
 
     updateLoaderState(state, value) {
-        Vue.set(state, 'loaderBool', value)
+        set(state, 'loaderBool', value)
     },
 
     updateLoader(state, payload) {
-        Vue.set(state, 'loaderProgress', payload)
+        set(state, 'loaderProgress', payload)
     },
 
     openFile(state, payload) {
-        Vue.set(state, 'filename', payload.filename)
-        Vue.set(state, 'fileroot', payload.fileroot)
-        Vue.set(state, 'filepath', payload.filepath)
-        Vue.set(state, 'sourcecode', payload.file)
+        set(state, 'filename', payload.filename)
+        set(state, 'fileroot', payload.fileroot)
+        set(state, 'filepath', payload.filepath)
+        set(state, 'sourcecode', payload.file)
 
         // Because the used editor converts all Windows-Style line endings with unix ones on load,
         // the hash is computed with the source always having unix-style line endings.
         // https://github.com/codemirror/CodeMirror/issues/3395
 
-        Vue.set(state, 'loadedHash', sha256(payload.file.replace(/(?:\r\n|\r|\n)/g, '\n')))
-        Vue.set(state, 'changed', false)
-        Vue.set(state, 'bool', true)
+        set(state, 'loadedHash', sha256(payload.file.replace(/(?:\r\n|\r|\n)/g, '\n')))
+        set(state, 'changed', false)
+        set(state, 'bool', true)
     },
 
     showEditor(state) {
-        Vue.set(state, 'bool', true)
+        set(state, 'bool', true)
     },
 
     setFilename(state, filename) {
-        Vue.set(state, 'filename', filename)
+        set(state, 'filename', filename)
     },
 
     setPermissions(state, filename) {
-        Vue.set(state, 'permissions', filename)
+        set(state, 'permissions', filename)
     },
 
     hideEditor(state) {
-        Vue.set(state, 'bool', false)
+        set(state, 'bool', false)
     },
 
     updateSourcecode(state, payload) {
-        Vue.set(state, 'sourcecode', payload)
+        set(state, 'sourcecode', payload)
 
         // To check if a file has been changed by the user, we need to calculate a hash
         // (or otherwise we would need to save the full file in memory twice). Simply listening
@@ -70,7 +70,7 @@ export const mutations: MutationTree<EditorState> = {
     },
 
     updateLoadedHash(state, payload) {
-        Vue.set(state, 'loadedHash', sha256(payload.replace(/(?:\r\n|\r|\n)/g, '\n')))
-        Vue.set(state, 'changed', false)
+        set(state, 'loadedHash', sha256(payload.replace(/(?:\r\n|\r|\n)/g, '\n')))
+        set(state, 'changed', false)
     },
 }

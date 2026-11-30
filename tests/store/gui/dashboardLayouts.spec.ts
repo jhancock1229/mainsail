@@ -3,7 +3,8 @@ import { getters } from '@/store/gui/getters'
 import { getDefaultState } from '@/store/gui'
 import { allDashboardPanels } from '@/store/variables'
 import { getDefaultPrintHeroSettings } from '@/plugins/printHero'
-import Vue from 'vue'
+import { setSocket } from '@/plugins/socket'
+import type { WebSocketClient } from '@/plugins/webSocketClient'
 import { actions } from '@/store/gui/actions'
 import type { GuiState, GuiStateLayoutoption } from '@/store/gui/types'
 import type { RootState } from '@/store/types'
@@ -230,11 +231,11 @@ const ackingSocket = () => {
     const emitAndWait = vi.fn<(method: string, params: { key: string; value?: unknown }) => Promise<object>>(
         async () => ({})
     )
-    ;(Vue as unknown as { $socket: unknown }).$socket = {
+    setSocket({
         emit: vi.fn(),
         emitAndWait,
         isConnected: () => true,
-    }
+    } as unknown as WebSocketClient)
 
     return emitAndWait
 }
