@@ -59,15 +59,20 @@ const storePinAttempts = (): void => {
     }
 }
 
+// The session is created when the module loads. Modules that import it are also loaded where there is no window, such as
+// the unit tests that run in node, so the module must load there too.
+const hasWindow = typeof window !== 'undefined'
+
 const detectTouch = (): boolean => {
+    if (!hasWindow) return false
     // maxTouchPoints === 256 is reported by some Windows 10 browsers without a touch screen
     return 'ontouchstart' in window || (navigator.maxTouchPoints > 0 && navigator.maxTouchPoints !== 256)
 }
 
 export const kioskSession = Vue.observable({
     deviceMode: readDeviceMode(),
-    width: window.innerWidth,
-    height: window.innerHeight,
+    width: hasWindow ? window.innerWidth : 0,
+    height: hasWindow ? window.innerHeight : 0,
     touch: detectTouch(),
     pinReason: null as KioskPinReason | null,
     promptAvailable: false,

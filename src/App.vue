@@ -76,6 +76,7 @@ import {
 import TheShell from '@/components/shell/TheShell.vue'
 import { classicPathFor, InterfaceShell, resolveInterfaceShell, usesShellStyles } from '@/plugins/shellNavigation'
 import { commandPaletteBus } from '@/plugins/commandPaletteBus'
+import { pruneHomeNoticesOnce } from '@/components/mixins/shellHomeLayouts'
 
 @Component({
     components: {
@@ -277,6 +278,18 @@ export default class App extends Mixins(BaseMixin, ThemeMixin, KioskMixin) {
 
     get progressAsFavicon() {
         return this.$store.state.gui.uiSettings.progressAsFavicon
+    }
+
+    get printerAddress(): string {
+        return String(this.$store.getters['socket/getUrl'] ?? '')
+    }
+
+    // The keys of deleted Home layouts are removed once for each printer address, when the layout store has been read. The
+    // address is watched as well: a printer chosen in the dialog changes it without a reset, so the store may not change.
+    @Watch('guiIsReady', { immediate: true })
+    @Watch('printerAddress')
+    pruneHomeNotices(): void {
+        if (this.guiIsReady) pruneHomeNoticesOnce(this.$store.state.gui.shellHome, this.printerAddress)
     }
 
     @Watch('title', { immediate: true })

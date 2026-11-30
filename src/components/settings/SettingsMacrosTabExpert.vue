@@ -327,6 +327,8 @@ import {
     mdiMagnify,
 } from '@mdi/js'
 import { clearColorObject, ColorPickerValue } from '@/plugins/helpers'
+import { MAX_NAMED_LAYOUTS } from '@/plugins/dashboardNamedLayouts'
+import type { LayoutSaveResult } from '@/store/gui/layoutSync'
 import { DraggableChangeEvent } from '@/types/vuedraggable'
 
 @Component({
@@ -462,8 +464,9 @@ export default class SettingsMacrosTabExpert extends Mixins(BaseMixin, ThemeMixi
         this.editGroupId = group.id
     }
 
-    deleteMacrogroup(id: string) {
-        this.$store.dispatch('gui/macros/groupDelete', id)
+    async deleteMacrogroup(id: string) {
+        const result: LayoutSaveResult = await this.$store.dispatch('gui/macros/groupDelete', id)
+        this.notifyLayoutResult(result, MAX_NAMED_LAYOUTS)
     }
 
     addMacroToGroup(macro: PrinterStateMacro) {

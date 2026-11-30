@@ -180,6 +180,13 @@ import {
 import { kioskModeFor } from '@/plugins/kioskSession'
 import { commandPaletteBus, OPEN_SETTINGS_TAB } from '@/plugins/commandPaletteBus'
 import { EventBus } from '@/plugins/eventBus'
+import { startDashboardEdit } from '@/plugins/dashboardEditBus'
+import { startShellHomeEdit } from '@/plugins/shellHomeEdit'
+import { MAX_HOME_LAYOUTS, homeLayoutStateFor } from '@/plugins/shellHomeLayout'
+import { MAX_NAMED_LAYOUTS } from '@/plugins/dashboardNamedLayouts'
+import type { LayoutSaveResult } from '@/store/gui/layoutSync'
+import { resolveShellHomeState } from '@/plugins/shellStatus'
+import { resolveDashboardLayoutState } from '@/plugins/dashboardLayoutState'
 import { mdiClose, mdiMagnify, mdiMagnifyClose } from '@mdi/js'
 
 interface IndexedSection {
@@ -466,6 +473,14 @@ export default class TheCommandPalette extends Mixins(BaseMixin, CommandPaletteM
         this.execute(current)
     }
 
+    // Navigates only when the layout was switched, so a refused switch is shown instead of hidden behind the page.
+    async switchLayoutFromPalette(action: string, id: string, max: number): Promise<void> {
+        const result: LayoutSaveResult = await this.$store.dispatch(action, id)
+        this.notifyLayoutResult(result, max)
+
+        if (result === 'saved' && this.$route.path !== '/') this.$router.push('/')
+    }
+
     execute(command: PaletteCommand): void {
         this.savePaletteSetting('recent', addRecentCommand(this.paletteSettings.recent, command.id))
         this.close()
@@ -497,6 +512,34 @@ export default class TheCommandPalette extends Mixins(BaseMixin, CommandPaletteM
                 break
             case 'print':
                 this.startPrint(run.filename)
+                break
+            case 'dashboard-layout':
+                this.switchLayoutFromPalette('gui/switchDashboardLayout', run.id, MAX_NAMED_LAYOUTS)
+                break
+            case 'home-layout':
+                this.switchLayoutFromPalette('gui/switchHomeLayout', run.id, MAX_HOME_LAYOUTS)
+                break
+            case 'home-layout-edit':
+                if (this.$route.path !== '/') this.$router.push('/')
+                startShellHomeEdit(
+                    homeLayoutStateFor(
+                        resolveShellHomeState({
+                            klipperState: this.klipperState,
+                            printerState: this.printer_state,
+                            filename: this.$store.state.printer.print_stats?.filename ?? '',
+                        })
+                    )
+                )
+                break
+            case 'dashboard-layout-edit':
+                if (this.$route.path !== '/') this.$router.push('/')
+                startDashboardEdit(
+                    resolveDashboardLayoutState({
+                        enabled: this.$store.state.gui.dashboard.stateLayouts?.enabled ?? true,
+                        klipperState: this.klipperState,
+                        printerState: this.printer_state,
+                    })
+                )
                 break
         }
     }

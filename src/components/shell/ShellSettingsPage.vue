@@ -54,6 +54,7 @@ import SettingsNotificationsTab from '@/components/settings/SettingsNotification
 import SettingsCommandPaletteTab from '@/components/settings/SettingsCommandPaletteTab.vue'
 import SettingsMiscellaneousTab from '@/components/settings/SettingsMiscellaneousTab.vue'
 import SettingsHeightmapTab from '@/components/settings/SettingsHeightmapTab.vue'
+import SettingsHomeTab from '@/components/settings/SettingsHomeTab.vue'
 import SettingsKioskTab from '@/components/settings/SettingsKioskTab.vue'
 import SettingsAppearanceTab from '@/components/settings/SettingsAppearanceTab.vue'
 
@@ -76,6 +77,7 @@ import SettingsAppearanceTab from '@/components/settings/SettingsAppearanceTab.v
         SettingsNavigationTab,
         SettingsNotificationsTab,
         SettingsHeightmapTab,
+        SettingsHomeTab,
         SettingsCommandPaletteTab,
         SettingsKioskTab,
         SettingsAppearanceTab,
@@ -112,26 +114,34 @@ export default class ShellSettingsPage extends Mixins(ShellMixin) {
     grid-template-columns: 232px minmax(0, 1fr);
 }
 
+/* The tab heights are chosen so that all tabs (Home and Kiosk included) fit without scrolling at each window height. */
 .shell-settings__tabs {
-    padding: 16px 12px;
+    padding: 12px;
     gap: 2px;
 }
 
 .shell-settings__tab {
     width: 100%;
-    min-height: 32px;
-    flex: 0 0 32px;
+    min-height: 30px;
+    flex: 0 0 30px;
     justify-content: flex-start;
 }
 
 @media (min-height: 760px) {
     .shell-settings__tab {
-        min-height: 34px;
-        flex-basis: 34px;
+        min-height: 32px;
+        flex-basis: 32px;
     }
 }
 
 @media (min-height: 864px) {
+    .shell-settings__tab {
+        min-height: 38px;
+        flex-basis: 38px;
+    }
+}
+
+@media (min-height: 900px) {
     .shell-settings__tab {
         min-height: 40px;
         flex-basis: 40px;

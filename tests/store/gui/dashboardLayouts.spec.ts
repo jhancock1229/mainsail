@@ -5,7 +5,6 @@ import { allDashboardPanels } from '@/store/variables'
 import { getDefaultPrintHeroSettings } from '@/plugins/printHero'
 import Vue from 'vue'
 import { actions } from '@/store/gui/actions'
-import { mutations } from '@/store/gui/mutations'
 import type { GuiState, GuiStateLayoutoption } from '@/store/gui/types'
 import type { RootState } from '@/store/types'
 
@@ -226,111 +225,156 @@ describe('gui/hasCustomStateLayout', () => {
     })
 })
 
-describe('gui/saveStateLayout', () => {
-    const run = (state: GuiState, payload: Record<string, unknown>) => {
-        const dispatch = vi.fn()
-        const context = { dispatch, state, getters: createGetters(state) }
-        ;(actions.saveStateLayout as AnyFn)(context, payload)
-
-        return dispatch
+// The socket the layout writes go through. Every write is acknowledged, so the calls it receives are the writes, in order.
+const ackingSocket = () => {
+    const emitAndWait = vi.fn<(method: string, params: { key: string; value?: unknown }) => Promise<object>>(
+        async () => ({})
+    )
+    ;(Vue as unknown as { $socket: unknown }).$socket = {
+        emit: vi.fn(),
+        emitAndWait,
+        isConnected: () => true,
     }
 
-    it('saves the idle layout under its original key', () => {
+    return emitAndWait
+}
+
+const postedWrites = (emitAndWait: ReturnType<typeof ackingSocket>) =>
+    emitAndWait.mock.calls
+        .filter(([method]) => method === 'server.database.post_item')
+        .map(([, params]) => ({ key: params.key, value: params.value }))
+
+const deletedKeys = (emitAndWait: ReturnType<typeof ackingSocket>) =>
+    emitAndWait.mock.calls
+        .filter(([method]) => method === 'server.database.delete_item')
+        .map(([, params]) => params.key)
+
+describe('gui/saveStateLayout', () => {
+    const run = async (state: GuiState, payload: Record<string, unknown>) => {
+        const emitAndWait = ackingSocket()
+        const context = { commit: vi.fn(), state, getters: createGetters(state) }
+        const result = await (actions.saveStateLayout as AnyFn)(context, payload)
+
+        return { result, emitAndWait }
+    }
+
+    it('saves the idle layout under its original key', async () => {
         const value = [{ name: 'temperature', visible: true }]
-        const dispatch = run(createState(), { layoutState: 'idle', viewport: 'mobile', column: 0, value })
-
-        expect(dispatch).toHaveBeenCalledTimes(1)
-        expect(dispatch).toHaveBeenCalledWith('saveSetting', { name: 'dashboard.mobileLayout', value })
-    })
-
-    it('saves a state layout under stateLayouts and pins the other columns of the viewport', () => {
-        const state = createState()
-        const value = [{ name: 'webcam', visible: true }]
-        const dispatch = run(state, { layoutState: 'printing', viewport: 'desktop', column: 1, value })
-
-        expect(dispatch).toHaveBeenCalledTimes(2)
-        expect(dispatch).toHaveBeenCalledWith('saveSetting', {
-            name: 'dashboard.stateLayouts.printing.desktopLayout1',
+        const { result, emitAndWait } = await run(createState(), {
+            layoutState: 'idle',
+            viewport: 'mobile',
+            column: 0,
             value,
         })
-        expect(dispatch).toHaveBeenCalledWith('saveSetting', {
-            name: 'dashboard.stateLayouts.printing.desktopLayout2',
-            value: [
-                { name: 'temperature', visible: true },
-                { name: 'miniconsole', visible: true },
-            ],
-        })
+
+        expect(result).toBe('saved')
+        expect(postedWrites(emitAndWait)).toEqual([{ key: 'dashboard.mobileLayout', value }])
     })
 
-    it('does not overwrite other columns that are already customized', () => {
+    it('keeps the place and the hidden state of a panel that cannot be shown right now', async () => {
+        const state = createState()
+        const value = [
+            { name: 'toolhead-control', visible: true },
+            { name: 'webcam', visible: true },
+        ]
+        const emitAndWait = ackingSocket()
+        const context = { commit: vi.fn(), state, getters: createGetters(state, ['webcam', 'toolhead-control']) }
+        await (actions.saveStateLayout as AnyFn)(context, { layoutState: 'idle', viewport: 'mobile', column: 0, value })
+
+        expect(postedWrites(emitAndWait)).toEqual([
+            {
+                key: 'dashboard.mobileLayout',
+                value: [
+                    { name: 'toolhead-control', visible: true },
+                    { name: 'temperature', visible: true },
+                    { name: 'miniconsole', visible: false },
+                    { name: 'webcam', visible: true },
+                ],
+            },
+        ])
+    })
+
+    it('saves a state layout under stateLayouts and pins the other columns of the viewport', async () => {
+        const value = [{ name: 'webcam', visible: true }]
+        const { result, emitAndWait } = await run(createState(), {
+            layoutState: 'printing',
+            viewport: 'desktop',
+            column: 1,
+            value,
+        })
+
+        expect(result).toBe('saved')
+        expect(postedWrites(emitAndWait)).toHaveLength(2)
+        expect(postedWrites(emitAndWait)).toEqual(
+            expect.arrayContaining([
+                { key: 'dashboard.stateLayouts.printing.desktopLayout1', value },
+                {
+                    key: 'dashboard.stateLayouts.printing.desktopLayout2',
+                    value: [
+                        { name: 'temperature', visible: true },
+                        { name: 'miniconsole', visible: true },
+                    ],
+                },
+            ])
+        )
+    })
+
+    it('does not overwrite other columns that are already customized', async () => {
         const state = createState({ error: { desktopLayout2: [{ name: 'miniconsole', visible: true }] } })
         const value = [{ name: 'webcam', visible: true }]
-        const dispatch = run(state, { layoutState: 'error', viewport: 'desktop', column: 1, value })
+        const { emitAndWait } = await run(state, { layoutState: 'error', viewport: 'desktop', column: 1, value })
 
-        expect(dispatch).toHaveBeenCalledTimes(1)
-        expect(dispatch).toHaveBeenCalledWith('saveSetting', {
-            name: 'dashboard.stateLayouts.error.desktopLayout1',
-            value,
-        })
+        expect(postedWrites(emitAndWait)).toEqual([{ key: 'dashboard.stateLayouts.error.desktopLayout1', value }])
     })
 })
 
 describe('gui/resetStateLayout', () => {
-    const run = (state: GuiState, payload: Record<string, unknown>) => {
-        const dispatch = vi.fn()
+    const run = async (state: GuiState, payload: Record<string, unknown>) => {
         const commit = vi.fn()
-        const emit = vi.fn()
-        ;(Vue as unknown as { $socket: unknown }).$socket = { emit }
-        ;(actions.resetStateLayout as AnyFn)({ dispatch, commit, state }, payload)
+        const emitAndWait = ackingSocket()
+        const result = await (actions.resetStateLayout as AnyFn)({ commit, state }, payload)
 
-        return { dispatch, commit, emit }
+        return { result, commit, emitAndWait }
     }
 
-    it('deletes the customized layouts of a viewport for a state', () => {
+    it('deletes the customized layouts of a viewport for a state', async () => {
         const custom = [{ name: 'webcam', visible: true }]
         const state = createState({
             printing: { desktopLayout1: custom, desktopLayout2: custom, mobileLayout: custom },
         })
-        const { commit, emit } = run(state, { layoutState: 'printing', viewport: 'desktop' })
+        const { result, commit, emitAndWait } = await run(state, { layoutState: 'printing', viewport: 'desktop' })
 
-        expect(commit).toHaveBeenCalledTimes(2)
-        expect(commit).toHaveBeenCalledWith('deleteStateLayout', {
-            layoutState: 'printing',
-            layoutKey: 'desktopLayout1',
-        })
-        expect(commit).toHaveBeenCalledWith('deleteStateLayout', {
-            layoutState: 'printing',
-            layoutKey: 'desktopLayout2',
-        })
-        expect(emit).toHaveBeenCalledTimes(2)
-        expect(emit).toHaveBeenCalledWith('server.database.delete_item', {
-            namespace: 'mainsail',
-            key: 'dashboard.stateLayouts.printing.desktopLayout1',
-        })
+        expect(result).toBe('saved')
+        expect(commit).toHaveBeenCalledWith('deleteSetting', { name: 'dashboard.stateLayouts.printing.desktopLayout1' })
+        expect(commit).toHaveBeenCalledWith('deleteSetting', { name: 'dashboard.stateLayouts.printing.desktopLayout2' })
+        expect(deletedKeys(emitAndWait)).toEqual(
+            expect.arrayContaining([
+                'dashboard.stateLayouts.printing.desktopLayout1',
+                'dashboard.stateLayouts.printing.desktopLayout2',
+            ])
+        )
+        expect(deletedKeys(emitAndWait)).toHaveLength(2)
     })
 
-    it('does nothing for a state layout that is not customized', () => {
-        const { commit, emit, dispatch } = run(createState(), { layoutState: 'error', viewport: 'desktop' })
+    it('does nothing for a state layout that is not customized', async () => {
+        const { result, commit, emitAndWait } = await run(createState(), { layoutState: 'error', viewport: 'desktop' })
 
+        expect(result).toBe('saved')
         expect(commit).not.toHaveBeenCalled()
-        expect(emit).not.toHaveBeenCalled()
-        expect(dispatch).not.toHaveBeenCalled()
+        expect(emitAndWait).not.toHaveBeenCalled()
     })
 
-    it('resets the idle layout to the defaults', () => {
-        const { dispatch } = run(createState(), { layoutState: 'idle', viewport: 'tablet' })
+    it('resets the idle layout to the defaults', async () => {
+        const { result, emitAndWait } = await run(createState(), { layoutState: 'idle', viewport: 'tablet' })
+        const defaults = getDefaultState().dashboard
 
-        expect(dispatch).toHaveBeenCalledWith('resetLayout', 'tabletLayout1')
-        expect(dispatch).toHaveBeenCalledWith('resetLayout', 'tabletLayout2')
-    })
-})
-
-describe('gui/deleteStateLayout', () => {
-    it('removes the customized layout from the state', () => {
-        const state = createState({ printing: { mobileLayout: [{ name: 'webcam', visible: true }] } })
-        ;(mutations.deleteStateLayout as AnyFn)(state, { layoutState: 'printing', layoutKey: 'mobileLayout' })
-
-        expect('mobileLayout' in state.dashboard.stateLayouts.printing).toBe(false)
+        expect(result).toBe('saved')
+        expect(postedWrites(emitAndWait)).toEqual(
+            expect.arrayContaining([
+                { key: 'dashboard.tabletLayout1', value: defaults.tabletLayout1 },
+                { key: 'dashboard.tabletLayout2', value: defaults.tabletLayout2 },
+            ])
+        )
     })
 })
 
@@ -436,22 +480,26 @@ describe('webcam panel while the print hero shows the webcam', () => {
         expect(g.getPanels('mobile', 0, false, 'printing')).toEqual(custom)
     })
 
-    it('pins the other columns as they are shown when one column of the printing layout is customized', () => {
+    it('pins the other columns as they are shown when one column of the printing layout is customized', async () => {
         const state = createState()
-        const dispatch = vi.fn()
+        const emitAndWait = ackingSocket()
         const value = [{ name: 'miniconsole', visible: true }]
-        ;(actions.saveStateLayout as AnyFn)(
-            { dispatch, state, getters: createGetters(state, withHero, ['cam']) },
+        await (actions.saveStateLayout as AnyFn)(
+            { commit: vi.fn(), state, getters: createGetters(state, withHero, ['cam']) },
             { layoutState: 'printing', viewport: 'desktop', column: 2, value }
         )
 
-        expect(dispatch).toHaveBeenCalledWith('saveSetting', {
-            name: 'dashboard.stateLayouts.printing.desktopLayout1',
-            value: [
-                { name: 'webcam', visible: false },
-                { name: 'toolhead-control', visible: true },
-            ],
-        })
+        expect(postedWrites(emitAndWait)).toEqual(
+            expect.arrayContaining([
+                {
+                    key: 'dashboard.stateLayouts.printing.desktopLayout1',
+                    value: [
+                        { name: 'webcam', visible: false },
+                        { name: 'toolhead-control', visible: true },
+                    ],
+                },
+            ])
+        )
     })
 })
 

@@ -1,9 +1,11 @@
 import { ActionTree } from 'vuex'
 import { RootState } from '@/store/types'
-import { GuiStateDashboardLayoutKey, GuiStateLayoutoption } from '@/store/gui/types'
+import { panelRemovalWrites, planInOrder } from '@/store/gui/dashboardLayoutActions'
+import { LayoutSaveResult } from '@/store/gui/layoutSync'
 import { v4 as uuidv4 } from 'uuid'
 import Vue from 'vue'
 import { GuiMacrosState } from '@/store/gui/macros/types'
+import { GuiState } from '@/store/gui/types'
 
 export const actions: ActionTree<GuiMacrosState, RootState> = {
     reset({ commit }) {
@@ -59,56 +61,18 @@ export const actions: ActionTree<GuiMacrosState, RootState> = {
         dispatch('groupUpload', payload.id)
     },
 
-    groupDelete({ commit, dispatch, rootState }, id) {
-        commit('groupDelete', id)
-        Vue.$socket.emit('server.database.delete_item', { namespace: 'mainsail', key: 'macros.macrogroups.' + id })
+    // The panels that hold the group are removed from the dashboard, and the group is removed, as one acknowledged plan. The
+    // plan runs in the dashboard queue, after the dashboard is synced, so it is planned from what is stored when it runs. A write
+    // that is not acknowledged puts every write back, the group included, and the caller shows the result.
+    groupDelete({ commit, rootState }, id: string): Promise<LayoutSaveResult> {
+        const context = {
+            state: rootState.gui as GuiState,
+            commit: (type: string, payload?: unknown) => commit(`gui/${type}`, payload, { root: true }),
+        }
 
-        const layouts: GuiStateDashboardLayoutKey[] = [
-            'mobileLayout',
-            'tabletLayout1',
-            'tabletLayout2',
-            'desktopLayout1',
-            'desktopLayout2',
-            'widescreenLayout1',
-            'widescreenLayout2',
-            'widescreenLayout3',
-        ]
-
-        layouts.forEach((layoutname) => {
-            const dashboard = rootState.gui?.dashboard
-            if (!dashboard) return
-
-            const layoutArray = [...(dashboard[layoutname] as GuiStateLayoutoption[])]
-            const index = layoutArray.findIndex((layoutPos) => layoutPos.name === 'macrogroup_' + id)
-            if (index === -1) return
-
-            commit('gui/deleteFromDashboardLayout', { layoutname, index }, { root: true })
-            dispatch(
-                'gui/updateSettings',
-                {
-                    keyName: 'dashboard.' + layoutname,
-                    newVal: dashboard[layoutname],
-                },
-                { root: true }
-            )
-        })
-
-        const stateLayouts = rootState.gui?.dashboard?.stateLayouts
-        ;(['printing', 'error'] as const).forEach((layoutState) => {
-            layouts.forEach((layoutname) => {
-                const layoutArray = stateLayouts?.[layoutState]?.[layoutname]
-                if (!Array.isArray(layoutArray)) return
-                if (!layoutArray.some((layoutPos) => layoutPos.name === 'macrogroup_' + id)) return
-
-                dispatch(
-                    'gui/saveSetting',
-                    {
-                        name: `dashboard.stateLayouts.${layoutState}.${layoutname}`,
-                        value: layoutArray.filter((layoutPos) => layoutPos.name !== 'macrogroup_' + id),
-                    },
-                    { root: true }
-                )
-            })
-        })
+        return planInOrder(context, (gui) => [
+            ...(gui.dashboard ? panelRemovalWrites(gui, 'macrogroup_' + id) : []),
+            { name: 'macros.macrogroups.' + id },
+        ])
     },
 }

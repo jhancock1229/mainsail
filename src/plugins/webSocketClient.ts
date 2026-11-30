@@ -2,6 +2,7 @@ import { Store } from 'vuex'
 import _Vue from 'vue'
 import { RootState } from '@/store/types'
 import { initableServerComponents } from '@/store/variables'
+import { ReplyTimeoutError } from '@/plugins/replyTimeout'
 import type { RPCMethods, RPCParams, RPCResult } from '@/types/moonraker'
 
 const HEARTBEAT_TIMEOUT = 10_000
@@ -181,7 +182,14 @@ export class WebSocketClient {
 
         const wait = this.waits[index]
         if (wait.loading) this.store.dispatch('socket/removeLoading', { name: wait.loading })
+        if (wait.timer) clearTimeout(wait.timer)
         this.waits.splice(index, 1)
+    }
+
+    // True only while the socket is open. emit drops a message silently when it is not, so a caller that must not lose a
+    // write checks this first.
+    isConnected(): boolean {
+        return this.instance?.readyState === WebSocket.OPEN
     }
 
     setRequestGuard(guard: RequestGuard | null): void {
@@ -230,6 +238,8 @@ export class WebSocketClient {
         )
     }
 
+    // Rejects when the socket is not open, when the connection is lost before the reply, and, with options.timeout, when no
+    // reply comes in time. The server can drop a request on an open socket, so a write that must not be lost passes a timeout.
     emitAndWait<M extends RPCMethods>(
         method: M,
         params?: RPCParams<M>,
@@ -257,7 +267,7 @@ export class WebSocketClient {
         }
 
         const id = this.messageId++
-        this.waits.push({
+        const wait: Wait = {
             id: id,
             params: params,
             action: options.action ?? null,
@@ -265,7 +275,15 @@ export class WebSocketClient {
             loading: options.loading ?? null,
             resolve,
             reject,
-        })
+        }
+        this.waits.push(wait)
+        // The timeout starts when the request is sent, not while the request guard waits for the PIN.
+        if (options.timeout) {
+            wait.timer = window.setTimeout(() => {
+                this.removeWaitById(id)
+                reject(new ReplyTimeoutError(`No reply to ${method} within ${options.timeout} ms`))
+            }, options.timeout)
+        }
 
         if (options.loading) this.store.dispatch('socket/addLoading', { name: options.loading })
 
@@ -361,6 +379,7 @@ export class WebSocketClient {
 
     private rejectPendingWaits(): void {
         this.waits.forEach((wait) => {
+            if (wait.timer) clearTimeout(wait.timer)
             if (wait.loading) this.store.dispatch('socket/removeLoading', { name: wait.loading })
             wait.reject?.(new Error('WebSocket connection lost'))
         })
@@ -411,6 +430,7 @@ interface Wait {
     loading?: string | null
     resolve?: (value: unknown) => void
     reject?: (reason?: unknown) => void
+    timer?: number
 }
 
 type Params = object
@@ -421,4 +441,6 @@ interface EmitOptions {
     action?: string | null
     actionPayload?: Params
     loading?: string | null
+    // emitAndWait only: milliseconds to wait for the reply before the promise rejects.
+    timeout?: number
 }
