@@ -279,7 +279,7 @@ import {
     mdiSelectionRemove,
 } from '@mdi/js'
 import ConfirmationDialog from '@/components/dialogs/ConfirmationDialog.vue'
-import { Debounce } from 'vue-debounce-decorator'
+import { Debounce } from '@/plugins/debounce'
 
 interface downloadSnackbar {
     status: boolean

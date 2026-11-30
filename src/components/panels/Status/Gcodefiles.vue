@@ -26,7 +26,7 @@ import { FileStateGcodefile } from '@/store/files/types'
 import Panel from '@/components/ui/Panel.vue'
 import StatusPanelGcodefilesEntry from '@/components/panels/Status/GcodefilesEntry.vue'
 import Vue from 'vue'
-import { Debounce } from 'vue-debounce-decorator'
+import { Debounce } from '@/plugins/debounce'
 
 @Component({
     components: { Panel, StatusPanelGcodefilesEntry },

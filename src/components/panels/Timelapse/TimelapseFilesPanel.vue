@@ -102,7 +102,7 @@
                 :custom-filter="advancedSearch"
                 mobile-breakpoint="0"
                 show-select>
-                <template slot="items">
+                <template #items>
                     <td v-for="header in headers" :key="header.value">{{ header.text }}</td>
                 </template>
 
@@ -110,7 +110,7 @@
                     <div class="text-center font-italic">{{ $t('Timelapse.Empty') }}</div>
                 </template>
 
-                <template v-if="currentPath !== rootDirectory" slot="body.prepend">
+                <template v-if="currentPath !== rootDirectory" #body.prepend>
                     <tr class="file-list-cursor" @click="clickRowGoBack">
                         <td class="pr-0 text-center" style="width: 32px">
                             <v-icon>{{ mdiFolderUpload }}</v-icon>
@@ -146,24 +146,28 @@
                                     top
                                     content-class="tooltip__content-opacity1">
                                     <template #activator="{ on, attrs }">
-                                        <vue-load-image>
-                                            <img
-                                                slot="image"
-                                                :src="getThumbnail(item)"
-                                                :alt="item.filename"
-                                                width="32"
-                                                v-bind="attrs"
-                                                v-on="on" />
-                                            <div slot="preloader">
-                                                <v-progress-circular
-                                                    slot="preloader"
-                                                    indeterminate
-                                                    color="primary"></v-progress-circular>
-                                            </div>
-                                            <div slot="error">
-                                                <v-icon>{{ mdiFile }}</v-icon>
-                                            </div>
-                                        </vue-load-image>
+                                        <load-image>
+                                            <template #image>
+                                                <img
+                                                    :src="getThumbnail(item)"
+                                                    :alt="item.filename"
+                                                    width="32"
+                                                    v-bind="attrs"
+                                                    v-on="on" />
+                                            </template>
+                                            <template #preloader>
+                                                <div>
+                                                    <v-progress-circular
+                                                        indeterminate
+                                                        color="primary"></v-progress-circular>
+                                                </div>
+                                            </template>
+                                            <template #error>
+                                                <div>
+                                                    <v-icon>{{ mdiFile }}</v-icon>
+                                                </div>
+                                            </template>
+                                        </load-image>
                                     </template>
                                     <span><img :src="getThumbnail(item)" :alt="item.filename" width="250" /></span>
                                 </v-tooltip>

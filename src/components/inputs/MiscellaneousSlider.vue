@@ -88,7 +88,7 @@
 <script lang="ts">
 import { convertName } from '@/plugins/helpers'
 import { Component, Mixins, Prop, Watch } from 'vue-property-decorator'
-import { Debounce } from 'vue-debounce-decorator'
+import { Debounce } from '@/plugins/debounce'
 import BaseMixin from '@/components/mixins/base'
 import {
     mdiFan,

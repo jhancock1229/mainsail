@@ -180,7 +180,7 @@ import MmuMixin, {
 } from '@/components/mixins/mmu'
 import type { ServerSpoolmanStateSpool } from '@/store/server/spoolman/types'
 import { mdiSpeedometer, mdiRestart, mdiMinus, mdiPlus, mdiAdjust } from '@mdi/js'
-import { Debounce } from 'vue-debounce-decorator'
+import { Debounce } from '@/plugins/debounce'
 import { VColorPickerColor } from '@/types/vuetify'
 
 @Component
