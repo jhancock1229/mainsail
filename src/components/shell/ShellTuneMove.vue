@@ -340,6 +340,12 @@ export default class ShellTuneMove extends Mixins(BaseMixin, ControlMixin, Zoffs
     gap: 12px;
 }
 
+@supports not (inset: 0) {
+    .shell-move__steps > * + * {
+        margin-left: 12px;
+    }
+}
+
 .shell-move__steps-label {
     font-size: 14px;
     color: var(--shell-muted);
@@ -348,6 +354,12 @@ export default class ShellTuneMove extends Mixins(BaseMixin, ControlMixin, Zoffs
 .shell-move__step-group {
     display: flex;
     gap: 4px;
+}
+
+@supports not (inset: 0) {
+    .shell-move__step-group > * + * {
+        margin-left: 4px;
+    }
 }
 
 .shell-move__step {
@@ -378,11 +390,23 @@ export default class ShellTuneMove extends Mixins(BaseMixin, ControlMixin, Zoffs
     gap: 56px;
 }
 
+@supports not (inset: 0) {
+    .shell-move__pads > * + * {
+        margin-left: 56px;
+    }
+}
+
 .shell-move__pad {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 12px;
+}
+
+@supports not (inset: 0) {
+    .shell-move__pad > * + * {
+        margin-top: 12px;
+    }
 }
 
 .shell-move__circle {

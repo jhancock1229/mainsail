@@ -11,7 +11,7 @@ import Component from 'vue-class-component'
 import { Mixins, Prop, Ref } from 'vue-property-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { GuiWebcamStateWebcam } from '@/store/gui/webcams/types'
-import { Debounce } from 'vue-debounce-decorator'
+import { Debounce } from '@/plugins/debounce'
 
 @Component
 export default class WebcamWrapper extends Mixins(BaseMixin) {

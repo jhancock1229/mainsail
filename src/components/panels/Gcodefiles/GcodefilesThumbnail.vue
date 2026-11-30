@@ -7,22 +7,27 @@
         :color="bigThumbnailTooltipColor"
         :disabled="!bigThumbnailUrl">
         <template #activator="{ on, attrs }">
-            <vue-load-image>
-                <img
-                    slot="image"
-                    :src="smallThumbnailUrl"
-                    width="32"
-                    height="32"
-                    :alt="item.filename"
-                    v-bind="attrs"
-                    v-on="on" />
-                <div slot="preloader">
-                    <v-progress-circular indeterminate color="primary" />
-                </div>
-                <div slot="error">
-                    <v-icon>{{ mdiFile }}</v-icon>
-                </div>
-            </vue-load-image>
+            <load-image>
+                <template #image>
+                    <img
+                        :src="smallThumbnailUrl"
+                        width="32"
+                        height="32"
+                        :alt="item.filename"
+                        v-bind="attrs"
+                        v-on="on" />
+                </template>
+                <template #preloader>
+                    <div>
+                        <v-progress-circular indeterminate color="primary" />
+                    </div>
+                </template>
+                <template #error>
+                    <div>
+                        <v-icon>{{ mdiFile }}</v-icon>
+                    </div>
+                </template>
+            </load-image>
         </template>
         <span>
             <img :src="bigThumbnailUrl" width="250" :alt="item.filename" />

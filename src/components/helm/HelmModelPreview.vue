@@ -174,6 +174,14 @@ export default class HelmModelPreview extends Vue {
     fill: color-mix(in srgb, var(--shell-accent) 42%, var(--shell-raised));
 }
 
+/* Browsers without color-mix() (Safari before 16.2) keep the plain layer colour. */
+@supports not (color: color-mix(in srgb, red, blue)) {
+    .helm-preview__layer-shape,
+    .helm-preview__layer-shape--odd {
+        fill: var(--shell-raised);
+    }
+}
+
 .helm-preview__outline {
     fill: none;
     stroke: var(--shell-border);

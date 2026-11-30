@@ -112,7 +112,7 @@ import { caseInsensitiveSort, convertName } from '@/plugins/helpers'
 import type { ColorPickerProps } from '@jaames/iro/dist/ColorPicker.d'
 import iro from '@jaames/iro'
 import { IroColor } from '@irojs/iro-core'
-import { Debounce } from 'vue-debounce-decorator'
+import { Debounce } from '@/plugins/debounce'
 import { GuiMiscellaneousStateEntry } from '@/store/gui/miscellaneous/types'
 import MiscellaneousLightNeopixelDialogPreset from '@/components/dialogs/MiscellaneousLightNeopixelDialogPreset.vue'
 
@@ -388,6 +388,12 @@ export default class MiscellaneousLightNeopixelDialog extends Mixins(BaseMixin) 
 <style scoped>
 .light-presets-container {
     gap: 6px;
+}
+
+@supports not (inset: 0) {
+    .light-presets-container > * {
+        margin: 3px;
+    }
 }
 
 .light-presets-container ::v-deep > div {

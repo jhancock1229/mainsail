@@ -15,36 +15,47 @@
             <template v-else-if="smallThumbnail && bigThumbnail">
                 <v-tooltip top>
                     <template #activator="{ on, attrs }">
-                        <vue-load-image>
-                            <img
-                                slot="image"
-                                :alt="item.filename"
-                                :src="smallThumbnail"
-                                width="32"
-                                height="32"
-                                v-bind="attrs"
-                                v-on="on" />
-                            <div slot="preloader">
-                                <v-progress-circular indeterminate color="primary" />
-                            </div>
-                            <div slot="error">
-                                <v-icon>{{ mdiFile }}</v-icon>
-                            </div>
-                        </vue-load-image>
+                        <load-image>
+                            <template #image>
+                                <img
+                                    :alt="item.filename"
+                                    :src="smallThumbnail"
+                                    width="32"
+                                    height="32"
+                                    v-bind="attrs"
+                                    v-on="on" />
+                            </template>
+                            <template #preloader>
+                                <div>
+                                    <v-progress-circular indeterminate color="primary" />
+                                </div>
+                            </template>
+                            <template #error>
+                                <div>
+                                    <v-icon>{{ mdiFile }}</v-icon>
+                                </div>
+                            </template>
+                        </load-image>
                     </template>
                     <span><img :alt="item.filename" :src="bigThumbnail" width="250" /></span>
                 </v-tooltip>
             </template>
             <template v-else-if="smallThumbnail">
-                <vue-load-image>
-                    <img slot="image" :alt="item.filename" :src="smallThumbnail" width="32" height="32" />
-                    <div slot="preloader">
-                        <v-progress-circular indeterminate color="primary" />
-                    </div>
-                    <div slot="error">
-                        <v-icon>{{ mdiFile }}</v-icon>
-                    </div>
-                </vue-load-image>
+                <load-image>
+                    <template #image>
+                        <img :alt="item.filename" :src="smallThumbnail" width="32" height="32" />
+                    </template>
+                    <template #preloader>
+                        <div>
+                            <v-progress-circular indeterminate color="primary" />
+                        </div>
+                    </template>
+                    <template #error>
+                        <div>
+                            <v-icon>{{ mdiFile }}</v-icon>
+                        </div>
+                    </template>
+                </load-image>
             </template>
             <template v-else>
                 <v-icon>{{ mdiFile }}</v-icon>

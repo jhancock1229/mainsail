@@ -113,4 +113,10 @@ export default class JMuxerStreamer extends Mixins(BaseMixin, WebcamMixin) {
 ._webcam_jmuxer_output {
     aspect-ratio: calc(3 / 2);
 }
+
+@supports not (aspect-ratio: 1) {
+    ._webcam_jmuxer_output {
+        min-height: 12rem;
+    }
+}
 </style>

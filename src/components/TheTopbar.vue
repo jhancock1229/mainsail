@@ -115,7 +115,7 @@ import {
 import { systemPrefersDarkQuery, toggledThemeMode } from '@/plugins/themeMode'
 import { TranslateResult } from 'vue-i18n'
 import EmergencyStopDialog from '@/components/dialogs/EmergencyStopDialog.vue'
-import InlineSvg from 'vue-inline-svg'
+import InlineSvg from '@/components/ui/InlineSvg.vue'
 import ThemeMixin from '@/components/mixins/theme'
 import TheCommandPalette from '@/components/TheCommandPalette.vue'
 

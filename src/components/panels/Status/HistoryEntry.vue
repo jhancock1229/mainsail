@@ -11,22 +11,27 @@
                 content-class="tooltip__content-opacity1"
                 :color="bigThumbnailTooltipColor">
                 <template #activator="{ on, attrs }">
-                    <vue-load-image class="text-center width-32">
-                        <img
-                            slot="image"
-                            :src="smallThumbnail"
-                            :width="32"
-                            :height="32"
-                            :alt="job.filename"
-                            v-bind="attrs"
-                            v-on="on" />
-                        <div slot="preloader">
-                            <v-progress-circular indeterminate color="primary" />
-                        </div>
-                        <div slot="error">
-                            <v-icon>{{ mdiFile }}</v-icon>
-                        </div>
-                    </vue-load-image>
+                    <load-image class="text-center width-32">
+                        <template #image>
+                            <img
+                                :src="smallThumbnail"
+                                :width="32"
+                                :height="32"
+                                :alt="job.filename"
+                                v-bind="attrs"
+                                v-on="on" />
+                        </template>
+                        <template #preloader>
+                            <div>
+                                <v-progress-circular indeterminate color="primary" />
+                            </div>
+                        </template>
+                        <template #error>
+                            <div>
+                                <v-icon>{{ mdiFile }}</v-icon>
+                            </div>
+                        </template>
+                    </load-image>
                 </template>
                 <span><img :src="bigThumbnail" :width="250" :alt="job.filename" /></span>
             </v-tooltip>

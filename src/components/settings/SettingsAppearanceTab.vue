@@ -346,7 +346,7 @@
 <script lang="ts">
 import Component from 'vue-class-component'
 import { Inject, Mixins, Ref } from 'vue-property-decorator'
-import { Debounce } from 'vue-debounce-decorator'
+import { Debounce } from '@/plugins/debounce'
 import { mdiDownload, mdiRestart, mdiUpload } from '@mdi/js'
 import BaseMixin from '@/components/mixins/base'
 import ThemeMixin from '@/components/mixins/theme'
@@ -814,6 +814,12 @@ export default class SettingsAppearanceTab extends Mixins(BaseMixin, ThemeMixin)
 .appearance-swatches {
     display: inline-flex;
     gap: 4px;
+}
+
+@supports not (inset: 0) {
+    .appearance-swatches > * + * {
+        margin-left: 4px;
+    }
 }
 
 .appearance-swatches > span {

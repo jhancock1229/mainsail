@@ -258,6 +258,17 @@ export default class DashboardLayoutBar extends Mixins(DashboardLayoutsMixin) {
     padding: 6px 0;
 }
 
+@supports not (inset: 0) {
+    .dashboard-layout-editor__row > * {
+        margin-right: 12px;
+        margin-bottom: 8px;
+    }
+
+    .dashboard-layout-editor__row {
+        margin-bottom: -8px;
+    }
+}
+
 .dashboard-layout-editor__row + .dashboard-layout-editor__row {
     border-top: 1px solid rgba(128, 128, 128, 0.25);
 }
