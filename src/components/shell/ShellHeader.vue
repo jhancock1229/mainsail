@@ -54,6 +54,12 @@ export default class ShellHeader extends Mixins(ShellMixin) {
     min-width: 0;
 }
 
+@supports not (inset: 0) {
+    .shell-header > * + * {
+        margin-left: 24px;
+    }
+}
+
 .shell-header--tabs {
     padding-bottom: 14px;
 }
@@ -75,6 +81,12 @@ export default class ShellHeader extends Mixins(ShellMixin) {
     align-items: baseline;
     gap: 16px;
     min-width: 0;
+}
+
+@supports not (inset: 0) {
+    .shell-header__side > * + * {
+        margin-left: 16px;
+    }
 }
 
 .shell-header__status {

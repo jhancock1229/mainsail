@@ -314,6 +314,12 @@ export default class ShellHomeIdle extends Mixins(ShellMixin) {
     overflow: hidden;
 }
 
+@supports not (inset: 0) {
+    .shell-start__files > * + * {
+        margin-top: 8px;
+    }
+}
+
 .shell-start__file {
     min-height: 64px;
     flex: 0 0 64px;
@@ -404,6 +410,12 @@ export default class ShellHomeIdle extends Mixins(ShellMixin) {
 
     .shell-last {
         gap: 10px;
+    }
+
+    @supports not (inset: 0) {
+        .shell-last > * + * {
+            margin-top: 10px;
+        }
     }
 }
 </style>

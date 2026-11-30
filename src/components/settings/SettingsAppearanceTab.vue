@@ -816,6 +816,12 @@ export default class SettingsAppearanceTab extends Mixins(BaseMixin, ThemeMixin)
     gap: 4px;
 }
 
+@supports not (inset: 0) {
+    .appearance-swatches > * + * {
+        margin-left: 4px;
+    }
+}
+
 .appearance-swatches > span {
     width: 14px;
     height: 14px;

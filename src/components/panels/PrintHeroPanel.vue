@@ -445,6 +445,7 @@ export default class PrintHeroPanel extends Mixins(BaseMixin) {
 
 .print-hero__stage--none {
     min-height: 240px;
+    background: linear-gradient(135deg, #1d2530 0%, #0c0f13 100%);
     background:
         radial-gradient(
             120% 150% at 0% 0%,
@@ -520,6 +521,12 @@ export default class PrintHeroPanel extends Mixins(BaseMixin) {
     padding: 12px 12px 0 16px;
 }
 
+@supports not (inset: 0) {
+    .print-hero__top > * + * {
+        margin-left: 12px;
+    }
+}
+
 .print-hero__title {
     display: flex;
     flex-direction: column;
@@ -527,6 +534,12 @@ export default class PrintHeroPanel extends Mixins(BaseMixin) {
     gap: 6px;
     min-width: 0;
     padding-top: 4px;
+}
+
+@supports not (inset: 0) {
+    .print-hero__title > * + * {
+        margin-top: 6px;
+    }
 }
 
 .print-hero__state {
@@ -541,6 +554,12 @@ export default class PrintHeroPanel extends Mixins(BaseMixin) {
     font-weight: 500;
     letter-spacing: 0.08em;
     text-transform: uppercase;
+}
+
+@supports not (inset: 0) {
+    .print-hero__state > * + * {
+        margin-left: 8px;
+    }
 }
 
 .print-hero__state-dot {
@@ -578,6 +597,12 @@ export default class PrintHeroPanel extends Mixins(BaseMixin) {
     gap: 6px;
 }
 
+@supports not (inset: 0) {
+    .print-hero__actions > * + * {
+        margin-left: 6px;
+    }
+}
+
 .print-hero__action {
     background: rgba(0, 0, 0, 0.35);
     backdrop-filter: blur(6px);
@@ -593,6 +618,17 @@ export default class PrintHeroPanel extends Mixins(BaseMixin) {
     backdrop-filter: blur(14px);
 }
 
+@supports not (inset: 0) {
+    .print-hero__bar > * {
+        margin-right: 20px;
+        margin-bottom: 8px;
+    }
+
+    .print-hero__bar {
+        margin-bottom: -8px;
+    }
+}
+
 .print-hero__headline {
     display: flex;
     flex: 0 1 auto;
@@ -600,6 +636,12 @@ export default class PrintHeroPanel extends Mixins(BaseMixin) {
     gap: 12px;
     min-width: 0;
     max-width: 100%;
+}
+
+@supports not (inset: 0) {
+    .print-hero__headline > * + * {
+        margin-left: 12px;
+    }
 }
 
 .print-hero__percent {

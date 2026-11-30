@@ -104,6 +104,12 @@ export default class ShellHeat extends Mixins(BaseMixin, TemperatureCardsMixin) 
     gap: 16px;
 }
 
+@supports not (inset: 0) {
+    .shell-heat > * + * {
+        margin-top: 16px;
+    }
+}
+
 .shell-heat__adjust {
     font-size: 13px;
     color: var(--shell-muted);

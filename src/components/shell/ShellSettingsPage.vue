@@ -120,6 +120,12 @@ export default class ShellSettingsPage extends Mixins(ShellMixin) {
     gap: 2px;
 }
 
+@supports not (inset: 0) {
+    .shell-settings__tabs > * + * {
+        margin-top: 2px;
+    }
+}
+
 .shell-settings__tab {
     width: 100%;
     min-height: 30px;

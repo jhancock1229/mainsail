@@ -462,6 +462,12 @@ export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
     gap: 8px;
 }
 
+@supports not (inset: 0) {
+    .helm-print__side > * + * {
+        margin-top: 8px;
+    }
+}
+
 .helm-print__card {
     border: 1px solid var(--shell-line);
     border-radius: var(--shell-radius);
@@ -559,6 +565,12 @@ export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
     cursor: pointer;
 }
 
+@supports not (inset: 0) {
+    .helm-print__mode > * + * {
+        margin-left: 4px;
+    }
+}
+
 .helm-print__mode--on {
     background: var(--shell-strong-bg);
     color: var(--shell-strong-text);
@@ -586,6 +598,12 @@ export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
     cursor: pointer;
 }
 
+@supports not (inset: 0) {
+    .helm-print__toggle > * + * {
+        margin-top: 2px;
+    }
+}
+
 .helm-print__toggle small {
     font-size: 11px;
     font-weight: 500;
@@ -594,6 +612,7 @@ export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
 
 .helm-print__toggle--on {
     border-color: var(--shell-accent);
+    background: var(--shell-hover);
     background: color-mix(in srgb, var(--shell-accent) 16%, var(--shell-surface));
 }
 
@@ -604,6 +623,12 @@ export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
 .helm-print__temps {
     display: flex;
     gap: 8px;
+}
+
+@supports not (inset: 0) {
+    .helm-print__temps > * + * {
+        margin-left: 8px;
+    }
 }
 
 .helm-print__temp {
@@ -651,6 +676,12 @@ export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
     cursor: pointer;
 }
 
+@supports not (inset: 0) {
+    .helm-print__button > * + * {
+        margin-left: 8px;
+    }
+}
+
 .helm-print__button--main {
     border-color: var(--shell-strong-bg);
     background: var(--shell-strong-bg);
@@ -674,6 +705,12 @@ export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
     gap: 4px;
     padding: 4px 0 0;
     flex: none;
+}
+
+@supports not (inset: 0) {
+    .helm-print__tabs > * + * {
+        margin-left: 4px;
+    }
 }
 
 .helm-print__tab {
@@ -880,6 +917,13 @@ export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
         display: flex;
         flex-direction: column;
         gap: 2px;
+    }
+
+    @supports not (inset: 0) {
+        .helm-print--tiny .helm-print__controls > * + * {
+            margin-top: 2px;
+            margin-left: 0;
+        }
     }
 
     .helm-print--tiny .helm-print__toggle small {
