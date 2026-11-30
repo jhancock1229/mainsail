@@ -347,6 +347,12 @@ export default class ShellHomeEditor extends Mixins(ShellHomeLayoutsMixin) {
     min-width: 0;
 }
 
+@supports not (inset: 0) {
+    .shell-home-editor__bar > * + * {
+        margin-left: 16px;
+    }
+}
+
 .shell-home-editor__title {
     font-size: 14px;
     font-weight: 600;
@@ -366,6 +372,12 @@ export default class ShellHomeEditor extends Mixins(ShellHomeLayoutsMixin) {
     display: flex;
     flex-direction: column;
     gap: 8px;
+}
+
+@supports not (inset: 0) {
+    .shell-edit-col__blocks > * + * {
+        margin-top: 8px;
+    }
 }
 
 .shell-edit-block {
@@ -405,6 +417,12 @@ export default class ShellHomeEditor extends Mixins(ShellHomeLayoutsMixin) {
     font: 500 15px var(--shell-font);
     text-align: left;
     cursor: pointer;
+}
+
+@supports not (inset: 0) {
+    .shell-edit-block__name > * + * {
+        margin-left: 6px;
+    }
 }
 
 .shell-edit-block__name:disabled {
@@ -448,6 +466,12 @@ export default class ShellHomeEditor extends Mixins(ShellHomeLayoutsMixin) {
     gap: 8px;
 }
 
+@supports not (inset: 0) {
+    .shell-edit-col__room > * + * {
+        margin-top: 8px;
+    }
+}
+
 .shell-edit-actions {
     display: grid;
     grid-template-columns: auto repeat(4, minmax(0, 1fr));
@@ -469,5 +493,11 @@ export default class ShellHomeEditor extends Mixins(ShellHomeLayoutsMixin) {
     gap: 8px;
     min-width: 0;
     border-style: dashed;
+}
+
+@supports not (inset: 0) {
+    .shell-edit-actions__action > * + * {
+        margin-left: 8px;
+    }
 }
 </style>

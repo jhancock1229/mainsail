@@ -290,6 +290,17 @@ export default class SettingsNotificationsTab extends Mixins(EventNotificationsM
     row-gap: 2px;
 }
 
+@supports not (inset: 0) {
+    .notification-rules__title > * {
+        margin-right: 0;
+        margin-bottom: 2px;
+    }
+
+    .notification-rules__title {
+        margin-bottom: -2px;
+    }
+}
+
 .notification-rules__description {
     font-size: 0.8em;
     line-height: 1.3;

@@ -332,6 +332,12 @@ export default class TemperaturePanelCard extends Mixins(TemperaturePanelListIte
     font-weight: 500;
 }
 
+@supports not (inset: 0) {
+    .temperature-card__header > * + * {
+        margin-left: 6px;
+    }
+}
+
 .temperature-card__name {
     flex: 1 1 auto;
     min-width: 0;
@@ -346,6 +352,12 @@ export default class TemperaturePanelCard extends Mixins(TemperaturePanelListIte
     letter-spacing: 0.02em;
 }
 
+@supports not (inset: 0) {
+    .temperature-card__state > * + * {
+        margin-left: 2px;
+    }
+}
+
 .temperature-card--heating .temperature-card__state .v-icon {
     animation: temperature-card-pulse 1.6s ease-in-out infinite;
 }
@@ -356,6 +368,12 @@ export default class TemperaturePanelCard extends Mixins(TemperaturePanelListIte
     justify-content: space-between;
     gap: 8px;
     margin-top: 2px;
+}
+
+@supports not (inset: 0) {
+    .temperature-card__body > * + * {
+        margin-left: 8px;
+    }
 }
 
 .temperature-card__temperature {
@@ -383,12 +401,24 @@ export default class TemperaturePanelCard extends Mixins(TemperaturePanelListIte
     opacity: 0.7;
 }
 
+@supports not (inset: 0) {
+    .temperature-card__meta > * + * {
+        margin-left: 6px;
+    }
+}
+
 .temperature-card__power-label {
     display: inline-flex;
     flex: 0 0 auto;
     align-items: center;
     gap: 2px;
     font-variant-numeric: tabular-nums;
+}
+
+@supports not (inset: 0) {
+    .temperature-card__power-label > * + * {
+        margin-left: 2px;
+    }
 }
 
 .temperature-card__additional {
@@ -400,6 +430,17 @@ export default class TemperaturePanelCard extends Mixins(TemperaturePanelListIte
     flex-wrap: wrap;
     gap: 6px;
     margin-top: 6px;
+}
+
+@supports not (inset: 0) {
+    .temperature-card__presets > * {
+        margin-right: 6px;
+        margin-bottom: 6px;
+    }
+
+    .temperature-card__presets {
+        margin-bottom: -6px;
+    }
 }
 
 .temperature-card__sparkline {
