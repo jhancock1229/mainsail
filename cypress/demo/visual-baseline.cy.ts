@@ -17,11 +17,34 @@ const shot = (viewport: string, name: string) => {
     cy.screenshot(`${viewport}/${name}`, { capture: 'viewport', overwrite: true })
 }
 
-// names of the elements matching a selector, read once so that the loops below can click them one by one
-const attributeValues = (selector: string, attribute: string, callback: (values: string[]) => void) =>
-    cy.get(selector).then(($elements) => {
-        callback($elements.toArray().map((element) => element.getAttribute(attribute) ?? ''))
-    })
+// The new shell switches to its compact layout below this width (SHELL_MIN_WIDTH in src/plugins/shellNavigation.ts).
+// There the page tabs are hidden and replaced by the section bar, and the settings tab list is only shown on the
+// first section of the settings page.
+const compactWidth = 960
+
+// attribute values of the visible elements matching a selector, read at once so that a loop can then click them one
+// by one. Resolves to an empty list when nothing is visible, so a page or tab bar that does not exist at this viewport
+// is skipped instead of failing.
+const visibleValues = (selector: string, attribute: string) =>
+    cy.get('body').then(($body) =>
+        $body
+            .find(selector)
+            .filter(':visible')
+            .toArray()
+            .map((element) => element.getAttribute(attribute) ?? '')
+    )
+
+const openRailPage = (page: string) => {
+    cy.get(`.shell-rail [data-page="${page}"]`).scrollIntoView().click({ force: true })
+    cy.get('.shell__main .sh-page', { timeout: 10000 })
+}
+
+const closeSettingsDialog = () => {
+    cy.get('.settings-menu-dialog .panel-toolbar button').last().click({ force: true })
+    cy.get(sel.activeDialog).should('not.exist')
+    // the scrim of a closing dialog still covers the page for a moment
+    cy.get(sel.activeOverlay).should('not.exist')
+}
 
 viewports.forEach(({ name, width, height }) => {
     describe(`Visual baseline ${name} (${width}x${height})`, () => {
@@ -32,15 +55,29 @@ viewports.forEach(({ name, width, height }) => {
         it('shell: every page and its tabs', () => {
             openShell()
             pages.forEach((page) => {
-                cy.get(`.shell-rail [data-page="${page}"]`).click()
+                openRailPage(page)
                 shot(name, `shell-${page}`)
 
-                if (page === 'settings') return
+                // the home and settings pages have no page tabs (settings has its own test below)
+                if (page === 'home' || page === 'settings') return
 
-                attributeValues('.sh-page__tabs [data-tab]', 'data-tab', (tabs) => {
-                    tabs.forEach((tab) => {
-                        cy.get(`.sh-page__tabs [data-tab="${tab}"]`).click()
-                        shot(name, `shell-${page}-${tab}`)
+                // wide: the page tabs; compact: the page tabs are hidden and the section bar is used instead
+                const bars = [
+                    { selector: '.sh-page__tabs [data-tab]', attribute: 'data-tab' },
+                    { selector: '.shell-sections [data-entry]', attribute: 'data-entry' },
+                ]
+                bars.forEach(({ selector, attribute }) => {
+                    visibleValues(selector, attribute).then((values) => {
+                        values.forEach((value, index) => {
+                            // the bar can change while it is used, so a missing entry is skipped
+                            cy.get('body').then(($body) => {
+                                const $entry = $body.find(selector).filter(`[${attribute}="${value}"]:visible`)
+                                if ($entry.length === 0) return
+
+                                cy.wrap($entry.first()).scrollIntoView().click({ force: true })
+                                shot(name, `shell-${page}-${attribute === 'data-tab' ? value : `section-${index + 1}`}`)
+                            })
+                        })
                     })
                 })
             })
@@ -48,10 +85,17 @@ viewports.forEach(({ name, width, height }) => {
 
         it('shell: every settings tab', () => {
             openShell()
-            cy.get('.shell-rail [data-page="settings"]').click()
-            attributeValues('.shell-settings__tabs [data-tab]', 'data-tab', (tabs) => {
-                tabs.forEach((tab) => {
-                    cy.get(`.shell-settings__tabs [data-tab="${tab}"]`).click()
+            openRailPage('settings')
+            cy.get('.shell-settings__tabs').should('be.visible')
+            visibleValues('.shell-settings__tabs [data-tab]', 'data-tab').then((tabs) => {
+                tabs.forEach((tab, index) => {
+                    // compact: opening a tab replaces the tab list, so go back to the list of the settings page
+                    if (index > 0 && width < compactWidth) {
+                        openRailPage('settings')
+                        cy.get('.shell-settings__tabs').should('be.visible')
+                    }
+
+                    cy.get(`.shell-settings__tabs [data-tab="${tab}"]`).scrollIntoView().click({ force: true })
                     shot(name, `shell-settings-${tab}`)
                 })
             })
@@ -73,17 +117,18 @@ viewports.forEach(({ name, width, height }) => {
             openDashboardSettings()
             shot(name, 'classic-dialog-settings')
 
-            const entries = `${sel.activeDialog} ${sel.tab}, ${sel.activeDialog} ${sel.listItem}`
-            cy.get(entries).then(($entries) => {
-                const count = $entries.length
+            // only the tabs of the dialog, not the list items of the tab content. The narrow layout shows them as a
+            // horizontal bar that scrolls, so they can be out of view
+            const tabs = `${sel.activeDialog} ${sel.tab}`
+            cy.get(tabs).then(($tabs) => {
+                const count = $tabs.length
 
-                // every tab starts from a freshly opened dialog, because the narrow layout replaces the list
-                // with the selected tab
+                // every tab starts from a freshly opened dialog
                 for (let index = 0; index < count; index++) {
                     if (index > 0) openDashboardSettings()
-                    cy.get(entries).eq(index).click()
+                    cy.get(tabs).eq(index).scrollIntoView().click({ force: true })
                     shot(name, `classic-dialog-settings-${index + 1}`)
-                    cy.get('body').type('{esc}')
+                    closeSettingsDialog()
                 }
             })
         })

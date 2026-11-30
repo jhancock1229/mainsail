@@ -15,6 +15,7 @@ export const sel = {
 
     // overlays
     activeDialog: '.v-dialog--active',
+    activeOverlay: '.v-overlay--active',
     activeMenu: '.menuable__content__active',
     menuContent: '.v-menu__content',
     tooltipContent: '.v-tooltip__content',
