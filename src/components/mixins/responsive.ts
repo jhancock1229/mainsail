@@ -2,6 +2,7 @@ import Component from 'vue-class-component'
 import BaseMixin from './base'
 import { Prop } from 'vue-property-decorator'
 import throttle from 'lodash.throttle'
+import { set } from '@/plugins/reactivity'
 
 export type ResponsiveElement = {
     is: {
@@ -46,7 +47,7 @@ export default class ResponsiveMixin extends BaseMixin {
         const cr = entries[0].contentRect
         const conds = this.breakpoints
         for (const breakpoint in conds) {
-            this.$set(this.el.is, breakpoint, conds[breakpoint](cr))
+            set(this.el.is, breakpoint, conds[breakpoint](cr))
         }
     }
 }

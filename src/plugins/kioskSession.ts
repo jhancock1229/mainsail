@@ -1,4 +1,3 @@
-import Vue from 'vue'
 import {
     deviceModeToRemember,
     isSmallTouchScreen,
@@ -13,7 +12,7 @@ import {
     UrlKioskRequest,
     verifyPin,
 } from '@/plugins/kiosk'
-import { reactive } from 'vue'
+import { nextTick, reactive } from 'vue'
 
 export type KioskPinReason = KioskAction | 'exit' | 'changePin'
 export type KioskPinRefusal = 'busy' | 'unavailable'
@@ -190,7 +189,7 @@ export const setKioskGrant = (source: KioskGrantSource, action: KioskAction | nu
 export const withLocalKioskChange = (change: () => void): void => {
     kioskSession.localChange = true
     change()
-    Vue.nextTick(() => (kioskSession.localChange = false))
+    nextTick(() => (kioskSession.localChange = false))
 }
 
 export const createPinSalt = (): string => {

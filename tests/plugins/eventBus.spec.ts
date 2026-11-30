@@ -74,13 +74,13 @@ describe('event bus seam', () => {
         expect(() => new Emitter().emit('nobody')).not.toThrow()
     })
 
-    it('keeps $on, $off and $emit as aliases on the shared bus', () => {
+    it('delivers events on the shared bus', () => {
         const spy = vi.fn()
 
-        EventBus.$on(CLOSE_CONTEXT_MENU, spy)
-        EventBus.$emit(CLOSE_CONTEXT_MENU)
-        EventBus.$off(CLOSE_CONTEXT_MENU, spy)
-        EventBus.$emit(CLOSE_CONTEXT_MENU)
+        EventBus.on(CLOSE_CONTEXT_MENU, spy)
+        EventBus.emit(CLOSE_CONTEXT_MENU)
+        EventBus.off(CLOSE_CONTEXT_MENU, spy)
+        EventBus.emit(CLOSE_CONTEXT_MENU)
 
         expect(spy).toHaveBeenCalledTimes(1)
     })

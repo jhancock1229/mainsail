@@ -3,7 +3,7 @@ import { EditorState } from '@/store/editor/types'
 import { RootState } from '@/store/types'
 import axios, { AxiosProgressEvent } from 'axios'
 import { sha256 } from 'js-sha256'
-import Vue from 'vue'
+import { toast } from '@/plugins/toast'
 import i18n from '@/plugins/i18n'
 import { escapePath, formatFilesize, windowBeforeUnloadFunction } from '@/plugins/helpers'
 import { CONFIG_ROOT } from '@/plugins/kiosk'
@@ -118,7 +118,7 @@ export const actions: ActionTree<EditorState, RootState> = {
             })
             .then((data) => {
                 dispatch('clearLoader')
-                Vue.$toast.success(i18n.t('Editor.SuccessfullySaved', { filename: data.item.path }).toString())
+                toast.success(i18n.t('Editor.SuccessfullySaved', { filename: data.item.path }).toString())
                 if (payload.restartServiceName === 'klipper') {
                     const klipperRestartMethod = getters['getKlipperRestartMethod']
                     getSocket().emit('printer.gcode.script', { script: klipperRestartMethod })
@@ -135,7 +135,7 @@ export const actions: ActionTree<EditorState, RootState> = {
             .catch((error) => {
                 window.console.log(error.response?.data.error)
                 dispatch('clearLoader')
-                Vue.$toast.error(i18n.t('Editor.FailedSave', { filename: state.filename }).toString())
+                toast.error(i18n.t('Editor.FailedSave', { filename: state.filename }).toString())
             })
     },
 

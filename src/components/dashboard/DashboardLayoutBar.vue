@@ -196,7 +196,7 @@ export default class DashboardLayoutBar extends Mixins(DashboardLayoutsMixin) {
     }
 
     manageLayouts(): void {
-        EventBus.$emit(OPEN_SETTINGS_TAB, 'dashboard')
+        EventBus.emit(OPEN_SETTINGS_TAB, 'dashboard')
     }
 
     previewWidths(widths: number[] | null): void {

@@ -27,9 +27,10 @@
                             <CodeStream
                                 ref="gcodestream"
                                 :shown="showGCode"
-                                :currentline.sync="scrubPosition"
+                                :currentline="scrubPosition"
                                 :document="fileData"
-                                :is-simulating="!printerIsPrinting" />
+                                :is-simulating="!printerIsPrinting"
+                                @update:currentline="scrubPosition = $event" />
                         </div>
                     </v-col>
                 </v-row>

@@ -1,4 +1,4 @@
-import Vue from 'vue'
+import { toast } from '@/plugins/toast'
 import { ActionTree } from 'vuex'
 import { RootState } from '@/store/types'
 import { ServerSpoolmanState } from '@/store/server/spoolman/types'
@@ -6,7 +6,7 @@ import { getSocket } from '@/plugins/socket'
 
 function convertV2response(payload: { error?: { message: string } | null; response?: unknown }) {
     if ((payload.error?.message ?? null) !== null) {
-        Vue.$toast.error(payload.error?.message ?? 'unknown spoolman error')
+        toast.error(payload.error?.message ?? 'unknown spoolman error')
         return null
     }
 

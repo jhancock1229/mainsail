@@ -2,8 +2,7 @@
 type Handler = (...args: any[]) => void
 
 /**
- * A small typed event emitter. `$on`, `$off` and `$emit` stay as aliases of `on`, `off` and `emit`
- * until the consumers are renamed.
+ * A small typed event emitter that replaces the `new Vue()` event bus, which Vue 3 no longer supports.
  */
 export class Emitter {
     private handlers = new Map<string, Handler[]>()
@@ -52,10 +51,6 @@ export class Emitter {
 
         return this
     }
-
-    $on = this.on.bind(this)
-    $off = this.off.bind(this)
-    $emit = this.emit.bind(this)
 }
 
 export const EventBus = new Emitter()

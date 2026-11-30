@@ -1,4 +1,3 @@
-import Vue from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
     createPinRecord,
@@ -8,6 +7,10 @@ import {
     resolveKioskSettings,
 } from '@/plugins/kiosk'
 
+const toast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn() }))
+
+vi.mock('@/plugins/toast', () => ({ toast }))
+
 vi.mock('@/plugins/i18n', () => ({
     default: { t: (key: string) => ({ toString: () => key }) },
 }))
@@ -16,7 +19,6 @@ type Guard = (method: string, params: unknown) => true | Promise<boolean>
 
 const stored = new Map<string, string>()
 const pin = createPinRecord('4821', 'a1b2c3d4', 2)
-const toast = { error: vi.fn(), success: vi.fn() }
 
 const withPin = (actions: Partial<Record<KioskAction, string>> = {}): KioskSettings =>
     resolveKioskSettings({ ...getDefaultKioskSettings(), actions, pin })
@@ -52,7 +54,6 @@ describe('kioskGuard', () => {
     beforeEach(async () => {
         stored.clear()
         toast.error.mockClear()
-        ;(Vue as unknown as { $toast: typeof toast }).$toast = toast
         const navigator = { maxTouchPoints: 0, userAgent: 'node' }
         vi.stubGlobal('navigator', navigator)
         vi.stubGlobal('window', {

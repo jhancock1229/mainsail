@@ -7,12 +7,9 @@
                     :title="$t('Settings.KioskTab.Enable')"
                     :sub-title="enableDescription"
                     :dynamic-slot-width="true">
-                    <v-switch
-                        :input-value="kioskActive"
-                        readonly
-                        hide-details
-                        class="mt-0 kiosk-enable-switch"
-                        @click.native.stop="toggleDevice" />
+                    <div @click.stop="toggleDevice">
+                        <v-switch :input-value="kioskActive" readonly hide-details class="mt-0 kiosk-enable-switch" />
+                    </div>
                 </settings-row>
                 <div class="text-caption text--secondary mt-2 kiosk-url-hint">
                     {{ $t('Settings.KioskTab.UrlHint') }}

@@ -30,9 +30,10 @@
             action-button-color="primary"
             @action="cancelObject" />
         <status-panel-exclude-object-dialog
-            :show-dialog.sync="showDialogPass"
-            :exclude-object-dialog-name.sync="excludeObjectDialogName"
-            :exclude-object-dialog-bool.sync="boolShowExcludeObjectDialog"
+            :show-dialog="showDialogPass"
+            :exclude-object-dialog-name="excludeObjectDialogName"
+            :exclude-object-dialog-bool="boolShowExcludeObjectDialog"
+            @update:showDialog="showDialogPass = $event"
             @update:name="updateExcludeObjectDialogName"
             @update:bool="updateExcludeObjectDialogBool" />
     </div>

@@ -123,9 +123,11 @@
         </footer>
 
         <div class="shell-home-print__hidden">
-            <status-panel-exclude-object :show-dialog.sync="showExclude" />
+            <status-panel-exclude-object :show-dialog="showExclude" @update:showDialog="showExclude = $event" />
         </div>
-        <status-panel-pause-at-layer-dialog :show-dialog.sync="showPauseAtLayer" />
+        <status-panel-pause-at-layer-dialog
+            :show-dialog="showPauseAtLayer"
+            @update:showDialog="showPauseAtLayer = $event" />
         <shell-speed-flow-dialog v-model="showSpeedAndFlow" />
         <confirmation-dialog
             v-model="showCancelJobDialog"

@@ -276,11 +276,11 @@ export default class TheSettingsMenu extends Mixins(BaseMixin) {
     }
 
     mounted(): void {
-        EventBus.$on(OPEN_SETTINGS_TAB, this.openTab)
+        EventBus.on(OPEN_SETTINGS_TAB, this.openTab)
     }
 
     beforeDestroy(): void {
-        EventBus.$off(OPEN_SETTINGS_TAB, this.openTab)
+        EventBus.off(OPEN_SETTINGS_TAB, this.openTab)
     }
 
     scrollToTop() {
