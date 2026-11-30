@@ -201,6 +201,17 @@ export default class MmuEditTtgMapDialog extends Mixins(BaseMixin, MmuMixin) {
     gap: 6px;
 }
 
+@supports not (inset: 0) {
+    .gap-6 > * {
+        margin-right: 6px;
+        margin-bottom: 6px;
+    }
+
+    .gap-6 {
+        margin-bottom: -6px;
+    }
+}
+
 .min-height-300 {
     min-height: 300px;
 }

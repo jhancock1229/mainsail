@@ -122,6 +122,12 @@ export default class ShellHomeError extends Mixins(ShellPrintMixin) {
     gap: 10px;
 }
 
+@supports not (inset: 0) {
+    .shell-error__actions > * + * {
+        margin-left: 10px;
+    }
+}
+
 .shell-error__reprint {
     flex: 2 1 0;
 }

@@ -64,6 +64,12 @@ export default class ShellHomeLayoutMenu extends Mixins(ShellHomeLayoutsMixin) {
     cursor: pointer;
 }
 
+@supports not (inset: 0) {
+    .shell-home-menu > * + * {
+        margin-left: 4px;
+    }
+}
+
 .shell-home-menu:hover,
 .shell-home-menu[aria-expanded='true'] {
     color: var(--shell-text);

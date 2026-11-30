@@ -187,6 +187,12 @@ export default class ShellRail extends Mixins(ShellMixin, CommandPaletteMixin, K
     min-width: 0;
 }
 
+@supports not (inset: 0) {
+    .shell-rail > * + * {
+        margin-top: 4px;
+    }
+}
+
 .shell-rail__name {
     display: flex;
     align-items: center;
@@ -196,6 +202,12 @@ export default class ShellRail extends Mixins(ShellMixin, CommandPaletteMixin, K
     line-height: 1.5;
     min-height: 43px;
     padding: 4px 12px 16px;
+}
+
+@supports not (inset: 0) {
+    .shell-rail__name > * + * {
+        margin-left: 4px;
+    }
 }
 
 .shell-rail__name-text {
@@ -208,6 +220,13 @@ export default class ShellRail extends Mixins(ShellMixin, CommandPaletteMixin, K
     display: flex;
     flex-direction: column;
     gap: 4px;
+}
+
+@supports not (inset: 0) {
+    .shell-rail__links > * + * {
+        margin-top: 4px;
+        margin-left: 0;
+    }
 }
 
 .shell-rail__link {
@@ -293,6 +312,12 @@ export default class ShellRail extends Mixins(ShellMixin, CommandPaletteMixin, K
     cursor: pointer;
 }
 
+@supports not (inset: 0) {
+    .shell-rail__search > * + * {
+        margin-left: 8px;
+    }
+}
+
 .shell-rail__search:hover {
     color: var(--shell-text);
 }
@@ -312,6 +337,7 @@ export default class ShellRail extends Mixins(ShellMixin, CommandPaletteMixin, K
 }
 
 .shell-rail__stop:hover:not(:disabled) {
+    background: var(--shell-hover);
     background: color-mix(in srgb, var(--shell-danger) 12%, transparent);
 }
 

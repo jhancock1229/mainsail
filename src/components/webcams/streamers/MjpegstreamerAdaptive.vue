@@ -222,6 +222,12 @@ export default class MjpegstreamerAdaptive extends Mixins(BaseMixin, WebcamMixin
     aspect-ratio: calc(3 / 2);
 }
 
+@supports not (aspect-ratio: 1) {
+    ._webcam_mjpegstreamer_output {
+        min-height: 12rem;
+    }
+}
+
 .webcamFpsOutput {
     display: inline-block;
     position: absolute;
