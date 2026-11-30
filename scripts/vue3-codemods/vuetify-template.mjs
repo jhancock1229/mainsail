@@ -63,6 +63,8 @@ const CHANGE_TAGS = new Set([
 ])
 const LOCATION_TAGS = new Set(['v-tooltip', 'v-menu', 'v-snackbar'])
 const LAYOUT_TAGS = new Set(['v-app-bar', 'v-navigation-drawer', 'v-footer', 'v-system-bar', 'v-bottom-navigation'])
+// Vuetify 3 subtracts 16px from the height of these when density is compact
+const HEIGHT_TAGS = new Set(['v-toolbar', 'v-app-bar'])
 const NO_DENSE = new Set(['v-row', 'v-col', 'v-container'])
 const SIZES = ['x-small', 'small', 'large', 'x-large']
 const COLORS = new Set(
@@ -212,7 +214,25 @@ export function transform(source, file) {
         // ---- density, size, rounded
         if (!NO_DENSE.has(tag)) {
             const d = flag('dense')
-            if (d && !hasAttr('density')) edit(d, 'density="compact"')
+            const height = HEIGHT_TAGS.has(tag) ? anyProp('height') : null
+            // Vuetify 2 let an explicit height win over dense. Vuetify 3 takes 16px off the height for
+            // density="compact" (a 48px toolbar renders 32px), so the converted prop would shrink it silently.
+            // Dropping dense keeps the rendered height, which is what the Vuetify 2 template showed.
+            if (height && d) {
+                remove(d)
+                reporter.info(
+                    d.range[0],
+                    'vuetify-template/dense-height',
+                    `<${raw}> dense dropped instead of density="compact": it has an explicit height (${height.value ? valueText(source, height) : 'bare'}), and compact would subtract 16px from it`
+                )
+            } else if (height && bound('dense')) {
+                touched.add(bound('dense'))
+                reporter.manual(
+                    bound('dense').range[0],
+                    'vuetify-template/dense-height',
+                    `<${raw}> :dense with an explicit height: density="compact" would subtract 16px from the height, drop :dense or fold it into the height by hand`
+                )
+            } else if (d && !hasAttr('density')) edit(d, 'density="compact"')
             else if (d)
                 reporter.manual(
                     d.range[0],

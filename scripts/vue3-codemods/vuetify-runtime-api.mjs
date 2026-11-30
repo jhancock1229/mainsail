@@ -4,6 +4,7 @@
 //   $vuetify.theme.dark (read)                 -> $vuetify.theme.global.current.dark
 //   $vuetify.theme.themes.dark.primary         -> $vuetify.theme.themes.dark.colors.primary
 //   $vuetify.theme.currentTheme.warning        -> $vuetify.theme.current.colors.warning
+// Optional chains (`$vuetify?.theme?.currentTheme?.warning`) keep their `?.` and are rewritten the same way.
 // Writes (`$vuetify.theme.dark = x`, `vuetify.framework.theme.dark = x`) cannot be rewritten mechanically
 // (they become theme.change('dark' | 'light')) and are reported for a hand fix.
 import { applyEdits, makeReporter } from './lib/sfc.mjs'
@@ -18,10 +19,13 @@ export function transform(source, file) {
     if (!/\$?vuetify|\.framework\./.test(source)) return { output: source, report: [] }
     const reporter = makeReporter(file, source)
     const edits = []
+    // `.` or `?.`: optional-chained reads (`this.$vuetify?.theme?.currentTheme?.warning`) are rewritten too and keep
+    // the separator they had.
+    const D = '(\\?\\.|\\.)'
     const rules = [
-        { re: /\$vuetify\.breakpoint\b/g, to: () => '$vuetify.display' },
+        { re: new RegExp(`\\$vuetify${D}breakpoint\\b`, 'g'), to: (m) => `$vuetify${m[1]}display` },
         {
-            re: /\$vuetify\.theme\.dark\b/g,
+            re: new RegExp(`\\$vuetify${D}theme${D}dark\\b`, 'g'),
             to: (m, end) => {
                 if (WRITE_AFTER.test(source.slice(end, end + 6))) {
                     reporter.manual(
@@ -31,14 +35,20 @@ export function transform(source, file) {
                     )
                     return null
                 }
-                return '$vuetify.theme.global.current.dark'
+                return `$vuetify${m[1]}theme${m[2]}global${m[2]}current${m[2]}dark`
             },
         },
         {
-            re: /\$vuetify\.theme\.themes\.(dark|light)\.(?!colors\b|variables\b)([A-Za-z_$][\w$]*)/g,
-            to: (m) => `$vuetify.theme.themes.${m[1]}.colors.${m[2]}`,
+            re: new RegExp(
+                `\\$vuetify${D}theme${D}themes${D}(dark|light)${D}(?!colors\\b|variables\\b)([A-Za-z_$][\\w$]*)`,
+                'g'
+            ),
+            to: (m) => `$vuetify${m[1]}theme${m[2]}themes${m[3]}${m[4]}${m[5]}colors${m[5]}${m[6]}`,
         },
-        { re: /\$vuetify\.theme\.currentTheme\./g, to: () => '$vuetify.theme.current.colors.' },
+        {
+            re: new RegExp(`\\$vuetify${D}theme${D}currentTheme${D}`, 'g'),
+            to: (m) => `$vuetify${m[1]}theme${m[2]}current${m[3]}colors${m[3]}`,
+        },
     ]
     for (const rule of rules) {
         for (const m of source.matchAll(rule.re)) {
@@ -53,7 +63,7 @@ export function transform(source, file) {
             'vuetify.framework.theme has no Vuetify 3 equivalent: use theme.change()'
         )
     }
-    for (const m of source.matchAll(/\$vuetify\.theme\.currentTheme\b(?!\.)/g)) {
+    for (const m of source.matchAll(/\$vuetify(?:\?\.|\.)theme(?:\?\.|\.)currentTheme\b(?!\??\.)/g)) {
         reporter.manual(
             m.index,
             'vuetify-runtime-api/current-theme',
