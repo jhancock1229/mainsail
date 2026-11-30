@@ -1,4 +1,5 @@
 import { columnPanels, demo, openDashboard, openDashboardSettings } from './support'
+import { sel } from './selectors'
 
 const last = (titles: string[]) => titles[titles.length - 1]
 
@@ -14,7 +15,7 @@ describe('State-aware dashboard', () => {
 
     it('keeps the webcam on top and moves the toolhead controls to the bottom while printing', () => {
         openDashboardSettings()
-        cy.contains('.v-dialog--active .v-list-item', 'Print Progress').find('.v-icon').last().click()
+        cy.contains(`${sel.activeDialog} ${sel.listItem}`, 'Print Progress').find(sel.icon).last().click()
         cy.get('body').type('{esc}')
 
         demo('print')
@@ -51,8 +52,8 @@ describe('State-aware dashboard', () => {
 
     it('keeps the idle layout while printing when the feature is switched off', () => {
         openDashboardSettings()
-        cy.contains('.v-dialog--active', 'Adapt layout to printer state').find('.v-input--switch').click()
-        cy.get('.v-dialog--active .v-btn-toggle').should('have.length', 1)
+        cy.contains(sel.activeDialog, 'Adapt layout to printer state').find(sel.switchInput).click()
+        cy.get(`${sel.activeDialog} ${sel.btnToggle}`).should('have.length', 1)
         cy.get('body').type('{esc}')
 
         demo('print')
@@ -62,13 +63,13 @@ describe('State-aware dashboard', () => {
 
     it('lets the printing layout be customized and reset', () => {
         openDashboardSettings()
-        cy.contains('.v-dialog--active .v-btn-toggle button', 'Printing').click()
-        cy.contains('.v-dialog--active', 'Follows your idle layout')
-        cy.get('.v-dialog--active')
+        cy.contains(`${sel.activeDialog} ${sel.btnToggle} button`, 'Printing').click()
+        cy.contains(sel.activeDialog, 'Follows your idle layout')
+        cy.get(sel.activeDialog)
             .invoke('text')
             .should('not.match', /Settings\.DashboardTab\./i)
-        cy.contains('.v-dialog--active .v-list-item', 'Toolhead').find('.v-icon').last().click()
-        cy.contains('.v-dialog--active', 'Customized.')
+        cy.contains(`${sel.activeDialog} ${sel.listItem}`, 'Toolhead').find(sel.icon).last().click()
+        cy.contains(sel.activeDialog, 'Customized.')
         cy.get('body').type('{esc}')
 
         demo('print')
@@ -76,9 +77,9 @@ describe('State-aware dashboard', () => {
         columnPanels(1, (titles) => expect(titles).not.to.include('Toolhead'))
 
         openDashboardSettings()
-        cy.contains('.v-dialog--active .v-btn-toggle button', 'Printing').click()
-        cy.contains('.v-dialog--active button', 'Reset Layout').click()
-        cy.contains('.v-dialog--active', 'Follows your idle layout')
+        cy.contains(`${sel.activeDialog} ${sel.btnToggle} button`, 'Printing').click()
+        cy.contains(`${sel.activeDialog} button`, 'Reset Layout').click()
+        cy.contains(sel.activeDialog, 'Follows your idle layout')
         cy.get('body').type('{esc}')
         columnPanels(1, (titles) => expect(last(titles)).to.equal('Toolhead'))
     })

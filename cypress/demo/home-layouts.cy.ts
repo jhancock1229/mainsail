@@ -11,12 +11,13 @@ import {
     listColumnChoices,
     requiredBlocks,
 } from '../../src/plugins/shellHomeLayout'
+import { sel } from './selectors'
 
 const rawKey = /\b(Shell|Settings|Panels|App|CommandPalette|Dashboard)\.[A-Z]\w*\.\w+/
 const mod = Cypress.platform === 'darwin' ? '{meta}' : '{ctrl}'
 
 const headline = () => cy.get('.shell-header__title')
-const noRawKeys = () => cy.get('.v-application').should(($app) => expect($app.text()).not.to.match(rawKey))
+const noRawKeys = () => cy.get(sel.application).should(($app) => expect($app.text()).not.to.match(rawKey))
 const menu = () => cy.get('.shell-home-menu')
 const column = (number: number) => cy.get(`.shell-home [data-column="${number}"]`)
 const blocksIn = (number: number, check: (ids: string[]) => void) =>
@@ -39,19 +40,19 @@ const tabsIn = (number: number, check: (ids: string[]) => void) =>
     )
 const startEdit = () => {
     menu().click()
-    cy.get('.menuable__content__active .shell-home-menu__edit').click()
+    cy.get(`${sel.activeMenu} .shell-home-menu__edit`).click()
     cy.get('.shell-home-editor')
 }
 const finishEdit = () => cy.get('.shell-home-editor__done').click()
 const editState = (name: string) => cy.contains('.shell-home-editor__bar [role="tab"]', name).click()
 const addBlock = (number: number, id: string) => {
     column(number).find('.shell-edit-col__add').click()
-    cy.get(`.menuable__content__active [data-block="${id}"]`).click()
+    cy.get(`${sel.activeMenu} [data-block="${id}"]`).click()
 }
 const editedBlocks = (number: number, check: (ids: string[]) => void) => blocksIn(number, check)
 const switchTo = (name: string) => {
     menu().click()
-    cy.contains('.menuable__content__active .shell-home-menu__layout', name).click()
+    cy.contains(`${sel.activeMenu} .shell-home-menu__layout`, name).click()
     menu().should('contain', name)
 }
 const layoutRow = (name: string) => cy.contains('.layout-list__item', name)
@@ -167,7 +168,7 @@ describe('Home layouts: the approved default', () => {
         noRawKeys()
 
         menu().click()
-        cy.get('.menuable__content__active .shell-home-menu__layout').should('have.length', 1)
+        cy.get(`${sel.activeMenu} .shell-home-menu__layout`).should('have.length', 1)
         noRawKeys()
     })
 
@@ -242,7 +243,7 @@ describe('Home layouts: edit mode', () => {
     it('does not offer a block that is on Home already and refuses what cannot fit', () => {
         startEdit()
         column(1).find('.shell-edit-col__add').click()
-        cy.get('.menuable__content__active [data-block]').should(($options) =>
+        cy.get(`${sel.activeMenu} [data-block]`).should(($options) =>
             expect($options.toArray().map((option) => option.getAttribute('data-block'))).to.deep.equal([
                 'console',
                 'heat',
@@ -253,7 +254,7 @@ describe('Home layouts: edit mode', () => {
 
         editState('Printing')
         column(1).find('.shell-edit-col__add').click()
-        cy.get('.menuable__content__active [data-block="macros"]')
+        cy.get(`${sel.activeMenu} [data-block="macros"]`)
             .should('have.class', 'v-list-item--disabled')
             .and('contain', 'No room in this column')
     })
@@ -261,7 +262,7 @@ describe('Home layouts: edit mode', () => {
     it('swaps a block from its menu, removes a block and resets the screen', () => {
         startEdit()
         column(2).find('.shell-edit-block__name').click()
-        cy.get('.menuable__content__active [data-block="macros"]').click()
+        cy.get(`${sel.activeMenu} [data-block="macros"]`).click()
         editedBlocks(2, (ids) => expect(ids).to.deep.equal(['macros']))
         column(2).find('.shell-edit-block__remove').should('be.disabled')
 
@@ -274,11 +275,11 @@ describe('Home layouts: edit mode', () => {
 
         startEdit()
         cy.get('.shell-home-editor__reset').click()
-        cy.get('.v-dialog--active').should('contain', 'Put the Idle screen of "Default" back to the default?')
-        cy.contains('.v-dialog--active .v-btn', 'Cancel').click()
+        cy.get(sel.activeDialog).should('contain', 'Put the Idle screen of "Default" back to the default?')
+        cy.contains(`${sel.activeDialog} ${sel.btn}`, 'Cancel').click()
         editedBlocks(2, (ids) => expect(ids).to.deep.equal(['macros']))
         cy.get('.shell-home-editor__reset').click()
-        cy.contains('.v-dialog--active .v-btn', 'Reset this screen').click()
+        cy.contains(`${sel.activeDialog} ${sel.btn}`, 'Reset this screen').click()
         editedBlocks(3, (ids) => expect(ids).to.deep.equal(['camera', 'spool', 'last']))
         cy.get('.shell-home-editor__reset').should('be.disabled')
         finishEdit()
@@ -330,11 +331,11 @@ describe('Home layouts: edit mode', () => {
         editState('Printing')
         // A third tab does not fit this column, so the console tab is swapped for macros
         column(2).find('.shell-edit-block[data-block="console"] .shell-edit-block__name').click()
-        cy.get('.menuable__content__active [data-block="macros"]').click()
+        cy.get(`${sel.activeMenu} [data-block="macros"]`).click()
         cy.get('.shell-edit-actions__action[data-position="1"]').click()
-        cy.get('.menuable__content__active [data-action="macros"]').click()
+        cy.get(`${sel.activeMenu} [data-action="macros"]`).click()
         cy.get('.shell-edit-actions__action[data-position="3"]').click()
-        cy.get('.menuable__content__active [data-action="queue"]').click()
+        cy.get(`${sel.activeMenu} [data-action="queue"]`).click()
         cy.get('.shell-edit-actions__action').should(($buttons) =>
             expect($buttons.toArray().map((button) => button.innerText.trim())).to.deep.equal([
                 'Run a macro',
@@ -361,7 +362,7 @@ describe('Home layouts: edit mode', () => {
         homeDoesNotScroll()
 
         cy.get('.shell-while [data-action="speed"]').click()
-        cy.get('.v-dialog--active').should('contain', 'Speed factor')
+        cy.get(sel.activeDialog).should('contain', 'Speed factor')
         cy.get('body').type('{esc}')
         cy.get('.shell-while [data-action="macros"]').click()
         cy.location('pathname').should('eq', '/tune/macros')
@@ -394,7 +395,7 @@ describe('Home layouts: named layouts', () => {
         blocksIn(1, (ids) => expect(ids).to.deep.equal(['start', 'heat']))
 
         menu().click()
-        cy.get('.menuable__content__active .shell-home-menu__manage').click()
+        cy.get(`${sel.activeMenu} .shell-home-menu__manage`).click()
         cy.location('pathname').should('eq', '/settings/home')
         layoutRow('Workshop').find('.layout-list__rename').click()
         cy.get('.layout-name-dialog input').clear().type('default{enter}')
@@ -434,7 +435,7 @@ describe('Home layouts: named layouts', () => {
         cy.get('.home-settings input[type=file]').selectFile('dist-demo/downloads/mainsail-home-workshop.json', {
             force: true,
         })
-        cy.contains('.v-toast', 'imported')
+        cy.contains(sel.toast, 'imported')
         layoutNames((names) => expect(names).to.deep.equal(['Everyday', 'Workshop', 'At a glance', 'Workshop 2']))
         layoutRow('Workshop 2').should('have.class', 'layout-list__item--active')
     })
@@ -459,7 +460,7 @@ describe('Home layouts: named layouts', () => {
         }
 
         select({ format: 'mainsail-dashboard-layout', version: 1, name: 'Classic', layout: {} })
-        cy.contains('.v-toast', 'not a Mainsail Home layout')
+        cy.contains(sel.toast, 'not a Mainsail Home layout')
 
         select({
             format: 'mainsail-home-layout',
@@ -467,37 +468,37 @@ describe('Home layouts: named layouts', () => {
             name: 'Scrolls',
             layout: { states, actions: ['nudge', 'speed', 'filament', 'queue'] },
         })
-        cy.contains('.v-toast', 'an arrangement is not valid (idle: not-usable)')
+        cy.contains(sel.toast, 'an arrangement is not valid (idle: not-usable)')
         layoutNames((names) => expect(names).to.deep.equal(['Default']))
     })
 
     it('switches layouts from the command palette and opens the editor from it', () => {
         openShell('/tune/move', ['home-layouts/named'])
         cy.get('body').type(`${mod}k`)
-        cy.get('.v-dialog--active.command-palette .command-palette__input').type('At a glance')
-        cy.contains('.v-dialog--active.command-palette .command-palette-row--selected', 'Home layout: At a glance')
-        cy.get('.v-dialog--active.command-palette .command-palette__input').type('{enter}')
+        cy.get(`${sel.activeDialog}.command-palette .command-palette__input`).type('At a glance')
+        cy.contains(`${sel.activeDialog}.command-palette .command-palette-row--selected`, 'Home layout: At a glance')
+        cy.get(`${sel.activeDialog}.command-palette .command-palette__input`).type('{enter}')
         cy.location('pathname').should('eq', '/')
         menu().should('contain', 'At a glance')
         blocksIn(1, (ids) => expect(ids).to.deep.equal(['camera']))
         homeDoesNotScroll()
 
         cy.get('body').type(`${mod}k`)
-        cy.get('.v-dialog--active.command-palette .command-palette__input').type('Edit Home')
-        cy.contains('.v-dialog--active.command-palette .command-palette-row--selected', 'Edit Home')
-        cy.get('.v-dialog--active.command-palette .command-palette__input').type('{enter}')
+        cy.get(`${sel.activeDialog}.command-palette .command-palette__input`).type('Edit Home')
+        cy.contains(`${sel.activeDialog}.command-palette .command-palette-row--selected`, 'Edit Home')
+        cy.get(`${sel.activeDialog}.command-palette .command-palette__input`).type('{enter}')
         cy.get('.shell-home-editor__title').should('contain', 'At a glance')
 
         cy.get('body').type(`${mod}k`)
-        cy.get('.v-dialog--active.command-palette .command-palette__input').type('Dashboard layout')
-        cy.get('.v-dialog--active.command-palette').should('not.contain', 'Dashboard layout:')
+        cy.get(`${sel.activeDialog}.command-palette .command-palette__input`).type('Dashboard layout')
+        cy.get(`${sel.activeDialog}.command-palette`).should('not.contain', 'Dashboard layout:')
     })
 
     it('changes the actions below a print and hides the menu in the settings', () => {
         openShell('/settings/home', ['spool', 'print'])
-        cy.get('.home-settings__action').eq(1).find('.v-select__slot').click()
-        cy.contains('.menuable__content__active .v-list-item', 'Open the console').click()
-        cy.get('.home-settings__show-menu .v-input--selection-controls__ripple').click()
+        cy.get('.home-settings__action').eq(1).find(sel.selectSlot).click()
+        cy.contains(`${sel.activeMenu} ${sel.listItem}`, 'Open the console').click()
+        cy.get(`.home-settings__show-menu ${sel.selectionRipple}`).click()
 
         cy.get('.shell-rail [data-page="home"]').click()
         cy.get('.shell-while .sh-btn').should(($buttons) =>
@@ -521,7 +522,7 @@ describe('Home layouts: named layouts', () => {
         startEdit()
         cy.get('.shell-home-editor__title').should('contain', 'Workshop')
         addBlock(1, 'spool')
-        cy.contains('.v-toast', 'switched in another window')
+        cy.contains(sel.toast, 'switched in another window')
         cy.get('.shell-home-editor__title').should('contain', 'Everyday')
         editedBlocks(1, (ids) => expect(ids).to.deep.equal(['start']))
         finishEdit()

@@ -1,4 +1,5 @@
 import { columnPanels, demo, openDashboard, openDashboardSettings } from './support'
+import { sel } from './selectors'
 
 const hero = '.print-hero-panel'
 const settingsMenu = '.print-hero-settings'
@@ -18,7 +19,7 @@ const closeHeroSettings = () => {
     cy.get(settingsMenu).should('not.be.visible')
 }
 
-const toggleHeroSetting = (label: string) => cy.contains(`${settingsMenu} .v-input--checkbox label`, label).click()
+const toggleHeroSetting = (label: string) => cy.contains(`${settingsMenu} ${sel.checkboxInput} label`, label).click()
 
 const timelineEvents = (check: (labels: string[]) => void, timeout = 4000) =>
     cy
@@ -37,7 +38,7 @@ describe('Print hero panel', () => {
     it('appears below the status panel when a print starts and shows the key numbers', () => {
         startPrint()
 
-        cy.get('.v-main .row')
+        cy.get(`${sel.main} .row`)
             .first()
             .children()
             .first()
@@ -166,15 +167,15 @@ describe('Print hero panel', () => {
 
     it('records the timeline while another page is open', () => {
         cy.visit('/console')
-        cy.contains('.v-main', 'Send code', { timeout: 15000 })
+        cy.contains(sel.main, 'Send code', { timeout: 15000 })
         demo('print?seconds=60&warmup=2')
-        cy.contains('.v-main', 'File opened: demo.gcode')
+        cy.contains(sel.main, 'File opened: demo.gcode')
         cy.wait(4000)
         demo('pause')
         cy.wait(1500)
         demo('resume')
 
-        cy.contains('.v-navigation-drawer a', 'Dashboard').click()
+        cy.contains(`${sel.navigationDrawer} a`, 'Dashboard').click()
         cy.get(hero).should('be.visible')
         timelineEvents((labels) => {
             expect(labels[0]).to.match(/^\d+:\d+.*Warm-up$/)
@@ -210,9 +211,9 @@ describe('Print hero panel', () => {
         columnPanels(1, (titles) => expect(titles[titles.length - 1]).to.equal('Toolhead'))
 
         openHeroSettings()
-        cy.contains(`${settingsMenu} .v-btn-toggle button`, 'Thumbnail').click()
+        cy.contains(`${settingsMenu} ${sel.btnToggle} button`, 'Thumbnail').click()
         columnPanels(1, (titles) => expect(titles[1]).to.equal('Webcam'))
-        cy.contains(`${settingsMenu} .v-btn-toggle button`, 'Webcam').click()
+        cy.contains(`${settingsMenu} ${sel.btnToggle} button`, 'Webcam').click()
         columnPanels(1, (titles) => expect(titles).not.to.include('Webcam'))
         closeHeroSettings()
 
@@ -250,7 +251,7 @@ describe('Print hero panel', () => {
 
         const heroIsFirst = () =>
             cy
-                .get('.v-main .row')
+                .get(`${sel.main} .row`)
                 .first()
                 .children()
                 .first()
@@ -304,14 +305,14 @@ describe('Print hero panel', () => {
             .invoke('text')
             .should('match', /Elapsed\s*\d+s/)
 
-        cy.contains(`${settingsMenu} .v-btn-toggle button`, 'Thumbnail').click()
+        cy.contains(`${settingsMenu} ${sel.btnToggle} button`, 'Thumbnail').click()
         cy.get(`${hero} .print-hero__stage--thumbnail .print-hero__thumbnail`)
             .should('be.visible')
             .and('have.attr', 'src')
             .and('include', '.thumbs/demo-300x300.svg')
         cy.get(`${hero} .print-hero__backdrop .webcamImage`).should('not.exist')
 
-        cy.contains(`${settingsMenu} .v-btn-toggle button`, 'None').click()
+        cy.contains(`${settingsMenu} ${sel.btnToggle} button`, 'None').click()
         cy.get(`${hero} .print-hero__stage--none`).should('exist')
         cy.get(`${hero} .print-hero__thumbnail`).should('not.exist')
 
@@ -331,7 +332,7 @@ describe('Print hero panel', () => {
 
         openHeroSettings()
         toggleHeroSetting('Timeline')
-        cy.contains(`${settingsMenu} .v-btn-toggle button`, 'Webcam').click()
+        cy.contains(`${settingsMenu} ${sel.btnToggle} button`, 'Webcam').click()
         cy.get(`${hero} .print-hero-timeline`).should('exist')
         cy.get(`${hero} .print-hero__stage--webcam`).should('exist')
     })
@@ -340,15 +341,15 @@ describe('Print hero panel', () => {
         const statusPanel = '.status-panel'
         const isSimplified = () => {
             cy.get(`${statusPanel} .statusPanel-big-thumbnail`).should('not.exist')
-            cy.get(`${statusPanel} .v-tab[href="#status"]`).should('not.exist')
-            cy.get(`${statusPanel} .v-tab--active`).should('have.attr', 'href', '#files')
-            cy.contains(`${statusPanel} .v-window-item--active`, 'demo.gcode').should('be.visible')
+            cy.get(`${statusPanel} ${sel.tab}[data-tab="status"]`).should('not.exist')
+            cy.get(`${statusPanel} ${sel.activeTab}`).should('have.attr', 'href', '#files')
+            cy.contains(`${statusPanel} ${sel.activeWindowItem}`, 'demo.gcode').should('be.visible')
         }
         const isStock = () => {
             cy.get(`${statusPanel} .statusPanel-big-thumbnail`).should('be.visible')
-            cy.get(`${statusPanel} .v-tab--active`).should('have.attr', 'href', '#status')
-            cy.contains(`${statusPanel} .v-window-item--active`, 'Estimate').should('be.visible')
-            cy.contains(`${statusPanel} .v-window-item--active`, '60 mm/s').should('be.visible')
+            cy.get(`${statusPanel} ${sel.activeTab}`).should('have.attr', 'href', '#status')
+            cy.contains(`${statusPanel} ${sel.activeWindowItem}`, 'Estimate').should('be.visible')
+            cy.contains(`${statusPanel} ${sel.activeWindowItem}`, '60 mm/s').should('be.visible')
         }
 
         startPrint()
@@ -359,11 +360,11 @@ describe('Print hero panel', () => {
             .should('match', /\d+% Printing/)
         cy.contains(`${statusPanel} .statusPanel-printstatus-thumbnail`, 'demo.gcode').should('be.visible')
         cy.contains(statusPanel, /Layer \d+\/120/)
-        cy.get(`${statusPanel} .v-tab[href="#history"]`).should('exist')
-        cy.get(`${statusPanel} .v-tab[href="#jobqueue"]`).should('exist')
-        cy.get(`${statusPanel} .panel-toolbar .v-btn.warning--text`).click()
+        cy.get(`${statusPanel} ${sel.tab}[data-tab="history"]`).should('exist')
+        cy.get(`${statusPanel} ${sel.tab}[data-tab="jobqueue"]`).should('exist')
+        cy.get(`${statusPanel} .panel-toolbar ${sel.btn}.warning--text`).click()
         cy.contains(`${hero} .print-hero__state`, 'Paused')
-        cy.get(`${statusPanel} .panel-toolbar .v-btn.success--text`).click()
+        cy.get(`${statusPanel} .panel-toolbar ${sel.btn}.success--text`).click()
         cy.contains(`${hero} .print-hero__state`, 'Printing')
 
         openHeroSettings()
@@ -374,29 +375,29 @@ describe('Print hero panel', () => {
         closeHeroSettings()
 
         openDashboardSettings()
-        cy.contains('.v-dialog--active .v-list-item', 'Print Progress').find('.v-icon').last().click()
+        cy.contains(`${sel.activeDialog} ${sel.listItem}`, 'Print Progress').find(sel.icon).last().click()
         cy.get('body').type('{esc}')
         cy.get(hero).should('not.exist')
         isStock()
     })
 
     it('leaves the status panel alone while there is no print', () => {
-        cy.get('.status-panel .v-tab--active').should('have.attr', 'href', '#files')
+        cy.get(`.status-panel ${sel.activeTab}`).should('have.attr', 'href', '#files')
 
         startPrint('seconds=5&warmup=1')
         cy.contains(`${hero} .print-hero__state`, 'Finished', { timeout: 15000 })
-        cy.get('.status-panel .v-tab[href="#status"]').should('not.exist')
+        cy.get(`.status-panel ${sel.tab}[data-tab="status"]`).should('not.exist')
         cy.get('.status-panel .statusPanel-big-thumbnail').should('not.exist')
 
         cy.get(`${hero} .print-hero__action--clear`).click()
         cy.contains('.status-panel .panel-toolbar', 'Standby')
-        cy.get('.status-panel .v-tab--active').should('have.attr', 'href', '#files')
+        cy.get(`.status-panel ${sel.activeTab}`).should('have.attr', 'href', '#files')
     })
 
     it('can be hidden in the dashboard settings like any other panel', () => {
         openDashboardSettings()
-        cy.contains('.v-dialog--active .v-list-item', 'Print Progress').find('.v-icon').last().click()
-        cy.get('.v-dialog--active')
+        cy.contains(`${sel.activeDialog} ${sel.listItem}`, 'Print Progress').find(sel.icon).last().click()
+        cy.get(sel.activeDialog)
             .invoke('text')
             .should('not.match', /Panels\.|PrintHeroPanel/)
         cy.get('body').type('{esc}')

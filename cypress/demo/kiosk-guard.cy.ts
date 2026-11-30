@@ -1,5 +1,6 @@
 import { openShell, useTouchScreen } from './support'
 import { sha256 } from 'js-sha256'
+import { sel } from './selectors'
 
 const PIN = '4821'
 const SALT = 'a1b2c3d4'
@@ -14,8 +15,8 @@ const withPin = seed('pin', pinRecord)
 const nav = (page: string) => cy.get(`.shell-rail__link[data-page="${page}"]`)
 const section = (key: string) => cy.get(`.shell-sections__tab[data-entry="${key}"]`)
 const headline = () => cy.get('.shell-header__title')
-const pinPrompt = () => cy.get('.kiosk-pin-dialog.v-dialog--active')
-const toast = (text: string) => cy.contains('.v-toast', text)
+const pinPrompt = () => cy.get(`.kiosk-pin-dialog${sel.activeDialog}`)
+const toast = (text: string) => cy.contains(sel.toast, text)
 const sent = (log: string, check: (entries: string[]) => void) =>
     cy.request(`${demoUrl()}/${log}`).should((response) => check(response.body as string[]))
 const uploads = (check: (roots: string[]) => void) =>
@@ -128,19 +129,19 @@ describe('Operator guard: scripts and macros', () => {
         openTouchMode('/', [rule('cancelPrint', 'block'), 'print'])
         nav('tune').click()
         section('macros:macros').click()
-        cy.contains('.macros-panel .v-item-group .v-btn', /ABORT JOB/i).click()
+        cy.contains(`.macros-panel ${sel.itemGroup} ${sel.btn}`, /ABORT JOB/i).click()
 
         toast('"Cancel print" is not available in touch mode')
         sent('gcode-log', (scripts) => expect(scripts).not.to.include('ABORT_JOB'))
         demoRequest('status').its('body').should('contain', 'print: printing')
 
-        cy.contains('.macros-panel .v-item-group .v-btn', /LIGHTS ON/i).click()
+        cy.contains(`.macros-panel ${sel.itemGroup} ${sel.btn}`, /LIGHTS ON/i).click()
         sent('gcode-log', (scripts) => expect(scripts).to.include('LIGHTS_ON'))
     })
 
     it('asks for the pin before a macro that wraps a protected command and runs it afterwards', () => {
         openTouchMode('/tune/macros', [rule('cancelPrint', 'pin'), withPin, 'print'])
-        cy.contains('.macros-panel .v-item-group .v-btn', /ABORT JOB/i).click()
+        cy.contains(`.macros-panel ${sel.itemGroup} ${sel.btn}`, /ABORT JOB/i).click()
         cy.contains('.kiosk-pin-dialog', 'Enter the PIN to cancel the print')
         enterPin(PIN)
 
@@ -216,7 +217,7 @@ describe('Operator guard: pages and sessions', () => {
     it('drops a pending pin prompt when the connection is lost, so nothing is sent later', () => {
         openTouchMode('/', [rule('cancelPrint', 'pin'), withPin, 'print'])
         cy.get('.shell-job__cancel').click()
-        cy.contains('.v-dialog--active button', 'Yes').click()
+        cy.contains(`${sel.activeDialog} button`, 'Yes').click()
         cy.contains('.kiosk-pin-dialog', 'Enter the PIN to cancel the print')
 
         demoRequest('reconnect')
@@ -230,7 +231,7 @@ describe('Operator guard: pages and sessions', () => {
     it('says so when a second protected request arrives while the pin prompt is open', () => {
         openTouchMode('/fix/status', [rule('restart', 'pin'), withPin])
         cy.get('.shell-fix [data-action="firmware-restart"]').click()
-        cy.contains('.v-dialog--active button', 'Yes').click()
+        cy.contains(`${sel.activeDialog} button`, 'Yes').click()
         cy.contains('.kiosk-pin-dialog', 'Enter the PIN to restart, power off or update')
 
         cy.get('.shell-rail__leave').click({ force: true })

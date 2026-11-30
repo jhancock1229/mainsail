@@ -1,6 +1,7 @@
 import { openDashboard, openDashboardSettings } from './support'
+import { sel } from './selectors'
 
-const dialog = '.v-dialog--active'
+const dialog = sel.activeDialog
 const themeAttributes = [
     'data-theme-radius',
     'data-theme-density',
@@ -11,7 +12,7 @@ const themeAttributes = [
 
 const openAppearance = () => {
     openDashboardSettings()
-    cy.contains(`${dialog} .v-tab, ${dialog} .v-list-item`, /^\s*Appearance\s*$/i).click()
+    cy.contains(`${dialog} ${sel.tab}, ${dialog} ${sel.listItem}`, /^\s*Appearance\s*$/i).click()
     cy.contains(dialog, 'Themes')
 }
 const closeSettings = () => {
@@ -23,13 +24,13 @@ const currentTheme = () => cy.get(`${dialog} .appearance-current-theme`)
 const resetButton = (token: string) => cy.get(`${dialog} .appearance-reset[data-token="${token}"]`)
 const select = (selector: string, option: string) => {
     cy.get(`${dialog} ${selector}`).click()
-    cy.contains('.menuable__content__active .v-list-item', option).click()
+    cy.contains(`${sel.activeMenu} ${sel.listItem}`, option).click()
 }
 const stockLook = () =>
     cy.get('html').should(($html) => {
         themeAttributes.forEach((name) => expect($html.attr(name), name).to.equal(undefined))
     })
-const dashboardPanel = () => cy.get('.v-main .v-card.panel').first()
+const dashboardPanel = () => cy.get(`${sel.main} ${sel.card}.panel`).first()
 const importFile = (contents: string, fileName = 'theme.json') =>
     cy
         .get(`${dialog} .appearance-import-input`)
@@ -64,7 +65,7 @@ describe('Theming system', () => {
     it('leaves the stock look alone until a theme is chosen', () => {
         stockLook()
         dashboardPanel().should('have.css', 'border-radius', '4px')
-        cy.get('.v-main .panel-toolbar').first().should('have.css', 'height', '48px')
+        cy.get(`${sel.main} .panel-toolbar`).first().should('have.css', 'height', '48px')
         sparklineColor('heater_bed').should('equal', '#2196F3')
 
         openAppearance()
@@ -90,19 +91,19 @@ describe('Theming system', () => {
             .and('have.attr', 'data-theme-tint', 'accent')
             .and('have.attr', 'data-theme-font', 'humanist')
         dashboardPanel().should('have.css', 'border-radius', '14px')
-        cy.get('.v-application')
+        cy.get(sel.application)
             .should('have.css', 'font-family')
             .and('match', /^Seravek/)
         cy.get(`${dialog} .appearance-reset-all`).should('have.css', 'color', 'rgb(226, 98, 42)')
         sparklineColor('heater_bed').should('equal', '#38bdf8')
         closeSettings()
 
-        cy.get('.v-application').should('have.class', 'theme--dark')
-        cy.get('.v-application').should('not.have.css', 'background-color', 'rgb(18, 18, 18)')
+        cy.get(sel.application).should('have.class', sel.themeDark)
+        cy.get(sel.application).should('not.have.css', 'background-color', 'rgb(18, 18, 18)')
         cy.get('.mode-toggle-button').click()
-        cy.get('.v-application').should('have.class', 'theme--light')
+        cy.get(sel.application).should('have.class', sel.themeLight)
         cy.get('html').should('have.attr', 'data-theme-surface', 'elevated')
-        cy.get('.v-application').should(($app) =>
+        cy.get(sel.application).should(($app) =>
             expect(getComputedStyle($app[0]).getPropertyValue('--v-primary-base').trim()).to.equal('#e2622a')
         )
         sparklineColor('heater_bed').should('equal', '#0369a1')
@@ -117,7 +118,7 @@ describe('Theming system', () => {
     it('updates the interface while single tokens are edited and resets each of them', () => {
         openAppearance()
 
-        cy.get(`${dialog} .appearance-radius .v-slider__thumb-container`)
+        cy.get(`${dialog} .appearance-radius ${sel.sliderThumbContainer}`)
             .focus()
             .type('{rightarrow}{rightarrow}{rightarrow}', { force: true })
         cy.get('html').should('have.attr', 'data-theme-radius', '7')
@@ -127,33 +128,33 @@ describe('Theming system', () => {
         dashboardPanel().should('have.css', 'border-radius', '4px')
         currentTheme().should('contain', 'Mainsail Classic')
 
-        cy.contains(`${dialog} .appearance-density .v-btn`, 'Compact').click()
+        cy.contains(`${dialog} .appearance-density ${sel.btn}`, 'Compact').click()
         cy.get('html').should('have.attr', 'data-theme-density', 'compact')
-        cy.get('.v-main .panel-toolbar').first().should('have.css', 'height', '40px')
+        cy.get(`${sel.main} .panel-toolbar`).first().should('have.css', 'height', '40px')
         resetButton('density').click()
-        cy.get('.v-main .panel-toolbar').first().should('have.css', 'height', '48px')
+        cy.get(`${sel.main} .panel-toolbar`).first().should('have.css', 'height', '48px')
 
         select('.appearance-surface', 'Outlined')
         dashboardPanel().should('have.css', 'box-shadow', 'none').and('have.css', 'border-top-width', '1px')
         resetButton('surface').click()
         dashboardPanel().should('have.css', 'border-top-width', '0px')
 
-        cy.contains(`${dialog} .appearance-tint .v-btn`, 'Tinted').click()
+        cy.contains(`${dialog} .appearance-tint ${sel.btn}`, 'Tinted').click()
         cy.get('html').should('have.attr', 'data-theme-tint', 'accent')
-        cy.get('.v-application').should('not.have.css', 'background-color', 'rgb(18, 18, 18)')
+        cy.get(sel.application).should('not.have.css', 'background-color', 'rgb(18, 18, 18)')
         resetButton('tint').click()
-        cy.get('.v-application').should('have.css', 'background-color', 'rgb(18, 18, 18)')
+        cy.get(sel.application).should('have.css', 'background-color', 'rgb(18, 18, 18)')
 
         cy.get(`${dialog} .appearance-font`).click()
-        cy.get('.menuable__content__active .v-list-item').should('have.length', 5)
-        cy.get('.menuable__content__active').should('contain', 'Manrope').and('not.contain', 'Monospace')
+        cy.get(`${sel.activeMenu} ${sel.listItem}`).should('have.length', 5)
+        cy.get(sel.activeMenu).should('contain', 'Manrope').and('not.contain', 'Monospace')
         cy.get('body').type('{esc}')
         select('.appearance-font', 'Manrope')
-        cy.get('.v-application')
+        cy.get(sel.application)
             .should('have.css', 'font-family')
             .and('match', /^.?Manrope/)
         resetButton('font').click()
-        cy.get('.v-application')
+        cy.get(sel.application)
             .should('have.css', 'font-family')
             .and('match', /^Roboto, /)
 
@@ -171,7 +172,7 @@ describe('Theming system', () => {
         cy.get(`${dialog} .appearance-contrast-warning`).should('not.exist')
 
         cy.get(`${dialog} .appearance-accent`).click()
-        cy.get('.appearance-accent-picker .v-color-picker__input input').first().clear().type('#151515{enter}').blur()
+        cy.get(`.appearance-accent-picker ${sel.colorPickerInput} input`).first().clear().type('#151515{enter}').blur()
         cy.get(`${dialog} .appearance-contrast-warning`).should('contain', 'hard to see in dark mode')
         cy.get(`${dialog} .appearance-reset-all`).should('have.css', 'color', 'rgb(21, 21, 21)')
         currentTheme().should('contain', 'Custom')
@@ -237,11 +238,11 @@ describe('Theming system', () => {
     it('keeps the primary colour setting of the UI settings in sync with the accent', () => {
         openAppearance()
         preset('orchid').click()
-        cy.contains(`${dialog} .v-tab, ${dialog} .v-list-item`, /^\s*UI-Settings\s*$/i).click()
+        cy.contains(`${dialog} ${sel.tab}, ${dialog} ${sel.listItem}`, /^\s*UI-Settings\s*$/i).click()
         cy.contains(`${dialog} .settings-row-title`, 'Primary')
             .parents('.row')
             .eq(1)
-            .find('.v-btn.px-5')
+            .find(`${sel.btn}.px-5`)
             .should('have.css', 'background-color', 'rgb(139, 92, 246)')
     })
 })

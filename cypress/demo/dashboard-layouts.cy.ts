@@ -1,9 +1,10 @@
 import { columnPanels, demo, openDashboard, openDashboardSettings } from './support'
+import { sel } from './selectors'
 
 const mod = Cypress.platform === 'darwin' ? '{meta}' : '{ctrl}'
 
 const switcher = () => cy.get('.dashboard-layout-bar__switcher')
-const columns = () => cy.get('.v-main .dashboard-column')
+const columns = () => cy.get(`${sel.main} .dashboard-column`)
 const slot = (name: string) => cy.get(`.dashboard-slot[data-panel="${name}"]`)
 const startEdit = () => cy.get('.dashboard-layout-bar__edit').click()
 const finishEdit = () => cy.get('.dashboard-layout-editor__done').click()
@@ -14,12 +15,12 @@ const noRawKeys = (selector: string) =>
         .should('not.match', /Dashboard\.Layouts|Settings\.DashboardTab|Buttons\./)
 const switchTo = (name: string) => {
     switcher().click()
-    cy.contains('.menuable__content__active .dashboard-layout-menu__layout', name).click()
+    cy.contains(`${sel.activeMenu} .dashboard-layout-menu__layout`, name).click()
     switcher().should('contain', name)
 }
 const saveAs = (name: string) => {
     switcher().click()
-    cy.contains('.menuable__content__active .v-list-item', 'Save as new layout').click()
+    cy.contains(`${sel.activeMenu} ${sel.listItem}`, 'Save as new layout').click()
     cy.get('.layout-name-dialog input').type(`${name}{enter}`)
     switcher().should('contain', name)
 }
@@ -29,10 +30,10 @@ const openSeeded = (seed: string) => {
     cy.visit('/')
     cy.contains('.panel-toolbar', 'Standby', { timeout: 15000 })
 }
-const layoutRow = (name: string) => cy.contains('.v-dialog--active .layout-list__item', name)
+const layoutRow = (name: string) => cy.contains(`${sel.activeDialog} .layout-list__item`, name)
 const layoutNames = (check: (names: string[]) => void) =>
     cy
-        .get('.v-dialog--active .layout-list__select .text-truncate')
+        .get(`${sel.activeDialog} .layout-list__select .text-truncate`)
         .should(($names) => check($names.toArray().map((name) => name.innerText.trim())))
 const columnWidths = (check: (widths: number[]) => void) =>
     columns().should(($columns) => {
@@ -73,18 +74,18 @@ describe('Dashboard layouts', () => {
             switcher().should('contain', 'Default')
             columns().should('have.length', 2)
             columnPanels(2, (titles) => expect(titles).to.deep.equal(['Temperatures', 'Console']))
-            noRawKeys('.v-main')
+            noRawKeys(sel.main)
 
             switcher().click()
-            cy.get('.menuable__content__active .dashboard-layout-menu__layout').should('have.length', 1)
-            noRawKeys('.menuable__content__active')
+            cy.get(`${sel.activeMenu} .dashboard-layout-menu__layout`).should('have.length', 1)
+            noRawKeys(sel.activeMenu)
         })
 
         it('saves a named layout, keeps each arrangement and remembers the active one', () => {
             saveAs('Calibration')
 
             startEdit()
-            noRawKeys('.v-main')
+            noRawKeys(sel.main)
             slot('extruder-control').find('.dashboard-slot__visibility').click()
             finishEdit()
             columnPanels(1, (titles) => expect(titles).not.to.include('Extruder'))
@@ -156,7 +157,7 @@ describe('Dashboard layouts', () => {
             slot('macros')
                 .find('.panel')
                 .should(($panel) => expect($panel[0].getBoundingClientRect().height).to.be.lessThan(300))
-            slot('macros').find('.panel .v-btn').first().should('be.visible')
+            slot('macros').find(`.panel ${sel.btn}`).first().should('be.visible')
         })
 
         it('changes the number of columns and their widths', () => {
@@ -217,7 +218,7 @@ describe('Dashboard layouts', () => {
             columnPanels(1, (titles) => expect(titles).not.to.include('Toolhead'))
 
             startEdit()
-            cy.get('.dashboard-layout-editor__states .v-btn--active').should('contain', 'Printing')
+            cy.get(`.dashboard-layout-editor__states ${sel.activeBtn}`).should('contain', 'Printing')
             cy.get('.dashboard-layout-editor__reset').click()
             finishEdit()
             columnPanels(1, (titles) => expect(titles).to.include('Toolhead'))
@@ -225,7 +226,7 @@ describe('Dashboard layouts', () => {
 
         it('renames, duplicates and deletes layouts in the settings', () => {
             openDashboardSettings()
-            noRawKeys('.v-dialog--active')
+            noRawKeys(sel.activeDialog)
             layoutRow('Default').find('.layout-list__delete').should('be.disabled')
 
             layoutRow('Default').find('.layout-list__rename').click()
@@ -262,17 +263,17 @@ describe('Dashboard layouts', () => {
                 expect(file.layout.density).to.deep.equal({ miniconsole: 'expanded' })
             })
 
-            cy.contains('.v-dialog--active button', 'Reset Layout').click()
-            cy.get('.v-dialog--active input[type=file]').selectFile(
+            cy.contains(`${sel.activeDialog} button`, 'Reset Layout').click()
+            cy.get(`${sel.activeDialog} input[type=file]`).selectFile(
                 'dist-demo/downloads/mainsail-layout-default.json',
                 {
                     force: true,
                 }
             )
-            cy.contains('.v-toast', 'imported')
+            cy.contains(sel.toast, 'imported')
             layoutNames((names) => expect(names).to.deep.equal(['Default', 'Default 2']))
             layoutRow('Default 2').should('have.class', 'layout-list__item--active')
-            cy.contains('.v-dialog--active .settings-row-title', 'Layouts').click()
+            cy.contains(`${sel.activeDialog} .settings-row-title`, 'Layouts').click()
             cy.get('body').type('{esc}')
 
             columnPanels(1, (titles) => expect(titles).not.to.include('Extruder'))
@@ -285,14 +286,14 @@ describe('Dashboard layouts', () => {
             openDashboardSettings()
             const select = (contents: unknown) =>
                 cy
-                    .get('.v-dialog--active input[type=file]')
+                    .get(`${sel.activeDialog} input[type=file]`)
                     .selectFile(
                         { contents: Cypress.Buffer.from(JSON.stringify(contents)), fileName: 'layout.json' },
                         { force: true }
                     )
 
             select({ hello: 'world' })
-            cy.contains('.v-toast', 'not a Mainsail dashboard layout')
+            cy.contains(sel.toast, 'not a Mainsail dashboard layout')
 
             select({
                 format: 'mainsail-dashboard-layout',
@@ -305,16 +306,16 @@ describe('Dashboard layouts', () => {
                     density: {},
                 },
             })
-            cy.contains('.v-toast', 'the panel "evil-panel" is unknown')
-            noRawKeys('.v-toast')
+            cy.contains(sel.toast, 'the panel "evil-panel" is unknown')
+            noRawKeys(sel.toast)
             layoutNames((names) => expect(names).to.deep.equal(['Default']))
         })
 
         it('changes columns and panel sizes in the settings too', () => {
             openDashboardSettings()
-            cy.get('.v-dialog--active .dashboard-columns-row .column-controls__more').click()
-            cy.get('.v-dialog--active .dashboard-rows-container .v-card.mx-auto').should('have.length', 3)
-            cy.contains('.v-dialog--active .v-list-item', 'Console').find('.sortable-item__density').click()
+            cy.get(`${sel.activeDialog} .dashboard-columns-row .column-controls__more`).click()
+            cy.get(`${sel.activeDialog} .dashboard-rows-container ${sel.card}.mx-auto`).should('have.length', 3)
+            cy.contains(`${sel.activeDialog} ${sel.listItem}`, 'Console').find('.sortable-item__density').click()
             cy.get('body').type('{esc}')
 
             columns().should('have.length', 3)
@@ -323,7 +324,7 @@ describe('Dashboard layouts', () => {
 
         it('hides the layout bar when it is switched off', () => {
             openDashboardSettings()
-            cy.get('.v-dialog--active .dashboard-layouts__show-bar .v-input--selection-controls__ripple').click()
+            cy.get(`${sel.activeDialog} .dashboard-layouts__show-bar ${sel.selectionRipple}`).click()
             cy.get('body').type('{esc}')
 
             cy.get('.dashboard-layout-bar').should('not.exist')
@@ -357,12 +358,12 @@ describe('Dashboard layouts', () => {
             slot('miniconsole').should('have.attr', 'data-density', 'expanded')
 
             cy.get('body').type(`${mod}k`)
-            cy.get('.v-dialog--active.command-palette .command-palette__input').type('Farm glance')
+            cy.get(`${sel.activeDialog}.command-palette .command-palette__input`).type('Farm glance')
             cy.contains(
-                '.v-dialog--active.command-palette .command-palette-row--selected',
+                `${sel.activeDialog}.command-palette .command-palette-row--selected`,
                 'Dashboard layout: Farm glance'
             )
-            cy.get('.v-dialog--active.command-palette .command-palette__input').type('{enter}')
+            cy.get(`${sel.activeDialog}.command-palette .command-palette__input`).type('{enter}')
             switcher().should('contain', 'Farm glance')
             columns().should('have.length', 2)
             columnPanels(2, (titles) => expect(titles).to.deep.equal(['Temperatures']))
@@ -379,7 +380,7 @@ describe('Dashboard layouts', () => {
 
             startEdit()
             slot('toolhead-control').find('.dashboard-slot__visibility').click()
-            cy.contains('.v-toast', 'switched in another window')
+            cy.contains(sel.toast, 'switched in another window')
             columns().should('have.length', 2)
             finishEdit()
             switcher().should('contain', 'Everyday')

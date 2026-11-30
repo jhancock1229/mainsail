@@ -1,8 +1,9 @@
 import { openDashboard, openDashboardSettings } from './support'
+import { sel } from './selectors'
 
 const openUiSettings = () => {
     openDashboardSettings()
-    cy.contains('.v-dialog--active .v-tab, .v-dialog--active .v-list-item', /^\s*UI-Settings\s*$/i).click()
+    cy.contains(`${sel.activeDialog} ${sel.tab}, ${sel.activeDialog} ${sel.listItem}`, /^\s*UI-Settings\s*$/i).click()
 }
 
 describe('Light and dark mode toggle', () => {
@@ -11,23 +12,23 @@ describe('Light and dark mode toggle', () => {
     })
 
     it('switches between dark and light with one click in the top bar', () => {
-        cy.get('.v-application').should('have.class', 'theme--dark')
+        cy.get(sel.application).should('have.class', sel.themeDark)
 
         cy.get('.mode-toggle-button').click()
-        cy.get('.v-application').should('have.class', 'theme--light')
-        cy.get('html').should('have.class', 'theme--light')
+        cy.get(sel.application).should('have.class', sel.themeLight)
+        cy.get('html').should('have.class', sel.themeLight)
 
         cy.get('.mode-toggle-button').click()
-        cy.get('.v-application').should('have.class', 'theme--dark')
+        cy.get(sel.application).should('have.class', sel.themeDark)
     })
 
     it('remembers the chosen mode after a reload', () => {
         cy.get('.mode-toggle-button').click()
-        cy.get('.v-application').should('have.class', 'theme--light')
+        cy.get(sel.application).should('have.class', sel.themeLight)
 
         cy.reload()
         cy.contains('.panel-toolbar', 'Standby', { timeout: 15000 })
-        cy.get('.v-application').should('have.class', 'theme--light')
+        cy.get(sel.application).should('have.class', sel.themeLight)
     })
 
     it('says what a click will do', () => {
@@ -38,22 +39,22 @@ describe('Light and dark mode toggle', () => {
 
     it('offers an auto mode that follows the system', () => {
         openUiSettings()
-        cy.contains('.v-dialog--active .v-input', 'Dark').click()
-        cy.contains('.v-menu__content .v-list-item', 'Auto (follow system)').click()
+        cy.contains(`${sel.activeDialog} ${sel.input}`, 'Dark').click()
+        cy.contains(`${sel.menuContent} ${sel.listItem}`, 'Auto (follow system)').click()
 
         cy.window().then((win) => {
             const systemDark = win.matchMedia('(prefers-color-scheme: dark)').matches
-            cy.get('.v-application').should('have.class', systemDark ? 'theme--dark' : 'theme--light')
+            cy.get(sel.application).should('have.class', systemDark ? sel.themeDark : sel.themeLight)
         })
     })
 
     it('can be removed from the top bar in the settings', () => {
         openUiSettings()
-        cy.contains('.v-dialog--active', 'Light/dark toggle in the top bar')
-        cy.get('.v-dialog--active')
+        cy.contains(sel.activeDialog, 'Light/dark toggle in the top bar')
+        cy.get(sel.activeDialog)
             .invoke('text')
             .should('not.match', /Settings\.UiSettingsTab\./i)
-        cy.get('.v-dialog--active .show-mode-toggle-switch').click()
+        cy.get(`${sel.activeDialog} .show-mode-toggle-switch`).click()
 
         cy.get('.mode-toggle-button').should('not.exist')
     })
