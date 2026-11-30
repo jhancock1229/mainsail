@@ -210,7 +210,7 @@ export default class TheCommandPalette extends Mixins(BaseMixin, CommandPaletteM
     @Ref() readonly input!: HTMLInputElement | undefined
     @Ref() readonly results!: HTMLElement | undefined
     @Ref() readonly confirmButton!: Vue | undefined
-    @Ref() readonly startPrintDialog!: Vue | undefined
+    @Ref() readonly startPrintDialog!: StartPrintDialog | undefined
 
     show = false
     query = ''
@@ -440,10 +440,7 @@ export default class TheCommandPalette extends Mixins(BaseMixin, CommandPaletteM
 
         this.$nextTick(() => {
             this.showStartPrint = true
-            window.setTimeout(() => {
-                const dialog = this.startPrintDialog?.$children[0]?.$refs.dialog as HTMLElement | undefined
-                dialog?.querySelector<HTMLElement>('.v-card__actions .v-btn.primary--text')?.focus()
-            }, START_PRINT_FOCUS_DELAY)
+            window.setTimeout(() => this.startPrintDialog?.focusPrintButton(), START_PRINT_FOCUS_DELAY)
         })
     }
 
@@ -494,7 +491,7 @@ export default class TheCommandPalette extends Mixins(BaseMixin, CommandPaletteM
                 window.open(run.href, run.target ?? '_self')
                 break
             case 'settings':
-                EventBus.$emit(OPEN_SETTINGS_TAB, run.tab)
+                EventBus.emit(OPEN_SETTINGS_TAB, run.tab)
                 break
             case 'setting':
                 this.$store.dispatch('gui/saveSetting', { name: run.name, value: run.value })

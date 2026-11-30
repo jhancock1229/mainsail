@@ -1,14 +1,14 @@
 <template>
-    <e-chart
-        ref="tempchart"
-        v-observe-visibility="visibilityChanged"
-        :option="chartOptions"
-        :init-options="{ renderer: 'svg' }"
-        :autoresize="true"
-        :style="tempchartStyle"
-        class="w-100"
-        @mouseenter.native="hoverChart = true"
-        @mouseleave.native="hoverChart = false" />
+    <div class="w-100" @mouseenter="hoverChart = true" @mouseleave="hoverChart = false">
+        <e-chart
+            ref="tempchart"
+            v-observe-visibility="visibilityChanged"
+            :option="chartOptions"
+            :init-options="{ renderer: 'svg' }"
+            :autoresize="true"
+            :style="tempchartStyle"
+            class="w-100" />
+    </div>
 </template>
 
 <script lang="ts">

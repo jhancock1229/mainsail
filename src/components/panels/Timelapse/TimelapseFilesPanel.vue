@@ -89,9 +89,9 @@
                 class="files-table"
                 :headers="headers"
                 :custom-sort="sortFiles"
-                :sort-by.sync="sortBy"
-                :sort-desc.sync="sortDesc"
-                :items-per-page.sync="countPerPage"
+                :sort-by="sortBy"
+                :sort-desc="sortDesc"
+                :items-per-page="countPerPage"
                 :footer-props="{
                     itemsPerPageText: $t('Timelapse.Files'),
                     itemsPerPageAllText: $t('Timelapse.AllFiles'),
@@ -101,7 +101,10 @@
                 :search="search"
                 :custom-filter="advancedSearch"
                 mobile-breakpoint="0"
-                show-select>
+                show-select
+                @update:sort-by="sortBy = $event"
+                @update:sort-desc="sortDesc = $event"
+                @update:items-per-page="countPerPage = $event">
                 <template #items>
                     <td v-for="header in headers" :key="header.value">{{ header.text }}</td>
                 </template>

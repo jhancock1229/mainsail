@@ -100,11 +100,11 @@
                 :items="files"
                 class="files-table"
                 :headers="headers"
-                :page.sync="currentPage"
+                :page="currentPage"
                 :custom-sort="sortFiles"
-                :sort-by.sync="sortBy"
-                :sort-desc.sync="sortDesc"
-                :items-per-page.sync="countPerPage"
+                :sort-by="sortBy"
+                :sort-desc="sortDesc"
+                :items-per-page="countPerPage"
                 :footer-props="{
                     itemsPerPageText: $t('Machine.ConfigFilesPanel.Files'),
                     itemsPerPageAllText: $t('Machine.ConfigFilesPanel.AllFiles'),
@@ -112,7 +112,11 @@
                 }"
                 mobile-breakpoint="0"
                 item-key="filename"
-                show-select>
+                show-select
+                @update:page="currentPage = $event"
+                @update:sort-by="sortBy = $event"
+                @update:sort-desc="sortDesc = $event"
+                @update:items-per-page="countPerPage = $event">
                 <template #no-data>
                     <div class="text-center">{{ $t('Machine.ConfigFilesPanel.Empty') }}</div>
                 </template>

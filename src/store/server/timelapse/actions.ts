@@ -1,4 +1,4 @@
-import Vue from 'vue'
+import { toast } from '@/plugins/toast'
 import { ActionTree } from 'vuex'
 import { ServerTimelapseState } from '@/store/server/timelapse/types'
 import { RootState } from '@/store/types'
@@ -39,7 +39,7 @@ export const actions: ActionTree<ServerTimelapseState, RootState> = {
 
             case 'render':
                 if (payload.status === 'error') {
-                    Vue.$toast.error(payload.msg)
+                    toast.error(payload.msg)
                     commit('resetSnackbar')
                 } else commit('setRenderStatus', payload)
                 break

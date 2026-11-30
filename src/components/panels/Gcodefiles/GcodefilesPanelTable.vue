@@ -5,9 +5,9 @@
         class="files-table"
         :headers="filteredHeaders"
         :custom-sort="sortFiles"
-        :sort-by.sync="sortBy"
-        :sort-desc.sync="sortDesc"
-        :items-per-page.sync="countPerPage"
+        :sort-by="sortBy"
+        :sort-desc="sortDesc"
+        :items-per-page="countPerPage"
         :footer-props="{
             itemsPerPageText: $t('Files.Files'),
             itemsPerPageAllText: $t('Files.AllFiles'),
@@ -18,6 +18,9 @@
         :custom-filter="advancedSearch"
         mobile-breakpoint="0"
         show-select
+        @update:sort-by="sortBy = $event"
+        @update:sort-desc="sortDesc = $event"
+        @update:items-per-page="countPerPage = $event"
         @current-items="refreshMetadata">
         <template #no-data>
             <div class="text-center">{{ $t('Files.Empty') }}</div>

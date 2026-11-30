@@ -51,7 +51,7 @@ import CheckboxList from '@/components/inputs/CheckboxList.vue'
 import { TranslateResult } from 'vue-i18n'
 import SettingsGeneralDatabase from '@/components/mixins/settingsGeneralDatabase'
 import SettingsGeneralTabBackupDatabase from '@/components/settings/General/GeneralBackup.vue'
-import Vue from 'vue'
+import { toast } from '@/plugins/toast'
 
 @Component({
     components: { SettingsGeneralTabBackupDatabase, Panel, SettingsRow, CheckboxList },
@@ -102,7 +102,7 @@ export default class SettingsGeneralTabRestoreDatabase extends Mixins(BaseMixin,
 
                 this.openDialog()
             } catch {
-                Vue.$toast.error(this.$t('Settings.GeneralTab.CannotReadJson').toString())
+                toast.error(this.$t('Settings.GeneralTab.CannotReadJson').toString())
             }
         }
         reader.onerror = (evt) => {

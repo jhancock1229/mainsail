@@ -23,8 +23,8 @@
                         </v-col>
                         <v-col class="col-12 col-sm-6 pt-0 pt-sm-3">
                             <status-panel-exclude-object-dialog-list
-                                :exclude-object-dialog-name.sync="excludeObjectDialogName"
-                                :exclude-object-dialog-bool.sync="excludeObjectDialogBool"
+                                :exclude-object-dialog-name="excludeObjectDialogName"
+                                :exclude-object-dialog-bool="excludeObjectDialogBool"
                                 :hover-name="hoverName"
                                 @update:name="updateExcludeObjectDialogName"
                                 @update:hoverName="updateHoverObjectDialogName"

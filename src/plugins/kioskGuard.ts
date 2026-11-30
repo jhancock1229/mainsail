@@ -1,4 +1,4 @@
-import Vue from 'vue'
+import { toast } from '@/plugins/toast'
 import axios, { InternalAxiosRequestConfig } from 'axios'
 import i18n from '@/plugins/i18n'
 import {
@@ -54,11 +54,11 @@ const kioskMacros = (): KioskMacros => {
 
 export const notifyKioskBlocked = (action: KioskAction): void => {
     const name = i18n.t(`Kiosk.Actions.${action}`).toString()
-    Vue.$toast.error(i18n.t('Kiosk.Blocked', { action: name }).toString())
+    toast.error(i18n.t('Kiosk.Blocked', { action: name }).toString())
 }
 
 const notifyRefused = (why: KioskPinRefusal): void => {
-    Vue.$toast.error(i18n.t(`Kiosk.Refused.${why}`).toString())
+    toast.error(i18n.t(`Kiosk.Refused.${why}`).toString())
 }
 
 export const askKioskPin = (reason: KioskPinReason): Promise<boolean> => requestKioskPin(reason, notifyRefused)

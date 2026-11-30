@@ -139,7 +139,7 @@ export default class TheShell extends Mixins(ShellMixin, SpoolTrackerMixin) {
     }
 
     mounted(): void {
-        EventBus.$on(OPEN_SETTINGS_TAB, this.openSettingsTab)
+        EventBus.on(OPEN_SETTINGS_TAB, this.openSettingsTab)
 
         this.stopListening = [
             listenToMedia(`(max-width: ${SHELL_MIN_WIDTH - 1}px)`, (matches) => (this.compact = matches)),
@@ -150,7 +150,7 @@ export default class TheShell extends Mixins(ShellMixin, SpoolTrackerMixin) {
     }
 
     beforeDestroy(): void {
-        EventBus.$off(OPEN_SETTINGS_TAB, this.openSettingsTab)
+        EventBus.off(OPEN_SETTINGS_TAB, this.openSettingsTab)
         document.documentElement.classList.remove('shell-compact')
         this.stopListening.forEach((stop) => stop())
     }

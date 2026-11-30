@@ -123,9 +123,9 @@
             class="history-jobs-table"
             :headers="filteredHeaders"
             :custom-sort="sortFiles"
-            :sort-by.sync="sortBy"
-            :sort-desc.sync="sortDesc"
-            :items-per-page.sync="countPerPage"
+            :sort-by="sortBy"
+            :sort-desc="sortDesc"
+            :items-per-page="countPerPage"
             :footer-props="{
                 itemsPerPageText: $t('History.Jobs'),
                 itemsPerPageAllText: $t('History.AllJobs'),
@@ -135,7 +135,10 @@
             :search="search"
             :custom-filter="advancedSearch"
             mobile-breakpoint="0"
-            show-select>
+            show-select
+            @update:sort-by="sortBy = $event"
+            @update:sort-desc="sortDesc = $event"
+            @update:items-per-page="countPerPage = $event">
             <template #no-data>
                 <div class="text-center">{{ $t('History.Empty') }}</div>
             </template>

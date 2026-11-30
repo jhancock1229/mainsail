@@ -22,6 +22,7 @@
                 <v-spacer />
                 <v-btn text @click="closeDialog">{{ $t('Buttons.Cancel') }}</v-btn>
                 <v-btn
+                    ref="printButton"
                     color="primary"
                     text
                     :disabled="printerIsPrinting || !klipperReadyForGui"
@@ -34,7 +35,8 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop, VModel, Watch } from 'vue-property-decorator'
+import Vue from 'vue'
+import { Component, Mixins, Prop, Ref, VModel, Watch } from 'vue-property-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { FileStateGcodefile } from '@/store/files/types'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
@@ -51,6 +53,7 @@ export default class StartPrintDialog extends Mixins(BaseMixin, AfcMixin) {
     @VModel({ type: Boolean }) showDialog!: boolean
     @Prop({ required: true, default: '' }) readonly currentPath!: string
     @Prop({ required: true }) readonly file!: FileStateGcodefile
+    @Ref() readonly printButton!: Vue | undefined
 
     get existsMmu() {
         return this.$store.state.printer.mmu?.enabled && this.$store.state.printer.mmu?.gate !== -2
@@ -92,6 +95,12 @@ export default class StartPrintDialog extends Mixins(BaseMixin, AfcMixin) {
 
         this.closeDialog()
         this.$socket.emit('printer.print.start', { filename }, { action: 'switchToDashboard' })
+    }
+
+    /** Used by the command palette, which opens this dialog and moves the focus to its print button. */
+    focusPrintButton(): void {
+        const button = this.printButton?.$el as HTMLElement | undefined
+        button?.focus()
     }
 
     closeDialog() {

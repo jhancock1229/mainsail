@@ -266,7 +266,7 @@ export default class HistoryListPanel extends Mixins(BaseMixin) {
 
     showContextMenu(e: MouseEvent | LongpressEvent) {
         e?.preventDefault()
-        EventBus.$emit(CLOSE_CONTEXT_MENU)
+        EventBus.emit(CLOSE_CONTEXT_MENU)
 
         this.contextMenuX = e?.clientX || e?.pageX || window.screenX / 2
         this.contextMenuY = e?.clientY || e?.pageY || window.screenY / 2
@@ -359,11 +359,11 @@ export default class HistoryListPanel extends Mixins(BaseMixin) {
     }
 
     mounted() {
-        EventBus.$on(CLOSE_CONTEXT_MENU, this.closeContextMenu)
+        EventBus.on(CLOSE_CONTEXT_MENU, this.closeContextMenu)
     }
 
     beforeDestroy() {
-        EventBus.$off(CLOSE_CONTEXT_MENU, this.closeContextMenu)
+        EventBus.off(CLOSE_CONTEXT_MENU, this.closeContextMenu)
     }
 }
 </script>

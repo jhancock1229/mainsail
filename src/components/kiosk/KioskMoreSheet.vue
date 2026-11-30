@@ -95,7 +95,7 @@ export default class KioskMoreSheet extends Mixins(KioskNavigationMixin) {
 
     async openSettings(): Promise<void> {
         this.close()
-        if (await this.kioskAuthorize('settings')) EventBus.$emit(OPEN_SETTINGS_TAB, 'kiosk')
+        if (await this.kioskAuthorize('settings')) EventBus.emit(OPEN_SETTINGS_TAB, 'kiosk')
     }
 
     async exit(): Promise<void> {

@@ -1,4 +1,4 @@
-import { DirectiveBinding, VNode } from 'vue'
+import { DirectiveBinding, nextTick } from 'vue'
 
 type VisibilityCallback = (isVisible: boolean, entry: IntersectionObserverEntry) => void
 
@@ -54,9 +54,9 @@ class VisibilityState {
     clearThrottle: (() => void) | null = null
     oldResult: boolean | undefined
 
-    constructor(el: HTMLElement, value: VisibilityCallback | ObserveVisibilityOptions, vnode: VNode) {
+    constructor(el: HTMLElement, value: VisibilityCallback | ObserveVisibilityOptions) {
         this.el = el
-        this.createObserver(value, vnode)
+        this.createObserver(value)
     }
 
     get threshold() {
@@ -64,7 +64,7 @@ class VisibilityState {
         return typeof threshold === 'number' ? threshold : 0
     }
 
-    createObserver(value: VisibilityCallback | ObserveVisibilityOptions, vnode: VNode) {
+    createObserver(value: VisibilityCallback | ObserveVisibilityOptions) {
         if (this.observer) this.destroyObserver()
         if (this.frozen) return
 
@@ -106,8 +106,7 @@ class VisibilityState {
         const observe = () => {
             if (this.observer === observer) observer.observe(this.el)
         }
-        if (vnode.context) vnode.context.$nextTick(observe)
-        else Promise.resolve().then(observe)
+        nextTick(observe)
     }
 
     destroyObserver() {
@@ -134,7 +133,7 @@ function deepEqual(a: unknown, b: unknown): boolean {
     return false
 }
 
-function bindObserver(el: ObservedElement, value: ObserveVisibilityValue, vnode: VNode) {
+function bindObserver(el: ObservedElement, value: ObserveVisibilityValue) {
     if (!value) return
 
     if (typeof IntersectionObserver === 'undefined') {
@@ -142,7 +141,7 @@ function bindObserver(el: ObservedElement, value: ObserveVisibilityValue, vnode:
         return
     }
 
-    el._observeVisibilityState = new VisibilityState(el, value, vnode)
+    el._observeVisibilityState = new VisibilityState(el, value)
 }
 
 function unbindObserver(el: ObservedElement) {
@@ -153,28 +152,37 @@ function unbindObserver(el: ObservedElement) {
     }
 }
 
+function bind(el: HTMLElement, binding: DirectiveBinding<ObserveVisibilityValue>) {
+    bindObserver(el, binding.value)
+}
+
+function update(el: HTMLElement, binding: DirectiveBinding<ObserveVisibilityValue>) {
+    if (deepEqual(binding.value, binding.oldValue)) return
+
+    const state = (el as ObservedElement)._observeVisibilityState
+    if (!binding.value) {
+        unbindObserver(el)
+        return
+    }
+
+    if (state) state.createObserver(binding.value)
+    else bindObserver(el, binding.value)
+}
+
 /**
  * v-observe-visibility="(isVisible, entry) => void", or an options object
  * { callback, intersection, once, throttle, throttleOptions }.
  * Registered in main.ts with Vue.directive('observe-visibility', ObserveVisibility).
+ *
+ * It carries the hook names of Vue 2 (bind, update, unbind) and of Vue 3 (beforeMount, updated, unmounted).
+ * Each Vue version calls only its own names, so the same object works on both. No inserted/mounted hook is
+ * needed, because the observer starts on the next tick, once the element is in the document.
  */
 export const ObserveVisibility = {
-    bind(el: HTMLElement, binding: DirectiveBinding<ObserveVisibilityValue>, vnode: VNode) {
-        bindObserver(el, binding.value, vnode)
-    },
-    update(el: HTMLElement, binding: DirectiveBinding<ObserveVisibilityValue>, vnode: VNode) {
-        if (deepEqual(binding.value, binding.oldValue)) return
-
-        const state = (el as ObservedElement)._observeVisibilityState
-        if (!binding.value) {
-            unbindObserver(el)
-            return
-        }
-
-        if (state) state.createObserver(binding.value, vnode)
-        else bindObserver(el, binding.value, vnode)
-    },
-    unbind(el: HTMLElement) {
-        unbindObserver(el)
-    },
+    bind,
+    update,
+    unbind: unbindObserver,
+    beforeMount: bind,
+    updated: update,
+    unmounted: unbindObserver,
 }
