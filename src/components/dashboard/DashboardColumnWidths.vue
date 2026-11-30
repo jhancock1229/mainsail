@@ -23,7 +23,7 @@
 
 <script lang="ts">
 import Component from 'vue-class-component'
-import { Mixins, Prop, Ref } from 'vue-property-decorator'
+import { Mixins, Prop, Ref, Watch } from 'vue-property-decorator'
 import BaseMixin from '@/components/mixins/base'
 import {
     COLUMN_WIDTH_UNITS,
@@ -43,9 +43,17 @@ export default class DashboardColumnWidths extends Mixins(BaseMixin) {
     dragStartX = 0
     dragStartWidths: number[] = []
     dragWidths: number[] | null = null
+    // The widths of the last nudge that is not saved yet. Each edit is synced with the server before it is applied, so
+    // the widths prop lags behind a second key press, which then builds on this instead of on the old widths.
+    pendingWidths: number[] | null = null
 
     get shownWidths(): number[] {
         return this.dragWidths ?? this.widths
+    }
+
+    @Watch('widths')
+    onWidthsChanged(): void {
+        this.pendingWidths = null
     }
 
     beforeDestroy(): void {
@@ -57,7 +65,9 @@ export default class DashboardColumnWidths extends Mixins(BaseMixin) {
     }
 
     nudge(index: number, delta: number): void {
-        this.$emit('change', moveColumnDivider(this.widths, index, delta))
+        const widths = moveColumnDivider(this.pendingWidths ?? this.widths, index, delta)
+        this.pendingWidths = widths
+        this.$emit('change', widths)
     }
 
     startDrag(index: number, event: PointerEvent): void {
