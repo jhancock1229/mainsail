@@ -24,15 +24,16 @@
                     :title="$t('Settings.KioskTab.SmallScreens')"
                     :sub-title="smallScreensDescription"
                     :mobile-second-row="true">
-                    <v-select
-                        v-model="smallScreens"
-                        :items="smallScreenItems"
-                        item-title="text"
-                        hide-details
-                        variant="outlined"
-                        density="compact"
-                        :menu-props="{ attach: true }"
-                        class="kiosk-small-screens" />
+                    <div class="kiosk-small-screens">
+                        <v-select
+                            v-model="smallScreens"
+                            :items="smallScreenItems"
+                            item-title="text"
+                            hide-details
+                            variant="outlined"
+                            density="compact"
+                            :menu-props="{ attach: '.kiosk-small-screens' }" />
+                    </div>
                 </settings-row>
                 <v-alert
                     v-if="lockoutRisk"
@@ -75,18 +76,19 @@
                         :title="$t('Settings.KioskTab.BottomBar')"
                         :sub-title="$t('Settings.KioskTab.BottomBarDescription', { max: bottomBarMax })"
                         :mobile-second-row="true">
-                        <v-select
-                            v-model="bottomBar"
-                            :items="bottomBarItems"
-                            item-title="title"
-                            item-value="name"
-                            multiple
-                            chips
-                            hide-details
-                            variant="outlined"
-                            density="compact"
-                            :menu-props="{ attach: true }"
-                            class="kiosk-bottom-bar-select" />
+                        <div class="kiosk-bottom-bar-select">
+                            <v-select
+                                v-model="bottomBar"
+                                :items="bottomBarItems"
+                                item-title="title"
+                                item-value="name"
+                                multiple
+                                chips
+                                hide-details
+                                variant="outlined"
+                                density="compact"
+                                :menu-props="{ attach: '.kiosk-bottom-bar-select' }" />
+                        </div>
                     </settings-row>
                     <v-divider class="my-2" />
                     <div class="kiosk-section-title mt-3">{{ $t('Settings.KioskTab.Pages') }}</div>
@@ -131,23 +133,24 @@
                     <div v-if="action.name === 'settings'" class="kiosk-action-fixed text-body-2">
                         {{ ruleLabel(action.rule) }}
                     </div>
-                    <v-select
-                        v-else
-                        :model-value="action.rule"
-                        :items="ruleItems"
-                        item-title="text"
-                        hide-details
-                        variant="outlined"
-                        density="compact"
-                        :menu-props="{ attach: true }"
-                        :class="'kiosk-action-select kiosk-action-' + action.name"
-                        @update:model-value="setRule(action.name, $event)" />
+                    <div v-else :class="'kiosk-action-select kiosk-action-' + action.name">
+                        <v-select
+                            :model-value="action.rule"
+                            :items="ruleItems"
+                            item-title="text"
+                            hide-details
+                            variant="outlined"
+                            density="compact"
+                            :menu-props="{ attach: '.kiosk-action-' + action.name }"
+                            @update:model-value="setRule(action.name, $event)" />
+                    </div>
                 </settings-row>
                 <div class="text-caption text-medium-emphasis mt-3 kiosk-coverage">
                     {{ $t('Settings.KioskTab.Coverage') }}
                 </div>
                 <v-alert
                     v-if="pinRuleWithoutPin"
+                    ref="pinMissing"
                     density="compact"
                     variant="tonal"
                     type="warning"
@@ -202,7 +205,7 @@
 </template>
 
 <script lang="ts">
-import { Component, mixins, toNative } from 'vue-facing-decorator'
+import { Component, Ref, Watch, mixins, toNative } from 'vue-facing-decorator'
 import DashboardMixin from '@/components/mixins/dashboard'
 import { KioskPage } from '@/components/mixins/kiosk'
 import KioskNavigationMixin from '@/components/mixins/kioskNavigation'
@@ -254,6 +257,8 @@ class SettingsKioskTab extends mixins(KioskNavigationMixin, DashboardMixin) {
     showSetPin = false
     firstPin: string | null = null
     setPinError = ''
+
+    @Ref() readonly pinMissing!: { $el: HTMLElement } | undefined
 
     get kioskUrl(): string {
         return `${window.location.origin}/?kiosk=1`
@@ -367,6 +372,15 @@ class SettingsKioskTab extends mixins(KioskNavigationMixin, DashboardMixin) {
         return !this.kioskHasPin && kioskActions.some((action) => this.kioskSettings.actions[action] === 'pin')
     }
 
+    // The rule is chosen further up in a long, scrolling dialog: bring the warning into view so it is not missed.
+    @Watch('pinRuleWithoutPin')
+    async onPinRuleWithoutPinChanged(missing: boolean): Promise<void> {
+        if (!missing) return
+
+        await this.$nextTick()
+        this.pinMissing?.$el.scrollIntoView({ block: 'nearest' })
+    }
+
     save(name: string, value: unknown): void {
         withLocalKioskChange(() => this.$store.dispatch('gui/saveSetting', { name: `kiosk.${name}`, value }))
     }
@@ -430,6 +444,12 @@ export default toNative(SettingsKioskTab)
 </script>
 
 <style scoped>
+/*
+ * The lists of the selects are attached to the wrapper around each select, not to the select itself. Inside the field a
+ * click on the list also reaches the field's own mousedown handler, which toggles the list closed again (a multiple
+ * select closed after every pick), and every Vuetify 3 field is a stacking context (`contain: layout`), so the fields
+ * below were painted over an open list.
+ */
 .kiosk-section-title {
     font-weight: bold;
 }
