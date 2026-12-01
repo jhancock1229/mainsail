@@ -11,7 +11,7 @@
 
         <td class="py-2" style="min-width: 300px">
             <v-list-item lines="two">
-                <v-list-item-content class="no--padding">
+                <div class="flex-grow-1 overflow-hidden no--padding">
                     <div class="text-disabled mb-1">#{{ id }} | {{ vendor }}</div>
                     <v-list-item-title class="mb-1">
                         <span class="text--filament">{{ name }}</span>
@@ -30,7 +30,7 @@
                             </v-chip>
                         </template>
                     </v-list-item-title>
-                </v-list-item-content>
+                </div>
             </v-list-item>
         </td>
         <td class="text-center text-no-wrap">{{ material }}</td>

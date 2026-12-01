@@ -17,7 +17,6 @@
                     :label="$t('Heightmap.Name')"
                     required
                     :rules="rules"
-                    @update:error="onUpdateError"
                     @keyup.enter="renameProfile" />
             </v-card-text>
             <v-card-actions>
@@ -45,8 +44,11 @@ class HeightmapRenameProfileDialog extends mixins(BaseMixin) {
     @Prop({ type: String, required: true }) name!: string
     @Ref() readonly input!: FocusableRef
 
-    isInvalidName = false
     newName = ''
+
+    get isInvalidName() {
+        return this.rules.some((rule) => rule(this.newName) !== true)
+    }
 
     get rules() {
         return [
@@ -82,10 +84,6 @@ class HeightmapRenameProfileDialog extends mixins(BaseMixin) {
 
     closeDialog() {
         this.showDialog = false
-    }
-
-    onUpdateError(hasError: boolean) {
-        this.isInvalidName = hasError
     }
 
     @Watch('showDialog')

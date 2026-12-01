@@ -7,7 +7,7 @@
                 {{ name }}
             </span>
         </v-col>
-        <v-col class="col-auto text-center d-flex align-center justify-center pr-6">
+        <v-col class="v-col-auto text-center d-flex align-center justify-center pr-6">
             <v-tooltip location="top" color="rgba(0,0,0,0.8)">
                 <template #activator="{ props }">
                     <small v-bind="props">{{ variance }}</small>
@@ -19,7 +19,7 @@
                 </span>
             </v-tooltip>
         </v-col>
-        <v-col class="col-auto py-0 d-flex flex-row align-center justify-end">
+        <v-col class="v-col-auto py-0 d-flex flex-row align-center justify-end">
             <v-btn
                 v-if="!is_active"
                 variant="text"

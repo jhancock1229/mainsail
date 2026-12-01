@@ -92,7 +92,7 @@
                     </v-col>
                 </v-row>
                 <v-row>
-                    <v-col class="col-12 col-sm-auto pt-0 pb-0 pl-lg-6 d-flex justify-center justify-sm-start">
+                    <v-col class="v-col-12 v-col-sm-auto pt-0 pb-0 pl-lg-6 d-flex justify-center justify-sm-start">
                         <v-switch v-model="scaleGradient" :label="$t('Heightmap.ScaleGradient')" class="mt-0 ml-5" />
                     </v-col>
                     <v-col class="d-flex justify-center pt-0 pb-6 pb-lg-3">

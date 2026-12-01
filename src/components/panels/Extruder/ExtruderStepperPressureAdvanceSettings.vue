@@ -1,5 +1,5 @@
 <template>
-    <responsive :breakpoints="{ small: (el) => el.width <= 350 }">
+    <responsive :breakpoints="{ small: (el: { width: number }) => el.width <= 350 }">
         <template #default="{ el }">
             <v-container>
                 <v-row>

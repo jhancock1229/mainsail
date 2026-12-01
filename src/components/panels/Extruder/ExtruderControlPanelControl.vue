@@ -1,5 +1,5 @@
 <template>
-    <responsive :breakpoints="{ large: (el) => el.width >= 640 }">
+    <responsive :breakpoints="{ large: (el: { width: number }) => el.width >= 640 }">
         <template #default="{ el }">
             <v-container>
                 <v-row>
@@ -60,7 +60,7 @@
                         </v-item-group>
                     </v-col>
                     <!-- EXTRUDE AND RETRACT BUTTON LARGE SIZED PANEL -->
-                    <v-col v-if="el.is.large" class="col-3 d-flex align-center flex-column justify-center">
+                    <v-col v-if="el.is.large" class="v-col-3 d-flex align-center flex-column justify-center">
                         <!-- RETRACT -->
                         <v-tooltip location="left" :disabled="extrudePossible && !tooLargeExtrusion" color="secondary">
                             <template #activator="{ props }">

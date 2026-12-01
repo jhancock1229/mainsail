@@ -1,19 +1,19 @@
 <template>
     <responsive
         :breakpoints="{
-            xsmall: (el) => el.width <= 285,
-            medium: (el) => el.width <= 510,
+            xsmall: (el: { width: number }) => el.width <= 285,
+            medium: (el: { width: number }) => el.width <= 510,
         }">
         <template #default="{ el }">
             <v-container class="pa-0">
                 <v-row>
-                    <v-col class="v-subheader text-medium-emphasis pr-0">
+                    <v-col class="subheader text-medium-emphasis pr-0">
                         <v-icon size="small" class="mr-2">
                             {{ mdiLayersOutline }}
                         </v-icon>
                         <span>{{ $t('Panels.ZoffsetPanel.Headline') }}: {{ zOffset }}</span>
                     </v-col>
-                    <v-col class="v-subheader justify-end pl-0">
+                    <v-col class="subheader justify-end pl-0">
                         <div class="d-flex align-center">
                             <v-btn
                                 v-if="z_gcode_offset !== 0"
@@ -39,7 +39,7 @@
                     </v-col>
                 </v-row>
                 <v-row dense>
-                    <v-col :class="!el.is.medium ? 'order-1 col-6' : 'col-12'">
+                    <v-col :class="!el.is.medium ? 'order-1 v-col-6' : 'v-col-12'">
                         <div class="d-flex align-center">
                             <v-item-group class="_btn-group">
                                 <v-btn
@@ -56,7 +56,7 @@
                             </v-item-group>
                         </div>
                     </v-col>
-                    <v-col :class="!el.is.medium ? 'order-0 col-6' : 'col-12'">
+                    <v-col :class="!el.is.medium ? 'order-0 v-col-6' : 'v-col-12'">
                         <v-item-group v-if="!el.is.medium" class="_btn-group">
                             <v-btn
                                 v-for="(offset, index) in offsetsZ.slice().reverse()"
@@ -202,6 +202,14 @@ export default toNative(ZoffsetControl)
 </script>
 
 <style scoped>
+.subheader {
+    align-items: center;
+    display: flex;
+    font-size: 0.875rem;
+    font-weight: 400;
+    height: 48px;
+}
+
 .v-btn-toggle {
     width: 100%;
 }

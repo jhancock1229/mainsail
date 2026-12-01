@@ -42,7 +42,7 @@
                 <template v-else>
                     <v-row class="mt-0 mb-0">
                         <v-col class="px-6">
-                            <v-alert class="mb-0" text density="compact" type="info" border="start">
+                            <v-alert class="mb-0" variant="tonal" density="compact" type="info" border="start">
                                 {{ $t('Machine.UpdatePanel.InitUpdateManager') }}
                             </v-alert>
                         </v-col>
@@ -137,7 +137,7 @@ export default toNative(UpdatePanel)
 </script>
 
 <style scoped>
-::v-deep .update-manager-list > div:last-child > div.row {
+:deep(.update-manager-list > div:last-child > div.v-row) {
     padding-bottom: 0 !important;
 }
 </style>

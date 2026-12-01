@@ -1,5 +1,5 @@
 <template>
-    <v-alert text density="compact" border="start" color="orange" :icon="mdiAlertCircle">
+    <v-alert variant="tonal" density="compact" border="start" color="orange" :icon="mdiAlertCircle">
         <template v-if="boolTitle">
             <strong>{{ $t('Machine.UpdatePanel.UpdateWarning', { name: formatName }) }}</strong>
             <br />

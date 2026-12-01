@@ -12,7 +12,7 @@
             </template>
             <v-card-text class="py-0 px-0">
                 <overlay-scrollbars :style="overlayScrollbarsStyle" :options="{ overflowBehavior: { x: 'hidden' } }">
-                    <v-timeline :class="timelineClassName" align="top" density="compact" style="min-height: 100%">
+                    <v-timeline :class="timelineClassName" align="start" density="compact" style="min-height: 100%">
                         <git-commits-list-day
                             v-for="group of groupedCommits"
                             :key="group.date.getTime()"
@@ -24,7 +24,7 @@
                             class="git-commit-list-day git-commit-list-warning">
                             <v-row class="pt-0">
                                 <v-col class="pr-12">
-                                    <v-alert density="compact" text type="info">
+                                    <v-alert density="compact" variant="tonal" type="info">
                                         <p>{{ $t('Machine.UpdatePanel.MoreCommitsInfo') }}</p>
                                         <div class="text-center mb-3">
                                             <v-btn :href="linkToGithub" target="_blank">
@@ -140,7 +140,7 @@ export default toNative(GitCommitsList)
     padding-top: 24px;
     padding-bottom: 0;
 
-    .v-timeline-item__dot--small {
+    .v-timeline-divider__dot--size-small {
         width: 18px;
         height: 15px;
         margin-top: 2px;
@@ -157,7 +157,7 @@ export default toNative(GitCommitsList)
         }
     }
 
-    .v-timeline-item__inner-dot {
+    .v-timeline-divider__inner-dot {
         background-color: #1e1e1e !important;
         border: 2px solid rgba(255, 255, 255, 0.5) !important;
         width: 8px;
@@ -169,13 +169,13 @@ export default toNative(GitCommitsList)
     }
 
     &.git-commit-list-warning {
-        .v-timeline-item__dot--small {
+        .v-timeline-divider__dot--size-small {
             margin-top: 10px;
         }
     }
 }
 
-::v-deep .groupedCommits.mobile {
+:deep(.groupedCommits.mobile) {
     &:before {
         left: 20px;
     }
@@ -184,7 +184,7 @@ export default toNative(GitCommitsList)
         max-width: calc(100% - 41px);
     }
 
-    .v-timeline-item__divider {
+    .v-timeline-divider {
         min-width: 41px;
     }
 }
