@@ -1282,8 +1282,9 @@ class ConfigFilesPanel extends mixins(BaseMixin, ThemeMixin) {
         }
     }
 
-    formatModified(modified: Date) {
-        return this.formatDateTime(modified.getTime())
+    // The file store types `modified` as a Date, but the value is handed to the date formatters as it is
+    formatModified(modified: Date | number) {
+        return this.formatDateTime(modified as number)
     }
 
     dragOverFilelist(e: DragEvent, row: Pick<FileStateFile, 'isDirectory' | 'filename'>) {
