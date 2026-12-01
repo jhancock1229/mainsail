@@ -27,7 +27,7 @@
                                 :exclude-object-dialog-bool="excludeObjectDialogBool"
                                 :hover-name="hoverName"
                                 @update:name="updateExcludeObjectDialogName"
-                                @update:hoverName="updateHoverObjectDialogName"
+                                @update:hover-name="updateHoverObjectDialogName"
                                 @update:bool="updateExcludeObjectDialogBool"></status-panel-exclude-object-dialog-list>
                         </v-col>
                     </v-row>

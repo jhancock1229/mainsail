@@ -3,13 +3,13 @@
         <v-card-text>
             <h3 class="text-h5 mb-3">{{ $t('Settings.NavigationTab.Navigation') }}</h3>
             <draggable
-                item-key="title"
                 v-model="sortableNaviPoints"
+                item-key="title"
                 handle=".handle"
                 ghost-class="ghost"
                 group="navigation-points"
                 :force-fallback="true">
-                <template #item="{ element: naviPoint, index: index }">
+                <template #item="{ element: naviPoint }">
                     <settings-navigation-tab-item class="my-2 mx-0" :style="draggableBgStyle" :navi-point="naviPoint" />
                 </template>
             </draggable>

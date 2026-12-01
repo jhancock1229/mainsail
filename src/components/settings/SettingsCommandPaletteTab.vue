@@ -74,9 +74,9 @@
                     </v-autocomplete>
                 </settings-row>
                 <draggable
-                    item-key="id"
                     v-if="favourites.length"
                     v-model="favourites"
+                    item-key="id"
                     handle=".handle"
                     ghost-class="ghost"
                     :force-fallback="true"

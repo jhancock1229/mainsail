@@ -332,7 +332,7 @@ class Viewer extends mixins(BaseMixin) {
 
     reloadRequired = false
     fileSize = 0
-    renderQuality: any = undefined
+    renderQuality: { label: string; value: number } | undefined = undefined
 
     scrubPosition = 0
     scrubPlaying = false
@@ -655,7 +655,7 @@ class Viewer extends mixins(BaseMixin) {
 
         if (viewer === null) return
 
-        viewer.updateRenderQuality(this.renderQuality.value)
+        viewer.updateRenderQuality(this.renderQuality?.value ?? 4)
         await viewer.processFile(text)
         this.fileData = viewer.fileData
         this.loadingPercent = 100

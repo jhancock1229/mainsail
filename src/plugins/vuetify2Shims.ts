@@ -1,3 +1,4 @@
+/* eslint-disable vue/one-component-per-file -- the shims are throwaway wrappers, deleted in B11 */
 import { defineComponent, h, type App, type Component } from 'vue'
 import { VCheckboxBtn } from 'vuetify/components/VCheckbox'
 import { VListSubheader } from 'vuetify/components/VList'

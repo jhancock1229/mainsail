@@ -134,14 +134,14 @@
                 <h3 class="text-h5 mt-6 mb-3">{{ $t('Settings.MacrosTab.GroupMacros') }}</h3>
                 <template v-if="editGroup?.macros && editGroup?.macros?.length">
                     <draggable
-                        item-key="name"
                         v-model="editGroupMacros"
+                        item-key="name"
                         handle=".handle"
                         ghost-class="ghost"
                         group="macros"
                         :force-fallback="true"
                         @change="updateMacroOrder">
-                        <template #item="{ element: macro, index: index }">
+                        <template #item="{ element: macro, index }">
                             <v-row class="my-2 mx-0" :style="draggableBgStyle">
                                 <v-col class="col-auto pr-0 d-flex py-2">
                                     <v-icon class="handle">{{ mdiDragVertical }}</v-icon>

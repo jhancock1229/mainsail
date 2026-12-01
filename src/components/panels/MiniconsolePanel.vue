@@ -10,7 +10,7 @@
             <v-btn icon rounded="0" @click="clearConsole">
                 <v-icon size="small">{{ mdiTrashCan }}</v-icon>
             </v-btn>
-            <command-help-modal :in-toolbar="true" @onCommand="commandClick($event)" />
+            <command-help-modal :in-toolbar="true" @on-command="commandClick($event)" />
             <v-menu
                 :close-on-content-click="false"
                 :title="$t('Panels.MiniconsolePanel.SetupConsole')">

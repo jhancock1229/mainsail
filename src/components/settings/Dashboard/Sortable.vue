@@ -15,8 +15,8 @@
                 </v-row>
             </v-list-item>
             <draggable
-                item-key="name"
                 v-model="layout"
+                item-key="name"
                 handle=".handle"
                 class="v-list-item-group fill-height"
                 ghost-class="ghost"

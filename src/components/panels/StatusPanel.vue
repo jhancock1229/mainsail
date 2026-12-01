@@ -53,10 +53,10 @@
                 </v-menu>
             </template>
             <status-panel-printstatus-thumbnail :compact="simplifiedByPrintHero" />
-            <status-panel-exclude-object :show-dialog="boolShowObjects" @update:showDialog="updateShowDialog" />
+            <status-panel-exclude-object :show-dialog="boolShowObjects" @update:show-dialog="updateShowDialog" />
             <status-panel-pause-at-layer-dialog
                 :show-dialog="boolShowPauseAtLayer"
-                @update:showDialog="boolShowPauseAtLayer = $event" />
+                @update:show-dialog="boolShowPauseAtLayer = $event" />
             <template v-if="print_stats_message">
                 <v-container>
                     <v-row>

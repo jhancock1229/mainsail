@@ -33,7 +33,7 @@
             :show-dialog="showDialogPass"
             :exclude-object-dialog-name="excludeObjectDialogName"
             :exclude-object-dialog-bool="boolShowExcludeObjectDialog"
-            @update:showDialog="showDialogPass = $event"
+            @update:show-dialog="showDialogPass = $event"
             @update:name="updateExcludeObjectDialogName"
             @update:bool="updateExcludeObjectDialogBool" />
     </div>

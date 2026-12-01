@@ -23,7 +23,7 @@
                 ref="content"
                 data-section="content"
                 class="sh-host sh-host--flush shell-settings__content settings-tabs">
-                <component :is="'settings-' + tab + '-tab'" @scrollToTop="scrollToTop" />
+                <component :is="'settings-' + tab + '-tab'" @scroll-to-top="scrollToTop" />
             </div>
         </div>
     </div>

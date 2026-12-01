@@ -66,7 +66,7 @@
                             class="codemirror"
                             :class="{ withSidebar: existsFileStructure && fileStructureSidebar }"
                             @ready="restorePosition"
-                            @lineChange="lineChanges" />
+                            @line-change="lineChanges" />
                         <markdown-preview-async v-else :source="sourcecode" :source-url="sourceUrl" />
                     </keep-alive>
                     <div v-if="existsFileStructure && fileStructureSidebar" class="d-none d-md-flex structure-sidebar">
