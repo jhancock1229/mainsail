@@ -33,13 +33,13 @@ export default class BedmeshMixin extends Vue {
 
     get is_active() {
         // if the current profile_mane is not empty, return true
-        if (this.bed_mesh.profile_name !== '') return true
+        if (this.bed_mesh.profile_name) return true
 
         return this.mesh_min[0] !== 0 || this.mesh_min[1] !== 0 || this.mesh_max[0] !== 0 || this.mesh_max[1] !== 0
     }
 
     get name() {
-        if (this.bed_mesh.profile_name !== '') return this.bed_mesh.profile_name
+        if (this.bed_mesh.profile_name) return this.bed_mesh.profile_name
 
         return 'Unknown'
     }

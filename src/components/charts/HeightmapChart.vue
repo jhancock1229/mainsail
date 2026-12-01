@@ -194,7 +194,7 @@ export default class HeightmapChart extends Mixins(BaseMixin, BedmeshMixin, Them
             wireframe: { show: this.wireframe },
         }
 
-        if (this.bed_mesh) {
+        if (this.bed_mesh?.probed_matrix?.[0] && this.bed_mesh.mesh_min && this.bed_mesh.mesh_max) {
             const xCount = this.bed_mesh.probed_matrix[0].length
             const yCount = this.bed_mesh.probed_matrix.length
             const xMin = this.bed_mesh.mesh_min[0]
@@ -232,7 +232,7 @@ export default class HeightmapChart extends Mixins(BaseMixin, BedmeshMixin, Them
             wireframe: { show: this.wireframe },
         }
 
-        if (this.bed_mesh) {
+        if (this.bed_mesh?.mesh_matrix?.[0] && this.bed_mesh.mesh_min && this.bed_mesh.mesh_max) {
             const xCount = this.bed_mesh.mesh_matrix[0].length
             const yCount = this.bed_mesh.mesh_matrix.length
             const xMin = this.bed_mesh.mesh_min[0]
@@ -345,10 +345,10 @@ export default class HeightmapChart extends Mixins(BaseMixin, BedmeshMixin, Them
         if (this.bed_mesh) {
             const points: number[] = []
             if (this.showProbed) {
-                for (const row of this.bed_mesh.probed_matrix) for (const col of row) points.push(col)
+                for (const row of this.bed_mesh.probed_matrix ?? []) for (const col of row) points.push(col)
             }
             if (this.showMesh) {
-                for (const row of this.bed_mesh.mesh_matrix) for (const col of row) points.push(col)
+                for (const row of this.bed_mesh.mesh_matrix ?? []) for (const col of row) points.push(col)
             }
 
             min = Math.min(min, ...points)
