@@ -1,5 +1,5 @@
 {
-    "note": "doiuse feature counts over dist/assets/*.css. npm run check:browser-floor fails when a count rises. Lower it with --write-baseline after a change removes uses. Set in B11; every count is at or below the B1 build (0235346): css-logical-props 1025, css-matches-pseudo 12, the others equal.",
+    "note": "doiuse feature counts over dist/assets/*.css and dist/css/**/*.css (theme files; none of their features counted when this was added). npm run check:browser-floor fails when a count rises. Lower it with --write-baseline after a change removes uses. Set in B11; every count is at or below the B1 build (0235346): css-logical-props 1025, css-matches-pseudo 12, the others equal.",
     "browsers": ["safari >= 13", "ios_saf >= 13"],
     "features": {
         "background-attachment": 1,
