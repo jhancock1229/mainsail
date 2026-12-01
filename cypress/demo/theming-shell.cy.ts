@@ -246,7 +246,7 @@ describe('Theming of the new interface', () => {
 
             expect(app.getPropertyValue('--color-primary').trim(), 'button colour').to.equal(accent)
             expect(tripletToHex(app.getPropertyValue('--v-theme-primary')), 'Vuetify primary').to.equal(accent)
-            expect(app.getPropertyValue('--v-btn-text-primary').trim(), 'button text').to.equal('#ffffff')
+            expect(app.getPropertyValue('--ms-btn-text-primary').trim(), 'button text').to.equal('#ffffff')
         })
     })
 

@@ -75,7 +75,7 @@ export default toNative(MarkdownPreview)
         overflow-x: auto;
         padding: 16px;
         margin-bottom: 16px;
-        background: var(--v-toolbar-base);
+        background: var(--ms-toolbar-base);
         border-radius: 4px;
     }
 
