@@ -1,12 +1,11 @@
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins } from 'vue-facing-decorator'
 import KioskMixin, { KioskPage } from '@/components/mixins/kiosk'
 import NavigationMixin from '@/components/mixins/navigation'
 import routes, { AppRoute } from '@/routes'
 import { resolveBottomBar, resolveMorePages } from '@/plugins/kiosk'
 
 @Component
-export default class KioskNavigationMixin extends Mixins(KioskMixin, NavigationMixin) {
+export default class KioskNavigationMixin extends mixins(KioskMixin, NavigationMixin) {
     get kioskAvailablePages(): KioskPage[] {
         return routes
             .filter((route: AppRoute) => route.showInNavi && route.name && this.showInNavi(route))

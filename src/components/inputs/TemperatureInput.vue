@@ -5,8 +5,8 @@
                 v-model.number="value"
                 suffix="°C"
                 type="number"
-                dense
-                outlined
+                density="compact"
+                variant="outlined"
                 hide-details
                 hide-spin-buttons
                 class="_temp-input"
@@ -14,21 +14,21 @@
                 @blur="value = target"
                 @focus="$event.target.select()" />
         </form>
-        <v-menu v-if="presets" :offset-y="true" left title="Preheat">
-            <template #activator="{ on, attrs }">
+        <v-menu v-if="presets" location="left" title="Preheat">
+            <template #activator="{ props }">
                 <v-btn
                     :disabled="['printing', 'paused'].includes(printer_state)"
                     tabindex="-1"
-                    x-small
+                    size="x-small"
                     plain
-                    v-bind="attrs"
+                    v-bind="props"
                     class="pa-0"
                     style="min-width: 24px"
-                    v-on="on">
+>
                     <v-icon>{{ mdiMenuDown }}</v-icon>
                 </v-btn>
             </template>
-            <v-list dense class="py-0">
+            <v-list density="compact" class="py-0">
                 <v-list-item
                     v-for="preset of presets"
                     :key="preset.value"
@@ -36,10 +36,10 @@
                     style="min-height: 32px"
                     @click="doSend(`${command} ${attributeName}=${name} TARGET=${preset.value}`)">
                     <div class="_preset">
-                        <v-icon v-if="preset.value === 0" else color="primary" small class="_preset-icon">
+                        <v-icon v-if="preset.value === 0" else color="primary" size="small" class="_preset-icon">
                             {{ mdiSnowflake }}
                         </v-icon>
-                        <v-icon v-else small class="_preset-icon">{{ mdiFire }}</v-icon>
+                        <v-icon v-else size="small" class="_preset-icon">{{ mdiFire }}</v-icon>
                         <span style="padding-top: 2px">{{ preset.value }}°C</span>
                     </div>
                 </v-list-item>
@@ -49,15 +49,14 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import ControlMixin from '@/components/mixins/control'
 import { mdiSnowflake, mdiFire, mdiMenuDown } from '@mdi/js'
 import { GuiPresetsHeaterPreset } from '@/store/gui/presets/types'
 
 @Component
-export default class TemperatureInput extends Mixins(BaseMixin, ControlMixin) {
+class TemperatureInput extends mixins(BaseMixin, ControlMixin) {
     mdiSnowflake = mdiSnowflake
     mdiFire = mdiFire
     mdiMenuDown = mdiMenuDown
@@ -130,6 +129,7 @@ export default class TemperatureInput extends Mixins(BaseMixin, ControlMixin) {
         this.value = newVal
     }
 }
+export default toNative(TemperatureInput)
 </script>
 
 <style scoped>

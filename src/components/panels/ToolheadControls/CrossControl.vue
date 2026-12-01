@@ -111,7 +111,7 @@
                                         :loading="loadings.includes('homeAll')"
                                         :color="homedAxes.includes('xyz') ? 'primary' : 'warning'"
                                         height="30"
-                                        tile
+                                        rounded="0"
                                         class="w-100"
                                         @click="doHome">
                                         <div class="d-flex align-center">
@@ -127,8 +127,8 @@
                                         :loading="loadings.includes('qgl')"
                                         :color="colorQuadGantryLevel"
                                         height="30"
-                                        dense
-                                        tile
+                                        density="compact"
+                                        rounded="0"
                                         class="btnMinWidthAuto flex-grow-1 px-0"
                                         @click="doQGL">
                                         {{ $t('Panels.ToolheadControlPanel.QGL') }}
@@ -139,8 +139,8 @@
                                         :loading="loadings.includes('zTilt')"
                                         :color="colorZTilt"
                                         height="30"
-                                        dense
-                                        tile
+                                        density="compact"
+                                        rounded="0"
                                         class="btnMinWidthAuto flex-grow-1 px-0"
                                         @click="doZtilt">
                                         {{ $t('Panels.ToolheadControlPanel.ZTilt') }}
@@ -150,8 +150,8 @@
                                         :disabled="['printing'].includes(printer_state)"
                                         :color="homedAxes !== '' ? 'primary' : 'warning'"
                                         height="30"
-                                        dense
-                                        tile
+                                        density="compact"
+                                        rounded="0"
                                         class="flex-grow-1 px-0"
                                         @click="doSend('M84')">
                                         <v-icon>{{ mdiEngineOff }}</v-icon>
@@ -165,7 +165,7 @@
                                         :disabled="['printing'].includes(printer_state)"
                                         :loading="loadings.includes('homeX')"
                                         :color="homedAxes.includes('x') ? 'primary' : 'warning'"
-                                        tile
+                                        rounded="0"
                                         height="30"
                                         class="btnMinWidthAuto w-100"
                                         @click="doHomeX">
@@ -177,7 +177,7 @@
                                         :disabled="['printing'].includes(printer_state)"
                                         :loading="loadings.includes('homeY')"
                                         :color="homedAxes.includes('y') ? 'primary' : 'warning'"
-                                        tile
+                                        rounded="0"
                                         height="30"
                                         class="btnMinWidthAuto w-100"
                                         @click="doHomeY">
@@ -189,7 +189,7 @@
                                         :disabled="['printing'].includes(printer_state)"
                                         :loading="loadings.includes('homeY')"
                                         :color="homedAxes.includes('xy') ? 'primary' : 'warning'"
-                                        tile
+                                        rounded="0"
                                         height="30"
                                         class="btnMinWidthAuto w-100"
                                         @click="doHomeXY">
@@ -201,7 +201,7 @@
                                         :disabled="['printing'].includes(printer_state)"
                                         :loading="loadings.includes('homeZ')"
                                         :color="homedAxes.includes('z') ? 'primary' : 'warning'"
-                                        tile
+                                        rounded="0"
                                         height="30"
                                         class="btnMinWidthAuto w-100"
                                         @click="doHomeZ">
@@ -223,7 +223,7 @@
                                         :loading="loadings.includes('homeAll')"
                                         :color="homedAxes.includes('xyz') ? 'primary' : 'warning'"
                                         height="30"
-                                        tile
+                                        rounded="0"
                                         class="w-100"
                                         @click="doHome">
                                         <div class="d-flex align-center">
@@ -239,8 +239,8 @@
                                         :loading="loadings.includes('qgl')"
                                         :color="colorQuadGantryLevel"
                                         height="30"
-                                        dense
-                                        tile
+                                        density="compact"
+                                        rounded="0"
                                         class="btnMinWidthAuto flex-grow-1 px-0"
                                         @click="doQGL">
                                         {{ $t('Panels.ToolheadControlPanel.QGL') }}
@@ -251,8 +251,8 @@
                                         :loading="loadings.includes('zTilt')"
                                         :color="colorZTilt"
                                         height="30"
-                                        dense
-                                        tile
+                                        density="compact"
+                                        rounded="0"
                                         class="btnMinWidthAuto flex-grow-1 px-0"
                                         @click="doZtilt">
                                         {{ $t('Panels.ToolheadControlPanel.ZTilt') }}
@@ -262,8 +262,8 @@
                                         :disabled="['printing'].includes(printer_state)"
                                         :color="homedAxes !== '' ? 'primary' : 'warning'"
                                         height="30"
-                                        dense
-                                        tile
+                                        density="compact"
+                                        rounded="0"
                                         class="flex-grow-1 px-0"
                                         @click="doSend('M84')">
                                         <v-icon>{{ mdiEngineOff }}</v-icon>
@@ -277,7 +277,7 @@
                                         :disabled="['printing'].includes(printer_state)"
                                         :loading="loadings.includes('homeX')"
                                         :color="homedAxes.includes('x') ? 'primary' : 'warning'"
-                                        tile
+                                        rounded="0"
                                         height="30"
                                         class="btnMinWidthAuto w-100"
                                         @click="doHomeX">
@@ -289,7 +289,7 @@
                                         :disabled="['printing'].includes(printer_state)"
                                         :loading="loadings.includes('homeY')"
                                         :color="homedAxes.includes('y') ? 'primary' : 'warning'"
-                                        tile
+                                        rounded="0"
                                         height="30"
                                         class="btnMinWidthAuto w-100"
                                         @click="doHomeY">
@@ -301,7 +301,7 @@
                                         :disabled="['printing'].includes(printer_state)"
                                         :loading="loadings.includes('homeY')"
                                         :color="homedAxes.includes('xy') ? 'primary' : 'warning'"
-                                        tile
+                                        rounded="0"
                                         height="30"
                                         class="btnMinWidthAuto w-100"
                                         @click="doHomeXY">
@@ -313,7 +313,7 @@
                                         :disabled="['printing'].includes(printer_state)"
                                         :loading="loadings.includes('homeZ')"
                                         :color="homedAxes.includes('z') ? 'primary' : 'warning'"
-                                        tile
+                                        rounded="0"
                                         height="30"
                                         class="btnMinWidthAuto w-100"
                                         @click="doHomeZ">
@@ -331,17 +331,17 @@
                             v-if="stepsReversed.length > 0"
                             :key="`all-steps-${stepsReversed.join('_')}`"
                             v-model="selectedCrossStep"
-                            dense
+                            density="compact"
                             mandatory
                             style="flex-wrap: nowrap; width: 100%">
                             <v-btn
                                 v-for="step of stepsReversed"
                                 :key="`step-${step}`"
                                 :disabled="['printing'].includes(printer_state)"
-                                dense
+                                density="compact"
                                 class="btnMinWidthAuto flex-grow-1 px-0"
                                 style="height: 28px">
-                                <span class="body-2">{{ step }}</span>
+                                <span class="text-body-2">{{ step }}</span>
                             </v-btn>
                         </v-btn-toggle>
                         <div v-else class="font-weight-bold warning rounded pa-2">
@@ -359,7 +359,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import ControlMixin from '@/components/mixins/control'
 import Responsive from '@/components/ui/Responsive.vue'
@@ -368,7 +368,7 @@ import { mdiChevronUp, mdiChevronLeft, mdiChevronRight, mdiChevronDown, mdiEngin
 @Component({
     components: { Responsive },
 })
-export default class CrossControl extends Mixins(BaseMixin, ControlMixin) {
+class CrossControl extends mixins(BaseMixin, ControlMixin) {
     mdiChevronUp = mdiChevronUp
     mdiChevronLeft = mdiChevronLeft
     mdiChevronRight = mdiChevronRight
@@ -414,4 +414,5 @@ export default class CrossControl extends Mixins(BaseMixin, ControlMixin) {
         return Array.from(new Set([...(this.stepsAll ?? [])])).sort((a, b) => a - b)
     }
 }
+export default toNative(CrossControl)
 </script>

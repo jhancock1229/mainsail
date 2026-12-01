@@ -1,5 +1,4 @@
-import Component from 'vue-class-component'
-import { Mixins, Watch } from 'vue-property-decorator'
+import { Component, Watch, mixins } from 'vue-facing-decorator'
 import ShellMixin from '@/components/mixins/shell'
 import type { LayoutCreateResult, LayoutSaveResult } from '@/store/gui/layoutSync'
 import type { HomeEditIntent, HomeLayoutEdit } from '@/store/gui/shellHomeActions'
@@ -139,7 +138,7 @@ export const pruneHomeNoticesOnce = (shellHome: unknown, printer: string): void 
 }
 
 @Component
-export default class ShellHomeLayoutsMixin extends Mixins(ShellMixin) {
+export default class ShellHomeLayoutsMixin extends mixins(ShellMixin) {
     get homeLayoutStore(): HomeLayouts {
         return resolveHomeLayouts(this.$store.state.gui.shellHome)
     }

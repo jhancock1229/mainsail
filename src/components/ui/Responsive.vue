@@ -9,13 +9,12 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import ResponsiveMixin from '@/components/mixins/responsive'
 
 @Component
-export default class Responsive extends Mixins(ResponsiveMixin) {
-    @Prop({ default: false }) declare protected noHide: boolean
+class Responsive extends mixins(ResponsiveMixin) {
+    @Prop({ default: false }) declare noHide: boolean
 
     init = false
 
@@ -23,4 +22,5 @@ export default class Responsive extends Mixins(ResponsiveMixin) {
         this.init = true
     }
 }
+export default toNative(Responsive)
 </script>

@@ -4,14 +4,14 @@
         :loading="isLoading"
         :disabled="printerIsPrintingOnly"
         class="text-uppercase"
-        small
+        size="small"
         @click="toggleEffect">
         {{ name }}
     </v-btn>
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 
 interface LedEffectState {
@@ -19,7 +19,7 @@ interface LedEffectState {
 }
 
 @Component
-export default class LedEffectButton extends Mixins(BaseMixin) {
+class LedEffectButton extends mixins(BaseMixin) {
     @Prop({ required: true }) readonly name!: string
 
     get ledEffectState(): LedEffectState | undefined {
@@ -53,4 +53,5 @@ export default class LedEffectButton extends Mixins(BaseMixin) {
         this.$socket.emit('printer.gcode.script', { script: command }, { loading: this.loadingKey })
     }
 }
+export default toNative(LedEffectButton)
 </script>

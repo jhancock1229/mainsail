@@ -9,8 +9,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Ref, Watch } from 'vue-property-decorator'
+import { Component, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '../mixins/base'
 import type { ECharts } from 'echarts/core'
 import type { ECBasicOption, TopLevelFormatterParams } from 'echarts/types/dist/shared.d'
@@ -20,7 +19,7 @@ import HistoryMixin from '@/components/mixins/history'
 import { ServerHistoryStateJob } from '@/store/server/history/types'
 
 @Component
-export default class HistoryPrinttimeAvg extends Mixins(BaseMixin, HistoryMixin, ThemeMixin) {
+class HistoryPrinttimeAvg extends mixins(BaseMixin, HistoryMixin, ThemeMixin) {
     @Ref('historyFilamentUsage') readonly historyFilamentUsage!: EChartRef | undefined
 
     formatTooltip(params: TopLevelFormatterParams): string {
@@ -151,7 +150,7 @@ export default class HistoryPrinttimeAvg extends Mixins(BaseMixin, HistoryMixin,
         return this.historyFilamentUsage?.chart ?? null
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         if (typeof window === 'undefined') return
         if (this.chart) this.chart.dispose()
     }
@@ -173,4 +172,5 @@ export default class HistoryPrinttimeAvg extends Mixins(BaseMixin, HistoryMixin,
         if (isVisible) this.chart?.resize()
     }
 }
+export default toNative(HistoryPrinttimeAvg)
 </script>

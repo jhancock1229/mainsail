@@ -13,18 +13,18 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import DashboardLayoutsMixin from '@/components/mixins/dashboardLayouts'
 import NamedLayoutList from '@/components/layouts/NamedLayoutList.vue'
 
 @Component({
     components: { NamedLayoutList },
 })
-export default class SettingsDashboardLayouts extends Mixins(DashboardLayoutsMixin) {
+class SettingsDashboardLayouts extends mixins(DashboardLayoutsMixin) {
     exportLayout(id: string): void {
         const layout = this.dashboardLayouts.find((entry) => entry.id === id)
         if (layout) this.exportDashboardLayout(layout)
     }
 }
+export default toNative(SettingsDashboardLayouts)
 </script>

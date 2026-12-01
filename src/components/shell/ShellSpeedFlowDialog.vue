@@ -21,22 +21,21 @@
             </v-card-text>
             <v-card-actions class="px-6 pb-5">
                 <v-spacer />
-                <v-btn text @click="showDialog = false">{{ $t('Buttons.Close') }}</v-btn>
+                <v-btn variant="text" @click="showDialog = false">{{ $t('Buttons.Close') }}</v-btn>
             </v-card-actions>
         </v-card>
     </v-dialog>
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, VModel } from 'vue-property-decorator'
+import { Component, VModel, mixins, toNative } from 'vue-facing-decorator'
 import { mdiSpeedometer } from '@mdi/js'
 import BaseMixin from '@/components/mixins/base'
 import ToolSlider from '@/components/inputs/ToolSlider.vue'
 import ExtrusionFactorSettings from '@/components/panels/Extruder/ExtrusionFactorSettings.vue'
 
 @Component({ components: { ExtrusionFactorSettings, ToolSlider } })
-export default class ShellSpeedFlowDialog extends Mixins(BaseMixin) {
+class ShellSpeedFlowDialog extends mixins(BaseMixin) {
     @VModel({ type: Boolean }) showDialog!: boolean
 
     mdiSpeedometer = mdiSpeedometer
@@ -45,6 +44,7 @@ export default class ShellSpeedFlowDialog extends Mixins(BaseMixin) {
         return this.$store.state.printer?.gcode_move?.speed_factor ?? 1
     }
 }
+export default toNative(ShellSpeedFlowDialog)
 </script>
 
 <style scoped>

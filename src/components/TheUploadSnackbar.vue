@@ -1,13 +1,13 @@
 <template>
-    <v-snackbar v-if="show" :timeout="-1" :value="true" fixed right bottom>
+    <v-snackbar v-if="show" :timeout="-1" :model-value="true" fixed location="bottom right">
         <span v-if="maxNumber > 1" class="mr-1">({{ currentNumber }}/{{ maxNumber }})</span>
         <strong>{{ $t('Editor.Uploading') + ' ' + filename }}</strong>
         <br />
         {{ percent }} % @ {{ speed }}/s
         <br />
         <v-progress-linear class="mt-2" :value="percent"></v-progress-linear>
-        <template #action="{ attrs }">
-            <v-btn color="red" text v-bind="attrs" style="min-width: auto" @click="cancelUpload">
+        <template #actions>
+            <v-btn color="red" variant="text" style="min-width: auto" @click="cancelUpload">
                 <v-icon class="0">{{ mdiClose }}</v-icon>
             </v-btn>
         </template>
@@ -15,8 +15,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Watch } from 'vue-property-decorator'
+import { Component, Watch, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { mdiClose } from '@mdi/js'
 import { formatFilesize } from '@/plugins/helpers'
@@ -24,7 +23,7 @@ import { formatFilesize } from '@/plugins/helpers'
 @Component({
     components: {},
 })
-export default class TheUploadSnackbar extends Mixins(BaseMixin) {
+class TheUploadSnackbar extends mixins(BaseMixin) {
     mdiClose = mdiClose
     formatFilesize = formatFilesize
 
@@ -71,4 +70,5 @@ export default class TheUploadSnackbar extends Mixins(BaseMixin) {
         else body.classList.remove('fullscreenUpload--active')
     }
 }
+export default toNative(TheUploadSnackbar)
 </script>

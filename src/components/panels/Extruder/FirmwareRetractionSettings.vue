@@ -83,7 +83,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import { Debounce } from '@/plugins/debounce'
 import BaseMixin from '@/components/mixins/base'
 import Panel from '@/components/ui/Panel.vue'
@@ -94,7 +94,7 @@ import ControlMixin from '@/components/mixins/control'
 @Component({
     components: { Panel, NumberInput, Responsive },
 })
-export default class FirmwareRetractionSettings extends Mixins(BaseMixin, ControlMixin) {
+class FirmwareRetractionSettings extends mixins(BaseMixin, ControlMixin) {
     get retractLength(): number {
         return Math.floor((this.$store.state.printer?.firmware_retraction?.retract_length ?? 0) * 100) / 100
     }
@@ -144,4 +144,5 @@ export default class FirmwareRetractionSettings extends Mixins(BaseMixin, Contro
         this.$socket.emit('printer.gcode.script', { script: gcode })
     }
 }
+export default toNative(FirmwareRetractionSettings)
 </script>

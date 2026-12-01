@@ -1,9 +1,9 @@
 <template>
     <v-row :class="{ 'bt-1': borderTop }" class="px-6">
         <v-col class="d-flex align-center shrink pr-0">
-            <v-tooltip v-if="warnings.length" top>
-                <template #activator="{ on, attrs }">
-                    <v-icon color="warning" v-bind="attrs" v-on="on">{{ mdiAlert }}</v-icon>
+            <v-tooltip v-if="warnings.length" location="top">
+                <template #activator="{ props }">
+                    <v-icon color="warning" v-bind="props">{{ mdiAlert }}</v-icon>
                 </template>
                 <span>{{ warnings.join('\n') }}</span>
             </v-tooltip>
@@ -16,9 +16,9 @@
         <v-col class="d-flex align-center pr-0">
             <span class="mr-3 text-subtitle-1 font-weight-bold text-uppercase">{{ laneName }}</span>
             <gcodefiles-panel-table-row-file-metadata-filaments-badge :filament="laneFilament" />
-            <v-menu offset-y left>
-                <template #activator="{ on, attrs }">
-                    <v-btn v-bind="attrs" icon text ripple class="pr-0" v-on="on">
+            <v-menu location="left">
+                <template #activator="{ props }">
+                    <v-btn v-bind="props" icon variant="text" ripple class="pr-0">
                         <v-icon>{{ mdiChevronDown }}</v-icon>
                     </v-btn>
                 </template>
@@ -39,7 +39,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { FileStateGcodefile } from '@/store/files/types'
 import AfcMixin from '@/components/mixins/afc'
@@ -47,7 +47,7 @@ import { mdiAlert, mdiCheckCircle, mdiChevronDown } from '@mdi/js'
 import { convertStringToArray, filamentWeightFormat, getFileFilamentColors } from '@/plugins/helpers'
 
 @Component
-export default class StartPrintDialogAfc extends Mixins(BaseMixin, AfcMixin) {
+class StartPrintDialogAfc extends mixins(BaseMixin, AfcMixin) {
     mdiAlert = mdiAlert
     mdiCheckCircle = mdiCheckCircle
     mdiChevronDown = mdiChevronDown
@@ -138,4 +138,5 @@ export default class StartPrintDialogAfc extends Mixins(BaseMixin, AfcMixin) {
         this.$socket.emit('printer.gcode.script', { script: gcode })
     }
 }
+export default toNative(StartPrintDialogAfc)
 </script>

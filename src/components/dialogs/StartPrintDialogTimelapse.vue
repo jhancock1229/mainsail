@@ -7,11 +7,11 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 
 @Component
-export default class StartPrintDialogTimelapse extends Mixins(BaseMixin) {
+class StartPrintDialogTimelapse extends mixins(BaseMixin) {
     get timelapseEnabled() {
         return this.$store.state.server.timelapse?.settings?.enabled ?? false
     }
@@ -24,4 +24,5 @@ export default class StartPrintDialogTimelapse extends Mixins(BaseMixin) {
         )
     }
 }
+export default toNative(StartPrintDialogTimelapse)
 </script>

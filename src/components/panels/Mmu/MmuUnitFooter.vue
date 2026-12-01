@@ -14,7 +14,7 @@
     </div>
 </template>
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin, { MmuMachineUnit } from '@/components/mixins/mmu'
 import MmuUnitFooterClimate from '@/components/panels/Mmu/MmuUnitFooterClimate.vue'
@@ -39,7 +39,7 @@ const squareLogoVendors = ['3MS', 'AngryBeaver', 'EMU', 'ERCF', 'KMS']
 @Component({
     components: { MmuUnitFooterClimate },
 })
-export default class MmuUnitFooter extends Mixins(BaseMixin, MmuMixin) {
+class MmuUnitFooter extends mixins(BaseMixin, MmuMixin) {
     @Prop({ required: true }) readonly unitIndex!: number
     @Prop({ required: true }) readonly mmuMachineUnit!: MmuMachineUnit
     @Prop({ default: true }) readonly showDetails!: boolean
@@ -85,7 +85,7 @@ export default class MmuUnitFooter extends Mixins(BaseMixin, MmuMixin) {
 
         if (!themeVariants) return baseIcon
 
-        const isDark = this.$vuetify.theme.dark
+        const isDark = this.$vuetify.theme.global.current.dark
         const themeIcon = isDark ? themeVariants.dark : themeVariants.light
 
         return themeIcon ?? baseIcon
@@ -131,6 +131,7 @@ export default class MmuUnitFooter extends Mixins(BaseMixin, MmuMixin) {
         }
     }
 }
+export default toNative(MmuUnitFooter)
 </script>
 
 <style scoped>

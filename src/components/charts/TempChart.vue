@@ -13,8 +13,7 @@
 
 <script lang="ts">
 import { convertName } from '@/plugins/helpers'
-import Component from 'vue-class-component'
-import { Mixins, Ref, Watch } from 'vue-property-decorator'
+import { Component, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '../mixins/base'
 import { PrinterTempHistoryStateSerie, PrinterTempHistoryStateSourceEntry } from '@/store/printer/tempHistory/types'
 import type { ECharts } from 'echarts/core'
@@ -32,7 +31,7 @@ interface TempChartTooltipPosition {
 }
 
 @Component
-export default class TempChart extends Mixins(BaseMixin, ThemeMixin, DashboardPanelDensityMixin) {
+class TempChart extends mixins(BaseMixin, ThemeMixin, DashboardPanelDensityMixin) {
     @Ref('tempchart') readonly tempchart!: EChartRef | undefined
 
     hoverChart = false
@@ -260,7 +259,7 @@ export default class TempChart extends Mixins(BaseMixin, ThemeMixin, DashboardPa
         return 15
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         if (typeof window === 'undefined') return
 
         this.chart?.dispose()
@@ -341,7 +340,7 @@ export default class TempChart extends Mixins(BaseMixin, ThemeMixin, DashboardPa
 
         if (!outputRows) return ''
 
-        const theme = this.$vuetify.theme.dark ? 'theme-dark' : ''
+        const theme = this.$vuetify.theme.global.current.dark ? 'theme-dark' : ''
 
         const header =
             '<div class="row">' +
@@ -391,4 +390,5 @@ export default class TempChart extends Mixins(BaseMixin, ThemeMixin, DashboardPa
         }
     }
 }
+export default toNative(TempChart)
 </script>

@@ -1,8 +1,8 @@
 <template>
-    <v-tooltip top>
-        <template #activator="{ on, attrs }">
-            <div class="d-flex flex-column align-center mx-1" v-bind="attrs" v-on="on">
-                <v-chip :color="filament.color" x-small :style="chipStyle" class="chip">{{ weight }}</v-chip>
+    <v-tooltip location="top">
+        <template #activator="{ props }">
+            <div class="d-flex flex-column align-center mx-1" v-bind="props">
+                <v-chip :color="filament.color" size="x-small" :style="chipStyle" class="chip">{{ weight }}</v-chip>
                 <small class="type mt-1">{{ filament.type }}</small>
             </div>
         </template>
@@ -10,13 +10,13 @@
     </v-tooltip>
 </template>
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { FileStateGcodefileFilament } from '@/store/files/types'
 import { filamentTextColor, filamentWeightFormat } from '@/plugins/helpers'
 
 @Component
-export default class GcodefilesPanelTableRowFileMetadataFilaments extends Mixins(BaseMixin) {
+class GcodefilesPanelTableRowFileMetadataFilaments extends mixins(BaseMixin) {
     @Prop({ type: Object, required: true }) readonly filament!: FileStateGcodefileFilament
 
     get weight() {
@@ -33,6 +33,7 @@ export default class GcodefilesPanelTableRowFileMetadataFilaments extends Mixins
         }
     }
 }
+export default toNative(GcodefilesPanelTableRowFileMetadataFilaments)
 </script>
 
 <style scoped>

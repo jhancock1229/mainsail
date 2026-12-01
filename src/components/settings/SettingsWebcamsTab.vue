@@ -11,11 +11,11 @@
                     @edit-webcam="editWebcam" />
             </v-card-text>
             <v-card-actions>
-                <v-btn v-if="existCrowsnestConf" text color="primary" @click="openCrowsnestConf">
+                <v-btn v-if="existCrowsnestConf" variant="text" color="primary" @click="openCrowsnestConf">
                     {{ $t('Settings.WebcamsTab.EditCrowsnestConf') }}
                 </v-btn>
                 <v-spacer />
-                <v-btn text color="primary" @click="createWebcam">{{ $t('Settings.WebcamsTab.AddWebcam') }}</v-btn>
+                <v-btn variant="text" color="primary" @click="createWebcam">{{ $t('Settings.WebcamsTab.AddWebcam') }}</v-btn>
             </v-card-actions>
         </v-card>
         <v-card v-else flat>
@@ -25,7 +25,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '../mixins/base'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
 import { mdiDelete, mdiPencil } from '@mdi/js'
@@ -44,13 +44,13 @@ const DEFAULT_ASPECT_RATIO = '16:9'
         WebcamListEntry,
     },
 })
-export default class SettingsWebcamsTab extends Mixins(BaseMixin, WebcamMixin) {
+class SettingsWebcamsTab extends mixins(BaseMixin, WebcamMixin) {
     mdiPencil = mdiPencil
     mdiDelete = mdiDelete
 
-    private boolForm = false
-    private typeForm: 'create' | 'edit' = 'create'
-    private formWebcam: GuiWebcamStateWebcam = {} as GuiWebcamStateWebcam
+    boolForm = false
+    typeForm: 'create' | 'edit' = 'create'
+    formWebcam: GuiWebcamStateWebcam = {} as GuiWebcamStateWebcam
 
     get webcams() {
         return this.$store.state.gui.webcams.webcams ?? []
@@ -109,4 +109,5 @@ export default class SettingsWebcamsTab extends Mixins(BaseMixin, WebcamMixin) {
         this.boolForm = true
     }
 }
+export default toNative(SettingsWebcamsTab)
 </script>

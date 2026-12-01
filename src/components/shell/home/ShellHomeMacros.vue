@@ -23,8 +23,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Ref } from 'vue-property-decorator'
+import { Component, Ref, mixins, toNative } from 'vue-facing-decorator'
 import ShellMixin from '@/components/mixins/shell'
 import { PrinterStateMacro } from '@/store/printer/types'
 
@@ -33,7 +32,7 @@ const ROW_GAP = 8
 const COLUMNS = 2
 
 @Component
-export default class ShellHomeMacros extends Mixins(ShellMixin) {
+class ShellHomeMacros extends mixins(ShellMixin) {
     @Ref() readonly grid!: HTMLElement
 
     rows = 3
@@ -58,7 +57,7 @@ export default class ShellHomeMacros extends Mixins(ShellMixin) {
         this.measure()
     }
 
-    beforeDestroy(): void {
+    beforeUnmount(): void {
         this.observer?.disconnect()
     }
 
@@ -71,6 +70,7 @@ export default class ShellHomeMacros extends Mixins(ShellMixin) {
         return name.replace(/_/g, ' ').toLowerCase()
     }
 }
+export default toNative(ShellHomeMacros)
 </script>
 
 <style scoped>

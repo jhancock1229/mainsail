@@ -1,5 +1,5 @@
 <template>
-    <v-card outlined class="mt-3 w-100">
+    <v-card variant="outlined" class="mt-3 w-100">
         <v-card-text>
             <v-row>
                 <v-col>
@@ -18,7 +18,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import TextfieldWithCopy from '@/components/inputs/TextfieldWithCopy.vue'
 import type { CanDevice } from '@/types/moonraker/MachineRPC'
@@ -26,7 +26,8 @@ import type { CanDevice } from '@/types/moonraker/MachineRPC'
 @Component({
     components: { TextfieldWithCopy },
 })
-export default class DevicesDialogCanDevice extends Mixins(BaseMixin) {
+class DevicesDialogCanDevice extends mixins(BaseMixin) {
     @Prop({ type: Object, required: true }) device!: CanDevice
 }
+export default toNative(DevicesDialogCanDevice)
 </script>

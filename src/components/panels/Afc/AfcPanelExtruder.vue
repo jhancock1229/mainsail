@@ -2,24 +2,24 @@
     <div class="rounded-lg grey border-1" :class="containerClasses">
         <v-row>
             <v-col class="pl-6 py-4 text-no-wrap">
-                <v-tooltip top>
-                    <template #activator="{ on, attr }">
+                <v-tooltip location="top">
+                    <template #activator="{ props }">
                         <span
-                            v-bind="attr"
+                            v-bind="props"
                             class="sensor-status rounded-circle d-inline-block mr-2"
                             :class="preSensorClasses"
-                            v-on="on" />
+ />
                     </template>
                     <span>{{ preSensorOutput }}</span>
                 </v-tooltip>
                 <span>{{ name }}</span>
-                <v-tooltip v-if="hasPostSensor" top>
-                    <template #activator="{ on, attr }">
+                <v-tooltip v-if="hasPostSensor" location="top">
+                    <template #activator="{ props }">
                         <span
-                            v-bind="attr"
+                            v-bind="props"
                             class="sensor-status rounded-circle d-inline-block ml-2"
                             :class="postSensorClasses"
-                            v-on="on" />
+ />
                     </template>
                     <span>{{ postSensorOutput }}</span>
                 </v-tooltip>
@@ -33,12 +33,12 @@
     </div>
 </template>
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import AfcMixin from '@/components/mixins/afc'
 
 @Component
-export default class AfcPanelExtruder extends Mixins(BaseMixin, AfcMixin) {
+class AfcPanelExtruder extends mixins(BaseMixin, AfcMixin) {
     @Prop({ type: String, required: true }) readonly name!: string
 
     get afcExtruder() {
@@ -66,8 +66,8 @@ export default class AfcPanelExtruder extends Mixins(BaseMixin, AfcMixin) {
         return {
             'border-primary': this.hasActiveLane,
             'border-error': this.hasActiveLane && this.afcErrorState,
-            'darken-3': this.$vuetify.theme.dark,
-            'lighten-2': !this.$vuetify.theme.dark,
+            'darken-3': this.$vuetify.theme.global.current.dark,
+            'lighten-2': !this.$vuetify.theme.global.current.dark,
         }
     }
 
@@ -169,6 +169,7 @@ export default class AfcPanelExtruder extends Mixins(BaseMixin, AfcMixin) {
         }
     }
 }
+export default toNative(AfcPanelExtruder)
 </script>
 
 <style scoped>

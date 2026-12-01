@@ -11,12 +11,11 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { ServerJobQueueStateJob } from '@/store/server/jobQueue/types'
 @Component
-export default class StatusPanelJobqueueEntrySum extends Mixins(BaseMixin) {
+class StatusPanelJobqueueEntrySum extends mixins(BaseMixin) {
     @Prop({ type: Array, required: true }) jobs!: ServerJobQueueStateJob[]
 
     get sums() {
@@ -141,6 +140,7 @@ export default class StatusPanelJobqueueEntrySum extends Mixins(BaseMixin) {
         return output
     }
 }
+export default toNative(StatusPanelJobqueueEntrySum)
 </script>
 
 <style scoped>

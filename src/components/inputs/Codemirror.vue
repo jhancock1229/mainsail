@@ -7,7 +7,7 @@
 <script lang="ts">
 // Inspired by this repo: https://github.com/surmon-china/vue-codemirror
 
-import { Component, Mixins, Prop, Ref, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import ThemeMixin from '@/components/mixins/theme'
 import { basicSetup } from 'codemirror'
@@ -31,7 +31,7 @@ import {
 } from '@/plugins/codemirror/highlightStyles'
 
 @Component
-export default class Codemirror extends Mixins(BaseMixin, ThemeMixin) {
+class Codemirror extends mixins(BaseMixin, ThemeMixin) {
     private content = ''
     private codemirror: null | EditorView = null
     private cminstance: null | EditorView = null
@@ -62,7 +62,7 @@ export default class Codemirror extends Mixins(BaseMixin, ThemeMixin) {
         this.initialize()
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         this.destroy()
     }
 
@@ -159,4 +159,5 @@ export default class Codemirror extends Mixins(BaseMixin, ThemeMixin) {
         return this.$store.state.gui.editor.klipperDocsTooltips ?? true
     }
 }
+export default toNative(Codemirror)
 </script>

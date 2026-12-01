@@ -2,7 +2,7 @@
     <v-dialog v-model="showDialog" persistent :width="400">
         <panel :title="formatName" :icon="icon" card-class="temperature-edit-heater-dialog" :margin-bottom="false">
             <template #buttons>
-                <v-btn icon tile @click="closeDialog">
+                <v-btn icon rounded="0" @click="closeDialog">
                     <v-icon>{{ mdiCloseThick }}</v-icon>
                 </v-btn>
             </template>
@@ -33,8 +33,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop, VModel } from 'vue-property-decorator'
+import { Component, Prop, VModel, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { mdiCloseThick } from '@mdi/js'
 import TemperaturePanelListItemEditChartSerie from '@/components/panels/Temperature/TemperaturePanelListItemEditChartSerie.vue'
@@ -44,7 +43,7 @@ import { Debounce } from '@/plugins/debounce'
 @Component({
     components: { TemperaturePanelListItemEditAdditionalSensor, TemperaturePanelListItemEditChartSerie },
 })
-export default class TemperaturePanelListItemEdit extends Mixins(BaseMixin) {
+class TemperaturePanelListItemEdit extends mixins(BaseMixin) {
     mdiCloseThick = mdiCloseThick
 
     @VModel({ type: Boolean }) showDialog!: boolean
@@ -88,4 +87,5 @@ export default class TemperaturePanelListItemEdit extends Mixins(BaseMixin) {
         this.showDialog = false
     }
 }
+export default toNative(TemperaturePanelListItemEdit)
 </script>

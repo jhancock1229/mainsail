@@ -6,15 +6,15 @@
             card-class="history-detail-dialog"
             :margin-bottom="false">
             <template #buttons>
-                <v-btn icon tile @click="closeDialog">
+                <v-btn icon rounded="0" @click="closeDialog">
                     <v-icon>{{ mdiCloseThick }}</v-icon>
                 </v-btn>
             </template>
             <v-card-text class="pa-0">
                 <overlay-scrollbars style="height: 350px" class="px-6">
-                    <template v-for="(entry, index) in entries">
+                    <template v-for="(entry, index) in entries" :key="'history_detail_entry_' + index">
                         <v-divider v-if="index > 0" :key="'history_detail_entry_divider_' + index" class="my-3" />
-                        <v-row :key="'history_detail_entry_' + index">
+                        <v-row>
                             <v-col>{{ entry.name }}</v-col>
                             <v-col class="text-right">{{ entry.value }}</v-col>
                         </v-row>
@@ -26,7 +26,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop, VModel } from 'vue-property-decorator'
+import { Component, Prop, VModel, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
 import Panel from '@/components/ui/Panel.vue'
@@ -40,7 +40,7 @@ import { formatFilesize, formatPrintTime } from '@/plugins/helpers'
         SettingsRow,
     },
 })
-export default class HistoryListPanelDetailsDialog extends Mixins(BaseMixin) {
+class HistoryListPanelDetailsDialog extends mixins(BaseMixin) {
     mdiCloseThick = mdiCloseThick
     mdiUpdate = mdiUpdate
 
@@ -174,6 +174,7 @@ export default class HistoryListPanelDetailsDialog extends Mixins(BaseMixin) {
         this.showDialog = false
     }
 }
+export default toNative(HistoryListPanelDetailsDialog)
 </script>
 
 <style scoped>

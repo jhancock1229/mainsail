@@ -12,13 +12,13 @@
 
 <script lang="ts">
 import JMuxer from 'jmuxer'
-import { Component, Mixins, Prop, Ref, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { GuiWebcamStateWebcam } from '@/store/gui/webcams/types'
 import WebcamMixin from '@/components/mixins/webcam'
 
 @Component
-export default class JMuxerStreamer extends Mixins(BaseMixin, WebcamMixin) {
+class JMuxerStreamer extends mixins(BaseMixin, WebcamMixin) {
     jmuxer: JMuxer | null = null
     status: string = 'connecting'
     aspectRatio: number | null = null
@@ -107,6 +107,7 @@ export default class JMuxerStreamer extends Mixins(BaseMixin, WebcamMixin) {
         this.aspectRatio = this.updateAspectRatioFromVideo(this.video)
     }
 }
+export default toNative(JMuxerStreamer)
 </script>
 
 <style scoped>

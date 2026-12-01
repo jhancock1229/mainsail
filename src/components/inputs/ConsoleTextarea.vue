@@ -12,7 +12,7 @@
         :rows="rows"
         hide-details
         outlined
-        dense
+        density="compact"
         :prepend-icon="isTouchDevice ? mdiChevronDoubleRight : ''"
         :append-icon="mdiSend"
         @keydown.enter.prevent.stop="doSend"
@@ -23,7 +23,7 @@
         @click:append="doSend" />
 </template>
 <script lang="ts">
-import { Component, Mixins, Ref } from 'vue-property-decorator'
+import { Component, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import ConsoleMixin from '@/components/mixins/console'
 import { mdiSend, mdiChevronDoubleRight } from '@mdi/js'
@@ -31,7 +31,7 @@ import { VTextareaType } from '@/store/printer/types'
 import { strLongestEqual } from '@/plugins/helpers'
 
 @Component
-export default class ConsoleTextarea extends Mixins(BaseMixin, ConsoleMixin) {
+class ConsoleTextarea extends mixins(BaseMixin, ConsoleMixin) {
     mdiSend = mdiSend
     mdiChevronDoubleRight = mdiChevronDoubleRight
 
@@ -143,6 +143,7 @@ export default class ConsoleTextarea extends Mixins(BaseMixin, ConsoleMixin) {
         this.gcode = this.gcode.substring(0, start + 1) + text + this.gcode.substring(end)
     }
 }
+export default toNative(ConsoleTextarea)
 </script>
 
 <style scoped>

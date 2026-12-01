@@ -5,12 +5,12 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin from '@/components/mixins/mmu'
 
 @Component
-export default class MmuFilamentStatusTemperature extends Mixins(BaseMixin, MmuMixin) {
+class MmuFilamentStatusTemperature extends mixins(BaseMixin, MmuMixin) {
     get temperatureClass() {
         const canExtrude = this.$store.state.printer.extruder?.can_extrude ?? false
 
@@ -25,4 +25,5 @@ export default class MmuFilamentStatusTemperature extends Mixins(BaseMixin, MmuM
         return extTemp ? `${extTemp.toFixed(0)}°C` : ''
     }
 }
+export default toNative(MmuFilamentStatusTemperature)
 </script>

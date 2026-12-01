@@ -61,19 +61,18 @@
         </div>
 
         <confirmation-dialog
-            :value="showRestart !== null"
+            :model-value="showRestart !== null"
             :title="restartTitle"
             :text="$t('Shell.Fix.RestartText')"
             :action-button-text="$t('Buttons.Yes')"
             :cancel-button-text="$t('Buttons.No')"
-            @input="showRestart = null"
+            @update:model-value="showRestart = null"
             @action="restart" />
     </div>
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import ShellMixin from '@/components/mixins/shell'
 import ShellHeader from '@/components/shell/ShellHeader.vue'
 import ShellTabs, { ShellTabItem } from '@/components/shell/ShellTabs.vue'
@@ -99,7 +98,7 @@ import { ErrorExplanation, explainError } from '@/plugins/errorExplainer'
         ShellTabs,
     },
 })
-export default class ShellFixPage extends Mixins(ShellMixin) {
+class ShellFixPage extends mixins(ShellMixin) {
     @Prop({ type: String, default: 'status' }) declare readonly tab: string
 
     showRestart: 'firmware' | 'klipper' | null = null
@@ -129,6 +128,7 @@ export default class ShellFixPage extends Mixins(ShellMixin) {
         this.showRestart = null
     }
 }
+export default toNative(ShellFixPage)
 </script>
 
 <style scoped>

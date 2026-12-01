@@ -10,7 +10,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { FileStateGcodefile } from '@/store/files/types'
 import AfcMixin from '@/components/mixins/afc'
@@ -19,7 +19,7 @@ import StartPrintDialogAfcTool from '@/components/dialogs/StartPrintDialogAfcToo
 @Component({
     components: { StartPrintDialogAfcTool },
 })
-export default class StartPrintDialogAfc extends Mixins(BaseMixin, AfcMixin) {
+class StartPrintDialogAfc extends mixins(BaseMixin, AfcMixin) {
     @Prop({ required: true }) declare readonly file: FileStateGcodefile
 
     get usedTools() {
@@ -33,4 +33,5 @@ export default class StartPrintDialogAfc extends Mixins(BaseMixin, AfcMixin) {
         return usedTools
     }
 }
+export default toNative(StartPrintDialogAfc)
 </script>

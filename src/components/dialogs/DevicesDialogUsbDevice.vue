@@ -1,6 +1,6 @@
 <template>
-    <v-card outlined class="mt-3">
-        <v-list-item three-line>
+    <v-card variant="outlined" class="mt-3">
+        <v-list-item lines="three">
             <v-list-item-content>
                 <div class="text-overline mb-2 d-flex flex-row">
                     <span>{{ device.manufacturer ?? 'Unknown' }}</span>
@@ -21,12 +21,12 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import type { UsbDevice } from '@/types/moonraker/MachineRPC'
 
 @Component
-export default class DevicesDialogUsbDevice extends Mixins(BaseMixin) {
+class DevicesDialogUsbDevice extends mixins(BaseMixin) {
     @Prop({ type: Object, required: true }) device!: UsbDevice
 
     get details() {
@@ -47,4 +47,5 @@ export default class DevicesDialogUsbDevice extends Mixins(BaseMixin) {
         return output
     }
 }
+export default toNative(DevicesDialogUsbDevice)
 </script>

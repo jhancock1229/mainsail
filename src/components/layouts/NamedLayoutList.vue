@@ -7,18 +7,18 @@
             </div>
             <v-spacer />
             <input ref="importFile" type="file" accept=".json,application/json" class="d-none" @change="onImport" />
-            <v-btn class="layout-list__import" small text :disabled="!canAdd" @click="pickFile">
-                <v-icon small left>{{ mdiUpload }}</v-icon>
+            <v-btn class="layout-list__import" size="small" variant="text" :disabled="!canAdd" @click="pickFile">
+                <v-icon size="small" start>{{ mdiUpload }}</v-icon>
                 {{ $t('Dashboard.Layouts.Import') }}
             </v-btn>
             <v-btn
                 class="layout-list__new"
-                small
-                text
+                size="small"
+                variant="text"
                 color="primary"
                 :disabled="!canAdd"
                 @click="openDialog('new', activeLayout)">
-                <v-icon small left>{{ mdiPlus }}</v-icon>
+                <v-icon size="small" start>{{ mdiPlus }}</v-icon>
                 {{ $t('Dashboard.Layouts.SaveAs') }}
             </v-btn>
         </div>
@@ -29,14 +29,14 @@
             :class="{ 'layout-list__item--active': layout.active }">
             <v-btn
                 class="layout-list__select"
-                text
+                variant="text"
                 :title="$t('Dashboard.Layouts.Switch')"
                 @click="$emit('switch', layout.id)">
-                <v-icon small left :color="layout.active ? 'primary' : ''">
+                <v-icon size="small" start :color="layout.active ? 'primary' : ''">
                     {{ layout.active ? mdiRadioboxMarked : mdiRadioboxBlank }}
                 </v-icon>
                 <span class="text-truncate">{{ layout.name }}</span>
-                <v-chip v-if="layout.active" x-small label color="primary" class="ml-2">
+                <v-chip v-if="layout.active" size="x-small" label color="primary" class="ml-2">
                     {{ $t('Dashboard.Layouts.Active') }}
                 </v-chip>
             </v-btn>
@@ -44,36 +44,36 @@
             <v-btn
                 class="layout-list__rename"
                 icon
-                small
+                size="small"
                 :title="$t('Dashboard.Layouts.Rename')"
                 @click="openDialog('rename', layout)">
-                <v-icon small>{{ mdiPencil }}</v-icon>
+                <v-icon size="small">{{ mdiPencil }}</v-icon>
             </v-btn>
             <v-btn
                 class="layout-list__duplicate"
                 icon
-                small
+                size="small"
                 :disabled="!canAdd"
                 :title="$t('Dashboard.Layouts.Duplicate')"
                 @click="openDialog('duplicate', layout)">
-                <v-icon small>{{ mdiContentCopy }}</v-icon>
+                <v-icon size="small">{{ mdiContentCopy }}</v-icon>
             </v-btn>
             <v-btn
                 class="layout-list__export"
                 icon
-                small
+                size="small"
                 :title="$t('Dashboard.Layouts.Export')"
                 @click="$emit('export', layout.id)">
-                <v-icon small>{{ mdiDownload }}</v-icon>
+                <v-icon size="small">{{ mdiDownload }}</v-icon>
             </v-btn>
             <v-btn
                 class="layout-list__delete"
                 icon
-                small
+                size="small"
                 :disabled="layouts.length < 2"
                 :title="$t('Dashboard.Layouts.Delete')"
                 @click="deleteTarget = layout">
-                <v-icon small>{{ mdiDelete }}</v-icon>
+                <v-icon size="small">{{ mdiDelete }}</v-icon>
             </v-btn>
         </div>
         <layout-name-dialog
@@ -84,14 +84,14 @@
             :initial-name="dialogInitialName"
             @confirm="confirmDialog"
             @close="dialogMode = null" />
-        <v-dialog :value="deleteTarget !== null" max-width="420" @input="onDeleteDialogInput">
+        <v-dialog :model-value="deleteTarget !== null" max-width="420" @update:model-value="onDeleteDialogInput">
             <v-card v-if="deleteTarget !== null" class="layout-list__delete-dialog">
                 <v-card-title class="text-h6">{{ $t('Dashboard.Layouts.Delete') }}</v-card-title>
                 <v-card-text>{{ $t('Dashboard.Layouts.DeleteQuestion', { name: deleteTarget.name }) }}</v-card-text>
                 <v-card-actions>
                     <v-spacer />
-                    <v-btn text @click="deleteTarget = null">{{ $t('Buttons.Cancel') }}</v-btn>
-                    <v-btn text color="error" @click="confirmDelete">{{ $t('Buttons.Delete') }}</v-btn>
+                    <v-btn variant="text" @click="deleteTarget = null">{{ $t('Buttons.Cancel') }}</v-btn>
+                    <v-btn variant="text" color="error" @click="confirmDelete">{{ $t('Buttons.Delete') }}</v-btn>
                 </v-card-actions>
             </v-card>
         </v-dialog>
@@ -99,8 +99,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop, Ref } from 'vue-property-decorator'
+import { Component, Prop, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import LayoutNameDialog from '@/components/layouts/LayoutNameDialog.vue'
 import {
@@ -126,7 +125,7 @@ export interface NamedLayoutListItem {
 @Component({
     components: { LayoutNameDialog },
 })
-export default class NamedLayoutList extends Mixins(BaseMixin) {
+class NamedLayoutList extends mixins(BaseMixin) {
     @Prop({ type: Array, required: true }) declare readonly layouts: NamedLayoutListItem[]
     @Prop({ type: Boolean, required: true }) declare readonly canAdd: boolean
     @Prop({ type: String, required: true }) declare readonly title: string | TranslateResult
@@ -206,6 +205,7 @@ export default class NamedLayoutList extends Mixins(BaseMixin) {
         if (file) this.$emit('import', file)
     }
 }
+export default toNative(NamedLayoutList)
 </script>
 
 <style scoped>

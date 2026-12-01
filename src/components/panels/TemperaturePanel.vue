@@ -18,10 +18,10 @@
                     class="temperature-panel__chart-toggle"
                     :aria-expanded="chartExpanded ? 'true' : 'false'"
                     @click="chartExpanded = !chartExpanded">
-                    <v-icon small>{{ mdiChartLine }}</v-icon>
+                    <v-icon size="small">{{ mdiChartLine }}</v-icon>
                     <span>{{ $t('Panels.TemperaturePanel.Cards.Chart') }}</span>
                     <v-spacer />
-                    <v-icon small :class="{ 'temperature-panel__chevron--open': chartExpanded }">
+                    <v-icon size="small" :class="{ 'temperature-panel__chevron--open': chartExpanded }">
                         {{ mdiChevronDown }}
                     </v-icon>
                 </button>
@@ -43,8 +43,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import { capitalize, convertName } from '@/plugins/helpers'
 import BaseMixin from '@/components/mixins/base'
 import ControlMixin from '@/components/mixins/control'
@@ -57,7 +56,7 @@ import TemperatureCardsMixin from '@/components/mixins/temperatureCards'
 @Component({
     components: { Panel, TempChart, TemperaturePanelPresets },
 })
-export default class TemperaturePanel extends Mixins(BaseMixin, ControlMixin, TemperatureCardsMixin) {
+class TemperaturePanel extends mixins(BaseMixin, ControlMixin, TemperatureCardsMixin) {
     mdiChartLine = mdiChartLine
     mdiChevronDown = mdiChevronDown
     mdiCloseThick = mdiCloseThick
@@ -78,6 +77,7 @@ export default class TemperaturePanel extends Mixins(BaseMixin, ControlMixin, Te
         this.saveTemperatureCardSetting('chartExpanded', newVal)
     }
 }
+export default toNative(TemperaturePanel)
 </script>
 
 <style scoped>

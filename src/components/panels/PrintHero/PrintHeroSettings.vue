@@ -1,35 +1,35 @@
 <template>
-    <v-menu :offset-y="true" :left="true" :close-on-content-click="false" content-class="print-hero-settings">
-        <template #activator="{ on, attrs }">
+    <v-menu :left="true" :close-on-content-click="false" content-class="print-hero-settings">
+        <template #activator="{ props }">
             <v-btn
                 icon
                 dark
                 class="print-hero-settings__button"
                 :aria-label="$t('Panels.PrintHeroPanel.Settings')"
-                v-bind="attrs"
-                v-on="on">
-                <v-icon small>{{ mdiCog }}</v-icon>
+                v-bind="props"
+>
+                <v-icon size="small">{{ mdiCog }}</v-icon>
             </v-btn>
         </template>
-        <v-list dense>
-            <v-subheader class="print-hero-settings__subheader">{{ $t('Panels.PrintHeroPanel.Backdrop') }}</v-subheader>
+        <v-list density="compact">
+            <v-list-subheader class="print-hero-settings__subheader">{{ $t('Panels.PrintHeroPanel.Backdrop') }}</v-list-subheader>
             <v-list-item class="minHeight36">
-                <v-btn-toggle v-model="backdrop" mandatory dense class="print-hero-settings__backdrop">
-                    <v-btn v-for="option in backdropOptions" :key="option.value" small :value="option.value">
+                <v-btn-toggle v-model="backdrop" mandatory density="compact" class="print-hero-settings__backdrop">
+                    <v-btn v-for="option in backdropOptions" :key="option.value" size="small" :value="option.value">
                         {{ option.text }}
                     </v-btn>
                 </v-btn-toggle>
             </v-list-item>
-            <v-subheader class="print-hero-settings__subheader mt-2">
+            <v-list-subheader class="print-hero-settings__subheader mt-2">
                 {{ $t('Panels.PrintHeroPanel.Numbers') }}
-            </v-subheader>
+            </v-list-subheader>
             <v-list-item v-for="metric in metricOptions" :key="metric.value" class="minHeight36">
                 <v-checkbox
                     class="mt-0"
                     hide-details
-                    :input-value="metric.visible"
+                    :model-value="metric.visible"
                     :label="metric.text"
-                    @change="setMetric(metric.value, $event)" />
+                    @update:model-value="setMetric(metric.value, $event)" />
             </v-list-item>
             <v-divider class="my-2" />
             <v-list-item class="minHeight36">
@@ -51,8 +51,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { mdiCog } from '@mdi/js'
 import { capitalize } from '@/plugins/helpers'
@@ -67,7 +66,7 @@ import {
 } from '@/plugins/printHero'
 
 @Component
-export default class PrintHeroSettings extends Mixins(BaseMixin) {
+class PrintHeroSettings extends mixins(BaseMixin) {
     mdiCog = mdiCog
 
     get settings(): Settings {
@@ -120,6 +119,7 @@ export default class PrintHeroSettings extends Mixins(BaseMixin) {
         })
     }
 }
+export default toNative(PrintHeroSettings)
 </script>
 
 <style scoped>

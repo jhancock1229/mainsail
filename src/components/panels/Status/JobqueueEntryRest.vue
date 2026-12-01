@@ -11,13 +11,12 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { ServerJobQueueStateJob } from '@/store/server/jobQueue/types'
 import { mdiFileMultiple } from '@mdi/js'
 @Component
-export default class StatusPanelJobqueueEntryRest extends Mixins(BaseMixin) {
+class StatusPanelJobqueueEntryRest extends mixins(BaseMixin) {
     mdiFileMultiple = mdiFileMultiple
 
     @Prop({ type: Array, required: true }) jobs!: ServerJobQueueStateJob[]
@@ -115,4 +114,5 @@ export default class StatusPanelJobqueueEntryRest extends Mixins(BaseMixin) {
         return output.join(' ')
     }
 }
+export default toNative(StatusPanelJobqueueEntryRest)
 </script>

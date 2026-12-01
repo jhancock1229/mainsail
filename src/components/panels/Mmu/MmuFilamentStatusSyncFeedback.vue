@@ -29,12 +29,12 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin, { FILAMENT_POS_END_BOWDEN } from '@/components/mixins/mmu'
 
 @Component
-export default class MmuFilamentStatusSyncFeedback extends Mixins(BaseMixin, MmuMixin) {
+class MmuFilamentStatusSyncFeedback extends mixins(BaseMixin, MmuMixin) {
     get syncFeedbackActive(): boolean {
         const enabled = this.mmu?.sync_feedback_enabled ?? false
         const loaded = this.mmuFilamentPos >= FILAMENT_POS_END_BOWDEN
@@ -53,6 +53,7 @@ export default class MmuFilamentStatusSyncFeedback extends Mixins(BaseMixin, Mmu
         return this.mmu?.sync_feedback_state ?? ''
     }
 }
+export default toNative(MmuFilamentStatusSyncFeedback)
 </script>
 
 <style scoped>

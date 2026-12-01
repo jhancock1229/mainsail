@@ -9,20 +9,20 @@
         card-class="webcam-panel"
         :margin-bottom="currentPage !== 'page'">
         <template #buttons>
-            <v-menu v-if="showSwitch" :offset-y="true">
-                <template #activator="{ on, attrs }">
-                    <v-btn text tile v-bind="attrs" v-on="on">
-                        <v-icon v-if="'icon' in currentCam" small class="mr-2">
+            <v-menu v-if="showSwitch">
+                <template #activator="{ props }">
+                    <v-btn variant="text" rounded="0" v-bind="props">
+                        <v-icon v-if="'icon' in currentCam" size="small" class="mr-2">
                             {{ convertWebcamIcon(currentCam.icon) }}
                         </v-icon>
                         <span class="d-none d-md-block">{{ currentCam.name ?? 'unknown' }}</span>
-                        <v-icon small>{{ mdiMenuDown }}</v-icon>
+                        <v-icon size="small">{{ mdiMenuDown }}</v-icon>
                     </v-btn>
                 </template>
-                <v-list dense class="py-0">
+                <v-list density="compact" class="py-0">
                     <v-list-item link @click="currentCamId = 'all'">
                         <v-list-item-icon class="mr-2">
-                            <v-icon small class="mt-1">{{ mdiViewGrid }}</v-icon>
+                            <v-icon size="small" class="mt-1">{{ mdiViewGrid }}</v-icon>
                         </v-list-item-icon>
                         <v-list-item-content>
                             <v-list-item-title>{{ $t('Panels.WebcamPanel.All') }}</v-list-item-title>
@@ -30,7 +30,7 @@
                     </v-list-item>
                     <v-list-item v-for="webcam of webcams" :key="webcam.name" link @click="currentCamId = webcam.name">
                         <v-list-item-icon class="mr-2">
-                            <v-icon small class="mt-1">{{ convertWebcamIcon(webcam.icon) }}</v-icon>
+                            <v-icon size="small" class="mt-1">{{ convertWebcamIcon(webcam.icon) }}</v-icon>
                         </v-list-item-icon>
                         <v-list-item-content>
                             <v-list-item-title v-text="webcam.name" />
@@ -47,14 +47,13 @@
             </v-row>
         </v-card-text>
         <v-card-text v-else>
-            <p class="text-center mb-0 text--disabled">{{ $t('Panels.WebcamPanel.NoWebcam') }}</p>
+            <p class="text-center mb-0 text-disabled">{{ $t('Panels.WebcamPanel.NoWebcam') }}</p>
         </v-card-text>
     </panel>
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '../mixins/base'
 import Panel from '@/components/ui/Panel.vue'
 import { GuiWebcamStateWebcam } from '@/store/gui/webcams/types'
@@ -66,7 +65,7 @@ import WebcamMixin from '@/components/mixins/webcam'
         Panel,
     },
 })
-export default class WebcamPanel extends Mixins(BaseMixin, WebcamMixin) {
+class WebcamPanel extends mixins(BaseMixin, WebcamMixin) {
     @Prop({ default: 'dashboard' }) declare currentPage?: string
 
     mdiWebcam = mdiWebcam
@@ -109,4 +108,5 @@ export default class WebcamPanel extends Mixins(BaseMixin, WebcamMixin) {
         )
     }
 }
+export default toNative(WebcamPanel)
 </script>

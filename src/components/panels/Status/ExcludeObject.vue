@@ -5,16 +5,16 @@
         <v-container class="py-0">
             <div class="d-flex flex-row flex-nowrap justify-space-between">
                 <div class="py-2" style="width: calc(100% - 25px)">
-                    <span class="subtitle-2 d-block px-0 text--disabled text-truncate">
-                        <v-icon class="mr-2" small>{{ mdiPrinter3dNozzle }}</v-icon>
+                    <span class="text-subtitle-2 d-block px-0 text-disabled text-truncate">
+                        <v-icon class="mr-2" size="small">{{ mdiPrinter3dNozzle }}</v-icon>
                         {{ current_object !== null ? current_object : '--' }}
                     </span>
                 </div>
                 <div class="py-2 pl-0">
                     <v-icon
                         v-if="current_object !== null"
-                        class="text--disabled cursor-pointer"
-                        small
+                        class="text-disabled cursor-pointer"
+                        size="small"
                         @click="openCancelObjectDialog(current_object)">
                         {{ mdiSelectionRemove }}
                     </v-icon>
@@ -40,8 +40,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import StatusPanelExcludeObjectDialog from '@/components/panels/Status/ExcludeObjectDialog.vue'
 import { mdiPrinter3dNozzle, mdiSelectionRemove } from '@mdi/js'
@@ -49,7 +48,7 @@ import ConfirmationDialog from '@/components/dialogs/ConfirmationDialog.vue'
 @Component({
     components: { ConfirmationDialog, StatusPanelExcludeObjectDialog },
 })
-export default class StatusPanelExcludeObject extends Mixins(BaseMixin) {
+class StatusPanelExcludeObject extends mixins(BaseMixin) {
     mdiPrinter3dNozzle = mdiPrinter3dNozzle
     mdiSelectionRemove = mdiSelectionRemove
 
@@ -95,4 +94,5 @@ export default class StatusPanelExcludeObject extends Mixins(BaseMixin) {
         this.$socket.emit('printer.gcode.script', { script: 'EXCLUDE_OBJECT NAME=' + this.excludeObjectDialogName })
     }
 }
+export default toNative(StatusPanelExcludeObject)
 </script>

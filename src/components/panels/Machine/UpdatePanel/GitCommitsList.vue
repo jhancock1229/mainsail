@@ -6,13 +6,13 @@
             :margin-bottom="false"
             card-class="machine-update-commits-dialog">
             <template #buttons>
-                <v-btn icon tile @click="closeDialog">
+                <v-btn icon rounded="0" @click="closeDialog">
                     <v-icon>{{ mdiCloseThick }}</v-icon>
                 </v-btn>
             </template>
             <v-card-text class="py-0 px-0">
                 <overlay-scrollbars :style="overlayScrollbarsStyle" :options="{ overflowBehavior: { x: 'hidden' } }">
-                    <v-timeline :class="timelineClassName" align-top dense style="min-height: 100%">
+                    <v-timeline :class="timelineClassName" align-top density="compact" style="min-height: 100%">
                         <git-commits-list-day
                             v-for="group of groupedCommits"
                             :key="group.date.getTime()"
@@ -20,11 +20,11 @@
                             :grouped-commits="group" />
                         <v-timeline-item
                             v-if="displayFullHistoryWaring"
-                            small
+                            size="small"
                             class="git-commit-list-day git-commit-list-warning">
                             <v-row class="pt-0">
                                 <v-col class="pr-12">
-                                    <v-alert dense text type="info">
+                                    <v-alert density="compact" text type="info">
                                         <p>{{ $t('Machine.UpdatePanel.MoreCommitsInfo') }}</p>
                                         <div class="text-center mb-3">
                                             <v-btn :href="linkToGithub" target="_blank">
@@ -43,7 +43,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop, VModel } from 'vue-property-decorator'
+import { Component, Prop, VModel, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import {
     ServerUpdateManagerStateGitRepo,
@@ -57,7 +57,7 @@ import GitCommitsListDay from '@/components/panels/Machine/UpdatePanel/GitCommit
 @Component({
     components: { GitCommitsListDay, Panel },
 })
-export default class GitCommitsList extends Mixins(BaseMixin) {
+class GitCommitsList extends mixins(BaseMixin) {
     mdiUpdate = mdiUpdate
     mdiCloseThick = mdiCloseThick
 
@@ -128,6 +128,7 @@ export default class GitCommitsList extends Mixins(BaseMixin) {
         this.showDialog = false
     }
 }
+export default toNative(GitCommitsList)
 </script>
 
 <style scoped>

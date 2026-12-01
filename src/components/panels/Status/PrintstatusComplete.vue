@@ -36,14 +36,13 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 
 @Component({
     components: {},
 })
-export default class StatusPanelPrintstatusComplete extends Mixins(BaseMixin) {
+class StatusPanelPrintstatusComplete extends mixins(BaseMixin) {
     get current_file() {
         return this.$store.state.printer.current_file ?? {}
     }
@@ -75,4 +74,5 @@ export default class StatusPanelPrintstatusComplete extends Mixins(BaseMixin) {
         return h + ':' + m + ':' + s
     }
 }
+export default toNative(StatusPanelPrintstatusComplete)
 </script>

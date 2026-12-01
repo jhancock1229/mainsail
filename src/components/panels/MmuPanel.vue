@@ -1,41 +1,41 @@
 <template>
     <panel v-if="showPanel" :icon="mdiMulticast" :title="title" :collapsible="true" card-class="mmu-panel">
         <template #buttons>
-            <v-menu left offset-y :close-on-content-click="false">
-                <template #activator="{ on, attrs }">
-                    <v-btn icon tile v-bind="attrs" v-on="on">
+            <v-menu location="left" :close-on-content-click="false">
+                <template #activator="{ props }">
+                    <v-btn icon rounded="0" v-bind="props">
                         <v-icon>{{ mdiDotsVertical }}</v-icon>
                     </v-btn>
                 </template>
-                <v-list dense>
+                <v-list density="compact">
                     <v-list-item :disabled="!enabled" :class="{ 'mmu-disabled': !enabled }">
-                        <v-btn small class="w-100" @click="showEditTtgMapDialog = true">
+                        <v-btn size="small" class="w-100" @click="showEditTtgMapDialog = true">
                             {{ $t('Panels.MmuPanel.EditTtgMap') }}
                         </v-btn>
                     </v-list-item>
                     <v-list-item :disabled="!enabled" :class="{ 'mmu-disabled': !enabled }">
-                        <v-btn small class="w-100" @click="showEditGateMapDialog = true">
+                        <v-btn size="small" class="w-100" @click="showEditGateMapDialog = true">
                             {{ $t('Panels.MmuPanel.EditGateMap') }}
                         </v-btn>
                     </v-list-item>
                     <v-list-item :disabled="!enabled" :class="{ 'mmu-disabled': !enabled }">
-                        <v-btn small class="w-100" :disabled="!canSend" @click="showRecoverStateDialog = true">
+                        <v-btn size="small" class="w-100" :disabled="!canSend" @click="showRecoverStateDialog = true">
                             {{ $t('Panels.MmuPanel.RecoverState') }}
                         </v-btn>
                     </v-list-item>
                     <v-list-item :disabled="!enabled" :class="{ 'mmu-disabled': !enabled }">
-                        <v-btn small class="w-100" :disabled="!canSend" @click="showMaintenanceDialog = true">
+                        <v-btn size="small" class="w-100" :disabled="!canSend" @click="showMaintenanceDialog = true">
                             {{ $t('Panels.MmuPanel.MmuMaintenance') }}
                         </v-btn>
                     </v-list-item>
                     <v-divider class="my-2" />
                     <v-list-item :disabled="!enabled" :class="{ 'mmu-disabled': !enabled }">
                         <v-btn
-                            small
+                            size="small"
                             class="w-100"
                             :loading="loadings.includes('mmu_stats')"
                             @click="doSend('MMU_STATS SHOWCOUNTS=1', 'mmu_stats')">
-                            <v-icon left>{{ mdiNoteText }}</v-icon>
+                            <v-icon start>{{ mdiNoteText }}</v-icon>
                             {{ $t('Panels.MmuPanel.ButtonPrintStats') }}
                         </v-btn>
                     </v-list-item>
@@ -43,22 +43,22 @@
                         :disabled="!enabled || mmuSpoolmanSupport === 'off'"
                         :class="{ 'mmu-disabled': !enabled || mmuSpoolmanSupport === 'off' }">
                         <v-btn
-                            small
+                            size="small"
                             class="w-100"
                             :loading="loadings.includes('mmu_spoolman')"
                             @click="handleSyncSpoolman()">
-                            <v-icon left>{{ mdiRefresh }}</v-icon>
+                            <v-icon start>{{ mdiRefresh }}</v-icon>
                             {{ $t('Panels.MmuPanel.ButtonSyncSpoolman') }}
                         </v-btn>
                     </v-list-item>
                     <v-list-item :disabled="!enabled" :class="{ 'mmu-disabled': !enabled }">
                         <v-btn
-                            small
+                            size="small"
                             class="w-100"
                             :disabled="!canSend"
                             :loading="loadings.includes('mmu_check_gates')"
                             @click="doSend('MMU_CHECK_GATES', 'mmu_check_gates')">
-                            <v-icon left>{{ mdiCheckAll }}</v-icon>
+                            <v-icon start>{{ mdiCheckAll }}</v-icon>
                             {{ $t('Panels.MmuPanel.ButtonCheckAllGates') }}
                         </v-btn>
                     </v-list-item>
@@ -90,12 +90,12 @@
             </v-row>
             <v-row>
                 <v-col :cols="col1Size">
-                    <div class="text--disabled body-1">{{ toolchangeText }}</div>
+                    <div class="text-disabled text-body-1">{{ toolchangeText }}</div>
                     <mmu-filament-status />
                     <div v-if="showClogDetection" class="text-center">
                         <mmu-clog-meter v-if="hasMmuEncoder" width="40%" />
                         <mmu-flowguard-meter v-if="hasSyncFeedback" width="40%" />
-                        <div class="text--disabled body-1">{{ $t('Panels.MmuPanel.ClogTangleDetection') }}</div>
+                        <div class="text-disabled text-body-1">{{ $t('Panels.MmuPanel.ClogTangleDetection') }}</div>
                     </div>
                 </v-col>
                 <v-col :cols="12 - col1Size">
@@ -113,7 +113,7 @@
                                 :selected-gate="mmuGate"
                                 @click="showEditTtgMapDialog = true" />
                         </div>
-                        <div class="text--disabled text-center body-1">{{ $t('Panels.MmuPanel.ToolMapping') }}</div>
+                        <div class="text-disabled text-center text-body-1">{{ $t('Panels.MmuPanel.ToolMapping') }}</div>
                     </template>
                 </v-col>
             </v-row>
@@ -126,8 +126,8 @@
                         <v-icon color="error">{{ mdiInformationOutline }}</v-icon>
                     </v-col>
                     <v-col>
-                        <div class="text--secondary body-1"><strong>Last Error</strong></div>
-                        <div class="text--disabled body-2">{{ reasonForPause }}</div>
+                        <div class="text-medium-emphasis text-body-1"><strong>Last Error</strong></div>
+                        <div class="text-disabled text-body-2">{{ reasonForPause }}</div>
                     </v-col>
                 </v-row>
             </v-card-text>
@@ -143,7 +143,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin, { TOOL_GATE_BYPASS, TOOL_GATE_UNKNOWN } from '@/components/mixins/mmu'
 import { mdiMulticast, mdiDotsVertical, mdiCheckAll, mdiNoteText, mdiInformationOutline, mdiRefresh } from '@mdi/js'
@@ -166,7 +166,7 @@ import MmuTtgMap from '@/components/panels/Mmu/MmuTtgMap.vue'
         MmuTtgMap,
     },
 })
-export default class MmuPanel extends Mixins(BaseMixin, MmuMixin) {
+class MmuPanel extends mixins(BaseMixin, MmuMixin) {
     mdiMulticast = mdiMulticast
     mdiDotsVertical = mdiDotsVertical
     mdiCheckAll = mdiCheckAll
@@ -276,6 +276,7 @@ export default class MmuPanel extends Mixins(BaseMixin, MmuMixin) {
         this.doSend('MMU_SPOOLMAN REFRESH=1 QUIET=1', 'mmu_spoolman')
     }
 }
+export default toNative(MmuPanel)
 </script>
 
 <style scoped>

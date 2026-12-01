@@ -6,10 +6,10 @@
                 :append-icon="mdiMagnify"
                 :label="$t('Files.Search')"
                 single-line
-                outlined
+                variant="outlined"
                 clearable
                 hide-details
-                dense
+                density="compact"
                 class="max-width-300" />
             <v-spacer />
             <v-btn
@@ -44,7 +44,7 @@
                 @change="uploadFile" />
             <v-btn
                 :title="$t('Files.UploadNewGcode')"
-                class="primary--text px-2 minwidth-0 ml-3"
+                class="text-primary px-2 minwidth-0 ml-3"
                 :loading="loadings.includes('gcodeUpload')"
                 @click="clickUploadButton">
                 <v-icon>{{ mdiUpload }}</v-icon>
@@ -64,7 +64,7 @@
     </v-row>
 </template>
 <script lang="ts">
-import { Component, Mixins, Ref } from 'vue-property-decorator'
+import { Component, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import GcodefilesMixin from '@/components/mixins/gcodefiles'
 import { mdiCloudDownload, mdiDelete, mdiFolderPlus, mdiMagnify, mdiRefresh, mdiUpload } from '@mdi/js'
@@ -76,7 +76,7 @@ import { validGcodeExtensions } from '@/store/variables'
 @Component({
     components: { ConfirmationDialog },
 })
-export default class GcodefilesPanelHeader extends Mixins(BaseMixin, GcodefilesMixin) {
+class GcodefilesPanelHeader extends mixins(BaseMixin, GcodefilesMixin) {
     mdiCloudDownload = mdiCloudDownload
     mdiDelete = mdiDelete
     mdiFolderPlus = mdiFolderPlus
@@ -200,6 +200,7 @@ export default class GcodefilesPanelHeader extends Mixins(BaseMixin, GcodefilesM
         this.selectedFiles = []
     }
 }
+export default toNative(GcodefilesPanelHeader)
 </script>
 
 <style scoped>

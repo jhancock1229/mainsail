@@ -19,8 +19,8 @@
                                 :label="$t('Panels.ExtruderControlPanel.PressureAdvanceSettings.Extruder')"
                                 :items="extruders"
                                 hide-details
-                                outlined
-                                dense />
+                                variant="outlined"
+                                density="compact" />
                         </div>
                     </v-col>
                     <v-col
@@ -37,7 +37,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Watch } from 'vue-property-decorator'
+import { Component, Watch, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import Responsive from '@/components/ui/Responsive.vue'
 import { mdiRestart } from '@mdi/js'
@@ -45,7 +45,7 @@ import { mdiRestart } from '@mdi/js'
 @Component({
     components: { Responsive },
 })
-export default class ExtruderPressureAdvanceSettings extends Mixins(BaseMixin) {
+class ExtruderPressureAdvanceSettings extends mixins(BaseMixin) {
     mdiRestart = mdiRestart
 
     selectedExtruder = ''
@@ -69,4 +69,5 @@ export default class ExtruderPressureAdvanceSettings extends Mixins(BaseMixin) {
         this.selectedExtruder = newVal
     }
 }
+export default toNative(ExtruderPressureAdvanceSettings)
 </script>

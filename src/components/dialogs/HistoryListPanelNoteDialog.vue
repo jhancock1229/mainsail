@@ -2,28 +2,28 @@
     <v-dialog v-model="showDialog" :max-width="600" persistent @keydown.esc="closeDialog">
         <panel :title="panelTitle" :icon="icon" card-class="history-note-dialog" :margin-bottom="false">
             <template #buttons>
-                <v-btn icon tile @click="closeDialog">
+                <v-btn icon rounded="0" @click="closeDialog">
                     <v-icon>{{ mdiCloseThick }}</v-icon>
                 </v-btn>
             </template>
             <v-card-text class="pb-0">
                 <v-row>
                     <v-col>
-                        <v-textarea v-model="note" outlined hide-details :label="$t('History.Note')" />
+                        <v-textarea v-model="note" variant="outlined" hide-details :label="$t('History.Note')" />
                     </v-col>
                 </v-row>
             </v-card-text>
             <v-card-actions>
                 <v-spacer />
-                <v-btn text @click="closeDialog">{{ $t('Buttons.Cancel') }}</v-btn>
-                <v-btn color="primary" text @click="saveNote">{{ $t('Buttons.Save') }}</v-btn>
+                <v-btn variant="text" @click="closeDialog">{{ $t('Buttons.Cancel') }}</v-btn>
+                <v-btn color="primary" variant="text" @click="saveNote">{{ $t('Buttons.Save') }}</v-btn>
             </v-card-actions>
         </panel>
     </v-dialog>
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop, VModel, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, VModel, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
 import Panel from '@/components/ui/Panel.vue'
@@ -36,7 +36,7 @@ import { mdiCloseThick, mdiNoteEditOutline, mdiNotePlusOutline } from '@mdi/js'
         SettingsRow,
     },
 })
-export default class HistoryListPanelNoteDialog extends Mixins(BaseMixin) {
+class HistoryListPanelNoteDialog extends mixins(BaseMixin) {
     mdiCloseThick = mdiCloseThick
 
     note: string = ''
@@ -77,6 +77,7 @@ export default class HistoryListPanelNoteDialog extends Mixins(BaseMixin) {
         this.note = this.job.note ?? ''
     }
 }
+export default toNative(HistoryListPanelNoteDialog)
 </script>
 
 <style scoped>

@@ -63,8 +63,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import SpoolTrackerMixin from '@/components/mixins/spoolTracker'
 import ShellSpoolDialog from '@/components/shell/ShellSpoolDialog.vue'
 import { ServerSpoolmanStateSpool } from '@/store/server/spoolman/types'
@@ -73,7 +72,7 @@ import { enoughForPrint, formatSpoolWeight } from '@/plugins/spoolTracker'
 const MS_PER_SECOND = 1000
 
 @Component({ components: { ShellSpoolDialog } })
-export default class ShellSpool extends Mixins(SpoolTrackerMixin) {
+class ShellSpool extends mixins(SpoolTrackerMixin) {
     @Prop({ type: Boolean, default: false }) declare readonly printing: boolean
 
     showDialog = false
@@ -150,6 +149,7 @@ export default class ShellSpool extends Mixins(SpoolTrackerMixin) {
         return Math.round(Math.min(1, (this.spoolmanSpool?.remaining_weight ?? 0) / initial) * 100)
     }
 }
+export default toNative(ShellSpool)
 </script>
 
 <style scoped>

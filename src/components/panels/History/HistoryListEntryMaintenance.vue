@@ -6,30 +6,30 @@
         @contextmenu="showContextMenu($event)"
         @click="detailsDialogBool = true">
         <td class="pr-0">
-            <v-simple-checkbox v-ripple :value="isSelected" class="pa-0 mr-0" @click.stop="select(!isSelected)" />
+            <v-checkbox-btn v-ripple :value="isSelected" class="pa-0 mr-0" @click.stop="select(!isSelected)" />
         </td>
         <td class="px-0 text-center" style="width: 32px">
             <v-icon color="primary">{{ icon }}</v-icon>
         </td>
         <td>{{ item.name }}</td>
         <td class="text-right text-no-wrap">
-            <v-tooltip v-if="reminder !== null" top>
-                <template #activator="{ on, attrs }">
-                    <v-icon small color="primary" v-bind="attrs" v-on="on">
+            <v-tooltip v-if="reminder !== null" location="top">
+                <template #activator="{ props }">
+                    <v-icon size="small" color="primary" v-bind="props">
                         {{ alarmIcon }}
                     </v-icon>
                 </template>
                 <div>
                     <div v-if="restTextFilament">
-                        <v-icon small class="mr-1">{{ mdiAdjust }}</v-icon>
+                        <v-icon size="small" class="mr-1">{{ mdiAdjust }}</v-icon>
                         {{ restTextFilament }}
                     </div>
                     <div v-if="restTextPrinttime">
-                        <v-icon small class="mr-1">{{ mdiAlarm }}</v-icon>
+                        <v-icon size="small" class="mr-1">{{ mdiAlarm }}</v-icon>
                         {{ restTextPrinttime }}
                     </div>
                     <div v-if="restTextDays">
-                        <v-icon small class="mr-1">{{ mdiCalendar }}</v-icon>
+                        <v-icon size="small" class="mr-1">{{ mdiCalendar }}</v-icon>
                         {{ restTextDays }}
                     </div>
                 </div>
@@ -39,13 +39,13 @@
             {{ formatDateTime(item.start_time * 1000, false) }}
         </td>
         <td :colspan="tableFields.length - 1" />
-        <v-menu v-model="contextMenuBool" :position-x="contextMenuX" :position-y="contextMenuY" absolute offset-y>
+        <v-menu v-model="contextMenuBool" :position-x="contextMenuX" :position-y="contextMenuY" absolute>
             <v-list>
                 <v-list-item @click="detailsDialogBool = true">
                     <v-icon class="mr-1">{{ mdiTextBoxSearch }}</v-icon>
                     {{ $t('History.Details') }}
                 </v-list-item>
-                <v-list-item class="red--text" @click="deleteEntry">
+                <v-list-item class="text-red" @click="deleteEntry">
                     <v-icon class="mr-1" color="error">{{ mdiDelete }}</v-icon>
                     {{ $t('Buttons.Delete') }}
                 </v-list-item>
@@ -55,7 +55,7 @@
     </tr>
 </template>
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import type { LongpressEvent } from '@/directives/longpress'
 import Panel from '@/components/ui/Panel.vue'
 import BaseMixin from '@/components/mixins/base'
@@ -77,7 +77,7 @@ import HistoryListPanelDetailMaintenance from '@/components/dialogs/HistoryListP
 @Component({
     components: { HistoryListPanelDetailMaintenance, Panel },
 })
-export default class HistoryListPanel extends Mixins(BaseMixin) {
+class HistoryListPanel extends mixins(BaseMixin) {
     mdiAdjust = mdiAdjust
     mdiAlarm = mdiAlarm
     mdiCalendar = mdiCalendar
@@ -205,8 +205,9 @@ export default class HistoryListPanel extends Mixins(BaseMixin) {
         EventBus.on(CLOSE_CONTEXT_MENU, this.closeContextMenu)
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         EventBus.off(CLOSE_CONTEXT_MENU, this.closeContextMenu)
     }
 }
+export default toNative(HistoryListPanel)
 </script>

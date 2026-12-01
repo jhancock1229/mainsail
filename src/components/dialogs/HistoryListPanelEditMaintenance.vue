@@ -6,7 +6,7 @@
             card-class="history-edit-maintenance-dialog"
             :margin-bottom="false">
             <template #buttons>
-                <v-btn icon tile @click="closeDialog">
+                <v-btn icon rounded="0" @click="closeDialog">
                     <v-icon>{{ mdiCloseThick }}</v-icon>
                 </v-btn>
             </template>
@@ -18,13 +18,13 @@
                             :rules="nameInputRules"
                             :label="$t('History.Name')"
                             hide-details="auto"
-                            outlined
-                            dense />
+                            variant="outlined"
+                            density="compact" />
                     </v-col>
                 </v-row>
                 <v-row>
                     <v-col>
-                        <v-textarea v-model="note" outlined hide-details="auto" :label="$t('History.Note')" />
+                        <v-textarea v-model="note" variant="outlined" hide-details="auto" :label="$t('History.Note')" />
                     </v-col>
                 </v-row>
                 <v-row>
@@ -34,8 +34,8 @@
                                 v-model="reminder"
                                 :items="reminderItems"
                                 :disabled="item.end_time !== null"
-                                outlined
-                                dense
+                                variant="outlined"
+                                density="compact"
                                 hide-details
                                 class="mt-0" />
                         </settings-row>
@@ -59,8 +59,8 @@
                                     hide-details="auto"
                                     type="number"
                                     class="mt-0"
-                                    outlined
-                                    dense
+                                    variant="outlined"
+                                    density="compact"
                                     :suffix="$t('History.Meter')" />
                             </settings-row>
                         </v-col>
@@ -82,8 +82,8 @@
                                     hide-details="auto"
                                     type="number"
                                     class="mt-0"
-                                    outlined
-                                    dense
+                                    variant="outlined"
+                                    density="compact"
                                     :suffix="$t('History.Hours')" />
                             </settings-row>
                         </v-col>
@@ -105,8 +105,8 @@
                                     hide-details="auto"
                                     type="number"
                                     class="mt-0"
-                                    outlined
-                                    dense
+                                    variant="outlined"
+                                    density="compact"
                                     :suffix="$t('History.Days')" />
                             </settings-row>
                         </v-col>
@@ -115,15 +115,15 @@
             </v-card-text>
             <v-card-actions>
                 <v-spacer />
-                <v-btn text @click="closeDialog">{{ $t('Buttons.Cancel') }}</v-btn>
-                <v-btn color="primary" text :disabled="!isValid" @click="save">{{ $t('Buttons.Save') }}</v-btn>
+                <v-btn variant="text" @click="closeDialog">{{ $t('Buttons.Cancel') }}</v-btn>
+                <v-btn color="primary" variant="text" :disabled="!isValid" @click="save">{{ $t('Buttons.Save') }}</v-btn>
             </v-card-actions>
         </panel>
     </v-dialog>
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop, VModel, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, VModel, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
 import Panel from '@/components/ui/Panel.vue'
@@ -136,7 +136,7 @@ import { GuiMaintenanceStateEntry } from '@/store/gui/maintenance/types'
         SettingsRow,
     },
 })
-export default class HistoryListPanelAddMaintenance extends Mixins(BaseMixin) {
+class HistoryListPanelAddMaintenance extends mixins(BaseMixin) {
     mdiAdjust = mdiAdjust
     mdiAlarm = mdiAlarm
     mdiCalendar = mdiCalendar
@@ -159,7 +159,9 @@ export default class HistoryListPanelAddMaintenance extends Mixins(BaseMixin) {
     reminderDate: boolean = false
     reminderDateValue: number = 0
 
-    nameInputRules = [(value: string) => !!value || this.$t('History.InvalidNameEmpty')]
+    get nameInputRules() {
+        return [(value: string) => !!value || this.$t('History.InvalidNameEmpty')]
+    }
 
     get reminderItems() {
         return [
@@ -239,4 +241,5 @@ export default class HistoryListPanelAddMaintenance extends Mixins(BaseMixin) {
         this.reminderDateValue = this.item.reminder?.date.value ?? 0
     }
 }
+export default toNative(HistoryListPanelAddMaintenance)
 </script>

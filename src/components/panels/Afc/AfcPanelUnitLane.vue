@@ -9,12 +9,12 @@
     </div>
 </template>
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import AfcMixin from '@/components/mixins/afc'
 
 @Component
-export default class AfcPanelUnitLane extends Mixins(BaseMixin, AfcMixin) {
+class AfcPanelUnitLane extends mixins(BaseMixin, AfcMixin) {
     @Prop({ type: String, required: true }) readonly name!: string
 
     get lane() {
@@ -29,8 +29,8 @@ export default class AfcPanelUnitLane extends Mixins(BaseMixin, AfcMixin) {
 
     get laneStatusClass() {
         return {
-            'darken-3': this.$vuetify.theme.dark,
-            'lighten-2': !this.$vuetify.theme.dark,
+            'darken-3': this.$vuetify.theme.global.current.dark,
+            'lighten-2': !this.$vuetify.theme.global.current.dark,
             'border-error': this.laneActive && this.afcErrorState,
             'border-success': this.laneActive && !this.afcErrorState,
         }
@@ -40,6 +40,7 @@ export default class AfcPanelUnitLane extends Mixins(BaseMixin, AfcMixin) {
         return this.lane.load && this.lane.prep
     }
 }
+export default toNative(AfcPanelUnitLane)
 </script>
 
 <style scoped>

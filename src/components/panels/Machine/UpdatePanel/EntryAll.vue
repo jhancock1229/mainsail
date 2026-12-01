@@ -3,12 +3,12 @@
         <v-row class="pt-3">
             <v-col class="text-center">
                 <v-btn
-                    text
+                    variant="text"
                     color="primary"
-                    small
+                    size="small"
                     :disabled="['printing', 'paused'].includes(printer_state)"
                     @click="clickUpdate">
-                    <v-icon left>{{ mdiProgressUpload }}</v-icon>
+                    <v-icon start>{{ mdiProgressUpload }}</v-icon>
                     {{ $t('Machine.UpdatePanel.UpdateAll') }}
                 </v-btn>
             </v-col>
@@ -18,14 +18,14 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { mdiProgressUpload } from '@mdi/js'
 import UpdateHintAll from '@/components/panels/Machine/UpdatePanel/UpdateHintAll.vue'
 @Component({
     components: { UpdateHintAll },
 })
-export default class UpdatePanelEntryAll extends Mixins(BaseMixin) {
+class UpdatePanelEntryAll extends mixins(BaseMixin) {
     mdiProgressUpload = mdiProgressUpload
 
     boolShowDialog = false
@@ -47,6 +47,7 @@ export default class UpdatePanelEntryAll extends Mixins(BaseMixin) {
         this.$socket.emit('machine.update.full', {})
     }
 }
+export default toNative(UpdatePanelEntryAll)
 </script>
 
 <style scoped></style>

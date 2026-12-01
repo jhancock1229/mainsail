@@ -8,7 +8,7 @@
                         :class="`text-decoration-none ${alertColor}--text `"
                         :href="entry.url"
                         target="_blank">
-                        <v-icon small :class="`${alertColor}--text pb-1`">
+                        <v-icon size="small" :class="`${alertColor}--text pb-1`">
                             {{ mdiLinkVariant }}
                         </v-icon>
                         {{ entry.title }}
@@ -16,12 +16,12 @@
                     <span v-else :class="`${alertColor}--text`">{{ entry.title }}</span>
                 </div>
                 <p
-                    class="notification-menu-entry__description text-body-2 mb-0 text--disabled font-weight-light"
+                    class="notification-menu-entry__description text-body-2 mb-0 text-disabled font-weight-light"
                     v-html="formatedText" />
                 <v-btn
                     v-if="entryType === 'maintenance'"
-                    outlined
-                    small
+                    variant="outlined"
+                    size="small"
                     :color="alertColor"
                     class="mt-3 mb-0 w-100"
                     @click="showMaintenanceDetails = true">
@@ -51,14 +51,14 @@
                 <div v-show="expand" class="pt-1 w-100">
                     <v-divider class="pb-1 ml-2" />
                     <div class="text-right py-1" style="font-size: 0.875rem">
-                        <span class="text--disabled text-caption font-weight-light">
+                        <span class="text-disabled text-caption font-weight-light">
                             {{ $t('App.Notifications.Remind') }}
                         </span>
                         <v-btn
                             v-for="reminder in reminderTimes"
                             :key="reminder.text"
                             :color="alertColor"
-                            x-small
+                            size="x-small"
                             plain
                             text
                             outlined
@@ -79,7 +79,7 @@
 
 <script lang="ts">
 import BaseMixin from '@/components/mixins/base'
-import { Component, Mixins, Prop, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, mixins, toNative } from 'vue-facing-decorator'
 import { mdiClose, mdiLinkVariant, mdiBellOffOutline } from '@mdi/js'
 import { GuiNotificationStateEntry } from '@/store/gui/notifications/types'
 import { TranslateResult } from 'vue-i18n'
@@ -93,7 +93,7 @@ interface ReminderOption {
 @Component({
     components: {},
 })
-export default class NotificationMenuEntry extends Mixins(BaseMixin) {
+class NotificationMenuEntry extends mixins(BaseMixin) {
     mdiClose = mdiClose
     mdiLinkVariant = mdiLinkVariant
     mdiBellOffOutline = mdiBellOffOutline
@@ -184,6 +184,7 @@ export default class NotificationMenuEntry extends Mixins(BaseMixin) {
         if (!newVal) this.expand = false
     }
 }
+export default toNative(NotificationMenuEntry)
 </script>
 
 <style scoped>

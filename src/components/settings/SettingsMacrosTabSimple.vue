@@ -10,25 +10,24 @@
                     :append-icon="mdiMagnify"
                     :label="$t('Settings.MacrosTab.Search')"
                     single-line
-                    outlined
+                    variant="outlined"
                     clearable
                     hide-details
-                    dense />
+                    density="compact" />
             </v-col>
         </v-row>
         <template v-if="macros.length">
-            <template v-for="(macro, index) in macros">
+            <template v-for="(macro, index) in macros" :key="index">
                 <v-divider v-if="index" :key="index + '_divider'" class="my-2" />
                 <settings-row
-                    :key="index"
                     :title="macro.name"
                     :sub-title="macro.description"
                     :dynamic-slot-width="true">
                     <v-switch
-                        :input-value="getMacroStatus(macro.name)"
+                        :model-value="getMacroStatus(macro.name)"
                         hide-details
                         class="mt-0"
-                        @change="changeMacroStatus(macro.name)" />
+                        @update:model-value="changeMacroStatus(macro.name)" />
                 </settings-row>
             </template>
         </template>
@@ -41,7 +40,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '../mixins/base'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
 import { mdiMagnify } from '@mdi/js'
@@ -50,9 +49,9 @@ import { PrinterStateMacro } from '@/store/printer/types'
 @Component({
     components: { SettingsRow },
 })
-export default class SettingsMacrosTabSimple extends Mixins(BaseMixin) {
+class SettingsMacrosTabSimple extends mixins(BaseMixin) {
     mdiMagnify = mdiMagnify
-    private searchMacros: string | null = null
+    searchMacros: string | null = null
 
     get macros() {
         const search = (this.searchMacros ?? '').toLowerCase()
@@ -81,4 +80,5 @@ export default class SettingsMacrosTabSimple extends Mixins(BaseMixin) {
         this.$store.dispatch('gui/macros/saveSetting', { name: 'hiddenMacros', value: hiddenMacros })
     }
 }
+export default toNative(SettingsMacrosTabSimple)
 </script>

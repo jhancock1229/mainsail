@@ -1,6 +1,5 @@
-import Component from 'vue-class-component'
+import { Component, Watch, mixins } from 'vue-facing-decorator'
 import routes, { AppRoute } from '@/routes'
-import { Mixins, Watch } from 'vue-property-decorator'
 import { mdiLinkVariant, mdiViewDashboardOutline } from '@mdi/js'
 import BaseMixin from '@/components/mixins/base'
 import { PrinterStateKlipperConfig } from '@/store/printer/types'
@@ -19,7 +18,7 @@ export interface NaviPoint {
 }
 
 @Component
-export default class NavigationMixin extends Mixins(BaseMixin) {
+export default class NavigationMixin extends mixins(BaseMixin) {
     private customNaviLinks: NaviPoint[] = []
 
     get countPrinters() {

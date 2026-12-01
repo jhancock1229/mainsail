@@ -1,6 +1,5 @@
-import Component from 'vue-class-component'
+import { Component, Prop } from 'vue-facing-decorator'
 import BaseMixin from './base'
-import { Prop } from 'vue-property-decorator'
 import throttle from 'lodash.throttle'
 import { set } from '@/plugins/reactivity'
 
@@ -33,7 +32,7 @@ export default class ResponsiveMixin extends BaseMixin {
         }
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         if (this.$el instanceof Element) {
             this.observer?.unobserve(this.$el)
         }

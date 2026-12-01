@@ -1,8 +1,8 @@
 <template>
     <v-row class="my-0">
         <v-col class="py-2">
-            <v-subheader class="_light-subheader">
-                <v-icon v-if="groups.length === 0" small left @click="toggle">
+            <v-list-subheader class="_light-subheader">
+                <v-icon v-if="groups.length === 0" size="small" start @click="toggle">
                     {{ isOn ? mdiLightbulbOnOutline : mdiLightbulbOutline }}
                 </v-icon>
                 <span>{{ outputName }}</span>
@@ -18,7 +18,7 @@
                     :type="type"
                     :name="name"
                     @update-color="sendCommand" />
-            </v-subheader>
+            </v-list-subheader>
             <miscellaneous-light-neopixel-group
                 v-for="group in groups"
                 :key="group.id"
@@ -30,7 +30,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { mdiLightbulbOutline, mdiLightbulbOnOutline } from '@mdi/js'
 import { convertName } from '@/plugins/helpers'
@@ -41,7 +41,7 @@ import MiscellaneousLightNeopixelDialog from '@/components/dialogs/Miscellaneous
 @Component({
     components: { MiscellaneousLightNeopixelGroup, MiscellaneousLightNeopixelDialog },
 })
-export default class MiscellaneousLightNeopixel extends Mixins(BaseMixin) {
+class MiscellaneousLightNeopixel extends mixins(BaseMixin) {
     mdiLightbulbOnOutline = mdiLightbulbOnOutline
     mdiLightbulbOutline = mdiLightbulbOutline
 
@@ -154,6 +154,7 @@ export default class MiscellaneousLightNeopixel extends Mixins(BaseMixin) {
         this.$socket.emit('printer.gcode.script', { script: gcode })
     }
 }
+export default toNative(MiscellaneousLightNeopixel)
 </script>
 
 <style scoped>

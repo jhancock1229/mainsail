@@ -1,16 +1,16 @@
 <template>
     <v-container v-if="showEstimatedExtrusion" class="pa-0 ma-0 pb-2">
-        <div style="font-size: 0.8em" class="text--disabled text-caption font-weight-light d-flex justify-center">
+        <div style="font-size: 0.8em" class="text-disabled text-caption font-weight-light d-flex justify-center">
             <span>
                 {{ $t('Panels.ExtruderControlPanel.EstimatedExtrusion') }} ~ {{ extrudedLength }} mm @
                 {{ volumetricFlow }} mm³/s -
-                <v-icon x-small style="opacity: 0.4; margin-top: -2px">
+                <v-icon size="x-small" style="opacity: 0.4; margin-top: -2px">
                     {{ mdiDiameterVariant }}
                 </v-icon>
                 {{ nozzleDiameter }} mm
-                <v-tooltip v-if="showTooltip" top>
-                    <template #activator="{ on, attrs }">
-                        <v-icon small color="warning" v-bind="attrs" v-on="on">
+                <v-tooltip v-if="showTooltip" location="top">
+                    <template #activator="{ props }">
+                        <v-icon size="small" color="warning" v-bind="props">
                             {{ mdiInformationOutline }}
                         </v-icon>
                     </template>
@@ -29,13 +29,13 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { mdiDiameterVariant, mdiInformationOutline } from '@mdi/js'
 import ExtruderMixin from '@/components/mixins/extruder'
 
 @Component({})
-export default class PressureAdvanceSettings extends Mixins(BaseMixin, ExtruderMixin) {
+class PressureAdvanceSettings extends mixins(BaseMixin, ExtruderMixin) {
     mdiDiameterVariant = mdiDiameterVariant
     mdiInformationOutline = mdiInformationOutline
 
@@ -73,4 +73,5 @@ export default class PressureAdvanceSettings extends Mixins(BaseMixin, ExtruderM
         return (this.extrudeFactor * 100).toFixed(0)
     }
 }
+export default toNative(PressureAdvanceSettings)
 </script>

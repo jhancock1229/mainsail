@@ -11,7 +11,7 @@
 <template>
     <v-card flat>
         <v-card-text>
-            <v-alert v-if="inNewShell" class="dashboard-classic-note" type="info" dense text>
+            <v-alert v-if="inNewShell" class="dashboard-classic-note" type="info" density="compact" text>
                 {{ $t('Shell.Home.ClassicNote') }}
                 <router-link to="/settings/home">{{ $t('Shell.Home.Layouts') }}</router-link>
             </v-alert>
@@ -33,17 +33,17 @@
             <v-divider class="my-2" />
             <v-row v-if="stateLayoutsEnabled">
                 <v-col class="text-center pb-0">
-                    <div class="text-overline text--secondary">{{ $t('Settings.DashboardTab.PrinterState') }}</div>
+                    <div class="text-overline text-medium-emphasis">{{ $t('Settings.DashboardTab.PrinterState') }}</div>
                     <v-btn-toggle v-model="currentLayoutState" class="mx-auto" mandatory>
                         <v-btn v-for="layoutState in layoutStates" :key="layoutState.value" :value="layoutState.value">
                             <span class="hidden-sm-and-down">{{ layoutState.text }}</span>
-                            <v-icon right class="hidden-sm-and-down">{{ layoutState.icon }}</v-icon>
+                            <v-icon end class="hidden-sm-and-down">{{ layoutState.icon }}</v-icon>
                             <v-icon class="hidden-md-and-up">{{ layoutState.icon }}</v-icon>
                         </v-btn>
                     </v-btn-toggle>
-                    <div class="state-layout-status text-caption text--secondary mt-2">
+                    <div class="state-layout-status text-caption text-medium-emphasis mt-2">
                         <template v-if="activeLayoutState !== 'idle'">
-                            <v-icon small class="mr-1">{{ isCustomized ? mdiPencil : mdiLinkVariant }}</v-icon>
+                            <v-icon size="small" class="mr-1">{{ isCustomized ? mdiPencil : mdiLinkVariant }}</v-icon>
                             {{
                                 isCustomized
                                     ? $t('Settings.DashboardTab.StateLayoutCustomized')
@@ -55,31 +55,31 @@
             </v-row>
             <v-row>
                 <v-col class="text-center">
-                    <div v-if="stateLayoutsEnabled" class="text-overline text--secondary">
+                    <div v-if="stateLayoutsEnabled" class="text-overline text-medium-emphasis">
                         {{ $t('Settings.DashboardTab.ScreenSize') }}
                     </div>
                     <v-btn-toggle v-model="currentViewport" class="mx-auto" mandatory>
                         <v-btn value="mobile">
                             <span class="hidden-sm-and-down">{{ $t('Settings.DashboardTab.Mobile') }}</span>
-                            <v-icon right class="hidden-sm-and-down">{{ mdiCellphone }}</v-icon>
+                            <v-icon end class="hidden-sm-and-down">{{ mdiCellphone }}</v-icon>
                             <v-icon class="hidden-md-and-up">{{ mdiCellphone }}</v-icon>
                         </v-btn>
 
                         <v-btn value="tablet">
                             <span class="hidden-sm-and-down">{{ $t('Settings.DashboardTab.Tablet') }}</span>
-                            <v-icon right class="hidden-sm-and-down">{{ mdiTablet }}</v-icon>
+                            <v-icon end class="hidden-sm-and-down">{{ mdiTablet }}</v-icon>
                             <v-icon class="hidden-md-and-up">{{ mdiTablet }}</v-icon>
                         </v-btn>
 
                         <v-btn value="desktop">
                             <span class="hidden-sm-and-down">{{ $t('Settings.DashboardTab.Desktop') }}</span>
-                            <v-icon right class="hidden-sm-and-down">{{ mdiMonitorDashboard }}</v-icon>
+                            <v-icon end class="hidden-sm-and-down">{{ mdiMonitorDashboard }}</v-icon>
                             <v-icon class="hidden-md-and-up">{{ mdiMonitorDashboard }}</v-icon>
                         </v-btn>
 
                         <v-btn value="widescreen">
                             <span class="hidden-sm-and-down">{{ $t('Settings.DashboardTab.Widescreen') }}</span>
-                            <v-icon right class="hidden-sm-and-down">{{ mdiMonitorScreenshot }}</v-icon>
+                            <v-icon end class="hidden-sm-and-down">{{ mdiMonitorScreenshot }}</v-icon>
                             <v-icon class="hidden-md-and-up">{{ mdiMonitorScreenshot }}</v-icon>
                         </v-btn>
                     </v-btn-toggle>
@@ -103,8 +103,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import SettingsDashboardTabMobile from '@/components/settings/Dashboard/Mobile.vue'
 import SettingsDashboardTabTablet from '@/components/settings/Dashboard/Tablet.vue'
@@ -139,7 +138,7 @@ import { TranslateResult } from 'vue-i18n'
         SettingsRow,
     },
 })
-export default class SettingsDashboardTab extends Mixins(BaseMixin) {
+class SettingsDashboardTab extends mixins(BaseMixin) {
     mdiCellphone = mdiCellphone
     mdiLinkVariant = mdiLinkVariant
     mdiPencil = mdiPencil
@@ -147,8 +146,8 @@ export default class SettingsDashboardTab extends Mixins(BaseMixin) {
     mdiMonitorDashboard = mdiMonitorDashboard
     mdiMonitorScreenshot = mdiMonitorScreenshot
 
-    private currentViewport = 'desktop'
-    private currentLayoutState: DashboardLayoutState = 'idle'
+    currentViewport = 'desktop'
+    currentLayoutState: DashboardLayoutState = 'idle'
 
     mounted() {
         if (this.isMobile) this.currentViewport = 'mobile'
@@ -198,4 +197,5 @@ export default class SettingsDashboardTab extends Mixins(BaseMixin) {
         return 'settings-dashboard-tab-' + this.currentViewport
     }
 }
+export default toNative(SettingsDashboardTab)
 </script>

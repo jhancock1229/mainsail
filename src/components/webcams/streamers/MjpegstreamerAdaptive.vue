@@ -24,14 +24,13 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop, Ref, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { GuiWebcamStateWebcam } from '@/store/gui/webcams/types'
 import WebcamMixin from '@/components/mixins/webcam'
 
 @Component
-export default class MjpegstreamerAdaptive extends Mixins(BaseMixin, WebcamMixin) {
+class MjpegstreamerAdaptive extends mixins(BaseMixin, WebcamMixin) {
     isVisibleDocument = true
     isVisibleViewport = false
     status: string = 'connecting'
@@ -100,7 +99,7 @@ export default class MjpegstreamerAdaptive extends Mixins(BaseMixin, WebcamMixin
         document.addEventListener('visibilitychange', this.documentVisibilityChanged)
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         document.removeEventListener('visibilitychange', this.documentVisibilityChanged)
         this.stopStream()
     }
@@ -215,6 +214,7 @@ export default class MjpegstreamerAdaptive extends Mixins(BaseMixin, WebcamMixin
         this.startStream()
     }
 }
+export default toNative(MjpegstreamerAdaptive)
 </script>
 
 <style scoped>

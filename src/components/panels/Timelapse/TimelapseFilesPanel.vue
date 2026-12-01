@@ -12,10 +12,10 @@
                             :append-icon="mdiMagnify"
                             :label="$t('Timelapse.Search')"
                             single-line
-                            outlined
+                            variant="outlined"
                             clearable
                             hide-details
-                            dense
+                            density="compact"
                             style="max-width: 300px"></v-text-field>
                         <v-spacer></v-spacer>
                         <v-btn
@@ -63,9 +63,9 @@
                         </span>
                         <v-spacer></v-spacer>
                         <template v-if="disk_usage !== null">
-                            <v-tooltip top>
-                                <template #activator="{ on, attrs }">
-                                    <span v-bind="attrs" v-on="on">
+                            <v-tooltip location="top">
+                                <template #activator="{ props }">
+                                    <span v-bind="props">
                                         <b>{{ $t('Timelapse.FreeDisk') }}:</b>
                                         {{ formatFilesize(disk_usage.free) }}
                                     </span>
@@ -130,11 +130,11 @@
                         @contextmenu="showContextMenu($event, item)"
                         @click="clickRow(item)">
                         <td class="file-list__select-td pr-0">
-                            <v-simple-checkbox
+                            <v-checkbox-btn
                                 v-ripple
                                 :value="isSelected"
                                 class="pa-0 mr-0"
-                                @click.stop="select(!isSelected)"></v-simple-checkbox>
+                                @click.stop="select(!isSelected)"></v-checkbox-btn>
                         </td>
                         <td class="px-0 text-center" style="width: 32px">
                             <template v-if="item.isDirectory">
@@ -146,17 +146,17 @@
                             <template v-else-if="getThumbnail(item)">
                                 <v-tooltip
                                     v-if="!item.isDirectory && getThumbnail(item)"
-                                    top
+                                    location="top"
                                     content-class="tooltip__content-opacity1">
-                                    <template #activator="{ on, attrs }">
+                                    <template #activator="{ props }">
                                         <load-image>
                                             <template #image>
                                                 <img
                                                     :src="getThumbnail(item)"
                                                     :alt="item.filename"
                                                     width="32"
-                                                    v-bind="attrs"
-                                                    v-on="on" />
+                                                    v-bind="props"
+ />
                                             </template>
                                             <template #preloader>
                                                 <div>
@@ -192,7 +192,7 @@
                 </template>
             </v-data-table>
         </panel>
-        <v-menu v-model="contextMenu.shown" :position-x="contextMenu.x" :position-y="contextMenu.y" absolute offset-y>
+        <v-menu v-model="contextMenu.shown" :position-x="contextMenu.x" :position-y="contextMenu.y" absolute>
             <v-list>
                 <v-list-item v-if="!contextMenu.item.isDirectory" @click="downloadFile(contextMenu.item.filename)">
                     <v-icon class="mr-1">{{ mdiCloudDownload }}</v-icon>
@@ -212,14 +212,14 @@
                 </v-list-item>
                 <v-list-item
                     v-if="!contextMenu.item.isDirectory && contextMenu.item.permissions.includes('w')"
-                    class="red--text"
+                    class="text-red"
                     @click="deleteDialog = true">
                     <v-icon class="mr-1" color="error">{{ mdiDelete }}</v-icon>
                     {{ $t('Buttons.Delete') }}
                 </v-list-item>
                 <v-list-item
                     v-if="contextMenu.item.isDirectory && contextMenu.item.permissions.includes('w')"
-                    class="red--text"
+                    class="text-red"
                     @click="deleteDirectory(contextMenu.item)">
                     <v-icon class="mr-1" color="error">{{ mdiDelete }}</v-icon>
                     {{ $t('Buttons.Delete') }}
@@ -232,7 +232,7 @@
                 card-class="gcode-files-rename-file-dialog"
                 :margin-bottom="false">
                 <template #buttons>
-                    <v-btn icon tile @click="dialogRenameFile.show = false">
+                    <v-btn icon rounded="0" @click="dialogRenameFile.show = false">
                         <v-icon>{{ mdiCloseThick }}</v-icon>
                     </v-btn>
                 </template>
@@ -248,8 +248,8 @@
                 </v-card-text>
                 <v-card-actions>
                     <v-spacer></v-spacer>
-                    <v-btn color="" text @click="dialogRenameFile.show = false">{{ $t('Buttons.Cancel') }}</v-btn>
-                    <v-btn :disabled="isInvalidName" color="primary" text @click="renameFileAction">
+                    <v-btn color="" variant="text" @click="dialogRenameFile.show = false">{{ $t('Buttons.Cancel') }}</v-btn>
+                    <v-btn :disabled="isInvalidName" color="primary" variant="text" @click="renameFileAction">
                         {{ $t('Timelapse.Rename') }}
                     </v-btn>
                 </v-card-actions>
@@ -261,7 +261,7 @@
                 card-class="gcode-files-new-directory-dialog"
                 :margin-bottom="false">
                 <template #buttons>
-                    <v-btn icon tile @click="dialogCreateDirectory.show = false">
+                    <v-btn icon rounded="0" @click="dialogCreateDirectory.show = false">
                         <v-icon>{{ mdiCloseThick }}</v-icon>
                     </v-btn>
                 </template>
@@ -277,10 +277,10 @@
                 </v-card-text>
                 <v-card-actions>
                     <v-spacer></v-spacer>
-                    <v-btn color="" text @click="dialogCreateDirectory.show = false">
+                    <v-btn color="" variant="text" @click="dialogCreateDirectory.show = false">
                         {{ $t('Buttons.Cancel') }}
                     </v-btn>
-                    <v-btn :disabled="isInvalidName" color="primary" text @click="createDirectoryAction">
+                    <v-btn :disabled="isInvalidName" color="primary" variant="text" @click="createDirectoryAction">
                         {{ $t('Timelapse.Create') }}
                     </v-btn>
                 </v-card-actions>
@@ -292,7 +292,7 @@
                 card-class="gcode-files-rename-directory-dialog"
                 :margin-bottom="false">
                 <template #buttons>
-                    <v-btn icon tile @click="dialogRenameDirectory.show = false">
+                    <v-btn icon rounded="0" @click="dialogRenameDirectory.show = false">
                         <v-icon>{{ mdiCloseThick }}</v-icon>
                     </v-btn>
                 </template>
@@ -308,10 +308,10 @@
                 </v-card-text>
                 <v-card-actions>
                     <v-spacer></v-spacer>
-                    <v-btn color="" text @click="dialogRenameDirectory.show = false">
+                    <v-btn color="" variant="text" @click="dialogRenameDirectory.show = false">
                         {{ $t('Buttons.Cancel') }}
                     </v-btn>
-                    <v-btn :disabled="isInvalidName" color="primary" text @click="renameDirectoryAction">
+                    <v-btn :disabled="isInvalidName" color="primary" variant="text" @click="renameDirectoryAction">
                         {{ $t('Timelapse.Rename') }}
                     </v-btn>
                 </v-card-actions>
@@ -330,7 +330,7 @@
                 card-class="timelapse-video-dialog"
                 :margin-bottom="false">
                 <template #buttons>
-                    <v-btn icon tile @click="boolVideoDialog = false">
+                    <v-btn icon rounded="0" @click="boolVideoDialog = false">
                         <v-icon>{{ mdiCloseThick }}</v-icon>
                     </v-btn>
                 </template>
@@ -347,7 +347,7 @@
                     <v-row>
                         <v-col class="text-center">
                             <v-btn
-                                text
+                                variant="text"
                                 color="primary"
                                 :href="apiUrl + '/server/files/' + videoDialogFilename"
                                 target="_blank">
@@ -377,7 +377,7 @@
     </div>
 </template>
 <script lang="ts">
-import { Component, Mixins, Ref } from 'vue-property-decorator'
+import { Component, Ref, mixins, toNative } from 'vue-facing-decorator'
 import type { LongpressEvent } from '@/directives/longpress'
 import BaseMixin from '@/components/mixins/base'
 import { escapePath, formatFilesize, sortFiles } from '@/plugins/helpers'
@@ -411,7 +411,7 @@ interface dialogRenameObject {
 @Component({
     components: { ConfirmationDialog, Panel, PathNavigation },
 })
-export default class TimelapseFilesPanel extends Mixins(BaseMixin) {
+class TimelapseFilesPanel extends mixins(BaseMixin) {
     formatFilesize = formatFilesize
     sortFiles = sortFiles
 
@@ -433,16 +433,16 @@ export default class TimelapseFilesPanel extends Mixins(BaseMixin) {
     @Ref() readonly inputFieldCreateDirectory!: FocusableRef | undefined
     @Ref() readonly inputFieldRenameDirectory!: FocusableRef | undefined
 
-    private search = ''
-    private boolVideoDialog = false
-    private videoDialogFilename = ''
+    search = ''
+    boolVideoDialog = false
+    videoDialogFilename = ''
 
-    private dialogCreateDirectory = {
+    dialogCreateDirectory = {
         show: false,
         name: '',
     }
 
-    private contextMenu = {
+    contextMenu = {
         shown: false,
         isDirectory: false,
         touchTimer: undefined,
@@ -456,7 +456,7 @@ export default class TimelapseFilesPanel extends Mixins(BaseMixin) {
         },
     }
 
-    private dialogRenameFile: dialogRenameObject = {
+    dialogRenameFile: dialogRenameObject = {
         show: false,
         newName: '',
         item: {
@@ -467,7 +467,7 @@ export default class TimelapseFilesPanel extends Mixins(BaseMixin) {
         },
     }
 
-    private dialogRenameDirectory: dialogRenameObject = {
+    dialogRenameDirectory: dialogRenameObject = {
         show: false,
         newName: '',
         item: {
@@ -478,7 +478,7 @@ export default class TimelapseFilesPanel extends Mixins(BaseMixin) {
         },
     }
 
-    private dialogDeleteDirectory: dialogRenameObject = {
+    dialogDeleteDirectory: dialogRenameObject = {
         show: false,
         newName: '',
         item: {
@@ -489,16 +489,18 @@ export default class TimelapseFilesPanel extends Mixins(BaseMixin) {
         },
     }
 
-    private deleteDialog = false
-    private deleteSelectedDialog = false
+    deleteDialog = false
+    deleteSelectedDialog = false
 
-    private isInvalidName = true
-    private nameInputRules = [
-        (value: string) => !!value || this.$t('Files.InvalidNameEmpty'),
-        (value: string) => !this.existsFilename(value) || this.$t('Files.InvalidNameAlreadyExists'),
-    ]
+    isInvalidName = true
+    get nameInputRules() {
+        return [
+            (value: string) => !!value || this.$t('Files.InvalidNameEmpty'),
+            (value: string) => !this.existsFilename(value) || this.$t('Files.InvalidNameAlreadyExists'),
+        ]
+    }
 
-    private rootDirectory = 'timelapse'
+    rootDirectory = 'timelapse'
 
     existsFilename(name: string) {
         return this.files.findIndex((file) => file.filename === name) >= 0
@@ -895,6 +897,7 @@ export default class TimelapseFilesPanel extends Mixins(BaseMixin) {
         this.selectedFiles = []
     }
 }
+export default toNative(TimelapseFilesPanel)
 </script>
 
 <style scoped>

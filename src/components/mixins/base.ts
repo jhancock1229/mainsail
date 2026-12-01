@@ -1,5 +1,4 @@
-import Vue from 'vue'
-import Component from 'vue-class-component'
+import { Component, Vue } from 'vue-facing-decorator'
 type DateTimeFormatOptions = Intl.DateTimeFormatOptions
 import { ServerPowerStateDevice } from '@/store/server/power/types'
 import { klipperRepos } from '@/store/variables'
@@ -123,19 +122,19 @@ export default class BaseMixin extends Vue {
     }
 
     get isMobile() {
-        return this.$vuetify.breakpoint.mobile
+        return this.$vuetify.display.mobile
     }
 
     get isTablet() {
-        return this.$vuetify.breakpoint.smAndUp && !this.isDesktop && !this.isWidescreen
+        return this.$vuetify.display.smAndUp && !this.isDesktop && !this.isWidescreen
     }
 
     get isDesktop() {
-        return this.$vuetify.breakpoint.lgAndUp && !this.isWidescreen
+        return this.$vuetify.display.lgAndUp && !this.isWidescreen
     }
 
     get isWidescreen() {
-        return this.$vuetify.breakpoint.xl
+        return this.$vuetify.display.xl
     }
 
     get viewport() {

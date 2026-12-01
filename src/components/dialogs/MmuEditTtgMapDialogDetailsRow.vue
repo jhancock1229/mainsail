@@ -14,13 +14,12 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin, { GATE_EMPTY } from '@/components/mixins/mmu'
 
 @Component({})
-export default class MmuGateDialogRow extends Mixins(BaseMixin, MmuMixin) {
+class MmuGateDialogRow extends mixins(BaseMixin, MmuMixin) {
     @Prop({ required: true }) readonly gate!: number
     @Prop({ required: true }) readonly selectedGate!: number
 
@@ -61,6 +60,7 @@ export default class MmuGateDialogRow extends Mixins(BaseMixin, MmuMixin) {
         this.$emit('select-endless-spool-group')
     }
 }
+export default toNative(MmuGateDialogRow)
 </script>
 
 <style scoped>

@@ -1,19 +1,19 @@
 <template>
     <v-list-item>
-        <v-btn small class="w-100" :disabled="isDisabled" :loading="isLoading" @click="runMenuItem">
-            <v-icon left>{{ item.icon }}</v-icon>
+        <v-btn size="small" class="w-100" :disabled="isDisabled" :loading="isLoading" @click="runMenuItem">
+            <v-icon start>{{ item.icon }}</v-icon>
             {{ item.label }}
         </v-btn>
     </v-list-item>
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin, { MmuUnitGateContextMenuItem } from '@/components/mixins/mmu'
 
 @Component
-export default class MmuUnitGateMenuItem extends Mixins(BaseMixin, MmuMixin) {
+class MmuUnitGateMenuItem extends mixins(BaseMixin, MmuMixin) {
     @Prop({ type: Object, required: true }) readonly item!: MmuUnitGateContextMenuItem
     @Prop({ required: true }) readonly gateIndex!: number
 
@@ -49,4 +49,5 @@ export default class MmuUnitGateMenuItem extends Mixins(BaseMixin, MmuMixin) {
         }
     }
 }
+export default toNative(MmuUnitGateMenuItem)
 </script>

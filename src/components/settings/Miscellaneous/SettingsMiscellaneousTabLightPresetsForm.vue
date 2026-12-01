@@ -7,8 +7,8 @@
                     v-model="presetname"
                     hide-details="auto"
                     :rules="[rules.required, rules.presetUnique]"
-                    dense
-                    outlined />
+                    density="compact"
+                    variant="outlined" />
             </settings-row>
             <v-divider class="my-2" />
             <settings-row :title="$t('Settings.MiscellaneousTab.Color')">
@@ -89,17 +89,17 @@
         </v-card-text>
         <v-card-actions>
             <v-spacer />
-            <v-btn text @click="close">{{ $t('Buttons.Cancel') }}</v-btn>
-            <v-btn v-if="presetId !== null" text color="primary" @click="updatePreset">
+            <v-btn variant="text" @click="close">{{ $t('Buttons.Cancel') }}</v-btn>
+            <v-btn v-if="presetId !== null" variant="text" color="primary" @click="updatePreset">
                 {{ $t('Settings.Update') }}
             </v-btn>
-            <v-btn v-else text color="primary" @click="storePreset">{{ $t('Settings.Store') }}</v-btn>
+            <v-btn v-else variant="text" color="primary" @click="storePreset">{{ $t('Settings.Store') }}</v-btn>
         </v-card-actions>
     </div>
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
 import { caseInsensitiveSort } from '@/plugins/helpers'
@@ -120,18 +120,20 @@ interface ColorData {
 @Component({
     components: { SettingsRow },
 })
-export default class SettingsMiscellaneousTabLightPresetsForm extends Mixins(BaseMixin) {
+class SettingsMiscellaneousTabLightPresetsForm extends mixins(BaseMixin) {
     presetname = ''
     red: number | null = null
     green: number | null = null
     blue: number | null = null
     white: number | null = null
 
-    rules = {
-        required: (value: string) => value !== '' || 'required',
-        presetUnique: (value: string) => !this.existsPresetName(value) || 'Name already exists',
-        min: (value: number) => value >= 0 || 'Must be minimum 0',
-        max: (value: number) => value <= 255 || 'Must be smaller then 256',
+    get rules() {
+        return {
+            required: (value: string) => value !== '' || 'required',
+            presetUnique: (value: string) => !this.existsPresetName(value) || 'Name already exists',
+            min: (value: number) => value >= 0 || 'Must be minimum 0',
+            max: (value: number) => value <= 255 || 'Must be smaller then 256',
+        }
     }
 
     @Prop({ type: String, default: null }) declare type: string | null
@@ -426,4 +428,5 @@ export default class SettingsMiscellaneousTabLightPresetsForm extends Mixins(Bas
         )
     }
 }
+export default toNative(SettingsMiscellaneousTabLightPresetsForm)
 </script>

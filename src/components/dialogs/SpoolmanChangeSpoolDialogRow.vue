@@ -10,9 +10,9 @@
         </td>
 
         <td class="py-2" style="min-width: 300px">
-            <v-list-item two-line>
+            <v-list-item lines="two">
                 <v-list-item-content class="no--padding">
-                    <div class="text--disabled mb-1">#{{ id }} | {{ vendor }}</div>
+                    <div class="text-disabled mb-1">#{{ id }} | {{ vendor }}</div>
                     <v-list-item-title class="mb-1">
                         <span class="text--filament">{{ name }}</span>
                         <template v-if="location">
@@ -25,7 +25,7 @@
                         </template>
                         <template v-if="spoolLoaded">
                             <br />
-                            <v-chip color="primary" small class="mt-2">
+                            <v-chip color="primary" size="small" class="mt-2">
                                 {{ $t('Panels.AfcPanel.LoadedInLane', { lane: spoolLoaded.lane.toUpperCase() }) }}
                             </v-chip>
                         </template>
@@ -43,13 +43,12 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { ServerSpoolmanStateSpool } from '@/store/server/spoolman/types'
 import AfcMixin from '@/components/mixins/afc'
 @Component({})
-export default class SpoolmanChangeSpoolDialogRow extends Mixins(BaseMixin, AfcMixin) {
+class SpoolmanChangeSpoolDialogRow extends mixins(BaseMixin, AfcMixin) {
     @Prop({ required: true }) declare readonly spool: ServerSpoolmanStateSpool
     @Prop({ required: false }) declare readonly max_id_digits: number
 
@@ -149,6 +148,7 @@ export default class SpoolmanChangeSpoolDialogRow extends Mixins(BaseMixin, AfcM
         this.$emit('set-spool', this.spool)
     }
 }
+export default toNative(SpoolmanChangeSpoolDialogRow)
 </script>
 <style scoped>
 .text--filament {

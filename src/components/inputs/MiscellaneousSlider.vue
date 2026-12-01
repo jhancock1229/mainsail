@@ -2,19 +2,19 @@
     <v-container class="px-0 py-2">
         <v-row>
             <v-col :class="pwm ? 'pb-1' : 'pb-3'">
-                <v-subheader class="_fan-slider-subheader">
+                <v-list-subheader class="_fan-slider-subheader">
                     <v-icon
                         v-if="type === 'led' && target > 0"
                         class="mr-2"
-                        small
+                        size="small"
                         :retain-focus-on-click="true"
                         @click="ledOff">
                         {{ mdiLightbulbOnOutline }}
                     </v-icon>
-                    <v-icon v-else-if="type === 'led'" class="mr-2" small :retain-focus-on-click="true" @click="ledOn">
+                    <v-icon v-else-if="type === 'led'" class="mr-2" size="small" :retain-focus-on-click="true" @click="ledOn">
                         {{ mdiLightbulbOutline }}
                     </v-icon>
-                    <v-icon v-else-if="type.includes('fan')" small :class="fanClasses">{{ mdiFan }}</v-icon>
+                    <v-icon v-else-if="type.includes('fan')" size="small" :class="fanClasses">{{ mdiFan }}</v-icon>
                     <span>{{ convertName(name) }}</span>
                     <v-spacer />
                     <small v-if="rpm !== null" :class="rpmClasses">{{ Math.round(rpm ?? 0) }} RPM</small>
@@ -33,14 +33,14 @@
                             type="number"
                             hide-spin-buttons
                             hide-details
-                            outlined
-                            dense
+                            variant="outlined"
+                            density="compact"
                             class="_slider-input pt-1"
                             @blur="inputValue = Math.round(parseFloat(sliderValue) * 100)"
                             @focus="$event.target.select()"
                             @keydown="checkInvalidChars" />
                     </form>
-                </v-subheader>
+                </v-list-subheader>
                 <transition v-if="controllable && pwm" name="fade">
                     <!-- display errors -->
                     <div v-show="errors.length > 0" class="_error-msg d-flex justify-end">
@@ -51,11 +51,11 @@
                     <v-btn
                         v-if="lockSliders && isTouchDevice && pwm"
                         plain
-                        small
+                        size="small"
                         icon
                         class="_lock-button"
                         @click="isLocked = !isLocked">
-                        <v-icon small :color="isLocked ? 'red' : ''">
+                        <v-icon size="small" :color="isLocked ? 'red' : ''">
                             {{ isLocked ? mdiLockOutline : mdiLockOpenVariantOutline }}
                         </v-icon>
                     </v-btn>
@@ -68,7 +68,7 @@
                         :step="0.01"
                         :color="sliderValue < off_below && sliderValue > 0 ? 'red' : undefined"
                         hide-details
-                        @change="changeSliderValue">
+                        @end="changeSliderValue">
                         <template #prepend>
                             <v-icon :disabled="isLocked || sliderValue <= min" @click="decrement">
                                 {{ mdiMinus }}
@@ -87,7 +87,7 @@
 
 <script lang="ts">
 import { convertName } from '@/plugins/helpers'
-import { Component, Mixins, Prop, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, mixins, toNative } from 'vue-facing-decorator'
 import { Debounce } from '@/plugins/debounce'
 import BaseMixin from '@/components/mixins/base'
 import {
@@ -103,7 +103,7 @@ import {
 } from '@mdi/js'
 
 @Component
-export default class MiscellaneousSlider extends Mixins(BaseMixin) {
+class MiscellaneousSlider extends mixins(BaseMixin) {
     mdiFan = mdiFan
     mdiToggleSwitch = mdiToggleSwitch
     mdiToggleSwitchOffOutline = mdiToggleSwitchOffOutline
@@ -116,12 +116,12 @@ export default class MiscellaneousSlider extends Mixins(BaseMixin) {
 
     convertName = convertName
     declare private timeout: ReturnType<typeof setTimeout>
-    private isLocked: boolean = false
+    isLocked: boolean = false
     private invalidChars: string[] = ['e', 'E', '+']
 
-    private min = 0
-    private inputValue = 0
-    private sliderValue = 0
+    min = 0
+    inputValue = 0
+    sliderValue = 0
 
     @Prop({ type: Number, required: true })
     declare target: number
@@ -319,6 +319,7 @@ export default class MiscellaneousSlider extends Mixins(BaseMixin) {
         this.sendCmd(newVal)
     }
 }
+export default toNative(MiscellaneousSlider)
 </script>
 
 <style scoped>

@@ -15,8 +15,8 @@
                     :dynamic-slot-width="true">
                     <v-btn
                         v-if="!isDefaultShortcut && !recording"
-                        small
-                        text
+                        size="small"
+                        variant="text"
                         class="mr-2 command-palette-shortcut-reset"
                         :disabled="!enabled"
                         @click="resetShortcut">
@@ -24,8 +24,8 @@
                     </v-btn>
                     <v-btn
                         ref="shortcutButton"
-                        small
-                        outlined
+                        size="small"
+                        variant="outlined"
                         class="command-palette-shortcut text-none"
                         :color="recording ? 'primary' : undefined"
                         :disabled="!enabled"
@@ -40,7 +40,7 @@
                 </settings-row>
                 <v-alert
                     v-if="shortcutError"
-                    dense
+                    density="compact"
                     text
                     type="warning"
                     class="mt-2 mb-0 command-palette-shortcut-error">
@@ -56,16 +56,16 @@
                         :items="addableCommands"
                         :label="$t('Settings.CommandPaletteTab.AddFavourite')"
                         :disabled="!enabled"
-                        item-text="title"
+                        item-title="title"
                         item-value="id"
                         hide-details
-                        outlined
-                        dense
+                        variant="outlined"
+                        density="compact"
                         class="command-palette-add-favourite"
-                        @change="addFavourite">
+                        @update:model-value="addFavourite">
                         <template #item="{ item }">
                             <v-list-item-icon class="mr-3">
-                                <v-icon small>{{ item.icon }}</v-icon>
+                                <v-icon size="small">{{ item.icon }}</v-icon>
                             </v-list-item-icon>
                             <v-list-item-content>
                                 <v-list-item-title>{{ item.title }}</v-list-item-title>
@@ -87,7 +87,7 @@
                         class="command-palette-favourite d-flex align-center my-2 px-2 py-1"
                         :style="draggableBgStyle">
                         <v-icon class="handle mr-2">{{ mdiDragVertical }}</v-icon>
-                        <v-icon small class="mr-3">{{ favourite.icon }}</v-icon>
+                        <v-icon size="small" class="mr-3">{{ favourite.icon }}</v-icon>
                         <div class="command-palette-favourite__text">
                             <div class="text-truncate">{{ favourite.title }}</div>
                             <div class="text-caption text-truncate command-palette-favourite__kind">
@@ -96,11 +96,11 @@
                         </div>
                         <v-btn
                             icon
-                            small
+                            size="small"
                             :title="$t('Settings.CommandPaletteTab.RemoveFavourite')"
                             :aria-label="$t('Settings.CommandPaletteTab.RemoveFavourite')"
                             @click="togglePalettePin(favourite.id)">
-                            <v-icon small>{{ mdiClose }}</v-icon>
+                            <v-icon size="small">{{ mdiClose }}</v-icon>
                         </v-btn>
                     </div>
                 </draggable>
@@ -113,8 +113,8 @@
                     :sub-title="$t('Settings.CommandPaletteTab.RecentDescription', { count: recentCount })"
                     :dynamic-slot-width="true">
                     <v-btn
-                        small
-                        outlined
+                        size="small"
+                        variant="outlined"
                         class="command-palette-clear-recent"
                         :disabled="recentCount === 0"
                         @click="clearRecent">
@@ -128,8 +128,7 @@
 
 <script lang="ts">
 import Vue from 'vue'
-import Component from 'vue-class-component'
-import { Mixins, Ref } from 'vue-property-decorator'
+import { Component, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import ThemeMixin from '@/components/mixins/theme'
 import CommandPaletteMixin from '@/components/mixins/commandPalette'
@@ -149,7 +148,7 @@ interface FavouriteEntry {
 @Component({
     components: { SettingsRow, draggable },
 })
-export default class SettingsCommandPaletteTab extends Mixins(BaseMixin, ThemeMixin, CommandPaletteMixin) {
+class SettingsCommandPaletteTab extends mixins(BaseMixin, ThemeMixin, CommandPaletteMixin) {
     mdiClose = mdiClose
     mdiDragVertical = mdiDragVertical
 
@@ -216,7 +215,7 @@ export default class SettingsCommandPaletteTab extends Mixins(BaseMixin, ThemeMi
         return this.paletteSettings.recent.length
     }
 
-    beforeDestroy(): void {
+    beforeUnmount(): void {
         this.stopRecording()
     }
 
@@ -276,6 +275,7 @@ export default class SettingsCommandPaletteTab extends Mixins(BaseMixin, ThemeMi
         this.stopRecording()
     }
 }
+export default toNative(SettingsCommandPaletteTab)
 </script>
 
 <style scoped>

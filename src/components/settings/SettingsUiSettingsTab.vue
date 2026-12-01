@@ -10,8 +10,8 @@
                         :items="interfaceShells"
                         class="mt-0 interface-shell-select"
                         hide-details
-                        outlined
-                        dense />
+                        variant="outlined"
+                        density="compact" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row
@@ -24,7 +24,7 @@
                 <settings-row
                     :title="$t('Settings.UiSettingsTab.Mode')"
                     :sub-title="$t('Settings.UiSettingsTab.ModeDescription')">
-                    <v-select v-model="mode" :items="modes" class="mt-0" hide-details outlined dense />
+                    <v-select v-model="mode" :items="modes" class="mt-0" hide-details variant="outlined" density="compact" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row
@@ -37,21 +37,21 @@
                 <settings-row
                     :title="$t('Settings.UiSettingsTab.Theme')"
                     :sub-title="$t('Settings.UiSettingsTab.ThemeDescription')">
-                    <v-select v-model="themeName" :items="themes" class="mt-0" hide-details outlined dense />
+                    <v-select v-model="themeName" :items="themes" class="mt-0" hide-details variant="outlined" density="compact" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row :title="$t('Settings.UiSettingsTab.Logo')">
                     <v-btn
                         v-if="logoColor.toLowerCase() !== defaultLogoColor.toLowerCase()"
-                        small
-                        text
+                        size="small"
+                        variant="text"
                         class="minwidth-0"
                         @click="logoColor = defaultLogoColor">
-                        <v-icon small>{{ mdiRestart }}</v-icon>
+                        <v-icon size="small">{{ mdiRestart }}</v-icon>
                     </v-btn>
-                    <v-menu bottom left offset-y :close-on-content-click="false">
-                        <template #activator="{ on, attrs }">
-                            <v-btn v-bind="attrs" :color="logoColor" class="minwidth-0 px-5" small v-on="on" />
+                    <v-menu location="bottom left" :close-on-content-click="false">
+                        <template #activator="{ props }">
+                            <v-btn v-bind="props" :color="logoColor" class="minwidth-0 px-5" size="small" />
                         </template>
                         <v-color-picker
                             :value="logoColor"
@@ -64,15 +64,15 @@
                 <settings-row :title="$t('Settings.UiSettingsTab.Primary')">
                     <v-btn
                         v-if="primaryColor.toLowerCase() !== defaultPrimaryColor.toLowerCase()"
-                        small
-                        text
+                        size="small"
+                        variant="text"
                         class="minwidth-0"
                         @click="primaryColor = defaultPrimaryColor">
-                        <v-icon small>{{ mdiRestart }}</v-icon>
+                        <v-icon size="small">{{ mdiRestart }}</v-icon>
                     </v-btn>
-                    <v-menu bottom left offset-y :close-on-content-click="false">
-                        <template #activator="{ on, attrs }">
-                            <v-btn v-bind="attrs" :color="primaryColor" class="minwidth-0 px-5" small v-on="on" />
+                    <v-menu location="bottom left" :close-on-content-click="false">
+                        <template #activator="{ props }">
+                            <v-btn v-bind="props" :color="primaryColor" class="minwidth-0 px-5" size="small" />
                         </template>
                         <v-color-picker
                             :value="primaryColor"
@@ -87,8 +87,8 @@
                     :sub-title="$t('Settings.UiSettingsTab.GcodeThumbnailsDescription')"
                     :dynamic-slot-width="true">
                     <v-btn
-                        outlined
-                        small
+                        variant="outlined"
+                        size="small"
                         color="primary"
                         href="https://docs.mainsail.xyz/overview/features/thumbnails"
                         target="_blank">
@@ -114,20 +114,20 @@
                     <settings-row :title="$t('Settings.UiSettingsTab.BigThumbnailBackground')">
                         <v-btn
                             v-if="bigThumbnailBackground.toLowerCase() !== defaultBigThumbnailBackground.toLowerCase()"
-                            small
-                            text
+                            size="small"
+                            variant="text"
                             class="minwidth-0"
                             @click="bigThumbnailBackground = defaultBigThumbnailBackground">
-                            <v-icon small>{{ mdiRestart }}</v-icon>
+                            <v-icon size="small">{{ mdiRestart }}</v-icon>
                         </v-btn>
-                        <v-menu bottom left offset-y :close-on-content-click="false">
-                            <template #activator="{ on, attrs }">
+                        <v-menu location="bottom left" :close-on-content-click="false">
+                            <template #activator="{ props }">
                                 <v-btn
-                                    v-bind="attrs"
+                                    v-bind="props"
                                     :color="bigThumbnailBackground"
                                     class="minwidth-0 px-5"
-                                    small
-                                    v-on="on" />
+                                    size="small"
+ />
                             </template>
                             <v-color-picker
                                 :value="bigThumbnailBackground"
@@ -177,8 +177,8 @@
                             step="0.5"
                             suffix="s"
                             hide-details
-                            outlined
-                            dense
+                            variant="outlined"
+                            density="compact"
                             hide-spin-buttons />
                     </settings-row>
                 </v-expand-transition>
@@ -219,8 +219,8 @@
                         :items="navigationStyles"
                         class="mt-0"
                         hide-details
-                        outlined
-                        dense />
+                        variant="outlined"
+                        density="compact" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row
@@ -231,8 +231,8 @@
                         :items="defaultNavigationStateSettings"
                         class="mt-0"
                         hide-details
-                        outlined
-                        dense />
+                        variant="outlined"
+                        density="compact" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row
@@ -251,8 +251,8 @@
                         :items="powerDeviceOptions"
                         class="mt-0"
                         hide-details
-                        outlined
-                        dense />
+                        variant="outlined"
+                        density="compact" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row
@@ -331,8 +331,8 @@
                         :items="dashboardFilesFilters"
                         multiple
                         hide-details
-                        dense
-                        outlined />
+                        density="compact"
+                        variant="outlined" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row
@@ -363,8 +363,7 @@
 <script lang="ts">
 import { DEFAULT_INTERFACE_SHELL, InterfaceShell } from '@/plugins/shellNavigation'
 import { resolveSpoolTrackerSettings } from '@/plugins/spoolTracker'
-import Component from 'vue-class-component'
-import { Mixins, Watch } from 'vue-property-decorator'
+import { Component, Watch, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
 import { defaultLogoColor, defaultPrimaryColor, defaultBigThumbnailBackground, themes } from '@/store/variables'
@@ -377,7 +376,7 @@ import { clearColorObject, ColorPickerValue } from '@/plugins/helpers'
 @Component({
     components: { SettingsRow },
 })
-export default class SettingsUiSettingsTab extends Mixins(BaseMixin, ThemeMixin) {
+class SettingsUiSettingsTab extends mixins(BaseMixin, ThemeMixin) {
     mdiRestart = mdiRestart
     mdiTimerOutline = mdiTimerOutline
 
@@ -805,4 +804,5 @@ export default class SettingsUiSettingsTab extends Mixins(BaseMixin, ThemeMixin)
         if (theme.colorLogo) this.logoColor = theme.colorLogo
     }
 }
+export default toNative(SettingsUiSettingsTab)
 </script>

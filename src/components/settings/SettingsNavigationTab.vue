@@ -20,7 +20,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import NavigationMixin, { NaviPoint } from '@/components/mixins/navigation'
 import ThemeMixin from '@/components/mixins/theme'
@@ -31,7 +31,7 @@ import SettingsNavigationTabItem from '@/components/settings/SettingsNavigationT
 @Component({
     components: { SettingsNavigationTabItem, SettingsRow, draggable },
 })
-export default class SettingsNavigationTab extends Mixins(NavigationMixin, BaseMixin, ThemeMixin) {
+class SettingsNavigationTab extends mixins(NavigationMixin, BaseMixin, ThemeMixin) {
     get sortableNaviPoints() {
         return this.naviPoints.filter((naviPoint) => naviPoint.position > 0)
     }
@@ -51,4 +51,5 @@ export default class SettingsNavigationTab extends Mixins(NavigationMixin, BaseM
         this.$store.dispatch('gui/navigation/upload')
     }
 }
+export default toNative(SettingsNavigationTab)
 </script>

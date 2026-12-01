@@ -169,8 +169,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import { mdiSpeedometer } from '@mdi/js'
 import ShellMixin from '@/components/mixins/shell'
 import ShellHeader from '@/components/shell/ShellHeader.vue'
@@ -225,7 +224,7 @@ interface PidHeater {
         ToolSlider,
     },
 })
-export default class ShellTunePage extends Mixins(ShellMixin) {
+class ShellTunePage extends mixins(ShellMixin) {
     @Prop({ type: String, default: 'move' }) declare readonly tab: string
 
     mdiSpeedometer = mdiSpeedometer
@@ -352,6 +351,7 @@ export default class ShellTunePage extends Mixins(ShellMixin) {
         this.$toast.info(this.$t('Shell.Tune.Pid.Started').toString())
     }
 }
+export default toNative(ShellTunePage)
 </script>
 
 <style scoped>

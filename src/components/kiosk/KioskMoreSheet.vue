@@ -1,5 +1,5 @@
 <template>
-    <v-bottom-sheet :value="value" max-width="560" content-class="kiosk-more-sheet" @input="$emit('input', $event)">
+    <v-bottom-sheet :model-value="value" max-width="560" content-class="kiosk-more-sheet" @update:model-value="$emit('input', $event)">
         <v-sheet class="kiosk-more-sheet__content">
             <overlay-scrollbars class="kiosk-more-sheet__scroll">
                 <v-list class="py-2">
@@ -18,7 +18,7 @@
                     <v-divider v-if="kioskMorePages.length" class="my-2" />
                     <v-list-item class="kiosk-more-sheet__item kiosk-more-sheet__theme" @click="toggleTheme">
                         <v-list-item-icon>
-                            <v-icon>{{ $vuetify.theme.dark ? mdiWeatherSunny : mdiWeatherNight }}</v-icon>
+                            <v-icon>{{ $vuetify.theme.global.current.dark ? mdiWeatherSunny : mdiWeatherNight }}</v-icon>
                         </v-list-item-icon>
                         <v-list-item-title>{{ themeLabel }}</v-list-item-title>
                     </v-list-item>
@@ -31,7 +31,7 @@
                         </v-list-item-icon>
                         <v-list-item-title>{{ $t('Settings.InterfaceSettings') }}</v-list-item-title>
                         <v-list-item-action v-if="settingsRule === 'pin'">
-                            <v-icon small>{{ mdiLockOutline }}</v-icon>
+                            <v-icon size="small">{{ mdiLockOutline }}</v-icon>
                         </v-list-item-action>
                     </v-list-item>
                     <v-list-item class="kiosk-more-sheet__item kiosk-more-sheet__exit" @click="exit">
@@ -43,7 +43,7 @@
                             <v-list-item-subtitle>{{ $t('Kiosk.ExitDescription') }}</v-list-item-subtitle>
                         </v-list-item-content>
                         <v-list-item-action v-if="kioskHasPin">
-                            <v-icon small>{{ mdiLockOutline }}</v-icon>
+                            <v-icon size="small">{{ mdiLockOutline }}</v-icon>
                         </v-list-item-action>
                     </v-list-item>
                 </v-list>
@@ -53,8 +53,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import { mdiCogs, mdiExitToApp, mdiLockOutline, mdiWeatherNight, mdiWeatherSunny } from '@mdi/js'
 import KioskNavigationMixin from '@/components/mixins/kioskNavigation'
 import { effectiveActionRule, KioskActionRule } from '@/plugins/kiosk'
@@ -63,7 +62,7 @@ import { EventBus } from '@/plugins/eventBus'
 import { OPEN_SETTINGS_TAB } from '@/plugins/commandPaletteBus'
 
 @Component
-export default class KioskMoreSheet extends Mixins(KioskNavigationMixin) {
+class KioskMoreSheet extends mixins(KioskNavigationMixin) {
     @Prop({ type: Boolean, required: true, default: false }) readonly value!: boolean
 
     mdiCogs = mdiCogs
@@ -77,7 +76,7 @@ export default class KioskMoreSheet extends Mixins(KioskNavigationMixin) {
     }
 
     get themeLabel(): string {
-        return this.$vuetify.theme.dark
+        return this.$vuetify.theme.global.current.dark
             ? this.$t('App.TopBar.SwitchToLightMode').toString()
             : this.$t('App.TopBar.SwitchToDarkMode').toString()
     }
@@ -103,6 +102,7 @@ export default class KioskMoreSheet extends Mixins(KioskNavigationMixin) {
         await this.leaveKiosk()
     }
 }
+export default toNative(KioskMoreSheet)
 </script>
 
 <style scoped>

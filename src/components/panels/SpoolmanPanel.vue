@@ -2,25 +2,25 @@
     <panel :icon="mdiAdjust" :title="title" card-class="spoolman-panel" :collapsible="true">
         <template #buttons>
             <spoolman-tools-dropdown v-if="toolsWithSpoolId.length > 0" :tools="toolsWithSpoolId" />
-            <v-btn v-else icon tile :title="changeSpoolTooltip" @click="showChangeSpoolDialog = true">
+            <v-btn v-else icon rounded="0" :title="changeSpoolTooltip" @click="showChangeSpoolDialog = true">
                 <v-icon>{{ mdiSwapVertical }}</v-icon>
             </v-btn>
-            <v-menu :offset-y="true" :close-on-content-click="false" left>
-                <template #activator="{ on, attrs }">
-                    <v-btn icon tile v-bind="attrs" v-on="on">
+            <v-menu :close-on-content-click="false" location="left">
+                <template #activator="{ props }">
+                    <v-btn icon rounded="0" v-bind="props">
                         <v-icon>{{ mdiDotsVertical }}</v-icon>
                     </v-btn>
                 </template>
-                <v-list dense>
+                <v-list density="compact">
                     <v-list-item>
-                        <v-btn small class="w-100" @click="showEjectSpoolDialog = true">
-                            <v-icon left>{{ mdiEject }}</v-icon>
+                        <v-btn size="small" class="w-100" @click="showEjectSpoolDialog = true">
+                            <v-icon start>{{ mdiEject }}</v-icon>
                             {{ $t('Panels.SpoolmanPanel.EjectSpool') }}
                         </v-btn>
                     </v-list-item>
                     <v-list-item v-if="spoolManagerUrl">
-                        <v-btn small class="w-100" @click="openSpoolManager">
-                            <v-icon left>{{ mdiOpenInNew }}</v-icon>
+                        <v-btn size="small" class="w-100" @click="openSpoolManager">
+                            <v-icon start>{{ mdiOpenInNew }}</v-icon>
                             {{ $t('Panels.SpoolmanPanel.OpenSpoolManager') }}
                         </v-btn>
                     </v-list-item>
@@ -30,8 +30,8 @@
         <v-card-text v-if="active_spool === null">
             <v-row>
                 <v-col class="text-center">
-                    <p class="text--disabled">{{ $t('Panels.SpoolmanPanel.NoActiveSpool') }}</p>
-                    <v-btn small color="primary" @click="showChangeSpoolDialog = true">
+                    <p class="text-disabled">{{ $t('Panels.SpoolmanPanel.NoActiveSpool') }}</p>
+                    <v-btn size="small" color="primary" @click="showChangeSpoolDialog = true">
                         {{ $t('Panels.SpoolmanPanel.SelectSpool') }}
                     </v-btn>
                 </v-col>
@@ -51,7 +51,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import Panel from '@/components/ui/Panel.vue'
 import { mdiAdjust, mdiDotsVertical, mdiEject, mdiOpenInNew, mdiSwapVertical } from '@mdi/js'
@@ -63,7 +63,7 @@ import SpoolmanPanelActiveSpool from '@/components/panels/Spoolman/SpoolmanPanel
 @Component({
     components: { ConfirmationDialog, SpoolmanPanelActiveSpool, Panel, SpoolmanChangeSpoolDialog },
 })
-export default class SpoolmanPanel extends Mixins(BaseMixin) {
+class SpoolmanPanel extends mixins(BaseMixin) {
     mdiAdjust = mdiAdjust
     mdiDotsVertical = mdiDotsVertical
     mdiEject = mdiEject
@@ -113,6 +113,7 @@ export default class SpoolmanPanel extends Mixins(BaseMixin) {
         this.$store.dispatch('server/spoolman/setActiveSpool', null)
     }
 }
+export default toNative(SpoolmanPanel)
 </script>
 
 <style scoped></style>

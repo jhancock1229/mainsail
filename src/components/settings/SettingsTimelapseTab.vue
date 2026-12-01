@@ -28,7 +28,7 @@
                 <settings-row
                     :title="$t('Settings.TimelapseTab.Camera')"
                     :sub-title="$t('Settings.TimelapseTab.CameraDescriptionWithSnapshotUrl')">
-                    <v-alert v-if="blockedsettings.includes('snapshoturl')" dense text type="warning" class="mb-0">
+                    <v-alert v-if="blockedsettings.includes('snapshoturl')" density="compact" text type="warning" class="mb-0">
                         {{ $t('Settings.TimelapseTab.CameraWarningAlreadySet') }}
                         <small>({{ $t('Settings.TimelapseTab.CameraWarningAlreadySetSmall') }})</small>
                     </v-alert>
@@ -37,8 +37,8 @@
                         v-model="camera"
                         :items="cameraOptions"
                         hide-details
-                        outlined
-                        dense
+                        variant="outlined"
+                        density="compact"
                         :disabled="blockedsettings.includes('camera') || availableSnapshotWebcams.length === 0" />
                 </settings-row>
                 <v-divider class="my-2" />
@@ -49,8 +49,8 @@
                         v-model="mode"
                         :items="modeOptions"
                         hide-details
-                        outlined
-                        dense
+                        variant="outlined"
+                        density="compact"
                         :disabled="blockedsettings.includes('modeOptions')" />
                 </settings-row>
                 <template v-if="mode === 'hyperlapse'">
@@ -63,8 +63,8 @@
                             type="number"
                             suffix="s"
                             hide-details="auto"
-                            outlined
-                            dense
+                            variant="outlined"
+                            density="compact"
                             :disabled="blockedsettings.includes('hyperlapseCycle')"
                             hide-spin-buttons />
                     </settings-row>
@@ -101,8 +101,8 @@
                         suffix="s"
                         step="0.01"
                         hide-details="auto"
-                        outlined
-                        dense
+                        variant="outlined"
+                        density="compact"
                         :rules="[
                             (v) => !!v || $t('Settings.TimelapseTab.RulesRequired'),
                             (v) => v >= 0 || $t('Settings.TimelapseTab.RulesZeroAndPositive'),
@@ -141,8 +141,8 @@
                             v-model="parkpos"
                             :items="parkposOptions"
                             hide-details
-                            outlined
-                            dense
+                            variant="outlined"
+                            density="compact"
                             :disabled="blockedsettings.includes('parkposOptions')" />
                     </settings-row>
                     <template v-if="['x_only', 'custom'].includes(parkpos)">
@@ -155,8 +155,8 @@
                                 type="number"
                                 suffix="mm"
                                 hide-details="auto"
-                                outlined
-                                dense
+                                variant="outlined"
+                                density="compact"
                                 :rules="[
                                     (v) => !!v || $t('Settings.TimelapseTab.RulesRequired'),
                                     (v) =>
@@ -180,8 +180,8 @@
                                 type="number"
                                 suffix="mm"
                                 hide-details="auto"
-                                outlined
-                                dense
+                                variant="outlined"
+                                density="compact"
                                 :rules="[
                                     (v) => !!v || $t('Settings.TimelapseTab.RulesRequired'),
                                     (v) =>
@@ -205,8 +205,8 @@
                                 type="number"
                                 suffix="mm"
                                 hide-details="auto"
-                                outlined
-                                dense
+                                variant="outlined"
+                                density="compact"
                                 :rules="[
                                     (v) => !!v || $t('Settings.TimelapseTab.RulesRequired'),
                                     (v) => v >= 0 || $t('Settings.TimelapseTab.RulesZeroAndPositive'),
@@ -224,8 +224,8 @@
                             type="number"
                             suffix="mm/s"
                             hide-details="auto"
-                            outlined
-                            dense
+                            variant="outlined"
+                            density="compact"
                             :rules="[
                                 (v) => !!v || $t('Settings.TimelapseTab.RulesRequired'),
                                 (v) => v >= 0 || $t('Settings.TimelapseTab.RulesZeroAndPositive'),
@@ -254,8 +254,8 @@
                                 type="number"
                                 suffix="mm/s"
                                 hide-details="auto"
-                                outlined
-                                dense
+                                variant="outlined"
+                                density="compact"
                                 :rules="[
                                     (v) => !!v || $t('Settings.TimelapseTab.RulesRequired'),
                                     (v) => v > 0 || $t('Settings.TimelapseTab.RulesPositive'),
@@ -272,8 +272,8 @@
                                 type="number"
                                 suffix="mm"
                                 hide-details="auto"
-                                outlined
-                                dense
+                                variant="outlined"
+                                density="compact"
                                 :rules="[
                                     (v) => !!v || $t('Settings.TimelapseTab.RulesRequired'),
                                     (v) => v >= 0 || $t('Settings.TimelapseTab.RulesZeroAndPositive'),
@@ -290,8 +290,8 @@
                                 type="number"
                                 suffix="mm/s"
                                 hide-details="auto"
-                                outlined
-                                dense
+                                variant="outlined"
+                                density="compact"
                                 :rules="[
                                     (v) => !!v || $t('Settings.TimelapseTab.RulesRequired'),
                                     (v) => v > 0 || $t('Settings.TimelapseTab.RulesPositive'),
@@ -308,8 +308,8 @@
                                 type="number"
                                 suffix="mm"
                                 hide-details="auto"
-                                outlined
-                                dense
+                                variant="outlined"
+                                density="compact"
                                 :rules="[
                                     (v) => !!v || $t('Settings.TimelapseTab.RulesRequired'),
                                     (v) => v >= 0 || $t('Settings.TimelapseTab.RulesZeroAndPositive'),
@@ -328,8 +328,8 @@
                             suffix="s"
                             hide-details="auto"
                             step="0.1"
-                            outlined
-                            dense
+                            variant="outlined"
+                            density="compact"
                             :rules="[
                                 (v) => !!v || $t('Settings.TimelapseTab.RulesRequired'),
                                 (v) => v >= 0 || $t('Settings.TimelapseTab.RulesZeroAndPositive'),
@@ -359,8 +359,8 @@
                             type="number"
                             suffix="s"
                             hide-details="auto"
-                            outlined
-                            dense
+                            variant="outlined"
+                            density="compact"
                             :rules="[
                                 (v) => !!v || $t('Settings.TimelapseTab.RulesRequired'),
                                 (v) => v > 0 || $t('Settings.TimelapseTab.RulesPositive'),
@@ -377,8 +377,8 @@
                             type="number"
                             suffix="frames"
                             hide-details="auto"
-                            outlined
-                            dense
+                            variant="outlined"
+                            density="compact"
                             :rules="[
                                 (v) => !!v || $t('Settings.TimelapseTab.RulesRequired'),
                                 (v) => v > 0 || $t('Settings.TimelapseTab.RulesPositive'),
@@ -395,8 +395,8 @@
                             type="number"
                             suffix="frames"
                             hide-details="auto"
-                            outlined
-                            dense
+                            variant="outlined"
+                            density="compact"
                             :rules="[
                                 (v) => !!v || $t('Settings.TimelapseTab.RulesRequired'),
                                 (v) => v > variable_fps_min || $t('Settings.TimelapseTab.RulesMin'),
@@ -415,8 +415,8 @@
                             type="number"
                             suffix="frames"
                             hide-details="auto"
-                            outlined
-                            dense
+                            variant="outlined"
+                            density="compact"
                             :rules="[
                                 (v) => !!v || $t('Settings.TimelapseTab.RulesRequired'),
                                 (v) => v > 0 || $t('Settings.TimelapseTab.RulesPositive'),
@@ -433,8 +433,8 @@
                         v-model="duplicatelastframe"
                         type="number"
                         hide-details="auto"
-                        outlined
-                        dense
+                        variant="outlined"
+                        density="compact"
                         :rules="[
                             (v) => !!v || $t('Settings.TimelapseTab.RulesRequired'),
                             (v) => v >= 0 || $t('Settings.TimelapseTab.RulesZeroAndPositive'),
@@ -450,8 +450,8 @@
                         v-model="constant_rate_factor"
                         type="number"
                         hide-details="auto"
-                        outlined
-                        dense
+                        variant="outlined"
+                        density="compact"
                         :rules="[
                             (v) => !!v || $t('Settings.TimelapseTab.RulesRequired'),
                             (v) => v > 0 || $t('Settings.TimelapseTab.RulesPositive'),
@@ -467,8 +467,8 @@
                         v-model="pixelformat"
                         type="text"
                         hide-details="auto"
-                        outlined
-                        dense
+                        variant="outlined"
+                        density="compact"
                         :disabled="blockedsettings.includes('pixelformat')" />
                 </settings-row>
                 <v-divider class="my-2" />
@@ -479,8 +479,8 @@
                         v-model="time_format_code"
                         type="text"
                         hide-details="auto"
-                        outlined
-                        dense
+                        variant="outlined"
+                        density="compact"
                         :disabled="blockedsettings.includes('time_format_code')" />
                 </settings-row>
                 <v-divider class="my-2" />
@@ -491,8 +491,8 @@
                         v-model="extraoutputparams"
                         type="text"
                         hide-details="auto"
-                        outlined
-                        dense
+                        variant="outlined"
+                        density="compact"
                         :disabled="blockedsettings.includes('extraoutputparams')" />
                 </settings-row>
             </v-card-text>
@@ -501,8 +501,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
 import { caseInsensitiveSort } from '@/plugins/helpers'
@@ -511,8 +510,8 @@ import { TranslateResult } from 'vue-i18n'
 @Component({
     components: { SettingsRow },
 })
-export default class SettingsTimelapseTab extends Mixins(BaseMixin) {
-    private modeOptions = [
+class SettingsTimelapseTab extends mixins(BaseMixin) {
+    modeOptions = [
         {
             text: 'layermacro',
             value: 'layermacro',
@@ -523,7 +522,7 @@ export default class SettingsTimelapseTab extends Mixins(BaseMixin) {
         },
     ]
 
-    private parkposOptions = [
+    parkposOptions = [
         {
             text: 'center',
             value: 'center',
@@ -898,4 +897,5 @@ export default class SettingsTimelapseTab extends Mixins(BaseMixin) {
         this.$store.dispatch('server/timelapse/saveSetting', { time_format_code: newVal })
     }
 }
+export default toNative(SettingsTimelapseTab)
 </script>

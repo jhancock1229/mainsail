@@ -12,16 +12,16 @@
             <small v-if="existsMetadata">{{ description }}</small>
         </td>
         <td>
-            <v-tooltip v-if="item.last_status" top>
-                <template #activator="{ on, attrs }">
-                    <span v-bind="attrs" v-on="on">
-                        <v-icon small :color="statusColor">{{ statusIcon }}</v-icon>
+            <v-tooltip v-if="item.last_status" location="top">
+                <template #activator="{ props }">
+                    <span v-bind="props">
+                        <v-icon size="small" :color="statusColor">{{ statusIcon }}</v-icon>
                     </span>
                 </template>
                 <span>{{ item.last_status.replace(/_/g, ' ') }}</span>
             </v-tooltip>
         </td>
-        <v-menu v-model="contextMenuShow" :position-x="contextMenuX" :position-y="contextMenuY" absolute offset-y>
+        <v-menu v-model="contextMenuShow" :position-x="contextMenuX" :position-y="contextMenuY" absolute>
             <v-list>
                 <v-list-item :disabled="printerIsPrinting || !klipperReadyForGui" @click="showPrintDialog = true">
                     <v-icon class="mr-1">{{ mdiPlay }}</v-icon>
@@ -58,7 +58,7 @@
                     <v-icon class="mr-1">{{ mdiRenameBox }}</v-icon>
                     {{ $t('Files.Rename') }}
                 </v-list-item>
-                <v-list-item class="red--text" @click="showDeleteDialog = true">
+                <v-list-item class="text-red" @click="showDeleteDialog = true">
                     <v-icon class="mr-1" color="error">{{ mdiDelete }}</v-icon>
                     {{ $t('Files.Delete') }}
                 </v-list-item>
@@ -77,8 +77,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import type { LongpressEvent } from '@/directives/longpress'
 import BaseMixin from '@/components/mixins/base'
 import ControlMixin from '@/components/mixins/control'
@@ -110,7 +109,7 @@ import { CLOSE_CONTEXT_MENU, EventBus } from '@/plugins/eventBus'
         ConfirmationDialog,
     },
 })
-export default class StatusPanelGcodefilesEntry extends Mixins(BaseMixin, ControlMixin) {
+class StatusPanelGcodefilesEntry extends mixins(BaseMixin, ControlMixin) {
     mdiPlay = mdiPlay
     mdiPlaylistPlus = mdiPlaylistPlus
     mdiFire = mdiFire
@@ -235,8 +234,9 @@ export default class StatusPanelGcodefilesEntry extends Mixins(BaseMixin, Contro
         EventBus.on(CLOSE_CONTEXT_MENU, this.closeContextMenu)
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         EventBus.off(CLOSE_CONTEXT_MENU, this.closeContextMenu)
     }
 }
+export default toNative(StatusPanelGcodefilesEntry)
 </script>

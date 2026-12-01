@@ -1,8 +1,8 @@
 <template>
-    <v-menu :offset-y="true" :left="true" :close-on-content-click="false">
-        <template #activator="{ on, attrs }">
-            <v-btn icon tile v-bind="attrs" v-on="on">
-                <v-icon small>{{ mdiCog }}</v-icon>
+    <v-menu :left="true" :close-on-content-click="false">
+        <template #activator="{ props }">
+            <v-btn icon rounded="0" v-bind="props">
+                <v-icon size="small">{{ mdiCog }}</v-icon>
             </v-btn>
         </template>
         <v-list>
@@ -55,13 +55,13 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin from '@/components/mixins/mmu'
 import { mdiCog } from '@mdi/js'
 
 @Component
-export default class MmuPanelSettings extends Mixins(BaseMixin, MmuMixin) {
+class MmuPanelSettings extends mixins(BaseMixin, MmuMixin) {
     mdiCog = mdiCog
 
     get showClogDetection(): boolean {
@@ -128,4 +128,5 @@ export default class MmuPanelSettings extends Mixins(BaseMixin, MmuMixin) {
         this.$store.dispatch('gui/saveSetting', { name: 'view.mmu.showUnavailableSpoolColor', value: newVal })
     }
 }
+export default toNative(MmuPanelSettings)
 </script>

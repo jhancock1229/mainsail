@@ -18,8 +18,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Ref } from 'vue-property-decorator'
+import { Component, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import ControlMixin from '@/components/mixins/control'
 import { FileStateGcodefile } from '@/store/files/types'
@@ -31,7 +30,7 @@ import { Debounce } from '@/plugins/debounce'
 @Component({
     components: { Panel, StatusPanelGcodefilesEntry },
 })
-export default class StatusPanelGcodefiles extends Mixins(BaseMixin, ControlMixin) {
+class StatusPanelGcodefiles extends mixins(BaseMixin, ControlMixin) {
     contentTdWidth = 100
     resizeObserver: ResizeObserver | null = null
 
@@ -88,7 +87,7 @@ export default class StatusPanelGcodefiles extends Mixins(BaseMixin, ControlMixi
         this.calcContentTdWidth()
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         this.resizeObserver?.disconnect()
     }
 
@@ -103,6 +102,7 @@ export default class StatusPanelGcodefiles extends Mixins(BaseMixin, ControlMixi
         })
     }
 }
+export default toNative(StatusPanelGcodefiles)
 </script>
 
 <style scoped>

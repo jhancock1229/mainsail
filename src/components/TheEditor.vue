@@ -14,44 +14,44 @@
             @keydown.meta.s.prevent="save(null)">
             <panel card-class="editor-dialog" :icon="editorIcon" :title="title">
                 <template #buttons>
-                    <v-btn v-if="!markdownPreview" text tile class="d-none d-md-flex" @click="dialogDevices = true">
-                        <v-icon small class="mr-1">{{ mdiUsb }}</v-icon>
+                    <v-btn v-if="!markdownPreview" variant="text" rounded="0" class="d-none d-md-flex" @click="dialogDevices = true">
+                        <v-icon size="small" class="mr-1">{{ mdiUsb }}</v-icon>
                         {{ $t('Editor.DeviceDialog') }}
                     </v-btn>
-                    <v-btn v-if="isMarkdown && isWriteable" text tile @click="markdownEditing = !markdownEditing">
-                        <v-icon small class="mr-1">
+                    <v-btn v-if="isMarkdown && isWriteable" variant="text" rounded="0" @click="markdownEditing = !markdownEditing">
+                        <v-icon size="small" class="mr-1">
                             {{ markdownToggleIcon }}
                         </v-icon>
                         {{ markdownToggleLabel }}
                     </v-btn>
                     <v-btn
                         v-if="restartServiceName === 'klipper'"
-                        text
-                        tile
+                        variant="text"
+                        rounded="0"
                         :href="klipperConfigReference"
                         target="_blank"
                         class="d-none d-md-flex">
-                        <v-icon small class="mr-1">{{ mdiHelp }}</v-icon>
+                        <v-icon size="small" class="mr-1">{{ mdiHelp }}</v-icon>
                         {{ $t('Editor.ConfigReference') }}
                     </v-btn>
-                    <v-btn v-if="existsFileStructure" text tile class="d-none d-md-flex" @click="toggleFileStructure">
-                        <v-icon small class="mr-1">{{ mdiFormatListCheckbox }}</v-icon>
+                    <v-btn v-if="existsFileStructure" variant="text" rounded="0" class="d-none d-md-flex" @click="toggleFileStructure">
+                        <v-icon size="small" class="mr-1">{{ mdiFormatListCheckbox }}</v-icon>
                         {{ $t('Editor.FileStructure') }}
                     </v-btn>
                     <v-btn
                         v-if="restartServiceNameExists"
                         color="primary"
-                        text
-                        tile
+                        variant="text"
+                        rounded="0"
                         class="d-none d-sm-flex"
                         @click="save(restartServiceName)">
-                        <v-icon small class="mr-1">{{ mdiRestart }}</v-icon>
+                        <v-icon size="small" class="mr-1">{{ mdiRestart }}</v-icon>
                         {{ $t('Editor.SaveRestart') }}
                     </v-btn>
-                    <v-btn v-if="isWriteable && !markdownPreview" icon tile @click="save(null)">
+                    <v-btn v-if="isWriteable && !markdownPreview" icon rounded="0" @click="save(null)">
                         <v-icon>{{ mdiContentSave }}</v-icon>
                     </v-btn>
-                    <v-btn icon tile @click="close">
+                    <v-btn icon rounded="0" @click="close">
                         <v-icon>{{ mdiCloseThick }}</v-icon>
                     </v-btn>
                 </template>
@@ -72,7 +72,7 @@
                     <div v-if="existsFileStructure && fileStructureSidebar" class="d-none d-md-flex structure-sidebar">
                         <v-treeview
                             activatable
-                            dense
+                            density="compact"
                             :active="structureActive"
                             :open="structureOpen"
                             :item-key="treeviewItemKeyProp"
@@ -93,12 +93,12 @@
                                 <v-btn
                                     v-if="item.type == 'section'"
                                     icon
-                                    small
+                                    size="small"
                                     plain
                                     color="grey darken-2"
                                     :href="klipperConfigReference + '#' + item.name.split(' ')[0]"
                                     target="_blank">
-                                    <v-icon small class="mr-1">{{ mdiHelpCircle }}</v-icon>
+                                    <v-icon size="small" class="mr-1">{{ mdiHelpCircle }}</v-icon>
                                 </v-btn>
                             </template>
                         </v-treeview>
@@ -106,7 +106,7 @@
                 </v-card-text>
             </panel>
         </v-dialog>
-        <v-snackbar v-model="loaderBool" :timeout="-1" fixed right bottom>
+        <v-snackbar v-model="loaderBool" :timeout="-1" fixed location="bottom right">
             <div>
                 {{ snackbarHeadline }}
                 <br />
@@ -125,8 +125,8 @@
             <template v-else>
                 <v-progress-linear class="mt-2" indeterminate></v-progress-linear>
             </template>
-            <template #action="{ attrs }">
-                <v-btn color="red" text v-bind="attrs" style="min-width: auto" tile @click="cancelDownload">
+            <template #actions>
+                <v-btn color="red" variant="text" style="min-width: auto" rounded="0" @click="cancelDownload">
                     <v-icon class="0">{{ mdiClose }}</v-icon>
                 </v-btn>
             </template>
@@ -138,28 +138,28 @@
                 :title="$t('Editor.UnsavedChanges')"
                 :margin-bottom="false">
                 <template #buttons>
-                    <v-btn icon tile @click="dialogConfirmChange = false">
+                    <v-btn icon rounded="0" @click="dialogConfirmChange = false">
                         <v-icon>{{ mdiCloseThick }}</v-icon>
                     </v-btn>
                 </template>
                 <v-card-text class="pt-3">
                     <v-row>
                         <v-col>
-                            <p class="body-1 mb-2">{{ $t('Editor.UnsavedChangesMessage', { filename: filename }) }}</p>
-                            <p class="body-2">{{ $t('Editor.UnsavedChangesSubMessage') }}</p>
+                            <p class="text-body-1 mb-2">{{ $t('Editor.UnsavedChangesMessage', { filename: filename }) }}</p>
+                            <p class="text-body-2">{{ $t('Editor.UnsavedChangesSubMessage') }}</p>
                         </v-col>
                     </v-row>
                 </v-card-text>
                 <v-card-actions>
                     <v-spacer />
-                    <v-btn text @click="discardChanges">
+                    <v-btn variant="text" @click="discardChanges">
                         {{ $t('Editor.DontSave') }}
                     </v-btn>
-                    <v-btn text color="primary" @click="save">
+                    <v-btn variant="text" color="primary" @click="save">
                         {{ $t('Editor.SaveClose') }}
                     </v-btn>
                     <template v-if="restartServiceNameExists">
-                        <v-btn text color="primary" @click="save(restartServiceName)">
+                        <v-btn variant="text" color="primary" @click="save(restartServiceName)">
                             {{ $t('Editor.SaveRestart') }}
                         </v-btn>
                     </template>
@@ -171,7 +171,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Ref, Watch } from 'vue-property-decorator'
+import { Component, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { capitalize, escapePath, formatFilesize, windowBeforeUnloadFunction } from '@/plugins/helpers'
 import Panel from '@/components/ui/Panel.vue'
@@ -204,7 +204,7 @@ const editorPositions = new EditorPositionMemory()
         MarkdownPreviewAsync: () => import('@/components/inputs/MarkdownPreview.vue'),
     },
 })
-export default class TheEditor extends Mixins(BaseMixin) {
+class TheEditor extends mixins(BaseMixin) {
     dialogConfirmChange = false
     dialogDevices = false
     markdownEditing = false
@@ -528,6 +528,7 @@ export default class TheEditor extends Mixins(BaseMixin) {
         this.markdownEditing = false
     }
 }
+export default toNative(TheEditor)
 </script>
 <style scoped>
 ::v-deep .ͼ1 .cm-panel.cm-search *:focus:not(.focus-visible) {

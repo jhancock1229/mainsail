@@ -1,15 +1,14 @@
-import Vue from 'vue'
-import Component from 'vue-class-component'
+import { Component, Vue } from 'vue-facing-decorator'
 
 @Component
 export default class ThemeMixin extends Vue {
-    protected fgColor(alpha: number = 1, dark: boolean = this.$vuetify.theme.dark): string {
+    protected fgColor(alpha: number = 1, dark: boolean = this.$vuetify.theme.global.current.dark): string {
         const base = dark ? 255 : 0
         return `rgba(${base}, ${base}, ${base}, ${alpha})`
     }
 
     protected bgColor(alpha: number = 1) {
-        return this.fgColor(alpha, !this.$vuetify.theme.dark)
+        return this.fgColor(alpha, !this.$vuetify.theme.global.current.dark)
     }
 
     get themeName() {
@@ -21,7 +20,7 @@ export default class ThemeMixin extends Vue {
     }
 
     get themeMode(): 'dark' | 'light' {
-        return this.$vuetify.theme.dark ? 'dark' : 'light'
+        return this.$vuetify.theme.global.current.dark ? 'dark' : 'light'
     }
 
     get fgColorHi() {
@@ -41,16 +40,16 @@ export default class ThemeMixin extends Vue {
     }
 
     get machineButtonCol() {
-        return this.$vuetify.theme.dark ? 'grey darken-3' : 'grey lighten-1'
+        return this.$vuetify.theme.global.current.dark ? 'grey darken-3' : 'grey lighten-1'
     }
 
     get draggableBgStyle() {
-        const col = this.$vuetify.theme.dark ? '#282828' : '#e7e7e7'
+        const col = this.$vuetify.theme.global.current.dark ? '#282828' : '#e7e7e7'
         return `background-color: ${col}`
     }
 
     get progressBarColor() {
-        return this.$vuetify.theme.dark ? 'white' : 'primary'
+        return this.$vuetify.theme.global.current.dark ? 'white' : 'primary'
     }
 
     get sidebarBgImage() {
@@ -61,7 +60,7 @@ export default class ThemeMixin extends Vue {
             return `/img/themes/sidebarBackground-${this.themeName}.png`
         }
 
-        return this.$vuetify.theme.dark ? '/img/sidebar-background.svg' : '/img/sidebar-background-light.svg'
+        return this.$vuetify.theme.global.current.dark ? '/img/sidebar-background.svg' : '/img/sidebar-background-light.svg'
     }
 
     get sidebarLogo(): string {

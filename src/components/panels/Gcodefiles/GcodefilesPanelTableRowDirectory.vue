@@ -12,7 +12,7 @@
         @dragstart="onDragStart"
         @drag="onDrag">
         <td class="file-list__select-td pr-0">
-            <v-simple-checkbox v-ripple :value="isSelected" class="pa-0 mr-0" @click.stop="select(!isSelected)" />
+            <v-checkbox-btn v-ripple :value="isSelected" class="pa-0 mr-0" @click.stop="select(!isSelected)" />
         </td>
         <td class="px-0 text-center" style="width: 32px">
             <v-icon>{{ mdiFolder }}</v-icon>
@@ -23,13 +23,13 @@
             :position-x="showContextMenuX"
             :position-y="showContextMenuY"
             absolute
-            offset-y>
+>
             <v-list>
                 <v-list-item @click="showRenameDirectoryDialog = true">
                     <v-icon class="mr-1">{{ mdiRenameBox }}</v-icon>
                     {{ $t('Files.Rename') }}
                 </v-list-item>
-                <v-list-item class="red--text" @click="showDeleteDirectoryDialog = true">
+                <v-list-item class="text-red" @click="showDeleteDirectoryDialog = true">
                     <v-icon class="mr-1" color="error">{{ mdiDelete }}</v-icon>
                     {{ $t('Files.Delete') }}
                 </v-list-item>
@@ -45,7 +45,7 @@
     </tr>
 </template>
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import type { LongpressEvent } from '@/directives/longpress'
 import BaseMixin from '@/components/mixins/base'
 import GcodefilesMixin from '@/components/mixins/gcodefiles'
@@ -54,7 +54,7 @@ import { mdiDelete, mdiFolder, mdiRenameBox } from '@mdi/js'
 import { CLOSE_CONTEXT_MENU, EventBus } from '@/plugins/eventBus'
 
 @Component
-export default class GcodefilesPanelTableRowDirectory extends Mixins(BaseMixin, GcodefilesMixin) {
+class GcodefilesPanelTableRowDirectory extends mixins(BaseMixin, GcodefilesMixin) {
     mdiDelete = mdiDelete
     mdiFolder = mdiFolder
     mdiRenameBox = mdiRenameBox
@@ -149,10 +149,11 @@ export default class GcodefilesPanelTableRowDirectory extends Mixins(BaseMixin, 
         EventBus.on(CLOSE_CONTEXT_MENU, this.closeContextMenu)
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         EventBus.off(CLOSE_CONTEXT_MENU, this.closeContextMenu)
     }
 }
+export default toNative(GcodefilesPanelTableRowDirectory)
 </script>
 
 <style scoped>

@@ -1,9 +1,9 @@
 <template>
     <v-card-text>
-        <p class="body-2">{{ summary }}</p>
+        <p class="text-body-2">{{ summary }}</p>
         <div class="text-center">
             <v-btn color="primary" @click="showEditTtgMapDialog = true">
-                <v-icon left>{{ mdiStateMachine }}</v-icon>
+                <v-icon start>{{ mdiStateMachine }}</v-icon>
                 {{ $t('Panels.MmuPanel.EditTtgMap') }}
             </v-btn>
         </div>
@@ -12,14 +12,14 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin, { TOOL_GATE_BYPASS } from '@/components/mixins/mmu'
 import { FileStateGcodefile } from '@/store/files/types'
 import { mdiStateMachine } from '@mdi/js'
 
 @Component
-export default class StartPrintDialogMmu extends Mixins(BaseMixin, MmuMixin) {
+class StartPrintDialogMmu extends mixins(BaseMixin, MmuMixin) {
     mdiStateMachine = mdiStateMachine
 
     showEditTtgMapDialog = false
@@ -37,4 +37,5 @@ export default class StartPrintDialogMmu extends Mixins(BaseMixin, MmuMixin) {
         return this.$t('Panels.MmuPanel.StartPrintDialogMmu.MultiColor', { numTools: numTools })
     }
 }
+export default toNative(StartPrintDialogMmu)
 </script>

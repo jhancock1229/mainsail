@@ -20,16 +20,15 @@
         <div class="sh-spacer" />
         <div class="shell-rail__tools">
             <the-notification-menu />
-            <v-tooltip v-if="showModeToggle" top>
-                <template #activator="{ on, attrs }">
+            <v-tooltip v-if="showModeToggle" location="top">
+                <template #activator="{ props }">
                     <v-btn
                         icon
                         class="mode-toggle-button"
                         :aria-label="modeToggleLabel"
-                        v-bind="attrs"
-                        v-on="on"
+                        v-bind="props"
                         @click="toggleMode">
-                        <v-icon>{{ $vuetify.theme.dark ? mdiWeatherSunny : mdiWeatherNight }}</v-icon>
+                        <v-icon>{{ $vuetify.theme.global.current.dark ? mdiWeatherSunny : mdiWeatherNight }}</v-icon>
                     </v-btn>
                 </template>
                 <span>{{ modeToggleLabel }}</span>
@@ -73,8 +72,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop, Ref } from 'vue-property-decorator'
+import { Component, Prop, Ref, mixins, toNative } from 'vue-facing-decorator'
 import { mdiExitToApp, mdiLockOutline, mdiMagnify, mdiWeatherNight, mdiWeatherSunny } from '@mdi/js'
 import ShellMixin from '@/components/mixins/shell'
 import KioskMixin from '@/components/mixins/kiosk'
@@ -99,7 +97,7 @@ import { exposedShellPages } from '@/plugins/kiosk'
         TheTopCornerMenu,
     },
 })
-export default class ShellRail extends Mixins(ShellMixin, CommandPaletteMixin, KioskMixin) {
+class ShellRail extends mixins(ShellMixin, CommandPaletteMixin, KioskMixin) {
     @Prop({ type: Boolean, default: false }) declare readonly compact: boolean
 
     mdiExitToApp = mdiExitToApp
@@ -145,7 +143,7 @@ export default class ShellRail extends Mixins(ShellMixin, CommandPaletteMixin, K
     }
 
     get modeToggleLabel(): string {
-        const key = this.$vuetify.theme.dark ? 'App.TopBar.SwitchToLightMode' : 'App.TopBar.SwitchToDarkMode'
+        const key = this.$vuetify.theme.global.current.dark ? 'App.TopBar.SwitchToLightMode' : 'App.TopBar.SwitchToDarkMode'
 
         return this.$t(key).toString()
     }
@@ -174,6 +172,7 @@ export default class ShellRail extends Mixins(ShellMixin, CommandPaletteMixin, K
         this.$socket.emit('printer.emergency_stop', {}, { loading: 'topbarEmergencyStop' })
     }
 }
+export default toNative(ShellRail)
 </script>
 
 <style scoped>

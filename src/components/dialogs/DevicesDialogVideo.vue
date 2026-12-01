@@ -19,25 +19,25 @@
         </v-row>
         <v-row v-else-if="loaded" class="mt-0">
             <v-col class="col-8 mx-auto">
-                <p class="text-center text--disabled mb-0">{{ $t('DevicesDialog.NoDeviceFound') }}</p>
+                <p class="text-center text-disabled mb-0">{{ $t('DevicesDialog.NoDeviceFound') }}</p>
             </v-col>
         </v-row>
         <v-row v-else class="mt-0">
             <v-col class="col-8 mx-auto">
-                <p class="text-center text--disabled mb-0">{{ $t('DevicesDialog.ClickRefresh') }}</p>
+                <p class="text-center text-disabled mb-0">{{ $t('DevicesDialog.ClickRefresh') }}</p>
             </v-col>
         </v-row>
     </v-card-text>
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import type { RPCResult } from '@/types/moonraker'
 import type { LibcameraDevice, V4l2Device } from '@/types/moonraker/MachineRPC'
 
 @Component
-export default class DevicesDialogVideo extends Mixins(BaseMixin) {
+class DevicesDialogVideo extends mixins(BaseMixin) {
     v4l2Devices: V4l2Device[] = []
     libcameraDevices: LibcameraDevice[] = []
     loading = false
@@ -79,6 +79,7 @@ export default class DevicesDialogVideo extends Mixins(BaseMixin) {
         this.loaded = true
     }
 }
+export default toNative(DevicesDialogVideo)
 </script>
 
 <style scoped></style>

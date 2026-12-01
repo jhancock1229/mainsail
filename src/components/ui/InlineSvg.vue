@@ -3,8 +3,7 @@
 </template>
 
 <script lang="ts">
-import Vue from 'vue'
-import { Component, Prop, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, toNative, Vue } from 'vue-facing-decorator'
 import { sanitizeSvg } from '@/plugins/sanitizeSvg'
 
 const cache = new Map<string, Promise<string>>()
@@ -14,7 +13,7 @@ const cache = new Map<string, Promise<string>>()
  * The class binding of the parent ends up on the <svg> element.
  */
 @Component
-export default class InlineSvg extends Vue {
+class InlineSvg extends Vue {
     @Prop({ type: String, required: true }) readonly src!: string
 
     svgAttrs: Record<string, string> = {}
@@ -57,4 +56,5 @@ export default class InlineSvg extends Vue {
         }
     }
 }
+export default toNative(InlineSvg)
 </script>

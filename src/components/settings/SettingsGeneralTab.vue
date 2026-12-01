@@ -3,25 +3,25 @@
         <v-card flat>
             <v-card-text>
                 <settings-row :title="$t('Settings.GeneralTab.PrinterName')">
-                    <v-text-field v-model="printerName" hide-details outlined dense></v-text-field>
+                    <v-text-field v-model="printerName" hide-details variant="outlined" density="compact"></v-text-field>
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row :title="$t('Settings.GeneralTab.Language')">
-                    <v-select v-model="currentLanguage" :items="availableLanguages" hide-details outlined dense />
+                    <v-select v-model="currentLanguage" :items="availableLanguages" hide-details variant="outlined" density="compact" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row :title="$t('Settings.GeneralTab.DateFormat')">
-                    <v-select v-model="dateFormat" :items="dateFormatItems" hide-details outlined dense />
+                    <v-select v-model="dateFormat" :items="dateFormatItems" hide-details variant="outlined" density="compact" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row :title="$t('Settings.GeneralTab.TimeFormat')">
-                    <v-select v-model="timeFormat" :items="timeFormatItems" hide-details outlined dense />
+                    <v-select v-model="timeFormat" :items="timeFormatItems" hide-details variant="outlined" density="compact" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row
                     :title="$t('Settings.GeneralTab.CalcPrintProgress')"
                     :sub-title="$t('Settings.GeneralTab.CalcPrintProgressDescription')">
-                    <v-select v-model="calcPrintProgress" :items="calcPrintProgressItems" hide-details dense outlined />
+                    <v-select v-model="calcPrintProgress" :items="calcPrintProgressItems" hide-details density="compact" variant="outlined" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row
@@ -32,14 +32,14 @@
                         :items="calcEstimateItems"
                         multiple
                         hide-details
-                        dense
-                        outlined />
+                        density="compact"
+                        variant="outlined" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row
                     :title="$t('Settings.GeneralTab.CalcEtaTime')"
                     :sub-title="$t('Settings.GeneralTab.CalcEtaTimeDescription')">
-                    <v-select v-model="calcEtaTime" :items="calcEtaTimeItems" multiple hide-details dense outlined />
+                    <v-select v-model="calcEtaTime" :items="calcEtaTimeItems" multiple hide-details density="compact" variant="outlined" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row :title="$t('Settings.GeneralTab.MainsailSettingsMoonrakerDb')" :dynamic-slot-width="true">
@@ -56,7 +56,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
 import Panel from '@/components/ui/Panel.vue'
@@ -76,7 +76,7 @@ import SettingsGeneralDatabase from '@/components/mixins/settingsGeneralDatabase
         SettingsGeneralTabResetDatabase,
     },
 })
-export default class SettingsGeneralTab extends Mixins(BaseMixin, SettingsGeneralDatabase) {
+class SettingsGeneralTab extends mixins(BaseMixin, SettingsGeneralDatabase) {
     availableLanguages: { text: string; value: string }[] = []
 
     async created() {
@@ -233,4 +233,5 @@ export default class SettingsGeneralTab extends Mixins(BaseMixin, SettingsGenera
         this.$store.dispatch('gui/saveSetting', { name: 'general.calcEtaTime', value: newVal })
     }
 }
+export default toNative(SettingsGeneralTab)
 </script>

@@ -12,12 +12,12 @@
 
 <script lang="ts">
 import { mdiPrinter3dNozzle } from '@mdi/js'
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import ControlMixin from '@/components/mixins/control'
 
 @Component({})
-export default class ExtruderControlPanel extends Mixins(BaseMixin, ControlMixin) {
+class ExtruderControlPanel extends mixins(BaseMixin, ControlMixin) {
     mdiPrinter3dNozzle = mdiPrinter3dNozzle
 
     get rows() {
@@ -32,6 +32,7 @@ export default class ExtruderControlPanel extends Mixins(BaseMixin, ControlMixin
         return rows
     }
 }
+export default toNative(ExtruderControlPanel)
 </script>
 
 <style scoped>

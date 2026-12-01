@@ -1,4 +1,4 @@
-import Component from 'vue-class-component'
+import { Component } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { capitalize } from '@/plugins/helpers'
 import { GuiMacrosStateMacrogroup } from '@/store/gui/macros/types'

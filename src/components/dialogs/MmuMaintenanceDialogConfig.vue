@@ -6,19 +6,18 @@
             :title="$t('Panels.MmuPanel.MmuMaintenanceDialog.TxMacroColor')"
             :sub-title="$t('Panels.MmuPanel.MmuMaintenanceDialog.TxMacroColorDescription')"
             dense>
-            <v-select v-model="configTMacroColor" :items="tMacroColorOptions" hide-details outlined dense />
+            <v-select v-model="configTMacroColor" :items="tMacroColorOptions" hide-details variant="outlined" density="compact" />
         </settings-row>
     </div>
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin from '@/components/mixins/mmu'
 
 @Component
-export default class MmuMaintenanceStateDialogLeds extends Mixins(BaseMixin, MmuMixin) {
+class MmuMaintenanceStateDialogLeds extends mixins(BaseMixin, MmuMixin) {
     get configTMacroColor() {
         return this.mmuSettings?.t_macro_color ?? 'slicer'
     }
@@ -36,4 +35,5 @@ export default class MmuMaintenanceStateDialogLeds extends Mixins(BaseMixin, Mmu
         ]
     }
 }
+export default toNative(MmuMaintenanceStateDialogLeds)
 </script>

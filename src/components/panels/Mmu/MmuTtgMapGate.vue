@@ -5,12 +5,12 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin, { GATE_UNKNOWN, MmuTtgMap_START_Y, MmuTtgMap_VERTICAL_SPACING } from '@/components/mixins/mmu'
 
 @Component
-export default class MmuTtgMapGate extends Mixins(BaseMixin, MmuMixin) {
+class MmuTtgMapGate extends mixins(BaseMixin, MmuMixin) {
     @Prop({ required: true }) readonly gate!: number
     @Prop({ required: true }) readonly gateX!: number
     @Prop({ default: GATE_UNKNOWN }) readonly selectedGate!: number
@@ -31,4 +31,5 @@ export default class MmuTtgMapGate extends Mixins(BaseMixin, MmuMixin) {
         return this.gate === this.selectedGate ? 'bold' : 'inherit'
     }
 }
+export default toNative(MmuTtgMapGate)
 </script>

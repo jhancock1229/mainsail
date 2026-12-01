@@ -11,13 +11,13 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop, Ref } from 'vue-property-decorator'
+import { Component, Prop, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { GuiWebcamStateWebcam } from '@/store/gui/webcams/types'
 import WebcamMixin from '@/components/mixins/webcam'
 
 @Component
-export default class HtmlVideo extends Mixins(BaseMixin, WebcamMixin) {
+class HtmlVideo extends mixins(BaseMixin, WebcamMixin) {
     aspectRatio: number | null = null
 
     @Prop({ required: true }) readonly camSettings!: GuiWebcamStateWebcam
@@ -47,4 +47,5 @@ export default class HtmlVideo extends Mixins(BaseMixin, WebcamMixin) {
         this.aspectRatio = this.updateAspectRatioFromVideo(this.video)
     }
 }
+export default toNative(HtmlVideo)
 </script>

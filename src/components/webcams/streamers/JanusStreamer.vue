@@ -19,7 +19,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop, Ref, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import { JanusJs, JanusSession, JanusStreamingPlugin } from 'typed_janus_js'
 import BaseMixin from '@/components/mixins/base'
 import type { ConstructorOptions } from 'typed_janus_js/dist/interfaces/janus'
@@ -27,7 +27,7 @@ import { GuiWebcamStateWebcam } from '@/store/gui/webcams/types'
 import WebcamMixin from '@/components/mixins/webcam'
 
 @Component
-export default class JanusStreamer extends Mixins(BaseMixin, WebcamMixin) {
+class JanusStreamer extends mixins(BaseMixin, WebcamMixin) {
     janusClient: JanusJs | null = null
     session: JanusSession | null = null
     handle: JanusStreamingPlugin | null = null
@@ -123,7 +123,7 @@ export default class JanusStreamer extends Mixins(BaseMixin, WebcamMixin) {
         this.aspectRatio = this.updateAspectRatioFromVideo(this.stream)
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         this.session?.destroy({})
     }
 
@@ -133,6 +133,7 @@ export default class JanusStreamer extends Mixins(BaseMixin, WebcamMixin) {
         await this.startStream()
     }
 }
+export default toNative(JanusStreamer)
 </script>
 
 <style scoped>

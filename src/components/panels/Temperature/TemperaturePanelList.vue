@@ -4,7 +4,7 @@
             mobile: (el) => el.width <= 395,
         }">
         <template #default="{ el }">
-            <v-simple-table class="temperature-panel-table">
+            <v-table class="temperature-panel-table">
                 <thead>
                     <tr>
                         <th class="icon">&nbsp;</th>
@@ -45,21 +45,20 @@
                             :is-responsive-mobile="el.is.mobile ?? false" />
                     </template>
                 </tbody>
-            </v-simple-table>
+            </v-table>
         </template>
     </responsive>
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import TemperaturePanelListItemNevermore from '@/components/panels/Temperature/TemperaturePanelListItemNevermore.vue'
 
 @Component({
     components: { TemperaturePanelListItemNevermore },
 })
-export default class TemperaturePanelList extends Mixins(BaseMixin) {
+class TemperaturePanelList extends mixins(BaseMixin) {
     get available_heaters() {
         return this.$store.state.printer?.heaters?.available_heaters ?? []
     }
@@ -168,6 +167,7 @@ export default class TemperaturePanelList extends Mixins(BaseMixin) {
         return splits.length == 1 ? splits[0] : splits[1]
     }
 }
+export default toNative(TemperaturePanelList)
 </script>
 
 <style scoped>

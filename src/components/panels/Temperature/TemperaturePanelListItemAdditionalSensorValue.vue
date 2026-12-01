@@ -5,12 +5,11 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 
 @Component
-export default class TemperaturePanelListItemAdditionalSensorValue extends Mixins(BaseMixin) {
+class TemperaturePanelListItemAdditionalSensorValue extends mixins(BaseMixin) {
     @Prop({ type: Object, required: true }) readonly printerObject!: { [key: string]: number }
     @Prop({ type: String, required: true }) readonly objectName!: string
     @Prop({ type: String, required: true }) readonly sensorType!: string
@@ -88,4 +87,5 @@ export default class TemperaturePanelListItemAdditionalSensorValue extends Mixin
         return this.guiSetting
     }
 }
+export default toNative(TemperaturePanelListItemAdditionalSensorValue)
 </script>

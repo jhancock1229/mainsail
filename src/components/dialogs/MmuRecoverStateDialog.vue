@@ -6,7 +6,7 @@
             card-class="mmu-recover-state-dialog"
             :margin-bottom="false">
             <template #buttons>
-                <v-btn icon tile @click="close">
+                <v-btn icon rounded="0" @click="close">
                     <v-icon>{{ mdiCloseThick }}</v-icon>
                 </v-btn>
             </template>
@@ -21,9 +21,9 @@
                         v-model="localTool"
                         :items="toolsList"
                         :error-messages="toolErrorMessage"
-                        outlined
+                        variant="outlined"
                         :hide-details="toolErrorMessage.length === 0"
-                        dense />
+                        density="compact" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row
@@ -33,9 +33,9 @@
                         v-model="localGate"
                         :items="gatesList"
                         :error-messages="gateErrorMessage"
-                        outlined
+                        variant="outlined"
                         :hide-details="gateErrorMessage.length === 0"
-                        dense />
+                        density="compact" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row
@@ -45,16 +45,16 @@
                         v-model="localFilamentPos"
                         :items="posList"
                         :error-messages="posErrorMessage"
-                        outlined
+                        variant="outlined"
                         :hide-details="posErrorMessage.length === 0"
-                        dense />
+                        density="compact" />
                 </settings-row>
             </v-card-text>
 
             <v-card-actions>
                 <v-spacer />
-                <v-btn text @click="close">{{ $t('Buttons.Cancel') }}</v-btn>
-                <v-btn color="primary" :disabled="okDisabled" text @click="commit">
+                <v-btn variant="text" @click="close">{{ $t('Buttons.Cancel') }}</v-btn>
+                <v-btn color="primary" :disabled="okDisabled" variant="text" @click="commit">
                     {{ $t('Panels.MmuPanel.Ok') }}
                 </v-btn>
             </v-card-actions>
@@ -63,8 +63,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, VModel, Watch } from 'vue-property-decorator'
+import { Component, Watch, VModel, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin, {
     FILAMENT_POS_LOADED,
@@ -77,7 +76,7 @@ import MmuMixin, {
 import { mdiCloseThick, mdiCogRefresh } from '@mdi/js'
 
 @Component
-export default class MmuRecoverStateDialog extends Mixins(BaseMixin, MmuMixin) {
+class MmuRecoverStateDialog extends mixins(BaseMixin, MmuMixin) {
     mdiCloseThick = mdiCloseThick
     mdiCogRefresh = mdiCogRefresh
 
@@ -220,4 +219,5 @@ export default class MmuRecoverStateDialog extends Mixins(BaseMixin, MmuMixin) {
         }
     }
 }
+export default toNative(MmuRecoverStateDialog)
 </script>

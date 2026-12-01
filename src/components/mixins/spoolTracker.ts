@@ -1,5 +1,4 @@
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { ServerHistoryStateJob } from '@/store/server/history/types'
 import {
@@ -20,7 +19,7 @@ import {
 const HISTORY_INITIAL_JOBS = 100
 
 @Component
-export default class SpoolTrackerMixin extends Mixins(BaseMixin) {
+export default class SpoolTrackerMixin extends mixins(BaseMixin) {
     get spoolSettings(): SpoolTrackerSettings {
         return resolveSpoolTrackerSettings(this.$store.state.gui.spoolTracker)
     }

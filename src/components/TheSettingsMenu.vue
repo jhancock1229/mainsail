@@ -1,6 +1,6 @@
 <template>
     <div>
-        <v-btn icon tile @click="showSettings = true">
+        <v-btn icon rounded="0" @click="showSettings = true">
             <v-icon>{{ mdiCogs }}</v-icon>
         </v-btn>
         <v-dialog
@@ -18,7 +18,7 @@
                 style="overflow: hidden"
                 :height="isMobile ? 0 : 548">
                 <template #buttons>
-                    <v-btn icon tile @click="showSettings = false">
+                    <v-btn icon rounded="0" @click="showSettings = false">
                         <v-icon>{{ mdiCloseThick }}</v-icon>
                     </v-btn>
                 </template>
@@ -29,7 +29,7 @@
                             :key="index"
                             :href="'#' + tab.name"
                             class="justify-start">
-                            <v-icon left v-html="tab.icon"></v-icon>
+                            <v-icon start v-html="tab.icon"></v-icon>
                             {{ tab.title }}
                         </v-tab>
                     </v-tabs>
@@ -44,7 +44,7 @@
                                     :href="'#' + tab.name"
                                     class="justify-start"
                                     style="width: 200px">
-                                    <v-icon left v-html="tab.icon"></v-icon>
+                                    <v-icon start v-html="tab.icon"></v-icon>
                                     <span class="text-truncate">{{ tab.title }}</span>
                                 </v-tab>
                             </v-tabs>
@@ -65,8 +65,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Ref, Watch } from 'vue-property-decorator'
+import { Component, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import SettingsGeneralTab from '@/components/settings/SettingsGeneralTab.vue'
 import SettingsWebcamsTab from '@/components/settings/SettingsWebcamsTab.vue'
@@ -140,7 +139,7 @@ import OverlayScrollbars from '@/components/ui/OverlayScrollbars.vue'
         SettingsAppearanceTab,
     },
 })
-export default class TheSettingsMenu extends Mixins(BaseMixin) {
+class TheSettingsMenu extends mixins(BaseMixin) {
     @Ref() readonly settingsScroll!: OverlayScrollbars
 
     mdiCloseThick = mdiCloseThick
@@ -279,7 +278,7 @@ export default class TheSettingsMenu extends Mixins(BaseMixin) {
         EventBus.on(OPEN_SETTINGS_TAB, this.openTab)
     }
 
-    beforeDestroy(): void {
+    beforeUnmount(): void {
         EventBus.off(OPEN_SETTINGS_TAB, this.openTab)
     }
 
@@ -292,6 +291,7 @@ export default class TheSettingsMenu extends Mixins(BaseMixin) {
         this.showSettings = true
     }
 }
+export default toNative(TheSettingsMenu)
 </script>
 
 <style scoped>

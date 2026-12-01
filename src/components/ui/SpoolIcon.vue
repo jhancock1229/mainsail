@@ -45,8 +45,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { ServerSpoolmanStateFilament } from '@/store/server/spoolman/types'
 
@@ -65,7 +64,7 @@ const SPOOL_CY = 243.52
 const SPOOL_OUTER_R = 232.97
 
 @Component({})
-export default class SpoolIcon extends Mixins(BaseMixin) {
+class SpoolIcon extends mixins(BaseMixin) {
     @Prop({ required: false, default: '#ff0' })
     declare readonly color: string
 
@@ -147,4 +146,5 @@ export default class SpoolIcon extends Mixins(BaseMixin) {
         this.$emit('click-spool')
     }
 }
+export default toNative(SpoolIcon)
 </script>

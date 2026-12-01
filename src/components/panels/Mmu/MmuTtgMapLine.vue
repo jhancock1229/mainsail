@@ -9,7 +9,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin, {
     MmuTtgMap_LEADER,
@@ -21,7 +21,7 @@ import MmuMixin, {
 } from '@/components/mixins/mmu'
 
 @Component
-export default class MmuTtgMapLine extends Mixins(BaseMixin, MmuMixin) {
+class MmuTtgMapLine extends mixins(BaseMixin, MmuMixin) {
     @Prop({ required: true }) readonly tool!: number
     @Prop({ default: TOOL_GATE_UNKNOWN }) readonly selectedTool!: number
 
@@ -62,6 +62,7 @@ export default class MmuTtgMapLine extends Mixins(BaseMixin, MmuMixin) {
         )
     }
 }
+export default toNative(MmuTtgMapLine)
 </script>
 
 <style scoped>

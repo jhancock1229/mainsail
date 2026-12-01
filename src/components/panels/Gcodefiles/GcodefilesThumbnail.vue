@@ -2,11 +2,11 @@
     <v-icon v-if="item.isDirectory">{{ mdiFolder }}</v-icon>
     <v-tooltip
         v-else-if="smallThumbnailUrl"
-        top
+        location="top"
         content-class="tooltip__content-opacity1"
         :color="bigThumbnailTooltipColor"
         :disabled="!bigThumbnailUrl">
-        <template #activator="{ on, attrs }">
+        <template #activator="{ props }">
             <load-image>
                 <template #image>
                     <img
@@ -14,8 +14,8 @@
                         width="32"
                         height="32"
                         :alt="item.filename"
-                        v-bind="attrs"
-                        v-on="on" />
+                        v-bind="props"
+ />
                 </template>
                 <template #preloader>
                     <div>
@@ -36,7 +36,7 @@
     <v-icon v-else>{{ mdiFile }}</v-icon>
 </template>
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { FileStateGcodefile } from '@/store/files/types'
 import { mdiFile, mdiFolder } from '@mdi/js'
@@ -45,7 +45,7 @@ import { escapePath } from '@/plugins/helpers'
 import { ServerJobQueueStateJob } from '@/store/server/jobQueue/types'
 
 @Component
-export default class GcodefilesThumbnail extends Mixins(BaseMixin) {
+class GcodefilesThumbnail extends mixins(BaseMixin) {
     mdiFile = mdiFile
     mdiFolder = mdiFolder
 
@@ -129,4 +129,5 @@ export default class GcodefilesThumbnail extends Mixins(BaseMixin) {
         return `${baseUrl}?timestamp=${this.fileTimestamp}`
     }
 }
+export default toNative(GcodefilesThumbnail)
 </script>

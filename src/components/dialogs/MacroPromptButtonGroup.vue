@@ -10,13 +10,14 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { ServerStateEventPrompt } from '@/store/server/types'
 
 @Component({})
-export default class MacroPromptButton extends Mixins(BaseMixin) {
+class MacroPromptButton extends mixins(BaseMixin) {
     @Prop({ type: Array, required: true }) readonly children!: ServerStateEventPrompt[]
     @Prop({ type: Number, required: true }) readonly groupIndex!: number
 }
+export default toNative(MacroPromptButton)
 </script>

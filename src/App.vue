@@ -30,12 +30,11 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
+import { Component, Watch, mixins, toNative } from 'vue-facing-decorator'
 import TheSidebar from '@/components/TheSidebar.vue'
 import BaseMixin from '@/components/mixins/base'
 import ThemeMixin from './components/mixins/theme'
 import TheTopbar from '@/components/TheTopbar.vue'
-import { Mixins, Watch } from 'vue-property-decorator'
 import TheUpdateDialog from '@/components/TheUpdateDialog.vue'
 import TheConnectingDialog from '@/components/TheConnectingDialog.vue'
 import TheSelectPrinterDialog from '@/components/TheSelectPrinterDialog.vue'
@@ -98,7 +97,7 @@ import { pruneHomeNoticesOnce } from '@/components/mixins/shellHomeLayouts'
         TheShell,
     },
 })
-export default class App extends Mixins(BaseMixin, ThemeMixin, KioskMixin) {
+class App extends mixins(BaseMixin, ThemeMixin, KioskMixin) {
     get title(): string {
         let title = this.$store.getters['getTitle']
 
@@ -125,7 +124,7 @@ export default class App extends Mixins(BaseMixin, ThemeMixin, KioskMixin) {
         }
 
         // overwrite padding left for the sidebar
-        if (this.naviDrawer && !this.$vuetify.breakpoint.mdAndDown && !this.kioskActive) {
+        if (this.naviDrawer && !this.$vuetify.display.mdAndDown && !this.kioskActive) {
             if (this.navigationStyle === 'iconsAndText') style.paddingLeft = '220px'
             if (this.navigationStyle === 'iconsOnly') style.paddingLeft = '56px'
         }
@@ -150,7 +149,11 @@ export default class App extends Mixins(BaseMixin, ThemeMixin, KioskMixin) {
     }
 
     systemDarkQuery: MediaQueryList | null = window.matchMedia?.(systemPrefersDarkQuery) ?? null
-    systemPrefersDark = this.systemDarkQuery?.matches ?? true
+    systemPrefersDark = false
+
+    created(): void {
+        this.systemPrefersDark = this.systemDarkQuery?.matches ?? true
+    }
 
     get mode(): string {
         return this.$store.state.gui.uiSettings.mode
@@ -189,7 +192,7 @@ export default class App extends Mixins(BaseMixin, ThemeMixin, KioskMixin) {
     }
 
     get warningColor(): string {
-        return this.$vuetify?.theme?.currentTheme?.warning?.toString() ?? '#ff8300'
+        return this.$vuetify?.theme?.current?.colors?.warning?.toString() ?? '#ff8300'
     }
 
     get appliedPrimary(): { dark: AppliedPrimary; light: AppliedPrimary } {
@@ -327,8 +330,8 @@ export default class App extends Mixins(BaseMixin, ThemeMixin, KioskMixin) {
     @Watch('vuetifyPrimaries')
     primaryColorChanged(): void {
         this.$nextTick(() => {
-            this.$vuetify.theme.themes.dark.primary = this.appliedPrimary.dark.color
-            this.$vuetify.theme.themes.light.primary = this.appliedPrimary.light.color
+            this.$vuetify.theme.themes.dark.colors.primary = this.appliedPrimary.dark.color
+            this.$vuetify.theme.themes.light.colors.primary = this.appliedPrimary.light.color
         })
     }
 
@@ -551,7 +554,7 @@ export default class App extends Mixins(BaseMixin, ThemeMixin, KioskMixin) {
         else this.systemDarkQuery?.addListener?.(this.systemPrefersDarkChanged)
     }
 
-    beforeDestroy(): void {
+    beforeUnmount(): void {
         if (this.systemDarkQuery?.removeEventListener)
             this.systemDarkQuery.removeEventListener('change', this.systemPrefersDarkChanged)
         else this.systemDarkQuery?.removeListener?.(this.systemPrefersDarkChanged)
@@ -561,6 +564,7 @@ export default class App extends Mixins(BaseMixin, ThemeMixin, KioskMixin) {
         this.systemPrefersDark = event.matches
     }
 }
+export default toNative(App)
 </script>
 
 <style>

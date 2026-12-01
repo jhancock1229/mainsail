@@ -2,10 +2,9 @@
     <v-card-text>
         <h3 class="text-h5 mb-3">{{ $t('Settings.MiscellaneousTab.Miscellaneous') }}</h3>
         <template v-if="filteredLights.length">
-            <template v-for="(light, index) in filteredLights">
+            <template v-for="(light, index) in filteredLights" :key="index">
                 <v-divider v-if="index" :key="'divider_' + index" class="my-2" />
                 <settings-miscellaneous-tab-list-light
-                    :key="index"
                     :type="light.type"
                     :name="light.name"
                     @open-page="openPage" />
@@ -16,7 +15,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '../../mixins/base'
 import MiscellaneousMixin from '@/components/mixins/miscellaneous'
 import SettingsMiscellaneousTabListLight from '@/components/settings/Miscellaneous/SettingsMiscellaneousTabListLight.vue'
@@ -24,7 +23,7 @@ import SettingsMiscellaneousTabListLight from '@/components/settings/Miscellaneo
 @Component({
     components: { SettingsMiscellaneousTabListLight },
 })
-export default class SettingsMiscellaneousTabList extends Mixins(BaseMixin, MiscellaneousMixin) {
+class SettingsMiscellaneousTabList extends mixins(BaseMixin, MiscellaneousMixin) {
     get settings() {
         return this.$store.state.printer.configfile?.settings ?? {}
     }
@@ -59,4 +58,5 @@ export default class SettingsMiscellaneousTabList extends Mixins(BaseMixin, Misc
         this.$emit('open-page', payload)
     }
 }
+export default toNative(SettingsMiscellaneousTabList)
 </script>

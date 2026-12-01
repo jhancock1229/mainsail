@@ -8,13 +8,13 @@
         </v-col>
     </v-row>
     <v-row v-else>
-        <v-alert dense text type="warning" elevation="2" class="mx-auto mt-6" max-width="500" :icon="mdiLockOutline">
+        <v-alert density="compact" text type="warning" elevation="2" class="mx-auto mt-6" max-width="500" :icon="mdiLockOutline">
             {{ $t('Files.GcodesRootDirectoryDoesntExists') }}
         </v-alert>
     </v-row>
 </template>
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import GcodefilesPanel from '@/components/panels/GcodefilesPanel.vue'
 import JobqueuePanel from '@/components/panels/JobqueuePanel.vue'
@@ -23,7 +23,7 @@ import { mdiLockOutline } from '@mdi/js'
 @Component({
     components: { JobqueuePanel, GcodefilesPanel },
 })
-export default class PageFiles extends Mixins(BaseMixin) {
+class PageFiles extends mixins(BaseMixin) {
     mdiLockOutline = mdiLockOutline
 
     get queued_jobs() {
@@ -34,4 +34,5 @@ export default class PageFiles extends Mixins(BaseMixin) {
         return this.moonrakerComponents.includes('job_queue') && this.queued_jobs.length
     }
 }
+export default toNative(PageFiles)
 </script>

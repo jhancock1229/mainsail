@@ -6,7 +6,7 @@
             card-class="mmu-edit-ttg-map-dialog"
             :margin-bottom="false">
             <template #buttons>
-                <v-btn icon tile @click="showDialog = false">
+                <v-btn icon rounded="0" @click="showDialog = false">
                     <v-icon>{{ mdiCloseThick }}</v-icon>
                 </v-btn>
             </template>
@@ -26,14 +26,13 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, VModel } from 'vue-property-decorator'
+import { Component, VModel, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin from '@/components/mixins/mmu'
 import { mdiCloseThick, mdiWrenchCog } from '@mdi/js'
 
 @Component
-export default class MmuMaintenanceStateDialog extends Mixins(BaseMixin, MmuMixin) {
+class MmuMaintenanceStateDialog extends mixins(BaseMixin, MmuMixin) {
     mdiCloseThick = mdiCloseThick
     mdiWrenchCog = mdiWrenchCog
 
@@ -47,4 +46,5 @@ export default class MmuMaintenanceStateDialog extends Mixins(BaseMixin, MmuMixi
             })
     }
 }
+export default toNative(MmuMaintenanceStateDialog)
 </script>

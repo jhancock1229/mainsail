@@ -6,11 +6,11 @@
         <v-col class="col-auto d-flex flex-column justify-center pr-0 py-0">
             <v-tooltip
                 v-if="smallThumbnail"
-                top
+                location="top"
                 :disabled="!bigThumbnail"
                 content-class="tooltip__content-opacity1"
                 :color="bigThumbnailTooltipColor">
-                <template #activator="{ on, attrs }">
+                <template #activator="{ props }">
                     <load-image class="text-center width-32">
                         <template #image>
                             <img
@@ -18,8 +18,8 @@
                                 :width="32"
                                 :height="32"
                                 :alt="job.filename"
-                                v-bind="attrs"
-                                v-on="on" />
+                                v-bind="props"
+ />
                         </template>
                         <template #preloader>
                             <div>
@@ -45,10 +45,10 @@
             <small v-if="description" class="text-truncate">{{ description }}</small>
         </v-col>
         <v-col class="col-auto d-flex flex-column justify-center pa-0 pr-3">
-            <v-tooltip top>
-                <template #activator="{ on, attrs }">
-                    <span v-bind="attrs" v-on="on">
-                        <v-icon small :color="statusColor" :disabled="!job.exists">
+            <v-tooltip location="top">
+                <template #activator="{ props }">
+                    <span v-bind="props">
+                        <v-icon size="small" :color="statusColor" :disabled="!job.exists">
                             {{ statusIcon }}
                         </v-icon>
                     </span>
@@ -56,7 +56,7 @@
                 <span>{{ statusName }}</span>
             </v-tooltip>
         </v-col>
-        <v-menu v-model="showContextMenu" :position-x="contextMenuX" :position-y="contextMenuY" absolute offset-y>
+        <v-menu v-model="showContextMenu" :position-x="contextMenuX" :position-y="contextMenuY" absolute>
             <v-list>
                 <v-list-item
                     v-if="job.exists && file"
@@ -73,7 +73,7 @@
                     <v-icon class="mr-1">{{ mdiPlaylistPlus }}</v-icon>
                     {{ $t('Files.AddBatchToQueue') }}
                 </v-list-item>
-                <v-list-item class="red--text" @click="deleteJob">
+                <v-list-item class="text-red" @click="deleteJob">
                     <v-icon class="mr-1" color="error">{{ mdiDelete }}</v-icon>
                     {{ $t('Buttons.Delete') }}
                 </v-list-item>
@@ -89,8 +89,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import type { LongpressEvent } from '@/directives/longpress'
 import BaseMixin from '@/components/mixins/base'
 import { FileStateGcodefile } from '@/store/files/types'
@@ -105,7 +104,7 @@ import { CLOSE_CONTEXT_MENU, EventBus } from '@/plugins/eventBus'
 @Component({
     components: { StartPrintDialog },
 })
-export default class StatusPanelHistoryEntry extends Mixins(BaseMixin) {
+class StatusPanelHistoryEntry extends mixins(BaseMixin) {
     mdiCloseThick = mdiCloseThick
     mdiDelete = mdiDelete
     mdiFile = mdiFile
@@ -280,10 +279,11 @@ export default class StatusPanelHistoryEntry extends Mixins(BaseMixin) {
         EventBus.on(CLOSE_CONTEXT_MENU, this.closeContextMenu)
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         EventBus.off(CLOSE_CONTEXT_MENU, this.closeContextMenu)
     }
 }
+export default toNative(StatusPanelHistoryEntry)
 </script>
 
 <style scoped>

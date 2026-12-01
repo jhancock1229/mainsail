@@ -16,13 +16,13 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin, { TOOL_GATE_BYPASS } from '@/components/mixins/mmu'
 import { ServerSpoolmanStateSpool } from '@/store/server/spoolman/types'
 
 @Component({})
-export default class MmuGateSummary extends Mixins(BaseMixin, MmuMixin) {
+class MmuGateSummary extends mixins(BaseMixin, MmuMixin) {
     @Prop({ required: true }) readonly gateIndex!: number
     @Prop({ default: false }) readonly compact!: boolean
 
@@ -160,6 +160,7 @@ export default class MmuGateSummary extends Mixins(BaseMixin, MmuMixin) {
         }
     }
 }
+export default toNative(MmuGateSummary)
 </script>
 
 <style scoped>

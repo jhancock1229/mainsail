@@ -9,7 +9,7 @@
         @click="$emit('run')"
         @mousemove="$emit('hover', $event)">
         <div class="command-palette-row__icon" :class="{ 'command-palette-row__icon--danger': danger }">
-            <v-icon small>{{ command.icon }}</v-icon>
+            <v-icon size="small">{{ command.icon }}</v-icon>
         </div>
         <div class="command-palette-row__text">
             <div class="command-palette-row__title text-truncate">
@@ -27,26 +27,26 @@
         </span>
         <v-btn
             icon
-            small
+            size="small"
             tabindex="-1"
             class="command-palette-row__pin"
             :class="{ 'command-palette-row__pin--active': result.pinned }"
             :title="pinTitle"
             :aria-label="pinTitle"
             @click.stop="$emit('pin')">
-            <v-icon small>{{ result.pinned ? mdiPin : mdiPinOutline }}</v-icon>
+            <v-icon size="small">{{ result.pinned ? mdiPin : mdiPinOutline }}</v-icon>
         </v-btn>
     </div>
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { highlightSegments, PaletteCommand, PaletteResult } from '@/plugins/commandPalette'
 import { mdiPin, mdiPinOutline } from '@mdi/js'
 
 @Component
-export default class CommandPaletteRow extends Mixins(BaseMixin) {
+class CommandPaletteRow extends mixins(BaseMixin) {
     mdiPin = mdiPin
     mdiPinOutline = mdiPinOutline
 
@@ -88,6 +88,7 @@ export default class CommandPaletteRow extends Mixins(BaseMixin) {
         return this.$t(this.result.pinned ? 'CommandPalette.Unpin' : 'CommandPalette.Pin').toString()
     }
 }
+export default toNative(CommandPaletteRow)
 </script>
 
 <style scoped>

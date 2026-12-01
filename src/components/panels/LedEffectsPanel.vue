@@ -6,15 +6,14 @@
         :collapsible="true"
         card-class="led-effects-panel">
         <template #buttons>
-            <v-tooltip left>
-                <template #activator="{ on, attrs }">
+            <v-tooltip location="left">
+                <template #activator="{ props }">
                     <v-btn
-                        v-bind="attrs"
+                        v-bind="props"
                         icon
-                        tile
+                        rounded="0"
                         :loading="isLoadingAllEffects"
                         :disabled="printerIsPrintingOnly"
-                        v-on="on"
                         @click="stopAllEffects">
                         <v-icon>{{ mdiStop }}</v-icon>
                     </v-btn>
@@ -37,7 +36,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '../mixins/base'
 import Panel from '@/components/ui/Panel.vue'
 import LedEffectButton from '@/components/inputs/LedEffectButton.vue'
@@ -48,7 +47,7 @@ const STOP_LED_EFFECTS_COMMAND = 'STOP_LED_EFFECTS'
 @Component({
     components: { LedEffectButton, Panel },
 })
-export default class LedEffectsPanel extends Mixins(BaseMixin) {
+class LedEffectsPanel extends mixins(BaseMixin) {
     mdiLedStrip = mdiLedStrip
     mdiStop = mdiStop
 
@@ -76,4 +75,5 @@ export default class LedEffectsPanel extends Mixins(BaseMixin) {
         )
     }
 }
+export default toNative(LedEffectsPanel)
 </script>

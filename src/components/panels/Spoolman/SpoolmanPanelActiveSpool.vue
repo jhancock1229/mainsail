@@ -1,5 +1,5 @@
 <template>
-    <v-list-item three-line>
+    <v-list-item lines="three">
         <v-list-item-content :class="listItemContentClass">
             <div :class="overlineClass">#{{ id }} | {{ vendor }}</div>
             <v-list-item-title :class="listItemTitleClass">
@@ -8,7 +8,7 @@
             <v-list-item-subtitle>{{ subtitle }}</v-list-item-subtitle>
         </v-list-item-content>
 
-        <v-list-item-avatar tile :size="avatarSize">
+        <v-list-item-avatar rounded="0" :size="avatarSize">
             <spool-icon
                 :color="color"
                 :multi-color-hexes="multi_color_hexes"
@@ -19,7 +19,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import Panel from '@/components/ui/Panel.vue'
 import SpoolmanChangeSpoolDialog from '@/components/dialogs/SpoolmanChangeSpoolDialog.vue'
@@ -28,7 +28,7 @@ import { ServerSpoolmanStateSpool } from '@/store/server/spoolman/types'
 @Component({
     components: { Panel, SpoolmanChangeSpoolDialog },
 })
-export default class SpoolmanPanelActiveSpool extends Mixins(BaseMixin) {
+class SpoolmanPanelActiveSpool extends mixins(BaseMixin) {
     @Prop({ required: false, default: false }) readonly small!: boolean
 
     get listItemContentClass() {
@@ -130,6 +130,7 @@ export default class SpoolmanPanelActiveSpool extends Mixins(BaseMixin) {
         this.$emit('change-spool')
     }
 }
+export default toNative(SpoolmanPanelActiveSpool)
 </script>
 
 <style scoped>

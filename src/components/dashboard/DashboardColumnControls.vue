@@ -4,21 +4,21 @@
             <v-btn
                 class="column-controls__fewer"
                 icon
-                small
+                size="small"
                 :disabled="columns.count <= limits.min"
                 :title="$t('Dashboard.Layouts.FewerColumns')"
                 @click="setColumnCount(columns.count - 1)">
-                <v-icon small>{{ mdiMinus }}</v-icon>
+                <v-icon size="small">{{ mdiMinus }}</v-icon>
             </v-btn>
             <span class="column-controls__value">{{ columns.count }}</span>
             <v-btn
                 class="column-controls__more"
                 icon
-                small
+                size="small"
                 :disabled="columns.count >= limits.max"
                 :title="$t('Dashboard.Layouts.MoreColumns')"
                 @click="setColumnCount(columns.count + 1)">
-                <v-icon small>{{ mdiPlus }}</v-icon>
+                <v-icon size="small">{{ mdiPlus }}</v-icon>
             </v-btn>
         </div>
         <dashboard-column-widths
@@ -31,8 +31,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import DashboardLayoutsMixin from '@/components/mixins/dashboardLayouts'
 import DashboardColumnWidths from '@/components/dashboard/DashboardColumnWidths.vue'
 import { DashboardColumns, columnLimits, isDashboardViewport } from '@/plugins/dashboardNamedLayouts'
@@ -41,7 +40,7 @@ import { mdiMinus, mdiPlus } from '@mdi/js'
 @Component({
     components: { DashboardColumnWidths },
 })
-export default class DashboardColumnControls extends Mixins(DashboardLayoutsMixin) {
+class DashboardColumnControls extends mixins(DashboardLayoutsMixin) {
     @Prop({ type: String, required: true }) declare readonly layoutViewport: string
 
     mdiMinus = mdiMinus
@@ -63,6 +62,7 @@ export default class DashboardColumnControls extends Mixins(DashboardLayoutsMixi
         this.editDashboardLayout('setDashboardColumnWidths', { viewport: this.layoutViewport, widths })
     }
 }
+export default toNative(DashboardColumnControls)
 </script>
 
 <style scoped>

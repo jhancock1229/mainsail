@@ -24,7 +24,7 @@
                                 v-for="value in feedamountsSorted"
                                 :key="value"
                                 :disabled="printerIsPrintingOnly"
-                                dense
+                                density="compact"
                                 class="_btn-qs flex-grow-1 px-0"
                                 @click="setFeedamount({ value })">
                                 {{ value }}
@@ -52,7 +52,7 @@
                                 v-for="value in feedratesSorted"
                                 :key="value"
                                 :disabled="printerIsPrintingOnly"
-                                dense
+                                density="compact"
                                 class="_btn-qs flex-grow-1 px-0"
                                 @click="setFeedrate({ value })">
                                 {{ value }}
@@ -62,16 +62,16 @@
                     <!-- EXTRUDE AND RETRACT BUTTON LARGE SIZED PANEL -->
                     <v-col v-if="el.is.large" class="col-3 d-flex align-center flex-column justify-center">
                         <!-- RETRACT -->
-                        <v-tooltip left :disabled="extrudePossible && !tooLargeExtrusion" color="secondary">
-                            <template #activator="{ on }">
-                                <div class="mb-4" v-on="on">
+                        <v-tooltip location="left" :disabled="extrudePossible && !tooLargeExtrusion" color="secondary">
+                            <template #activator="{ props }">
+                                <div class="mb-4" v-bind="props">
                                     <v-btn
                                         :loading="loadings.includes('btnRetract')"
                                         :disabled="!extrudePossible || tooLargeExtrusion || printerIsPrintingOnly"
-                                        small
+                                        size="small"
                                         class="_btn-extruder-cmd"
                                         @click="sendRetract()">
-                                        <v-icon small class="mr-1">{{ mdiArrowUpBold }}</v-icon>
+                                        <v-icon size="small" class="mr-1">{{ mdiArrowUpBold }}</v-icon>
                                         {{ $t('Panels.ExtruderControlPanel.Retract') }}
                                     </v-btn>
                                 </div>
@@ -89,16 +89,16 @@
                             </span>
                         </v-tooltip>
                         <!-- EXTRUDE  -->
-                        <v-tooltip left :disabled="extrudePossible && !tooLargeExtrusion" color="secondary">
-                            <template #activator="{ on }">
-                                <div v-on="on">
+                        <v-tooltip location="left" :disabled="extrudePossible && !tooLargeExtrusion" color="secondary">
+                            <template #activator="{ props }">
+                                <div v-bind="props">
                                     <v-btn
                                         :loading="loadings.includes('btnExtrude')"
                                         :disabled="!extrudePossible || tooLargeExtrusion || printerIsPrintingOnly"
-                                        small
+                                        size="small"
                                         class="_btn-extruder-cmd"
                                         @click="sendExtrude()">
-                                        <v-icon small class="mr-1">{{ mdiArrowDownBold }}</v-icon>
+                                        <v-icon size="small" class="mr-1">{{ mdiArrowDownBold }}</v-icon>
                                         {{ $t('Panels.ExtruderControlPanel.Extrude') }}
                                     </v-btn>
                                 </div>
@@ -123,18 +123,18 @@
                         <div class="d-flex justify-space-around">
                             <div class="d-flex align-center">
                                 <!-- RETRACT -->
-                                <v-tooltip top :disabled="extrudePossible && !tooLargeExtrusion" color="secondary">
-                                    <template #activator="{ on }">
-                                        <div class="pt-1 pb-2 px-3" v-on="on">
+                                <v-tooltip location="top" :disabled="extrudePossible && !tooLargeExtrusion" color="secondary">
+                                    <template #activator="{ props }">
+                                        <div class="pt-1 pb-2 px-3" v-bind="props">
                                             <v-btn
                                                 :loading="loadings.includes('btnRetract')"
                                                 :disabled="
                                                     !extrudePossible || tooLargeExtrusion || printerIsPrintingOnly
                                                 "
-                                                small
+                                                size="small"
                                                 class="_btn-extruder-cmd"
                                                 @click="sendRetract()">
-                                                <v-icon small class="mr-1">{{ mdiArrowUpBold }}</v-icon>
+                                                <v-icon size="small" class="mr-1">{{ mdiArrowUpBold }}</v-icon>
                                                 {{ $t('Panels.ExtruderControlPanel.Retract') }}
                                             </v-btn>
                                         </div>
@@ -153,18 +153,18 @@
                                     </span>
                                 </v-tooltip>
                                 <!-- EXTRUDE  -->
-                                <v-tooltip top :disabled="extrudePossible && !tooLargeExtrusion" color="secondary">
-                                    <template #activator="{ on }">
-                                        <div class="pt-1 pb-2 px-3" v-on="on">
+                                <v-tooltip location="top" :disabled="extrudePossible && !tooLargeExtrusion" color="secondary">
+                                    <template #activator="{ props }">
+                                        <div class="pt-1 pb-2 px-3" v-bind="props">
                                             <v-btn
                                                 :loading="loadings.includes('btnExtrude')"
                                                 :disabled="
                                                     !extrudePossible || tooLargeExtrusion || printerIsPrintingOnly
                                                 "
-                                                small
+                                                size="small"
                                                 class="_btn-extruder-cmd"
                                                 @click="sendExtrude()">
-                                                <v-icon small class="mr-1">{{ mdiArrowDownBold }}</v-icon>
+                                                <v-icon size="small" class="mr-1">{{ mdiArrowDownBold }}</v-icon>
                                                 {{ $t('Panels.ExtruderControlPanel.Extrude') }}
                                             </v-btn>
                                         </div>
@@ -195,7 +195,7 @@
 
 <script lang="ts">
 import { mdiArrowDownBold, mdiArrowUpBold, mdiPrinter3dNozzle } from '@mdi/js'
-import { Component, Mixins, Watch } from 'vue-property-decorator'
+import { Component, Watch, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import NumberInput from '@/components/inputs/NumberInput.vue'
 import Responsive from '@/components/ui/Responsive.vue'
@@ -210,7 +210,7 @@ import { parseNumber } from '@/plugins/helpers'
         ToolSlider,
     },
 })
-export default class ExtruderControlPanel extends Mixins(BaseMixin, ExtruderMixin) {
+class ExtruderControlPanel extends mixins(BaseMixin, ExtruderMixin) {
     mdiArrowDownBold = mdiArrowDownBold
     mdiArrowUpBold = mdiArrowUpBold
     mdiPrinter3dNozzle = mdiPrinter3dNozzle
@@ -292,6 +292,7 @@ export default class ExtruderControlPanel extends Mixins(BaseMixin, ExtruderMixi
         this.$socket.emit('printer.gcode.script', { script: gcode }, { loading })
     }
 }
+export default toNative(ExtruderControlPanel)
 </script>
 
 <style scoped>

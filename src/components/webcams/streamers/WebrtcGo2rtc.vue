@@ -19,13 +19,13 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop, Ref, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { GuiWebcamStateWebcam } from '@/store/gui/webcams/types'
 import WebcamMixin from '@/components/mixins/webcam'
 
 @Component
-export default class WebrtcGo2rtc extends Mixins(BaseMixin, WebcamMixin) {
+class WebrtcGo2rtc extends mixins(BaseMixin, WebcamMixin) {
     pc: RTCPeerConnection | null = null
     ws: WebSocket | null = null
     restartPause = 2000
@@ -43,7 +43,7 @@ export default class WebrtcGo2rtc extends Mixins(BaseMixin, WebcamMixin) {
     }
 
     // stop the video and close the streams if the component is going to be destroyed so we don't leave hanging streams
-    beforeDestroy() {
+    beforeUnmount() {
         this.terminate()
 
         // clear any potentially open restart timeout
@@ -252,6 +252,7 @@ export default class WebrtcGo2rtc extends Mixins(BaseMixin, WebcamMixin) {
         this.aspectRatio = this.updateAspectRatioFromVideo(this.video)
     }
 }
+export default toNative(WebrtcGo2rtc)
 </script>
 
 <style scoped>

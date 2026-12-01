@@ -102,7 +102,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import Panel from '@/components/ui/Panel.vue'
 import { mdiEngine } from '@mdi/js'
@@ -117,7 +117,7 @@ import Responsive from '@/components/ui/Responsive.vue'
         Responsive,
     },
 })
-export default class MachineSettingsPanel extends Mixins(BaseMixin) {
+class MachineSettingsPanel extends mixins(BaseMixin) {
     mdiEngine = mdiEngine
 
     get toolhead() {
@@ -190,4 +190,5 @@ export default class MachineSettingsPanel extends Mixins(BaseMixin) {
         this.$socket.emit('printer.gcode.script', { script: gcode })
     }
 }
+export default toNative(MachineSettingsPanel)
 </script>

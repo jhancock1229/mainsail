@@ -1,15 +1,15 @@
 <template>
     <settings-row :title="outputName" :sub-title="subTitle">
-        <v-chip v-if="!(is_base ?? false)" label small>
-            <v-icon v-if="sign === 'CCW'" small left>{{ mdiRotateLeft }}</v-icon>
-            <v-icon v-if="sign === 'CW'" small left>{{ mdiRotateRight }}</v-icon>
+        <v-chip v-if="!(is_base ?? false)" label size="small">
+            <v-icon v-if="sign === 'CCW'" size="small" start>{{ mdiRotateLeft }}</v-icon>
+            <v-icon v-if="sign === 'CW'" size="small" start>{{ mdiRotateRight }}</v-icon>
             {{ adjust }}
         </v-chip>
-        <v-chip v-else label small>{{ $t('ScrewsTiltAdjust.Base') }}</v-chip>
+        <v-chip v-else label size="small">{{ $t('ScrewsTiltAdjust.Base') }}</v-chip>
     </settings-row>
 </template>
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import Panel from '@/components/ui/Panel.vue'
 import Responsive from '@/components/ui/Responsive.vue'
@@ -25,7 +25,7 @@ interface ScrewsTiltAdjustResult {
 @Component({
     components: { Panel, Responsive, SettingsRow },
 })
-export default class TheScrewsTiltAdjustDialogEntry extends Mixins(BaseMixin, ControlMixin) {
+class TheScrewsTiltAdjustDialogEntry extends mixins(BaseMixin, ControlMixin) {
     mdiRotateLeft = mdiRotateLeft
     mdiCloseThick = mdiCloseThick
     mdiRotateRight = mdiRotateRight
@@ -62,4 +62,5 @@ export default class TheScrewsTiltAdjustDialogEntry extends Mixins(BaseMixin, Co
         return this.result.is_base ?? false
     }
 }
+export default toNative(TheScrewsTiltAdjustDialogEntry)
 </script>

@@ -1,5 +1,4 @@
-import Vue from 'vue'
-import { Component } from 'vue-property-decorator'
+import { Component, Vue } from 'vue-facing-decorator'
 import { parseNumber } from '@/plugins/helpers'
 import { ExtruderConfigSettings, PrinterStateExtruder } from '@/store/printer/types'
 

@@ -1,15 +1,14 @@
-import Component from 'vue-class-component'
+import { Component, mixins } from 'vue-facing-decorator'
 import {
     HistoryStatsValueNames,
     ServerHistoryStateAllPrintStatusEntry,
     ServerHistoryStateJob,
 } from '@/store/server/history/types'
 import i18n from '@/plugins/i18n'
-import { Mixins } from 'vue-property-decorator'
 import HistoryMixin from '@/components/mixins/history'
 
 @Component
-export default class HistoryStatsMixin extends Mixins(HistoryMixin) {
+export default class HistoryStatsMixin extends mixins(HistoryMixin) {
     valueName!: HistoryStatsValueNames
 
     private getStatusColor(status: string) {

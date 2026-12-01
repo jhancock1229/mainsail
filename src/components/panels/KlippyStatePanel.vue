@@ -1,6 +1,6 @@
 <template>
     <div v-if="klipperState !== 'ready' && socketIsConnected">
-        <v-alert v-if="klippyIsConnected" :color="messageType.color" dense text border="left" class="mb-0 mb-6">
+        <v-alert v-if="klippyIsConnected" :color="messageType.color" density="compact" text border="left" class="mb-0 mb-6">
             <!-- KLIPPER MESSAGE TITLE -->
             <p class="font-weight-medium d-flex align-center">
                 <v-icon :color="messageType.color" class="pr-2">{{ messageType.icon }}</v-icon>
@@ -16,7 +16,7 @@
                     <v-col>
                         <v-btn
                             v-if="!suggestedActions.includes('restart')"
-                            small
+                            size="small"
                             outlined
                             text
                             :class="buttonClasses"
@@ -26,7 +26,7 @@
                         </v-btn>
                         <v-btn
                             v-if="!suggestedActions.includes('firmwareRestart')"
-                            small
+                            size="small"
                             outlined
                             text
                             :class="buttonClasses"
@@ -40,7 +40,7 @@
                         <v-btn
                             v-if="!suggestedActions.includes('klipperLog')"
                             :href="apiUrl + '/server/files/klippy.log'"
-                            small
+                            size="small"
                             outlined
                             text
                             :class="buttonClasses"
@@ -50,7 +50,7 @@
                         </v-btn>
                         <v-btn
                             :href="apiUrl + '/server/files/moonraker.log'"
-                            small
+                            size="small"
                             outlined
                             text
                             :class="buttonClasses"
@@ -67,7 +67,7 @@
             </v-card-text>
         </v-alert>
         <!-- Power OFF panel -->
-        <v-alert v-else-if="isPrinterPowerOff" dense text border="left" class="mb-6">
+        <v-alert v-else-if="isPrinterPowerOff" density="compact" text border="left" class="mb-6">
             <p class="font-weight-medium d-flex align-center">
                 <v-icon class="pr-2">{{ messageType.icon }}</v-icon>
                 {{ $t('Panels.KlippyStatePanel.PrinterSwitchedOff') }}
@@ -75,7 +75,7 @@
             <p>{{ $t('Panels.KlippyStatePanel.PrinterSwitchedOffDescription') }}</p>
             <v-row>
                 <v-col class="text-center">
-                    <v-btn small outlined text :class="`${messageType.color}--text my-1`" @click="powerOn">
+                    <v-btn size="small" outlined text :class="`${messageType.color}--text my-1`" @click="powerOn">
                         <v-icon class="mr-sm-2">{{ mdiPower }}</v-icon>
                         {{ $t('Panels.KlippyStatePanel.PowerOn') }}
                     </v-btn>
@@ -83,7 +83,7 @@
             </v-row>
         </v-alert>
         <!-- DISCONNECTED INFOGRAPHIC -->
-        <v-alert v-else-if="klipperState === 'disconnected'" dense text border="left" class="mb-6">
+        <v-alert v-else-if="klipperState === 'disconnected'" density="compact" text border="left" class="mb-6">
             <p class="font-weight-medium d-flex align-center">
                 <v-icon class="pr-2">{{ messageType.icon }}</v-icon>
                 {{ serviceReportsMoonraker }}
@@ -96,8 +96,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Watch } from 'vue-property-decorator'
+import { Component, Watch, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '../mixins/base'
 import ConnectionStatus from '../ui/ConnectionStatus.vue'
 import Panel from '@/components/ui/Panel.vue'
@@ -118,7 +117,7 @@ import {
 @Component({
     components: { Panel, ConnectionStatus, ErrorExplainer },
 })
-export default class KlippyStatePanel extends Mixins(BaseMixin) {
+class KlippyStatePanel extends mixins(BaseMixin) {
     mdiPrinter3d = mdiPrinter3d
     mdiRestart = mdiRestart
     mdiDownload = mdiDownload
@@ -213,4 +212,5 @@ export default class KlippyStatePanel extends Mixins(BaseMixin) {
         )
     }
 }
+export default toNative(KlippyStatePanel)
 </script>

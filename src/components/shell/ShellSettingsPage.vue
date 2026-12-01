@@ -30,8 +30,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop, Provide, Ref, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, Ref, Provide, mixins, toNative } from 'vue-facing-decorator'
 import ShellMixin from '@/components/mixins/shell'
 import ShellHeader from '@/components/shell/ShellHeader.vue'
 import { buildShellSettingsTabs } from '@/components/shell/settingsTabs'
@@ -83,7 +82,7 @@ import SettingsAppearanceTab from '@/components/settings/SettingsAppearanceTab.v
         SettingsAppearanceTab,
     },
 })
-export default class ShellSettingsPage extends Mixins(ShellMixin) {
+class ShellSettingsPage extends mixins(ShellMixin) {
     @Prop({ type: String, default: 'general' }) declare readonly tab: string
 
     @Ref() readonly content!: HTMLElement
@@ -107,6 +106,7 @@ export default class ShellSettingsPage extends Mixins(ShellMixin) {
         this.content?.scrollTo({ top: 0 })
     }
 }
+export default toNative(ShellSettingsPage)
 </script>
 
 <style scoped>

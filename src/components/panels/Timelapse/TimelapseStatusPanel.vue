@@ -27,7 +27,7 @@
                 </v-col>
             </v-row>
             <v-row>
-                <v-col class="text--secondary">
+                <v-col class="text-medium-emphasis">
                     <settings-row :title="$t('Timelapse.Frames')" :dynamic-slot-width="true">
                         {{ framesCount }}
                     </settings-row>
@@ -40,14 +40,14 @@
                         <v-row>
                             <v-col class="text-center py-1">
                                 <v-btn
-                                    text
+                                    variant="text"
                                     color="primary"
                                     :disabled="disableRenderButton"
                                     @click="boolDialogRendersettings = true">
                                     {{ $t('Timelapse.Render') }}
                                 </v-btn>
                                 <v-btn
-                                    text
+                                    variant="text"
                                     color="primary"
                                     :loading="loadings.includes('timelapse_saveframes')"
                                     @click="saveFrames">
@@ -78,7 +78,7 @@
     </panel>
 </template>
 <script lang="ts">
-import { Component, Mixins, Ref } from 'vue-property-decorator'
+import { Component, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
 import Panel from '@/components/ui/Panel.vue'
@@ -89,7 +89,7 @@ import TimelapseMixin from '@/components/mixins/timelapse'
 @Component({
     components: { TimelapseRenderingsettingsDialog, Panel, SettingsRow },
 })
-export default class TimelapseStatusPanel extends Mixins(BaseMixin, TimelapseMixin, WebcamMixin) {
+class TimelapseStatusPanel extends mixins(BaseMixin, TimelapseMixin, WebcamMixin) {
     mdiInformation = mdiInformation
     mdiFile = mdiFile
     mdiCloseThick = mdiCloseThick
@@ -189,4 +189,5 @@ export default class TimelapseStatusPanel extends Mixins(BaseMixin, TimelapseMix
         }
     }
 }
+export default toNative(TimelapseStatusPanel)
 </script>

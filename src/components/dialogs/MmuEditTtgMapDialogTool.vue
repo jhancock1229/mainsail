@@ -7,11 +7,11 @@
                     <mmu-unit-gate-spool svg-class="w-100" :gate-index="gate" />
                 </v-col>
                 <v-col cols="7" class="d-flex flex-column justify-space-between pl-1">
-                    <div class="body-2 text-center">
+                    <div class="text-body-2 text-center">
                         <div>{{ $t('Panels.MmuPanel.TtgMapDialog.Gate') }}</div>
-                        <div class="body-1 font-weight-bold">#{{ gate }}</div>
+                        <div class="text-body-1 font-weight-bold">#{{ gate }}</div>
                     </div>
-                    <div class="body-2 text-center">
+                    <div class="text-body-2 text-center">
                         <v-divider />
                         <div class="font-smaller text-truncate">
                             <span class="infinity">&infin;</span>
@@ -25,13 +25,12 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin, { TOOL_GATE_BYPASS, TOOL_GATE_UNKNOWN } from '@/components/mixins/mmu'
 
 @Component
-export default class MmuEditTtgMapDialogTool extends Mixins(BaseMixin, MmuMixin) {
+class MmuEditTtgMapDialogTool extends mixins(BaseMixin, MmuMixin) {
     @Prop({ required: true }) readonly gate!: number
     @Prop({ required: true }) readonly tool!: number
     @Prop({ default: false }) readonly isSelected!: boolean
@@ -65,6 +64,7 @@ export default class MmuEditTtgMapDialogTool extends Mixins(BaseMixin, MmuMixin)
         this.$emit('select-tool', this.tool)
     }
 }
+export default toNative(MmuEditTtgMapDialogTool)
 </script>
 
 <style scoped>

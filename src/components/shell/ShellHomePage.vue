@@ -17,8 +17,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import ShellPrintMixin from '@/components/mixins/shellPrint'
 import ShellHomeLayoutsMixin from '@/components/mixins/shellHomeLayouts'
 import ShellHomeEditor from '@/components/shell/home/ShellHomeEditor.vue'
@@ -43,7 +42,7 @@ import { resolveSpoolSource, resolveSpoolTrackerSettings } from '@/plugins/spool
         ShellHomeSlots,
     },
 })
-export default class ShellHomePage extends Mixins(ShellPrintMixin, ShellHomeLayoutsMixin) {
+class ShellHomePage extends mixins(ShellPrintMixin, ShellHomeLayoutsMixin) {
     mounted(): void {
         this.noticeHomeResets()
     }
@@ -102,4 +101,5 @@ export default class ShellHomePage extends Mixins(ShellPrintMixin, ShellHomeLayo
         return parts.join(' · ')
     }
 }
+export default toNative(ShellHomePage)
 </script>

@@ -15,7 +15,7 @@
                 :style="marker.style" />
         </div>
         <ul class="print-hero-timeline__events pl-0 mt-3 mb-0">
-            <li v-if="hiddenEventsCount > 0" class="print-hero-timeline__event text--disabled">
+            <li v-if="hiddenEventsCount > 0" class="print-hero-timeline__event text-disabled">
                 {{ $t('Panels.PrintHeroPanel.Timeline.Earlier', { count: hiddenEventsCount }) }}
             </li>
             <li
@@ -24,7 +24,7 @@
                 class="print-hero-timeline__event"
                 :class="{ 'print-hero-timeline__event--latest': index === visibleEvents.length - 1 }">
                 <span class="print-hero-timeline__dot" :class="'print-hero-timeline__dot--' + event.type" />
-                <span v-if="event.time" class="print-hero-timeline__time text--secondary">{{ event.time }}</span>
+                <span v-if="event.time" class="print-hero-timeline__time text-medium-emphasis">{{ event.time }}</span>
                 <span>{{ event.label }}</span>
             </li>
         </ul>
@@ -32,8 +32,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 type DateTimeFormatOptions = Intl.DateTimeFormatOptions
 import BaseMixin from '@/components/mixins/base'
 import {
@@ -59,7 +58,7 @@ interface TimelineListItem {
 }
 
 @Component
-export default class PrintHeroTimeline extends Mixins(BaseMixin) {
+class PrintHeroTimeline extends mixins(BaseMixin) {
     @Prop({ type: Object, default: null }) readonly timeline!: PrintTimeline | null
     @Prop({ type: Number, default: 0 }) readonly remaining!: number
 
@@ -161,6 +160,7 @@ export default class PrintHeroTimeline extends Mixins(BaseMixin) {
         }
     }
 }
+export default toNative(PrintHeroTimeline)
 </script>
 
 <style scoped>

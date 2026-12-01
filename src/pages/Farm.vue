@@ -8,15 +8,16 @@
     </v-row>
 </template>
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import FarmPrinterPanel from '@/components/panels/FarmPrinterPanel.vue'
 @Component({
     components: { FarmPrinterPanel },
 })
-export default class PageFarm extends Mixins(BaseMixin) {
+class PageFarm extends mixins(BaseMixin) {
     get printers() {
         return this.$store.getters['farm/getPrinters']
     }
 }
+export default toNative(PageFarm)
 </script>

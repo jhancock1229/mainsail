@@ -13,15 +13,13 @@
 </template>
 
 <script lang="ts">
-import Vue from 'vue'
-import Component from 'vue-class-component'
-import { Prop } from 'vue-property-decorator'
+import { Component, Prop, toNative, Vue } from 'vue-facing-decorator'
 import ShellHomeColumn from '@/components/shell/home/ShellHomeColumn.vue'
 import ShellWhileActions from '@/components/shell/home/ShellWhileActions.vue'
 import { HomeArrangement, HomeLayoutState, WhileActionId } from '@/plugins/shellHomeLayout'
 
 @Component({ components: { ShellHomeColumn, ShellWhileActions } })
-export default class ShellHomeSlots extends Vue {
+class ShellHomeSlots extends Vue {
     @Prop({ type: Array, required: true }) declare readonly columns: HomeArrangement
     @Prop({ type: String, required: true }) declare readonly state: HomeLayoutState
     @Prop({ type: Array, required: true }) declare readonly actions: WhileActionId[]
@@ -37,6 +35,7 @@ export default class ShellHomeSlots extends Vue {
         }
     }
 }
+export default toNative(ShellHomeSlots)
 </script>
 
 <style scoped>

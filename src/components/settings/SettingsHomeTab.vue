@@ -17,7 +17,7 @@
                 :title="$t('Shell.Home.Edit')"
                 :sub-title="$t('Shell.Home.EditDescription')"
                 :dynamic-slot-width="true">
-                <v-btn class="home-settings__edit" small outlined @click="editHome">{{ $t('Shell.Home.Edit') }}</v-btn>
+                <v-btn class="home-settings__edit" size="small" variant="outlined" @click="editHome">{{ $t('Shell.Home.Edit') }}</v-btn>
             </settings-row>
             <v-divider class="my-2" />
             <settings-row
@@ -32,10 +32,10 @@
                         :value="action"
                         :items="actionItems"
                         :data-position="position + 1"
-                        dense
-                        outlined
+                        density="compact"
+                        variant="outlined"
                         hide-details
-                        @change="setAction(position, $event)" />
+                        @update:model-value="setAction(position, $event)" />
                 </div>
             </settings-row>
             <v-divider class="my-2" />
@@ -50,8 +50,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import ShellHomeLayoutsMixin from '@/components/mixins/shellHomeLayouts'
 import NamedLayoutList from '@/components/layouts/NamedLayoutList.vue'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
@@ -60,7 +59,7 @@ import { WhileActionId, whileActions } from '@/plugins/shellHomeLayout'
 @Component({
     components: { NamedLayoutList, SettingsRow },
 })
-export default class SettingsHomeTab extends Mixins(ShellHomeLayoutsMixin) {
+class SettingsHomeTab extends mixins(ShellHomeLayoutsMixin) {
     get actionItems(): { value: WhileActionId; text: string }[] {
         return whileActions.map((id) => ({ value: id, text: this.whileActionLabel(id) }))
     }
@@ -86,6 +85,7 @@ export default class SettingsHomeTab extends Mixins(ShellHomeLayoutsMixin) {
         this.saveHomeChange('saveHomeActions', this.activeHomeEdit(actions))
     }
 }
+export default toNative(SettingsHomeTab)
 </script>
 
 <style scoped>

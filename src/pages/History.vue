@@ -13,7 +13,7 @@
     </div>
 </template>
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import HistoryListPanel from '@/components/panels/HistoryListPanel.vue'
 import HistoryStatisticsPanel from '@/components/panels/HistoryStatisticsPanel.vue'
@@ -21,5 +21,6 @@ import HistoryStatisticsPanel from '@/components/panels/HistoryStatisticsPanel.v
 @Component({
     components: { HistoryListPanel, HistoryStatisticsPanel },
 })
-export default class PageHistory extends Mixins(BaseMixin) {}
+class PageHistory extends mixins(BaseMixin) {}
+export default toNative(PageHistory)
 </script>

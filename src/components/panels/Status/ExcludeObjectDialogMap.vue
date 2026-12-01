@@ -74,8 +74,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop, Ref } from 'vue-property-decorator'
+import { Component, Prop, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { defaultPrimaryColor } from '@/store/variables'
 
@@ -95,7 +94,7 @@ interface PrintingObject {
 }
 
 @Component
-export default class StatusPanelObjectsDialogMap extends Mixins(BaseMixin) {
+class StatusPanelObjectsDialogMap extends mixins(BaseMixin) {
     @Prop({ required: false, default: '' }) readonly hoverName!: string
     @Ref() readonly tooltipObjectMap!: HTMLDivElement | undefined
 
@@ -256,6 +255,7 @@ export default class StatusPanelObjectsDialogMap extends Mixins(BaseMixin) {
         this.$emit('update:bool', true)
     }
 }
+export default toNative(StatusPanelObjectsDialogMap)
 </script>
 
 <style scoped>

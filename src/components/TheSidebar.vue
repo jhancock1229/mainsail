@@ -2,11 +2,9 @@
     <v-navigation-drawer
         :key="navigationStyle"
         v-model="naviDrawer"
-        :mini-variant="navigationStyle === 'iconsOnly'"
+        :rail="navigationStyle === 'iconsOnly'"
         :width="navigationWidth"
         :temporary="boolNaviTemp"
-        clipped
-        app
         :style="sidebarCssVars">
         <template #img>
             <v-img :src="sidebarBackground" height="100%" />
@@ -41,8 +39,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import TheSelectPrinterDialog from '@/components/TheSelectPrinterDialog.vue'
 import AboutDialog from '@/components/dialogs/AboutDialog.vue'
@@ -60,7 +57,7 @@ import ThemeMixin from '@/components/mixins/theme'
         MainsailLogo,
     },
 })
-export default class TheSidebar extends Mixins(NavigationMixin, BaseMixin, ThemeMixin) {
+class TheSidebar extends mixins(NavigationMixin, BaseMixin, ThemeMixin) {
     navigationWidth = navigationWidth
     topbarHeight = topbarHeight
 
@@ -81,7 +78,7 @@ export default class TheSidebar extends Mixins(NavigationMixin, BaseMixin, Theme
     }
 
     get boolNaviTemp(): boolean {
-        return !this.isMobile && this.$vuetify.breakpoint.mdAndDown
+        return !this.isMobile && this.$vuetify.display.mdAndDown
     }
 
     get sidebarCssVars(): Record<string, string> {
@@ -124,6 +121,7 @@ export default class TheSidebar extends Mixins(NavigationMixin, BaseMixin, Theme
         }
     }
 }
+export default toNative(TheSidebar)
 </script>
 
 <style scoped>

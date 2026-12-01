@@ -12,14 +12,14 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop, Ref } from 'vue-property-decorator'
+import { Component, Prop, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import Hls from 'hls.js'
 import { GuiWebcamStateWebcam } from '@/store/gui/webcams/types'
 import WebcamMixin from '@/components/mixins/webcam'
 
 @Component
-export default class Hlsstreamer extends Mixins(BaseMixin, WebcamMixin) {
+class Hlsstreamer extends mixins(BaseMixin, WebcamMixin) {
     aspectRatio: null | number = null
     isVisible = true
     hls: Hls | null = null
@@ -92,4 +92,5 @@ export default class Hlsstreamer extends Mixins(BaseMixin, WebcamMixin) {
         this.hls?.destroy()
     }
 }
+export default toNative(Hlsstreamer)
 </script>

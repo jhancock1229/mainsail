@@ -12,10 +12,10 @@
                 <v-btn
                     class="sortable-item__density mr-1"
                     icon
-                    x-small
+                    size="x-small"
                     :title="densityTitle"
                     @click.stop="cyclePanelDensity(name)">
-                    <v-icon small :color="density === 'normal' ? 'grey lighten-1' : 'primary'">
+                    <v-icon size="small" :color="density === 'normal' ? 'grey lighten-1' : 'primary'">
                         {{ densityIcon }}
                     </v-icon>
                 </v-btn>
@@ -29,8 +29,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import draggable from 'vuedraggable'
 import {
     mdiArrowCollapseVertical,
@@ -47,7 +46,7 @@ import { PanelDensity } from '@/plugins/dashboardNamedLayouts'
 @Component({
     components: { draggable },
 })
-export default class SettingsDashboardSortableItem extends Mixins(DashboardLayoutsMixin) {
+class SettingsDashboardSortableItem extends mixins(DashboardLayoutsMixin) {
     /**
      * Icons
      */
@@ -94,6 +93,7 @@ export default class SettingsDashboardSortableItem extends Mixins(DashboardLayou
         return mdiCheckboxBlankOutline
     }
 }
+export default toNative(SettingsDashboardSortableItem)
 </script>
 
 <style scoped>

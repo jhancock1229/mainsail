@@ -6,16 +6,16 @@
             card-class="mmu-edit-ttg-map-dialog"
             :margin-bottom="false">
             <template #buttons>
-                <v-btn text tile @click="showResetConfirmationDialog = true">
+                <v-btn variant="text" rounded="0" @click="showResetConfirmationDialog = true">
                     {{ $t('Panels.MmuPanel.GateMapDialog.Reset') }}
                 </v-btn>
-                <v-btn icon tile @click="close">
+                <v-btn icon rounded="0" @click="close">
                     <v-icon>{{ mdiCloseThick }}</v-icon>
                 </v-btn>
             </template>
 
             <v-card-text>
-                <v-card-subtitle class="pt-0 px-1 text--secondary">
+                <v-card-subtitle class="pt-0 px-1 text-medium-emphasis">
                     {{ $t('Panels.MmuPanel.GateMapDialog.SelectGate') }}
                 </v-card-subtitle>
                 <v-row>
@@ -56,8 +56,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, VModel, Prop, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, VModel, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin, { TOOL_GATE_UNKNOWN } from '@/components/mixins/mmu'
 import ConfirmationDialog from '@/components/dialogs/ConfirmationDialog.vue'
@@ -66,7 +65,7 @@ import { mdiCloseThick, mdiDatabaseEdit } from '@mdi/js'
 @Component({
     components: { ConfirmationDialog },
 })
-export default class MmuEditGateMapDialog extends Mixins(BaseMixin, MmuMixin) {
+class MmuEditGateMapDialog extends mixins(BaseMixin, MmuMixin) {
     TOOL_GATE_UNKNOWN = TOOL_GATE_UNKNOWN
 
     mdiCloseThick = mdiCloseThick
@@ -105,7 +104,7 @@ export default class MmuEditGateMapDialog extends Mixins(BaseMixin, MmuMixin) {
         document.addEventListener('keydown', this.handleEscapePress)
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         document.removeEventListener('keydown', this.handleEscapePress)
     }
 
@@ -118,6 +117,7 @@ export default class MmuEditGateMapDialog extends Mixins(BaseMixin, MmuMixin) {
         this.showDialog = false
     }
 }
+export default toNative(MmuEditGateMapDialog)
 </script>
 
 <style scoped>

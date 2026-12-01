@@ -10,7 +10,7 @@
                 </settings-row>
                 <v-alert
                     v-if="browserHint"
-                    dense
+                    density="compact"
                     text
                     color="info"
                     class="notification-rules__hint text-body-2 mt-3 mb-1"
@@ -19,8 +19,8 @@
                         <span class="flex-grow-1">{{ browserHint }}</span>
                         <v-btn
                             v-if="browserStatus === 'default'"
-                            small
-                            outlined
+                            size="small"
+                            variant="outlined"
                             color="info"
                             class="ml-auto mt-1"
                             data-action="allowBrowser"
@@ -29,7 +29,7 @@
                         </v-btn>
                     </div>
                 </v-alert>
-                <v-simple-table
+                <v-table
                     class="notification-rules mt-2"
                     :class="{ 'notification-rules--disabled': !notifyEnabled }">
                     <thead>
@@ -40,7 +40,7 @@
                                 :key="channel.name"
                                 class="notification-rules__channel text-center px-1"
                                 :title="channel.description">
-                                <v-icon small class="d-block mx-auto">{{ channel.icon }}</v-icon>
+                                <v-icon size="small" class="d-block mx-auto">{{ channel.icon }}</v-icon>
                                 {{ channel.title }}
                             </th>
                             <th class="notification-rules__channel text-center px-1">
@@ -56,8 +56,8 @@
                                     <div>
                                         <div class="notification-rules__title d-flex flex-wrap align-center">
                                             <span class="font-weight-bold mr-2">{{ event.title }}</span>
-                                            <v-chip v-if="event.silent" x-small label outlined class="px-1">
-                                                <v-icon x-small left class="mr-1">{{ mdiBellOffOutline }}</v-icon>
+                                            <v-chip v-if="event.silent" size="x-small" label variant="outlined" class="px-1">
+                                                <v-icon size="x-small" start class="mr-1">{{ mdiBellOffOutline }}</v-icon>
                                                 {{ $t('Settings.NotificationsTab.Silent') }}
                                             </v-chip>
                                         </div>
@@ -71,17 +71,17 @@
                                 class="text-center px-1"
                                 :data-channel="channel.name">
                                 <v-checkbox
-                                    :input-value="event.rule[channel.name]"
+                                    :model-value="event.rule[channel.name]"
                                     :disabled="!notifyEnabled"
                                     :aria-label="`${event.title}: ${channel.description}`"
                                     hide-details
                                     class="d-inline-flex ma-0 pa-0"
-                                    @change="setChannel(event.name, channel.name, $event)" />
+                                    @update:model-value="setChannel(event.name, channel.name, $event)" />
                             </td>
                             <td class="text-center px-1">
                                 <v-btn
                                     icon
-                                    small
+                                    size="small"
                                     :disabled="!notifyEnabled || event.silent"
                                     :title="$t('Settings.NotificationsTab.TestDescription')"
                                     :aria-label="`${event.title}: ${$t('Settings.NotificationsTab.TestDescription')}`"
@@ -92,7 +92,7 @@
                             </td>
                         </tr>
                     </tbody>
-                </v-simple-table>
+                </v-table>
                 <v-divider class="my-2" />
                 <settings-row
                     :title="$t('Settings.NotificationsTab.ExplainErrors')"
@@ -106,8 +106,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import EventNotificationsMixin from '@/components/mixins/eventNotifications'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
 import {
@@ -180,7 +179,7 @@ const browserHints: Record<Exclude<BrowserNotificationStatus, 'granted'>, string
 @Component({
     components: { SettingsRow },
 })
-export default class SettingsNotificationsTab extends Mixins(EventNotificationsMixin) {
+class SettingsNotificationsTab extends mixins(EventNotificationsMixin) {
     mdiBellOffOutline = mdiBellOffOutline
     mdiInformationOutline = mdiInformationOutline
     mdiPlay = mdiPlay
@@ -269,6 +268,7 @@ export default class SettingsNotificationsTab extends Mixins(EventNotificationsM
         this.sendEventNotification(name, [this.$t('App.PrinterEvents.TestNotification').toString()], { test: true })
     }
 }
+export default toNative(SettingsNotificationsTab)
 </script>
 
 <style scoped>

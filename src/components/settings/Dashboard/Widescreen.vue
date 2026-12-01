@@ -19,8 +19,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import DashboardLayoutsMixin from '@/components/mixins/dashboardLayouts'
 import SettingsDashboardSortable from '@/components/settings/Dashboard/Sortable.vue'
 import { DashboardLayoutState } from '@/plugins/dashboardLayoutState'
@@ -29,7 +28,7 @@ import { DashboardLayoutState } from '@/plugins/dashboardLayoutState'
         SettingsDashboardSortable,
     },
 })
-export default class SettingsDashboardTabWidescreen extends Mixins(DashboardLayoutsMixin) {
+class SettingsDashboardTabWidescreen extends mixins(DashboardLayoutsMixin) {
     @Prop({ type: String, required: false, default: 'idle' }) declare readonly layoutState: DashboardLayoutState
 
     get columnNumbers(): number[] {
@@ -44,6 +43,7 @@ export default class SettingsDashboardTabWidescreen extends Mixins(DashboardLayo
         this.editDashboardLayout('resetStateLayout', { layoutState: this.layoutState, viewport: 'widescreen' })
     }
 }
+export default toNative(SettingsDashboardTabWidescreen)
 </script>
 
 <style scoped></style>

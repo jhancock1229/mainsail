@@ -7,17 +7,16 @@
         card-class="miniconsole-panel"
         :hide-buttons-on-collapse="true">
         <template #buttons>
-            <v-btn icon tile @click="clearConsole">
-                <v-icon small>{{ mdiTrashCan }}</v-icon>
+            <v-btn icon rounded="0" @click="clearConsole">
+                <v-icon size="small">{{ mdiTrashCan }}</v-icon>
             </v-btn>
             <command-help-modal :in-toolbar="true" @onCommand="commandClick($event)" />
             <v-menu
-                :offset-y="true"
                 :close-on-content-click="false"
                 :title="$t('Panels.MiniconsolePanel.SetupConsole')">
-                <template #activator="{ on, attrs }">
-                    <v-btn icon tile v-bind="attrs" v-on="on">
-                        <v-icon small>{{ mdiCog }}</v-icon>
+                <template #activator="{ props }">
+                    <v-btn icon rounded="0" v-bind="props">
+                        <v-icon size="small">{{ mdiCog }}</v-icon>
                     </v-btn>
                 </template>
                 <v-list>
@@ -48,7 +47,7 @@
                             class="mt-0"
                             hide-details
                             :label="filter.name"
-                            @change="toggleFilter(index, filter)" />
+                            @update:model-value="toggleFilter(index, filter)" />
                     </v-list-item>
                     <v-list-item class="minHeight36">
                         <v-checkbox
@@ -83,7 +82,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Ref, Watch } from 'vue-property-decorator'
+import { Component, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import ConsoleTable from '@/components/console/ConsoleTable.vue'
 import Panel from '@/components/ui/Panel.vue'
@@ -101,7 +100,7 @@ import OverlayScrollbars from '@/components/ui/OverlayScrollbars.vue'
         CommandHelpModal,
     },
 })
-export default class MiniconsolePanel extends Mixins(BaseMixin, ConsoleMixin, DashboardPanelDensityMixin) {
+class MiniconsolePanel extends mixins(BaseMixin, ConsoleMixin, DashboardPanelDensityMixin) {
     mdiTrashCan = mdiTrashCan
     mdiConsoleLine = mdiConsoleLine
     mdiCog = mdiCog
@@ -164,10 +163,11 @@ export default class MiniconsolePanel extends Mixins(BaseMixin, ConsoleMixin, Da
         this.miniConsoleScroll.scrollTo({ y: `${position}%` })
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         if (this.autoscrollTimer !== null) window.clearTimeout(this.autoscrollTimer)
     }
 }
+export default toNative(MiniconsolePanel)
 </script>
 
 <style scoped>

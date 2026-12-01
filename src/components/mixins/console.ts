@@ -1,5 +1,4 @@
-import Vue from 'vue'
-import Component from 'vue-class-component'
+import { Component, Vue } from 'vue-facing-decorator'
 import { GuiConsoleStateFilter } from '@/store/gui/console/types'
 
 @Component

@@ -1,8 +1,8 @@
 <template>
     <div v-if="isVisible">
-        <v-tooltip top :disabled="disableTooltip">
-            <template #activator="{ on, attrs }">
-                <span :style="cssStyle" v-bind="attrs" v-on="on">{{ formatValue }}</span>
+        <v-tooltip location="top" :disabled="disableTooltip">
+            <template #activator="{ props }">
+                <span :style="cssStyle" v-bind="props">{{ formatValue }}</span>
             </template>
             <span>
                 {{ $t('Panels.TemperaturePanel.Max') }}: {{ formatValue_max }}
@@ -14,12 +14,11 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 
 @Component
-export default class TemperaturePanelListItemNevermoreValue extends Mixins(BaseMixin) {
+class TemperaturePanelListItemNevermoreValue extends mixins(BaseMixin) {
     @Prop({ type: Object, required: true }) readonly printerObject!: { [key: string]: number }
     @Prop({ type: String, required: true }) readonly objectName!: string
     @Prop({ type: String, required: true }) readonly keyName!: string
@@ -138,4 +137,5 @@ export default class TemperaturePanelListItemNevermoreValue extends Mixins(BaseM
         return this.guiSetting
     }
 }
+export default toNative(TemperaturePanelListItemNevermoreValue)
 </script>

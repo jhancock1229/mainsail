@@ -5,17 +5,16 @@
         card-class="machine-logfiles-panel"
         :collapsible="true">
         <template #buttons>
-            <v-tooltip top>
-                <template #activator="{ on, attrs }">
+            <v-tooltip location="top">
+                <template #activator="{ props }">
                     <v-btn
                         icon
-                        tile
+                        rounded="0"
                         color="primary"
                         :ripple="true"
                         :loading="loadings.includes('loadingBtnRolloverLogs')"
                         :disabled="['printing', 'paused'].includes(printer_state)"
-                        v-bind="attrs"
-                        v-on="on"
+                        v-bind="props"
                         @click="showRolloverDialog = true">
                         <v-icon>{{ mdiFileSyncOutline }}</v-icon>
                     </v-btn>
@@ -31,7 +30,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import Panel from '@/components/ui/Panel.vue'
 import { mdiFileDocumentEdit, mdiFileSyncOutline } from '@mdi/js'
@@ -41,7 +40,7 @@ import { FileStateFile } from '@/store/files/types'
 @Component({
     components: { LogfilesPanelGenericLog, Panel },
 })
-export default class LogfilesPanel extends Mixins(BaseMixin) {
+class LogfilesPanel extends mixins(BaseMixin) {
     mdiFileDocumentEdit = mdiFileDocumentEdit
     mdiFileSyncOutline = mdiFileSyncOutline
 
@@ -64,6 +63,7 @@ export default class LogfilesPanel extends Mixins(BaseMixin) {
         return logfiles
     }
 }
+export default toNative(LogfilesPanel)
 </script>
 
 <style scoped>

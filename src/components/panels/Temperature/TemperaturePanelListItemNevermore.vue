@@ -36,15 +36,14 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { convertName } from '@/plugins/helpers'
 import { mdiFan } from '@mdi/js'
 import { opacityHeaterActive, opacityHeaterInactive } from '@/store/variables'
 
 @Component
-export default class TemperaturePanelListItemNevermore extends Mixins(BaseMixin) {
+class TemperaturePanelListItemNevermore extends mixins(BaseMixin) {
     mdiFan = mdiFan
 
     @Prop({ type: String, required: true }) readonly objectName!: string
@@ -107,6 +106,7 @@ export default class TemperaturePanelListItemNevermore extends Mixins(BaseMixin)
         return ''
     }
 }
+export default toNative(TemperaturePanelListItemNevermore)
 </script>
 
 <style scoped>

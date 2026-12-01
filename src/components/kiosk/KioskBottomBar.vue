@@ -1,5 +1,5 @@
 <template>
-    <v-bottom-navigation app fixed grow :height="barHeight" class="kiosk-bottom-bar">
+    <v-bottom-navigation fixed grow :height="barHeight" class="kiosk-bottom-bar">
         <v-btn
             v-for="page in kioskBottomPages"
             :key="page.name"
@@ -21,8 +21,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import { mdiDotsHorizontal } from '@mdi/js'
 import KioskNavigationMixin from '@/components/mixins/kioskNavigation'
 import { kioskSession } from '@/plugins/kioskSession'
@@ -32,13 +31,14 @@ const BAR_HEIGHT_LOW_SCREEN = 56
 const LOW_SCREEN_HEIGHT = 520
 
 @Component
-export default class KioskBottomBar extends Mixins(KioskNavigationMixin) {
+class KioskBottomBar extends mixins(KioskNavigationMixin) {
     mdiDotsHorizontal = mdiDotsHorizontal
 
     get barHeight(): number {
         return kioskSession.height <= LOW_SCREEN_HEIGHT ? BAR_HEIGHT_LOW_SCREEN : BAR_HEIGHT
     }
 }
+export default toNative(KioskBottomBar)
 </script>
 
 <style scoped>

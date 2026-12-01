@@ -136,9 +136,8 @@
             </div>
             <div class="shell-offset__help">{{ $t('Shell.Move.FirstLayerHelp') }}</div>
             <div class="shell-offset__buttons">
-                <template v-for="amount in offsets">
+                <template v-for="amount in offsets" :key="'raise-' + amount">
                     <button
-                        :key="'raise-' + amount"
                         type="button"
                         class="sh-btn sh-btn--raised sh-btn--56"
                         :data-offset="'+' + amount"
@@ -146,7 +145,6 @@
                         {{ $t('Shell.Move.Raise', { amount }) }}
                     </button>
                     <button
-                        :key="'lower-' + amount"
                         type="button"
                         class="sh-btn sh-btn--raised sh-btn--56"
                         :data-offset="'-' + amount"
@@ -180,8 +178,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import ControlMixin from '@/components/mixins/control'
 import ZoffsetMixin from '@/components/mixins/zoffset'
@@ -193,7 +190,7 @@ const DEFAULT_STEP = 10
 const OFFSETS = [0.01, 0.05]
 
 @Component({ components: { ConfirmationDialog } })
-export default class ShellTuneMove extends Mixins(BaseMixin, ControlMixin, ZoffsetMixin) {
+class ShellTuneMove extends mixins(BaseMixin, ControlMixin, ZoffsetMixin) {
     steps = STEPS
     step = DEFAULT_STEP
     offsets = OFFSETS
@@ -314,6 +311,7 @@ export default class ShellTuneMove extends Mixins(BaseMixin, ControlMixin, Zoffs
         this.$socket.emit('printer.gcode.script', { script: 'SAVE_CONFIG' }, { loading: 'topbarSaveConfig' })
     }
 }
+export default toNative(ShellTuneMove)
 </script>
 
 <style scoped>

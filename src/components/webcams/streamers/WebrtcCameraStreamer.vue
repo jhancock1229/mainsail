@@ -20,7 +20,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop, Ref, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { GuiWebcamStateWebcam } from '@/store/gui/webcams/types'
 import WebcamMixin from '@/components/mixins/webcam'
@@ -35,7 +35,7 @@ interface CameraStreamerResponse extends RTCSessionDescriptionInit {
 @Component({
     components: { WebcamNozzleCrosshair },
 })
-export default class WebrtcCameraStreamer extends Mixins(BaseMixin, WebcamMixin) {
+class WebrtcCameraStreamer extends mixins(BaseMixin, WebcamMixin) {
     capitalize = capitalize
 
     pc: RTCPeerConnection | null = null
@@ -253,7 +253,7 @@ export default class WebrtcCameraStreamer extends Mixins(BaseMixin, WebcamMixin)
         window.console.log(message)
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         this.terminate()
         if (this.restartTimer) window.clearTimeout(this.restartTimer)
     }
@@ -283,6 +283,7 @@ export default class WebrtcCameraStreamer extends Mixins(BaseMixin, WebcamMixin)
         this.restartStream()
     }
 }
+export default toNative(WebrtcCameraStreamer)
 </script>
 
 <style scoped>

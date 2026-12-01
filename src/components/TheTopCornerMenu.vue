@@ -1,23 +1,23 @@
 <template>
     <div>
-        <v-menu v-model="showMenu" bottom left :offset-y="true" :close-on-content-click="false">
-            <template #activator="{ on, attrs }">
-                <v-btn icon tile v-bind="attrs" v-on="on">
+        <v-menu v-model="showMenu" location="bottom left" :close-on-content-click="false">
+            <template #activator="{ props }">
+                <v-btn icon rounded="0" v-bind="props">
                     <v-icon>{{ mdiPowerStandby }}</v-icon>
                 </v-btn>
             </template>
-            <v-list dense>
+            <v-list density="compact">
                 <template v-if="klipperState !== 'disconnected'">
-                    <v-subheader class="" style="height: auto">
+                    <v-list-subheader class="" style="height: auto">
                         {{ $t('App.TopCornerMenu.KlipperControl') }}
-                    </v-subheader>
+                    </v-list-subheader>
                     <v-list-item
                         class="minHeight30 pr-2"
                         link
                         @click="checkDialog(klipperRestart, 'klipper', 'restart')">
                         <v-list-item-title>{{ $t('App.TopCornerMenu.KlipperRestart') }}</v-list-item-title>
                         <v-list-item-action class="my-0 d-flex flex-row" style="min-width: auto">
-                            <v-icon class="mr-2" small>{{ mdiRestart }}</v-icon>
+                            <v-icon class="mr-2" size="small">{{ mdiRestart }}</v-icon>
                         </v-list-item-action>
                     </v-list-item>
                     <v-list-item
@@ -26,15 +26,15 @@
                         @click="checkDialog(klipperFirmwareRestart, 'klipper', 'firmwareRestart')">
                         <v-list-item-title>{{ $t('App.TopCornerMenu.KlipperFirmwareRestart') }}</v-list-item-title>
                         <v-list-item-action class="my-0 d-flex flex-row" style="min-width: auto">
-                            <v-icon class="mr-2" small>{{ mdiRestart }}</v-icon>
+                            <v-icon class="mr-2" size="small">{{ mdiRestart }}</v-icon>
                         </v-list-item-action>
                     </v-list-item>
                 </template>
                 <template v-if="services.length">
                     <v-divider v-if="klipperState !== 'disconnected'" class="mt-0" />
-                    <v-subheader class="pt-2" style="height: auto">
+                    <v-list-subheader class="pt-2" style="height: auto">
                         {{ $t('App.TopCornerMenu.ServiceControl') }}
-                    </v-subheader>
+                    </v-list-subheader>
                     <top-corner-menu-service
                         v-for="service in services"
                         :key="service"
@@ -43,9 +43,9 @@
                 </template>
                 <template v-if="powerDevices.length">
                     <v-divider class="mt-0"></v-divider>
-                    <v-subheader class="pt-2" style="height: auto">
+                    <v-list-subheader class="pt-2" style="height: auto">
                         {{ $t('App.TopCornerMenu.PowerDevices') }}
-                    </v-subheader>
+                    </v-list-subheader>
                     <v-list-item
                         v-for="(device, index) in powerDevices"
                         :key="index"
@@ -64,17 +64,17 @@
                     </v-list-item>
                 </template>
                 <v-divider class="mt-0"></v-divider>
-                <v-subheader class="pt-2" style="height: auto">{{ $t('App.TopCornerMenu.HostControl') }}</v-subheader>
+                <v-list-subheader class="pt-2" style="height: auto">{{ $t('App.TopCornerMenu.HostControl') }}</v-list-subheader>
                 <v-list-item class="minHeight30 pr-2" link @click="checkDialog(hostReboot, 'host', 'reboot')">
                     <v-list-item-title>{{ $t('App.TopCornerMenu.Reboot') }}</v-list-item-title>
                     <v-list-item-action class="my-0 d-flex flex-row" style="min-width: auto">
-                        <v-icon class="mr-2" small>{{ mdiPower }}</v-icon>
+                        <v-icon class="mr-2" size="small">{{ mdiPower }}</v-icon>
                     </v-list-item-action>
                 </v-list-item>
                 <v-list-item class="minHeight30 pr-2" link @click="checkDialog(hostShutdown, 'host', 'shutdown')">
                     <v-list-item-title>{{ $t('App.TopCornerMenu.Shutdown') }}</v-list-item-title>
                     <v-list-item-action class="my-0 d-flex flex-row" style="min-width: auto">
-                        <v-icon class="mr-2" small>{{ mdiPower }}</v-icon>
+                        <v-icon class="mr-2" size="small">{{ mdiPower }}</v-icon>
                     </v-list-item-action>
                 </v-list-item>
             </v-list>
@@ -96,8 +96,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { ServerPowerStateDevice } from '@/store/server/power/types'
 import Panel from '@/components/ui/Panel.vue'
@@ -124,7 +123,7 @@ interface dialogConfirmation {
 @Component({
     components: { ConfirmationDialog, TopCornerMenuService, Panel },
 })
-export default class TheTopCornerMenu extends Mixins(BaseMixin, ServiceMixins) {
+class TheTopCornerMenu extends mixins(BaseMixin, ServiceMixins) {
     mdiCloseThick = mdiCloseThick
     mdiPowerStandby = mdiPowerStandby
     mdiRestart = mdiRestart
@@ -270,4 +269,5 @@ export default class TheTopCornerMenu extends Mixins(BaseMixin, ServiceMixins) {
         this.$socket.emit('machine.shutdown', {})
     }
 }
+export default toNative(TheTopCornerMenu)
 </script>

@@ -7,7 +7,7 @@
         style="height: 600px" />
 </template>
 <script lang="ts">
-import { Component, Mixins, Prop, Ref, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import BedmeshMixin from '@/components/mixins/bedmesh'
 
@@ -47,7 +47,7 @@ type HeightmapTooltipData = CallbackDataParams & {
 }
 
 @Component
-export default class HeightmapChart extends Mixins(BaseMixin, BedmeshMixin, ThemeMixin) {
+class HeightmapChart extends mixins(BaseMixin, BedmeshMixin, ThemeMixin) {
     @Prop({ type: Boolean, default: false }) showProbed!: boolean
     @Prop({ type: Boolean, default: false }) showMesh!: boolean
     @Prop({ type: Boolean, default: false }) showFlat!: boolean
@@ -75,7 +75,7 @@ export default class HeightmapChart extends Mixins(BaseMixin, BedmeshMixin, Them
                 padding: 15,
                 formatter: this.tooltipFormatter,
             },
-            darkMode: this.$vuetify.theme.dark,
+            darkMode: this.$vuetify.theme.global.current.dark,
             animation: false,
             legend: {
                 show: false,
@@ -431,7 +431,7 @@ export default class HeightmapChart extends Mixins(BaseMixin, BedmeshMixin, Them
         this.appliedScaleZMax = this.scaleZMax
     }
 
-    beforeDestroy(): void {
+    beforeUnmount(): void {
         if (typeof window === 'undefined') return
 
         this.chart?.dispose()
@@ -443,4 +443,5 @@ export default class HeightmapChart extends Mixins(BaseMixin, BedmeshMixin, Them
         this.chart?.setOption({ zAxis3D: { min: newVal * -1, max: newVal } })
     }
 }
+export default toNative(HeightmapChart)
 </script>

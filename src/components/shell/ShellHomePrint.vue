@@ -141,8 +141,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, mixins, toNative } from 'vue-facing-decorator'
 import { shellCompactState } from '@/plugins/shellCompactState'
 import { mdiCloseCircleOutline, mdiPause, mdiPlay, mdiStopCircleOutline } from '@mdi/js'
 import ShellPrintMixin from '@/components/mixins/shellPrint'
@@ -181,7 +180,7 @@ interface JobFact {
         StatusPanelPauseAtLayerDialog,
     },
 })
-export default class ShellHomePrint extends Mixins(ShellPrintMixin) {
+class ShellHomePrint extends mixins(ShellPrintMixin) {
     @Prop({ type: String, default: '' }) declare readonly block: string
 
     mdiCloseCircleOutline = mdiCloseCircleOutline
@@ -318,6 +317,7 @@ export default class ShellHomePrint extends Mixins(ShellPrintMixin) {
         this.$socket.emit('printer.print.start', { filename: this.printFilename }, { loading: 'statusPrintReprint' })
     }
 }
+export default toNative(ShellHomePrint)
 </script>
 
 <style scoped>

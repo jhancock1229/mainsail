@@ -4,16 +4,16 @@
             <template #buttons>
                 <v-btn
                     v-show="reloadRequired"
-                    :icon="$vuetify.breakpoint.xs"
-                    :text="$vuetify.breakpoint.smAndUp"
-                    tile
+                    :icon="$vuetify.display.xs"
+                    :text="$vuetify.display.smAndUp"
+                    rounded="0"
                     color="info"
                     class="ml-3"
                     @click="reloadViewer">
                     <span class="d-none d-sm-block">{{ $t('GCodeViewer.ReloadRequired') }}</span>
                     <v-icon class="d-sm-none">{{ mdiReloadAlert }}</v-icon>
                 </v-btn>
-                <v-btn icon tile @click="resetCamera">
+                <v-btn icon rounded="0" @click="resetCamera">
                     <v-icon>{{ mdiCameraRetake }}</v-icon>
                 </v-btn>
             </template>
@@ -40,7 +40,7 @@
                             v-model="scrubPosition"
                             :hint="scrubPosition + '/' + scrubFileSize"
                             :max="scrubFileSize"
-                            dense
+                            density="compact"
                             min="0"
                             persistent-hint />
                     </v-col>
@@ -52,7 +52,7 @@
                         <v-btn class="px-2 minwidth-0 mx-3" color="primary" @click="fastForward">
                             <v-icon>{{ mdiFastForward }}</v-icon>
                         </v-btn>
-                        <v-btn-toggle v-model="scrubSpeed" class="mt-3 mt-sm-0" dense mandatory rounded>
+                        <v-btn-toggle v-model="scrubSpeed" class="mt-3 mt-sm-0" density="compact" mandatory rounded>
                             <v-btn :value="1">1x</v-btn>
                             <v-btn :value="2">2x</v-btn>
                             <v-btn :value="5">5x</v-btn>
@@ -84,7 +84,7 @@
                                         {{ $t('GCodeViewer.Tracking') }}
                                     </v-btn>
                                     <v-btn @click="clearLoadedFile">
-                                        <v-icon left>{{ mdiBroom }}</v-icon>
+                                        <v-icon start>{{ mdiBroom }}</v-icon>
                                         {{ $t('GCodeViewer.ClearLoadedFile') }}
                                     </v-btn>
                                 </template>
@@ -94,28 +94,27 @@
                                     v-model="colorMode"
                                     :items="colorModes"
                                     :label="$t('GCodeViewer.ColorMode')"
-                                    item-text="text"
-                                    dense
+                                    item-title="text"
+                                    density="compact"
                                     hide-details
-                                    outlined></v-select>
+                                    variant="outlined"></v-select>
                             </v-col>
                             <v-col order-md="3" class="col-12 col-sm-6 col-md-4 d-flex">
                                 <v-select
                                     v-model="renderQuality"
                                     :items="renderQualities"
                                     :label="$t('GCodeViewer.RenderQuality')"
-                                    item-text="label"
-                                    dense
+                                    item-title="label"
+                                    density="compact"
                                     hide-details
-                                    outlined></v-select>
+                                    variant="outlined"></v-select>
                                 <v-menu
-                                    :offset-y="true"
                                     :offset-x="true"
-                                    top
+                                    location="top"
                                     :close-on-content-click="false"
                                     :title="$t('Files.SetupCurrentList')">
-                                    <template #activator="{ on, attrs }">
-                                        <v-btn class="minwidth-0 px-2 ml-3" v-bind="attrs" v-on="on">
+                                    <template #activator="{ props }">
+                                        <v-btn class="minwidth-0 px-2 ml-3" v-bind="props">
                                             <v-icon>{{ mdiCog }}</v-icon>
                                         </v-btn>
                                     </template>
@@ -209,20 +208,20 @@
                     @change="fileSelected" />
             </v-card-text>
         </panel>
-        <v-snackbar v-model="loading" :timeout="-1" fixed right bottom>
+        <v-snackbar v-model="loading" :timeout="-1" fixed location="bottom right">
             <div>
                 {{ $t('GCodeViewer.Rendering') }} - {{ loadingPercent }}%
                 <br />
                 <strong>{{ loadedFile }}</strong>
             </div>
             <v-progress-linear class="mt-2" :value="loadingPercent"></v-progress-linear>
-            <template #action="{ attrs }">
-                <v-btn color="red" text v-bind="attrs" style="min-width: auto" @click="cancelRendering()">
+            <template #actions>
+                <v-btn color="red" variant="text" style="min-width: auto" @click="cancelRendering()">
                     <v-icon class="0">{{ mdiClose }}</v-icon>
                 </v-btn>
             </template>
         </v-snackbar>
-        <v-snackbar v-model="downloadSnackbar.status" :timeout="-1" fixed right bottom>
+        <v-snackbar v-model="downloadSnackbar.status" :timeout="-1" fixed location="bottom right">
             <template v-if="downloadSnackbar.total > 0">
                 <div>
                     {{ $t('GCodeViewer.Downloading') }} - {{ Math.round(downloadSnackbar.percent) }} % @
@@ -240,8 +239,8 @@
                 </div>
                 <v-progress-linear class="mt-2" indeterminate />
             </template>
-            <template #action="{ attrs }">
-                <v-btn color="red" text v-bind="attrs" style="min-width: auto" @click="cancelDownload">
+            <template #actions>
+                <v-btn color="red" variant="text" style="min-width: auto" @click="cancelDownload">
                     <v-icon class="0">{{ mdiClose }}</v-icon>
                 </v-btn>
             </template>
@@ -257,7 +256,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop, Ref, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '../mixins/base'
 import GCodeViewer from '@sindarius/gcodeviewer'
 import axios, { AxiosProgressEvent, CancelTokenSource } from 'axios'
@@ -305,7 +304,7 @@ let viewer: GCodeViewerInstance | null = null
 @Component({
     components: { ConfirmationDialog, Panel, CodeStream },
 })
-export default class Viewer extends Mixins(BaseMixin) {
+class Viewer extends mixins(BaseMixin) {
     /**
      * Icons
      */
@@ -333,7 +332,7 @@ export default class Viewer extends Mixins(BaseMixin) {
 
     reloadRequired = false
     fileSize = 0
-    renderQuality = this.renderQualities[2]
+    renderQuality: any = undefined
 
     scrubPosition = 0
     scrubPlaying = false
@@ -385,7 +384,7 @@ export default class Viewer extends Mixins(BaseMixin) {
         this.resizeObserver.observe(this.viewerCanvasContainer)
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         if (viewer) {
             viewer.gcodeProcessor.loadingProgressCallback = null
             this.$store.dispatch('gcodeviewer/setLoadedFileBackup', this.loadedFile)
@@ -953,6 +952,10 @@ export default class Viewer extends Mixins(BaseMixin) {
         { text: 'Feature', value: 2 },
     ]
 
+    created(): void {
+        this.renderQuality = this.renderQualities[2]
+    }
+
     get colorMode(): number {
         return this.$store.state.gui.gcodeViewer?.colorMode ?? 2
     }
@@ -1168,6 +1171,7 @@ export default class Viewer extends Mixins(BaseMixin) {
         this.$socket.emit('printer.gcode.script', { script: 'EXCLUDE_OBJECT NAME=' + this.excludeObject.name })
     }
 }
+export default toNative(Viewer)
 </script>
 
 <!-- Because the viewer lives outside of the components DOM it can't be scoped -->

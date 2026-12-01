@@ -1,14 +1,14 @@
 <template>
     <div class="temperature-card" :class="cardClasses" :style="cardStyle" :data-object="objectName">
         <div class="temperature-card__header">
-            <v-icon small :color="iconColor" :class="iconClass" tabindex="-1" @click="openEditDialog">
+            <v-icon size="small" :color="iconColor" :class="iconClass" tabindex="-1" @click="openEditDialog">
                 {{ icon }}
             </v-icon>
             <span class="temperature-card__name text-truncate cursor-pointer" @click="openEditDialog">
                 {{ formatName }}
             </span>
             <span class="temperature-card__state" :class="stateClass" :data-state="cardState">
-                <v-icon x-small :class="stateClass">{{ stateIcon }}</v-icon>
+                <v-icon size="x-small" :class="stateClass">{{ stateIcon }}</v-icon>
                 {{ stateLabel }}
             </span>
         </div>
@@ -35,7 +35,7 @@
             <span v-if="rpm !== null" :class="rpmClass">{{ rpm }} RPM</span>
             <v-spacer />
             <span v-if="state !== null" class="temperature-card__power-label" :title="avgStateTitle">
-                <v-icon x-small>{{ powerIcon }}</v-icon>
+                <v-icon size="x-small">{{ powerIcon }}</v-icon>
                 {{ powerLabel }}
             </span>
         </div>
@@ -55,7 +55,7 @@
                 :disabled="presetsDisabled"
                 @click="setTarget(preset.value)">
                 <template v-if="preset.value === 0">
-                    <v-icon x-small left>{{ mdiSnowflake }}</v-icon>
+                    <v-icon size="x-small" start>{{ mdiSnowflake }}</v-icon>
                     {{ $t('Panels.TemperaturePanel.Cards.PresetOff') }}
                 </template>
                 <template v-else>{{ preset.value }}°</template>
@@ -85,8 +85,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import {
     mdiCheck,
     mdiChevronDoubleDown,
@@ -116,7 +115,7 @@ const PERCENT = 100
 const MIN_TARGET_DIGITS = 3
 
 @Component
-export default class TemperaturePanelCard extends Mixins(TemperaturePanelListItem) {
+class TemperaturePanelCard extends mixins(TemperaturePanelListItem) {
     @Prop({ type: Number, required: true }) readonly windowSeconds!: number
 
     get kind(): TemperatureCardKind {
@@ -266,6 +265,7 @@ export default class TemperaturePanelCard extends Mixins(TemperaturePanelListIte
         this.$socket.emit('printer.gcode.script', { script: gcode })
     }
 }
+export default toNative(TemperaturePanelCard)
 </script>
 
 <style scoped>

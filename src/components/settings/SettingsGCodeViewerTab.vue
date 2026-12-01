@@ -7,14 +7,14 @@
                 </settings-row>
                 <v-divider class="my-2"></v-divider>
                 <settings-row :title="$t('Settings.GCodeViewerTab.BackgroundColor')">
-                    <v-menu :close-on-content-click="false" bottom left offset-y>
-                        <template #activator="{ on, attrs }">
+                    <v-menu :close-on-content-click="false" location="bottom left">
+                        <template #activator="{ props }">
                             <v-btn
                                 :color="backgroundColor"
                                 class="minwidth-0 px-5"
-                                small
-                                v-bind="attrs"
-                                v-on="on"></v-btn>
+                                size="small"
+                                v-bind="props"
+></v-btn>
                         </template>
                         <v-color-picker
                             :value="backgroundColor"
@@ -25,9 +25,9 @@
                 </settings-row>
                 <v-divider class="my-2"></v-divider>
                 <settings-row :title="$t('Settings.GCodeViewerTab.GridColor')">
-                    <v-menu :close-on-content-click="false" bottom left offset-y>
-                        <template #activator="{ on, attrs }">
-                            <v-btn :color="gridColor" class="minwidth-0 px-5" small v-bind="attrs" v-on="on"></v-btn>
+                    <v-menu :close-on-content-click="false" location="bottom left">
+                        <template #activator="{ props }">
+                            <v-btn :color="gridColor" class="minwidth-0 px-5" size="small" v-bind="props"></v-btn>
                         </template>
                         <v-color-picker
                             :value="gridColor"
@@ -38,14 +38,14 @@
                 </settings-row>
                 <v-divider class="my-2"></v-divider>
                 <settings-row :title="$t('Settings.GCodeViewerTab.ProgressColor')">
-                    <v-menu :close-on-content-click="false" bottom left offset-y>
-                        <template #activator="{ on, attrs }">
+                    <v-menu :close-on-content-click="false" location="bottom left">
+                        <template #activator="{ props }">
                             <v-btn
                                 :color="progressColor"
                                 class="minwidth-0 px-5"
-                                small
-                                v-bind="attrs"
-                                v-on="on"></v-btn>
+                                size="small"
+                                v-bind="props"
+></v-btn>
                         </template>
                         <v-color-picker
                             :value="progressColor"
@@ -61,18 +61,17 @@
                             v-for="(extruderColor, index) in extruderColors"
                             :key="index"
                             :close-on-content-click="false"
-                            bottom
-                            left
-                            offset-y>
-                            <template #activator="{ on, attrs }">
+                            location="bottom left"
+>
+                            <template #activator="{ props }">
                                 <v-col align="right" class="mt-1" cols="12">
                                     <span class="mr-2">{{ index }}</span>
                                     <v-btn
                                         :color="extruderColors[index]"
                                         class="minwidth-0 px-5"
-                                        small
-                                        v-bind="attrs"
-                                        v-on="on"></v-btn>
+                                        size="small"
+                                        v-bind="props"
+></v-btn>
                                 </v-col>
                             </template>
                             <v-color-picker
@@ -85,14 +84,14 @@
                 </settings-row>
                 <v-divider class="my-2"></v-divider>
                 <settings-row :title="$t('Settings.GCodeViewerTab.MinFeed')">
-                    <v-menu :close-on-content-click="false" bottom left offset-y>
-                        <template #activator="{ on, attrs }">
+                    <v-menu :close-on-content-click="false" location="bottom left">
+                        <template #activator="{ props }">
                             <v-btn
                                 :color="minFeedColor"
                                 class="minwidth-0 px-5 mr-3"
-                                small
-                                v-bind="attrs"
-                                v-on="on"></v-btn>
+                                size="small"
+                                v-bind="props"
+></v-btn>
                         </template>
                         <v-color-picker
                             :value="minFeedColor"
@@ -103,9 +102,9 @@
                     <v-text-field
                         v-model="minFeed"
                         :rules="[(v) => v > 0 || 'Minimum speed is 1']"
-                        dense
+                        density="compact"
                         hide-details="auto"
-                        outlined
+                        variant="outlined"
                         suffix="mm/s"
                         type="number"
                         hide-spin-buttons
@@ -113,14 +112,14 @@
                 </settings-row>
                 <v-divider class="my-2"></v-divider>
                 <settings-row :title="$t('Settings.GCodeViewerTab.MaxFeed')">
-                    <v-menu :close-on-content-click="false" bottom left offset-y>
-                        <template #activator="{ on, attrs }">
+                    <v-menu :close-on-content-click="false" location="bottom left">
+                        <template #activator="{ props }">
                             <v-btn
                                 :color="maxFeedColor"
                                 class="minwidth-0 px-5 mr-3"
-                                small
-                                v-bind="attrs"
-                                v-on="on"></v-btn>
+                                size="small"
+                                v-bind="props"
+></v-btn>
                         </template>
                         <v-color-picker
                             :value="maxFeedColor"
@@ -131,9 +130,9 @@
                     <v-text-field
                         v-model="maxFeed"
                         :rules="[(v) => v > 0 || 'Minimum speed is 1']"
-                        dense
+                        density="compact"
                         hide-details="auto"
-                        outlined
+                        variant="outlined"
                         suffix="mm/s"
                         type="number"
                         hide-spin-buttons
@@ -145,7 +144,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
 import { Debounce } from '@/plugins/debounce'
@@ -155,7 +154,7 @@ import { clearColorObject, ColorPickerValue } from '@/plugins/helpers'
 @Component({
     components: { SettingsRow },
 })
-export default class SettingsGCodeViewerTab extends Mixins(BaseMixin) {
+class SettingsGCodeViewerTab extends mixins(BaseMixin) {
     get showAxes(): boolean {
         return this.$store.state.gui.gcodeViewer.showAxes
     }
@@ -241,4 +240,5 @@ export default class SettingsGCodeViewerTab extends Mixins(BaseMixin) {
         if (this.maxFeed < this.minFeed) this.maxFeed = this.minFeed + 1
     }
 }
+export default toNative(SettingsGCodeViewerTab)
 </script>

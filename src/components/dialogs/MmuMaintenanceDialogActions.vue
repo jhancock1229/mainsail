@@ -5,22 +5,22 @@
                 <v-col class="col-6">
                     <v-btn
                         block
-                        small
+                        size="small"
                         :disabled="!canSend || mmuSyncDrive"
                         color="secondary"
                         @click="doSend('MMU_SYNC_GEAR_MOTOR SYNC=1')">
-                        <v-icon left>{{ mdiSync }}</v-icon>
+                        <v-icon start>{{ mdiSync }}</v-icon>
                         {{ $t('Panels.MmuPanel.MmuMaintenanceDialog.Sync') }}
                     </v-btn>
                 </v-col>
                 <v-col class="col-6">
                     <v-btn
                         block
-                        small
+                        size="small"
                         :disabled="!canSend || !mmuSyncDrive"
                         color="secondary"
                         @click="doSend('MMU_SYNC_GEAR_MOTOR SYNC=0')">
-                        <v-icon left>{{ mdiSyncOff }}</v-icon>
+                        <v-icon start>{{ mdiSyncOff }}</v-icon>
                         {{ $t('Panels.MmuPanel.MmuMaintenanceDialog.Unsync') }}
                     </v-btn>
                 </v-col>
@@ -31,22 +31,22 @@
                 <v-col class="col-6">
                     <v-btn
                         block
-                        small
+                        size="small"
                         :disabled="!canSend"
                         color="secondary"
                         @click="doSend('MMU_LOAD EXTRUDER_ONLY=1')">
-                        <v-icon left>{{ mdiDownloadOutline }}</v-icon>
+                        <v-icon start>{{ mdiDownloadOutline }}</v-icon>
                         {{ $t('Panels.MmuPanel.MmuMaintenanceDialog.Load') }}
                     </v-btn>
                 </v-col>
                 <v-col class="col-6">
                     <v-btn
                         block
-                        small
+                        size="small"
                         :disabled="!canSend"
                         color="secondary"
                         @click="doSend('MMU_UNLOAD EXTRUDER_ONLY=1')">
-                        <v-icon left>{{ mdiUploadOutline }}</v-icon>
+                        <v-icon start>{{ mdiUploadOutline }}</v-icon>
                         {{ $t('Panels.MmuPanel.MmuMaintenanceDialog.Unload') }}
                     </v-btn>
                 </v-col>
@@ -55,14 +55,14 @@
         <settings-row :title="$t('Panels.MmuPanel.MmuMaintenanceDialog.MmuMotors')" dense>
             <v-row dense>
                 <v-col class="col-6">
-                    <v-btn block small :disabled="!canSend" color="secondary" @click="doSend('MMU_MOTORS_ON')">
-                        <v-icon left>{{ mdiEngineOutline }}</v-icon>
+                    <v-btn block size="small" :disabled="!canSend" color="secondary" @click="doSend('MMU_MOTORS_ON')">
+                        <v-icon start>{{ mdiEngineOutline }}</v-icon>
                         {{ $t('Panels.MmuPanel.MmuMaintenanceDialog.On') }}
                     </v-btn>
                 </v-col>
                 <v-col class="col-6">
-                    <v-btn block small :disabled="!canSend" color="secondary" @click="doSend('MMU_MOTORS_OFF')">
-                        <v-icon left>{{ mdiEngineOffOutline }}</v-icon>
+                    <v-btn block size="small" :disabled="!canSend" color="secondary" @click="doSend('MMU_MOTORS_OFF')">
+                        <v-icon start>{{ mdiEngineOffOutline }}</v-icon>
                         {{ $t('Panels.MmuPanel.MmuMaintenanceDialog.Off') }}
                     </v-btn>
                 </v-col>
@@ -74,8 +74,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin from '@/components/mixins/mmu'
 import {
@@ -88,7 +87,7 @@ import {
 } from '@mdi/js'
 
 @Component
-export default class MmuMaintenanceStateDialogActions extends Mixins(BaseMixin, MmuMixin) {
+class MmuMaintenanceStateDialogActions extends mixins(BaseMixin, MmuMixin) {
     mdiSync = mdiSync
     mdiSyncOff = mdiSyncOff
     mdiDownloadOutline = mdiDownloadOutline
@@ -96,4 +95,5 @@ export default class MmuMaintenanceStateDialogActions extends Mixins(BaseMixin, 
     mdiEngineOutline = mdiEngineOutline
     mdiEngineOffOutline = mdiEngineOffOutline
 }
+export default toNative(MmuMaintenanceStateDialogActions)
 </script>

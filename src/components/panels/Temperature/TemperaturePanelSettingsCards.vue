@@ -4,8 +4,8 @@
         <v-list-item class="minHeight36 temperature-settings-cards__row">
             <span class="text-body-2 mr-4">{{ $t('Panels.TemperaturePanel.Cards.SparklineWindow') }}</span>
             <v-spacer />
-            <v-btn-toggle v-model="windowSeconds" class="temperature-settings-cards__window" dense mandatory>
-                <v-btn v-for="option in windowOptions" :key="option.seconds" :value="option.seconds" small>
+            <v-btn-toggle v-model="windowSeconds" class="temperature-settings-cards__window" density="compact" mandatory>
+                <v-btn v-for="option in windowOptions" :key="option.seconds" :value="option.seconds" size="small">
                     {{ option.label }}
                 </v-btn>
             </v-btn-toggle>
@@ -16,13 +16,13 @@
             class="minHeight36 temperature-settings-cards__card"
             :data-object="card.objectName">
             <v-checkbox
-                :input-value="card.visible"
+                :model-value="card.visible"
                 class="mt-0 temperature-settings-cards__checkbox"
                 hide-details
-                @change="setVisible(card.objectName, $event)">
+                @update:model-value="setVisible(card.objectName, $event)">
                 <template #label>
                     <span>{{ card.label }}</span>
-                    <span v-if="card.type" class="temperature-settings-cards__type text-caption text--secondary">
+                    <span v-if="card.type" class="temperature-settings-cards__type text-caption text-medium-emphasis">
                         {{ card.type }}
                     </span>
                 </template>
@@ -30,25 +30,25 @@
             <v-spacer />
             <v-btn
                 icon
-                small
+                size="small"
                 :disabled="index === 0"
                 :title="$t('Panels.TemperaturePanel.Cards.MoveUp')"
                 @click="move(card.objectName, -1)">
-                <v-icon small>{{ mdiArrowUp }}</v-icon>
+                <v-icon size="small">{{ mdiArrowUp }}</v-icon>
             </v-btn>
             <v-btn
                 icon
-                small
+                size="small"
                 :disabled="index === cards.length - 1"
                 :title="$t('Panels.TemperaturePanel.Cards.MoveDown')"
                 @click="move(card.objectName, 1)">
-                <v-icon small>{{ mdiArrowDown }}</v-icon>
+                <v-icon size="small">{{ mdiArrowDown }}</v-icon>
             </v-btn>
         </v-list-item>
         <v-list-item v-if="isCustomized" class="minHeight36">
             <v-spacer />
-            <v-btn text small color="primary" @click="reset">
-                <v-icon small left>{{ mdiRestore }}</v-icon>
+            <v-btn variant="text" size="small" color="primary" @click="reset">
+                <v-icon size="small" start>{{ mdiRestore }}</v-icon>
                 {{ $t('Panels.TemperaturePanel.Cards.Reset') }}
             </v-btn>
         </v-list-item>
@@ -56,8 +56,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import { mdiArrowDown, mdiArrowUp, mdiRestore } from '@mdi/js'
 import BaseMixin from '@/components/mixins/base'
 import TemperatureCardsMixin from '@/components/mixins/temperatureCards'
@@ -74,7 +73,7 @@ interface CardOption {
 }
 
 @Component
-export default class TemperaturePanelSettingsCards extends Mixins(BaseMixin, TemperatureCardsMixin) {
+class TemperaturePanelSettingsCards extends mixins(BaseMixin, TemperatureCardsMixin) {
     mdiArrowDown = mdiArrowDown
     mdiArrowUp = mdiArrowUp
     mdiRestore = mdiRestore
@@ -134,6 +133,7 @@ export default class TemperaturePanelSettingsCards extends Mixins(BaseMixin, Tem
         this.saveTemperatureCardSetting('hidden', [])
     }
 }
+export default toNative(TemperaturePanelSettingsCards)
 </script>
 
 <style scoped>

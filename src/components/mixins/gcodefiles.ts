@@ -1,5 +1,4 @@
-import { Component } from 'vue-property-decorator'
-import Vue from 'vue'
+import { Component, Vue } from 'vue-facing-decorator'
 import { FileStateFile } from '@/store/files/types'
 
 export interface tableColumnSetting {

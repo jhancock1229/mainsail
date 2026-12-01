@@ -9,7 +9,7 @@
                 card-class="exclude-object-dialog"
                 :margin-bottom="false">
                 <template #buttons>
-                    <v-btn icon tile @click="hideDialog">
+                    <v-btn icon rounded="0" @click="hideDialog">
                         <v-icon>{{ mdiCloseThick }}</v-icon>
                     </v-btn>
                 </template>
@@ -38,8 +38,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import StatusPanelExcludeObjectDialogMap from '@/components/panels/Status/ExcludeObjectDialogMap.vue'
 import StatusPanelExcludeObjectDialogList from '@/components/panels/Status/ExcludeObjectDialogList.vue'
@@ -48,8 +47,8 @@ import { mdiCloseThick, mdiSelectionRemove } from '@mdi/js'
 @Component({
     components: { Panel, StatusPanelExcludeObjectDialogList, StatusPanelExcludeObjectDialogMap },
 })
-export default class StatusPanelExcludeObjectDialog extends Mixins(BaseMixin) {
-    private hoverName = ''
+class StatusPanelExcludeObjectDialog extends mixins(BaseMixin) {
+    hoverName = ''
 
     mdiSelectionRemove = mdiSelectionRemove
     mdiCloseThick = mdiCloseThick
@@ -82,4 +81,5 @@ export default class StatusPanelExcludeObjectDialog extends Mixins(BaseMixin) {
         this.hoverName = newVal
     }
 }
+export default toNative(StatusPanelExcludeObjectDialog)
 </script>

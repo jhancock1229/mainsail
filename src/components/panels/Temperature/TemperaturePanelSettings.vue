@@ -1,21 +1,21 @@
 <template>
-    <v-menu :offset-y="true" :close-on-content-click="false" :title="$t('Panels.TemperaturePanel.SetupTemperatures')">
-        <template #activator="{ on, attrs }">
-            <v-btn icon tile v-bind="attrs" v-on="on">
-                <v-icon small>{{ mdiCog }}</v-icon>
+    <v-menu :close-on-content-click="false" :title="$t('Panels.TemperaturePanel.SetupTemperatures')">
+        <template #activator="{ props }">
+            <v-btn icon rounded="0" v-bind="props">
+                <v-icon size="small">{{ mdiCog }}</v-icon>
             </v-btn>
         </template>
         <v-list>
             <v-list-item class="minHeight36">
                 <span class="text-body-2 mr-4">{{ $t('Panels.TemperaturePanel.Cards.View') }}</span>
                 <v-spacer />
-                <v-btn-toggle v-model="viewMode" class="temperature-panel-settings__view" dense mandatory>
-                    <v-btn value="cards" small>
-                        <v-icon small left>{{ mdiViewGridOutline }}</v-icon>
+                <v-btn-toggle v-model="viewMode" class="temperature-panel-settings__view" density="compact" mandatory>
+                    <v-btn value="cards" size="small">
+                        <v-icon size="small" start>{{ mdiViewGridOutline }}</v-icon>
                         {{ $t('Panels.TemperaturePanel.Cards.ViewCards') }}
                     </v-btn>
-                    <v-btn value="table" small>
-                        <v-icon small left>{{ mdiTable }}</v-icon>
+                    <v-btn value="table" size="small">
+                        <v-icon size="small" start>{{ mdiTable }}</v-icon>
                         {{ $t('Panels.TemperaturePanel.Cards.ViewTable') }}
                     </v-btn>
                 </v-btn-toggle>
@@ -54,15 +54,14 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { mdiCog, mdiTable, mdiViewGridOutline } from '@mdi/js'
 import TemperatureCardsMixin from '@/components/mixins/temperatureCards'
 import { TemperatureViewMode } from '@/plugins/temperatureCards'
 
 @Component
-export default class TemperaturePanelSettings extends Mixins(BaseMixin, TemperatureCardsMixin) {
+class TemperaturePanelSettings extends mixins(BaseMixin, TemperatureCardsMixin) {
     mdiCog = mdiCog
     mdiTable = mdiTable
     mdiViewGridOutline = mdiViewGridOutline
@@ -107,6 +106,7 @@ export default class TemperaturePanelSettings extends Mixins(BaseMixin, Temperat
         this.$store.dispatch('gui/saveSetting', { name: 'view.tempchart.hideMonitors', value: newVal })
     }
 }
+export default toNative(TemperaturePanelSettings)
 </script>
 
 <style scoped>

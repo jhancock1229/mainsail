@@ -14,7 +14,7 @@
             <v-btn
                 v-for="digit in digits"
                 :key="digit"
-                depressed
+                variant="flat"
                 class="kiosk-pin-pad__key"
                 :class="{ 'kiosk-pin-pad__key--zero': digit === '0' }"
                 :data-key="digit"
@@ -23,7 +23,7 @@
                 {{ digit }}
             </v-btn>
             <v-btn
-                depressed
+                variant="flat"
                 class="kiosk-pin-pad__key kiosk-pin-pad__key--back"
                 data-key="back"
                 :aria-label="$t('Kiosk.Pin.Backspace')"
@@ -32,7 +32,7 @@
                 <v-icon>{{ mdiBackspaceOutline }}</v-icon>
             </v-btn>
             <v-btn
-                depressed
+                variant="flat"
                 color="primary"
                 class="kiosk-pin-pad__key kiosk-pin-pad__key--ok"
                 data-key="ok"
@@ -46,14 +46,12 @@
 </template>
 
 <script lang="ts">
-import Vue from 'vue'
-import Component from 'vue-class-component'
-import { Prop } from 'vue-property-decorator'
+import { Component, Prop, toNative, Vue } from 'vue-facing-decorator'
 import { mdiBackspaceOutline, mdiCheck } from '@mdi/js'
 import { isValidPinFormat, PIN_MAX_LENGTH, PIN_MIN_LENGTH } from '@/plugins/kiosk'
 
 @Component
-export default class KioskPinPad extends Vue {
+class KioskPinPad extends Vue {
     @Prop({ type: String, required: false, default: '' }) readonly error!: string
     @Prop({ type: String, required: false, default: '' }) readonly hint!: string
     @Prop({ type: Boolean, required: false, default: false }) readonly disabled!: boolean
@@ -111,6 +109,7 @@ export default class KioskPinPad extends Vue {
         event.preventDefault()
     }
 }
+export default toNative(KioskPinPad)
 </script>
 
 <style scoped>

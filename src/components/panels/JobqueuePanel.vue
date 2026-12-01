@@ -6,12 +6,12 @@
                 color="success"
                 :loading="loadings.includes('startJobqueue')"
                 icon
-                tile
+                rounded="0"
                 :disabled="!klipperReadyForGui"
                 @click="startJobqueue">
-                <v-tooltip top>
-                    <template #activator="{ on, attrs }">
-                        <v-icon v-bind="attrs" v-on="on">{{ mdiPlay }}</v-icon>
+                <v-tooltip location="top">
+                    <template #activator="{ props }">
+                        <v-icon v-bind="props">{{ mdiPlay }}</v-icon>
                     </template>
                     <span>{{ $t('JobQueue.Start') }}</span>
                 </v-tooltip>
@@ -21,11 +21,11 @@
                 color="warning"
                 :loading="loadings.includes('pauseJobqueue')"
                 icon
-                tile
+                rounded="0"
                 @click="pauseJobqueue">
-                <v-tooltip top>
-                    <template #activator="{ on, attrs }">
-                        <v-icon v-bind="attrs" v-on="on">{{ mdiPause }}</v-icon>
+                <v-tooltip location="top">
+                    <template #activator="{ props }">
+                        <v-icon v-bind="props">{{ mdiPause }}</v-icon>
                     </template>
                     <span>{{ $t('JobQueue.Pause') }}</span>
                 </v-tooltip>
@@ -53,7 +53,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import Panel from '@/components/ui/Panel.vue'
 import { mdiPlay, mdiPause, mdiTrayFull } from '@mdi/js'
@@ -64,7 +64,7 @@ import { DraggableEndEvent } from '@/types/vuedraggable'
 @Component({
     components: { JobqueueEntrySum, draggable, JobqueueEntry, Panel },
 })
-export default class JobqueuePanel extends Mixins(BaseMixin) {
+class JobqueuePanel extends mixins(BaseMixin) {
     mdiPlay = mdiPlay
     mdiPause = mdiPause
     mdiTrayFull = mdiTrayFull
@@ -94,6 +94,7 @@ export default class JobqueuePanel extends Mixins(BaseMixin) {
         })
     }
 }
+export default toNative(JobqueuePanel)
 </script>
 
 <style lang="scss">

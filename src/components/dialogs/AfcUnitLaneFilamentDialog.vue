@@ -6,7 +6,7 @@
             card-class="afc-unit-lane-filament-dialog"
             :margin-bottom="false">
             <template #buttons>
-                <v-btn icon tile @click="closeDialog">
+                <v-btn icon rounded="0" @click="closeDialog">
                     <v-icon>{{ mdiCloseThick }}</v-icon>
                 </v-btn>
             </template>
@@ -14,15 +14,15 @@
                 <settings-row
                     :title="$t('Panels.AfcPanel.Material')"
                     :sub-title="$t('Panels.AfcPanel.MaterialSubtitle')">
-                    <v-text-field v-model="material" placeholder="ABS" dense outlined hide-details />
+                    <v-text-field v-model="material" placeholder="ABS" density="compact" variant="outlined" hide-details />
                 </settings-row>
                 <v-divider class="my-3" />
                 <settings-row :title="$t('Panels.AfcPanel.Weight')" :sub-title="$t('Panels.AfcPanel.WeightSubtitle')">
                     <v-text-field
                         v-model="weight"
                         placeholder="1000"
-                        dense
-                        outlined
+                        density="compact"
+                        variant="outlined"
                         type="number"
                         :min="0"
                         :step="1"
@@ -33,8 +33,8 @@
             </v-card-text>
             <v-card-actions>
                 <v-spacer />
-                <v-btn text color="disabled" @click="closeDialog">{{ $t('Buttons.Cancel') }}</v-btn>
-                <v-btn :disabled="disableSetBtn" color="primary" text @click="setSpool">
+                <v-btn variant="text" color="disabled" @click="closeDialog">{{ $t('Buttons.Cancel') }}</v-btn>
+                <v-btn :disabled="disableSetBtn" color="primary" variant="text" @click="setSpool">
                     {{ $t('Panels.AfcPanel.SetSpool') }}
                 </v-btn>
             </v-card-actions>
@@ -43,7 +43,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop, VModel, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, VModel, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import Panel from '@/components/ui/Panel.vue'
 import { mdiCloseThick } from '@mdi/js'
@@ -55,7 +55,7 @@ import { Debounce } from '@/plugins/debounce'
 @Component({
     components: { Panel },
 })
-export default class AfcUnitLaneFilamentDialog extends Mixins(BaseMixin, AfcMixin) {
+class AfcUnitLaneFilamentDialog extends mixins(BaseMixin, AfcMixin) {
     afcIconLogo = afcIconLogo
     mdiCloseThick = mdiCloseThick
 
@@ -127,4 +127,5 @@ export default class AfcUnitLaneFilamentDialog extends Mixins(BaseMixin, AfcMixi
         this.weight = this.currentWeight
     }
 }
+export default toNative(AfcUnitLaneFilamentDialog)
 </script>

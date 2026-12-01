@@ -3,12 +3,13 @@
 </template>
 
 <script lang="ts">
-import { Component, PropSync, Prop, Vue, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, toNative, Vue } from 'vue-facing-decorator'
+import { PropSync } from 'vue-property-decorator'
 import { EditorView, basicSetup } from 'codemirror'
 import { EditorState } from '@codemirror/state'
 
 @Component({})
-export default class CodeStream extends Vue {
+class CodeStream extends Vue {
     @PropSync('currentline') currentLineNumber!: number
     @Prop({ type: String, default: '' }) declare document: string
     @Prop({ type: Boolean, default: false }) declare isSimulating: boolean
@@ -68,6 +69,7 @@ export default class CodeStream extends Vue {
         }
     }
 }
+export default toNative(CodeStream)
 </script>
 
 <style scoped>

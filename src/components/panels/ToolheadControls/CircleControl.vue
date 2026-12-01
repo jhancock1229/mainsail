@@ -534,12 +534,12 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import ControlMixin from '@/components/mixins/control'
 
 @Component
-export default class CircleControl extends Mixins(BaseMixin, ControlMixin) {
+class CircleControl extends mixins(BaseMixin, ControlMixin) {
     /**
      * SVG paths for home buttons
      */
@@ -700,6 +700,7 @@ export default class CircleControl extends Mixins(BaseMixin, ControlMixin) {
         else if (this.existsZtilt) return this.doZtilt()
     }
 }
+export default toNative(CircleControl)
 </script>
 
 <style scoped>

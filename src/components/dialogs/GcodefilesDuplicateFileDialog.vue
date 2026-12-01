@@ -2,7 +2,7 @@
     <v-dialog v-model="showDialog" width="400">
         <panel :title="$t('Files.DuplicateFile')" card-class="gcodefiles-duplicate-file-dialog" :margin-bottom="false">
             <template #buttons>
-                <v-btn icon tile @click="closePrompt">
+                <v-btn icon rounded="0" @click="closePrompt">
                     <v-icon>{{ mdiCloseThick }}</v-icon>
                 </v-btn>
             </template>
@@ -18,8 +18,8 @@
             </v-card-text>
             <v-card-actions>
                 <v-spacer />
-                <v-btn text @click="closePrompt">{{ $t('Buttons.Cancel') }}</v-btn>
-                <v-btn :disabled="isInvalidName || name.length === 0" color="primary" text @click="duplicateFileAction">
+                <v-btn variant="text" @click="closePrompt">{{ $t('Buttons.Cancel') }}</v-btn>
+                <v-btn :disabled="isInvalidName || name.length === 0" color="primary" variant="text" @click="duplicateFileAction">
                     {{ $t('Files.Duplicate') }}
                 </v-btn>
             </v-card-actions>
@@ -28,7 +28,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop, Ref, VModel, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, Ref, VModel, mixins, toNative } from 'vue-facing-decorator'
 import type { FocusableRef } from '@/types/vuetify'
 import BaseMixin from '@/components/mixins/base'
 import Panel from '@/components/ui/Panel.vue'
@@ -39,7 +39,7 @@ import { FileStateGcodefile } from '@/store/files/types'
 @Component({
     components: { Panel },
 })
-export default class GcodefilesDuplicateFileDialog extends Mixins(BaseMixin, GcodefilesMixin) {
+class GcodefilesDuplicateFileDialog extends mixins(BaseMixin, GcodefilesMixin) {
     mdiCloseThick = mdiCloseThick
 
     name = ''
@@ -49,10 +49,12 @@ export default class GcodefilesDuplicateFileDialog extends Mixins(BaseMixin, Gco
     @Prop({ type: Object, required: true }) item!: FileStateGcodefile
     @Ref() readonly inputField!: FocusableRef
 
-    nameInputRules = [
-        (value: string) => !!value || this.$t('Files.InvalidNameEmpty'),
-        (value: string) => !this.existsFilename(value) || this.$t('Files.InvalidNameAlreadyExists'),
-    ]
+    get nameInputRules() {
+        return [
+            (value: string) => !!value || this.$t('Files.InvalidNameEmpty'),
+            (value: string) => !this.existsFilename(value) || this.$t('Files.InvalidNameAlreadyExists'),
+        ]
+    }
 
     updateIsInvalidName(value: boolean) {
         this.isInvalidName = value
@@ -83,4 +85,5 @@ export default class GcodefilesDuplicateFileDialog extends Mixins(BaseMixin, Gco
         })
     }
 }
+export default toNative(GcodefilesDuplicateFileDialog)
 </script>

@@ -8,63 +8,60 @@
                         :append-icon="mdiMagnify"
                         :label="$t('History.Search')"
                         single-line
-                        outlined
+                        variant="outlined"
                         clearable
                         hide-details
-                        dense />
+                        density="compact" />
                 </v-col>
                 <v-col class="offset-4 col-4 d-flex align-center justify-end">
-                    <v-tooltip v-if="selectedJobsTable.length" top>
-                        <template #activator="{ on, attrs }">
+                    <v-tooltip v-if="selectedJobsTable.length" location="top">
+                        <template #activator="{ props }">
                             <v-btn
                                 color="error"
                                 class="px-2 minwidth-0 ml-3"
-                                v-bind="attrs"
-                                v-on="on"
+                                v-bind="props"
                                 @click="deleteSelectedDialog = true">
                                 <v-icon>{{ mdiDelete }}</v-icon>
                             </v-btn>
                         </template>
                         <span>{{ $t('Buttons.Delete') }}</span>
                     </v-tooltip>
-                    <v-tooltip top>
-                        <template #activator="{ on, attrs }">
+                    <v-tooltip location="top">
+                        <template #activator="{ props }">
                             <v-btn
                                 class="px-2 minwidth-0 ml-3"
-                                v-bind="attrs"
-                                v-on="on"
+                                v-bind="props"
                                 @click="addMaintenanceDialog = true">
                                 <v-icon>{{ mdiNotebookPlus }}</v-icon>
                             </v-btn>
                         </template>
                         <span>{{ $t('History.AddMaintenance') }}</span>
                     </v-tooltip>
-                    <v-tooltip v-if="!allLoaded" top>
-                        <template #activator="{ on, attrs }">
+                    <v-tooltip v-if="!allLoaded" location="top">
+                        <template #activator="{ props }">
                             <v-btn
                                 :loading="loadings.includes('historyLoadAll')"
                                 class="px-2 minwidth-0 ml-3"
-                                v-bind="attrs"
-                                v-on="on"
+                                v-bind="props"
                                 @click="refreshHistory">
                                 <v-icon>{{ mdiDatabaseArrowDownOutline }}</v-icon>
                             </v-btn>
                         </template>
                         <span>{{ $t('History.LoadCompleteHistory') }}</span>
                     </v-tooltip>
-                    <v-tooltip top>
-                        <template #activator="{ on, attrs }">
-                            <v-btn class="px-2 minwidth-0 ml-3" v-bind="attrs" v-on="on" @click="exportHistory">
+                    <v-tooltip location="top">
+                        <template #activator="{ props }">
+                            <v-btn class="px-2 minwidth-0 ml-3" v-bind="props" @click="exportHistory">
                                 <v-icon>{{ mdiDatabaseExportOutline }}</v-icon>
                             </v-btn>
                         </template>
                         <span>{{ $t('History.TitleExportHistory') }}</span>
                     </v-tooltip>
-                    <v-menu :offset-y="true" :close-on-content-click="false">
-                        <template #activator="{ on, attrs }">
-                            <v-tooltip top>
-                                <template #activator="{ on: onToolTip }">
-                                    <v-btn class="px-2 minwidth-0 ml-3" v-bind="attrs" v-on="{ ...on, ...onToolTip }">
+                    <v-menu :close-on-content-click="false">
+                        <template #activator="{ props: menuProps }">
+                            <v-tooltip location="top">
+                                <template #activator="{ props: toolTipProps }">
+                                    <v-btn class="px-2 minwidth-0 ml-3" v-bind="{ ...menuProps, ...toolTipProps }">
                                         <v-icon>{{ mdiCog }}</v-icon>
                                     </v-btn>
                                 </template>
@@ -76,17 +73,17 @@
                                 <v-checkbox
                                     class="mt-0"
                                     hide-details
-                                    :input-value="showMaintenanceEntries"
+                                    :model-value="showMaintenanceEntries"
                                     :label="$t('History.MaintenanceEntries')"
-                                    @change="showMaintenanceEntries = !showMaintenanceEntries" />
+                                    @update:model-value="showMaintenanceEntries = !showMaintenanceEntries" />
                             </v-list-item>
                             <v-list-item class="minHeight36">
                                 <v-checkbox
                                     class="mt-0"
                                     hide-details
-                                    :input-value="showPrintJobs"
+                                    :model-value="showPrintJobs"
                                     :label="$t('History.PrintJobs')"
-                                    @change="showPrintJobs = !showPrintJobs" />
+                                    @update:model-value="showPrintJobs = !showPrintJobs" />
                             </v-list-item>
                             <v-divider />
                             <template v-if="printStatusArray.length">
@@ -94,9 +91,9 @@
                                     <v-checkbox
                                         class="mt-0"
                                         hide-details
-                                        :input-value="status.showInTable"
+                                        :model-value="status.showInTable"
                                         :label="`${status.displayName} (${status.value})`"
-                                        @change="changeStatusVisible(status)" />
+                                        @update:model-value="changeStatusVisible(status)" />
                                 </v-list-item>
                                 <v-divider />
                             </template>
@@ -109,7 +106,7 @@
                                     class="mt-0"
                                     hide-details
                                     :label="header.text"
-                                    @change="changeColumnVisible(header.value)" />
+                                    @update:model-value="changeColumnVisible(header.value)" />
                             </v-list-item>
                         </v-list>
                     </v-menu>
@@ -172,7 +169,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import {
     HistoryListPanelCol,
@@ -213,7 +210,7 @@ export type HistoryListPanelRow = HistoryListRowJob | HistoryListRowMaintenance
         Panel,
     },
 })
-export default class HistoryListPanel extends Mixins(BaseMixin, HistoryMixin, HistoryStatsMixin) {
+class HistoryListPanel extends mixins(BaseMixin, HistoryMixin, HistoryStatsMixin) {
     mdiCloseThick = mdiCloseThick
     mdiCog = mdiCog
     mdiDatabaseArrowDownOutline = mdiDatabaseArrowDownOutline
@@ -731,6 +728,7 @@ export default class HistoryListPanel extends Mixins(BaseMixin, HistoryMixin, Hi
         this.selectedJobsTable = []
     }
 }
+export default toNative(HistoryListPanel)
 </script>
 
 <style scoped>

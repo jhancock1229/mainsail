@@ -1,22 +1,22 @@
 <template>
     <v-list-item class="minHeight30 pr-2">
         <v-list-item-title>
-            <v-tooltip left>
-                <template #activator="{ on, attrs }">
-                    <span v-bind="attrs" v-on="on">{{ name }}</span>
+            <v-tooltip location="left">
+                <template #activator="{ props }">
+                    <span v-bind="props">{{ name }}</span>
                 </template>
                 <span>{{ state }} ({{ subState }})</span>
             </v-tooltip>
         </v-list-item-title>
         <v-list-item-action class="my-0 d-flex flex-row" style="min-width: auto">
-            <v-btn v-if="state === 'inactive'" icon small @click="clickStart">
-                <v-icon small>{{ mdiPlay }}</v-icon>
+            <v-btn v-if="state === 'inactive'" icon size="small" @click="clickStart">
+                <v-icon size="small">{{ mdiPlay }}</v-icon>
             </v-btn>
-            <v-btn v-else icon small @click="clickRestart">
-                <v-icon small>{{ mdiRestart }}</v-icon>
+            <v-btn v-else icon size="small" @click="clickRestart">
+                <v-icon size="small">{{ mdiRestart }}</v-icon>
             </v-btn>
-            <v-btn icon small :disabled="disableStopButton" :style="styleStopButton" @click="clickStop">
-                <v-icon small>{{ mdiStop }}</v-icon>
+            <v-btn icon size="small" :disabled="disableStopButton" :style="styleStopButton" @click="clickStop">
+                <v-icon size="small">{{ mdiStop }}</v-icon>
             </v-btn>
         </v-list-item-action>
         <confirmation-dialog
@@ -34,15 +34,14 @@
     </v-list-item>
 </template>
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { mdiPlay, mdiRestart, mdiStop } from '@mdi/js'
 import { capitalize } from '@/plugins/helpers'
 import ServiceMixins from '@/components/mixins/services'
 
 @Component({})
-export default class TopCornerMenuService extends Mixins(BaseMixin, ServiceMixins) {
+class TopCornerMenuService extends mixins(BaseMixin, ServiceMixins) {
     mdiPlay = mdiPlay
     mdiRestart = mdiRestart
     mdiStop = mdiStop
@@ -145,4 +144,5 @@ export default class TopCornerMenuService extends Mixins(BaseMixin, ServiceMixin
         this.$emit('close-menu')
     }
 }
+export default toNative(TopCornerMenuService)
 </script>

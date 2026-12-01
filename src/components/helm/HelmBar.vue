@@ -39,16 +39,15 @@
                 <span class="helm-bar__keys">{{ paletteShortcutKeys.join('') }}</span>
             </button>
             <the-notification-menu />
-            <v-tooltip v-if="showModeToggle" bottom>
-                <template #activator="{ on, attrs }">
+            <v-tooltip v-if="showModeToggle" location="bottom">
+                <template #activator="{ props }">
                     <v-btn
                         icon
                         class="mode-toggle-button helm-bar__optional"
                         :aria-label="modeToggleLabel"
-                        v-bind="attrs"
-                        v-on="on"
+                        v-bind="props"
                         @click="toggleMode">
-                        <v-icon>{{ $vuetify.theme.dark ? mdiWeatherSunny : mdiWeatherNight }}</v-icon>
+                        <v-icon>{{ $vuetify.theme.global.current.dark ? mdiWeatherSunny : mdiWeatherNight }}</v-icon>
                     </v-btn>
                 </template>
                 <span>{{ modeToggleLabel }}</span>
@@ -91,8 +90,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Ref } from 'vue-property-decorator'
+import { Component, Ref, mixins, toNative } from 'vue-facing-decorator'
 import {
     mdiAlertOctagon,
     mdiCogOutline,
@@ -127,7 +125,7 @@ import { systemPrefersDarkQuery, toggledThemeMode } from '@/plugins/themeMode'
         TheTopCornerMenu,
     },
 })
-export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin) {
+class HelmBar extends mixins(ShellPrintMixin, CommandPaletteMixin) {
     mdiAlertOctagon = mdiAlertOctagon
     mdiCogOutline = mdiCogOutline
     mdiMagnify = mdiMagnify
@@ -186,7 +184,7 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
     }
 
     get modeToggleLabel(): string {
-        const key = this.$vuetify.theme.dark ? 'App.TopBar.SwitchToLightMode' : 'App.TopBar.SwitchToDarkMode'
+        const key = this.$vuetify.theme.global.current.dark ? 'App.TopBar.SwitchToLightMode' : 'App.TopBar.SwitchToDarkMode'
 
         return this.$t(key).toString()
     }
@@ -223,6 +221,7 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
         this.$socket.emit('printer.emergency_stop', {}, { loading: 'topbarEmergencyStop' })
     }
 }
+export default toNative(HelmBar)
 </script>
 
 <style scoped>

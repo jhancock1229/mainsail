@@ -1,4 +1,4 @@
-import Component from 'vue-class-component'
+import { Component, mixins } from 'vue-facing-decorator'
 import {
     mdiAlbum,
     mdiCampfire,
@@ -9,11 +9,10 @@ import {
     mdiRaspberryPi,
     mdiWebcam,
 } from '@mdi/js'
-import { Mixins } from 'vue-property-decorator'
 import BaseMixin from '@/components/mixins/base'
 
 @Component
-export default class WebcamMixin extends Mixins(BaseMixin) {
+export default class WebcamMixin extends mixins(BaseMixin) {
     convertUrl(baseUrl: string, printerUrl: string | null) {
         let url = new URL(baseUrl, this.hostUrl.toString())
 

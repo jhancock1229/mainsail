@@ -1,6 +1,6 @@
 <template>
-    <v-card outlined class="mt-3 w-100">
-        <v-list-item three-line>
+    <v-card variant="outlined" class="mt-3 w-100">
+        <v-list-item lines="three">
             <v-list-item-content>
                 <div class="text-overline mb-2 d-flex flex-row">V4L2</div>
                 <v-list-item-title class="text-h5 mb-0">{{ device.camera_name }}</v-list-item-title>
@@ -50,7 +50,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { sortResolutions } from '@/plugins/helpers'
 import TextfieldWithCopy from '@/components/inputs/TextfieldWithCopy.vue'
@@ -59,7 +59,7 @@ import type { V4l2Device } from '@/types/moonraker/MachineRPC'
 @Component({
     components: { TextfieldWithCopy },
 })
-export default class DevicesDialogVideoDeviceV4l2 extends Mixins(BaseMixin) {
+class DevicesDialogVideoDeviceV4l2 extends mixins(BaseMixin) {
     @Prop({ type: Object, required: true }) device!: V4l2Device
 
     get identicalResolutions() {
@@ -81,4 +81,5 @@ export default class DevicesDialogVideoDeviceV4l2 extends Mixins(BaseMixin) {
         return this.device.alt_name !== this.device.camera_name
     }
 }
+export default toNative(DevicesDialogVideoDeviceV4l2)
 </script>

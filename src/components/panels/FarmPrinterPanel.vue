@@ -8,17 +8,17 @@
         :loading="printer.socket.isConnecting"
         :toolbar-color="isCurrentPrinter ? 'primary' : ''">
         <template #buttons>
-            <v-menu v-if="showWebcamSwitch" :offset-y="true" title="Webcam">
-                <template #activator="{ on, attrs }">
-                    <v-btn text v-bind="attrs" v-on="on">
-                        <v-icon small>{{ mdiWebcam }}</v-icon>
-                        <v-icon small>{{ mdiMenuDown }}</v-icon>
+            <v-menu v-if="showWebcamSwitch" title="Webcam">
+                <template #activator="{ props }">
+                    <v-btn variant="text" v-bind="props">
+                        <v-icon size="small">{{ mdiWebcam }}</v-icon>
+                        <v-icon size="small">{{ mdiMenuDown }}</v-icon>
                     </v-btn>
                 </template>
-                <v-list dense class="py-0">
+                <v-list density="compact" class="py-0">
                     <v-list-item link @click="currentCamName = 'off'">
                         <v-list-item-icon class="mr-2">
-                            <v-icon small class="mt-1">{{ mdiWebcamOff }}</v-icon>
+                            <v-icon size="small" class="mt-1">{{ mdiWebcamOff }}</v-icon>
                         </v-list-item-icon>
                         <v-list-item-content>
                             <v-list-item-title>{{ $t('Panels.FarmPrinterPanel.WebcamOff') }}</v-list-item-title>
@@ -30,7 +30,7 @@
                         link
                         @click="currentCamName = webcam.name">
                         <v-list-item-icon class="mr-2">
-                            <v-icon small class="mt-1">{{ convertWebcamIcon(webcam.icon) }}</v-icon>
+                            <v-icon size="small" class="mt-1">{{ convertWebcamIcon(webcam.icon) }}</v-icon>
                         </v-list-item-icon>
                         <v-list-item-content>
                             <v-list-item-title v-text="webcam.name" />
@@ -54,7 +54,7 @@
                             <webcam-wrapper :webcam="currentWebcam" :printer-url="printerUrl" :show-fps="false" />
                         </div>
                         <v-card-title
-                            class="white--text py-2"
+                            class="text-white py-2"
                             style="background-color: rgba(0, 0, 0, 0.3); backdrop-filter: blur(3px)">
                             <v-row>
                                 <v-col class="col-auto pr-0 d-flex align-center" style="width: 58px">
@@ -74,8 +74,8 @@
                                     <h3 class="font-weight-regular">{{ printer_status }}</h3>
                                     <span
                                         v-if="printer_current_filename !== ''"
-                                        class="subtitle-2 text-truncate px-0 text--disabled d-block">
-                                        <v-icon small class="mr-1">{{ mdiFileOutline }}</v-icon>
+                                        class="text-subtitle-2 text-truncate px-0 text-disabled d-block">
+                                        <v-icon size="small" class="mr-1">{{ mdiFileOutline }}</v-icon>
                                         {{ printer_current_filename }}
                                     </span>
                                 </v-col>
@@ -96,7 +96,7 @@
                         </v-container>
                     </v-card-text>
                     <v-fade-transition>
-                        <v-overlay v-if="hover" absolute :z-index="4">
+                        <v-overlay v-if="hover" contained :z-index="4">
                             <v-btn color="primary" @click="clickPrinter">
                                 {{
                                     printer.socket.isConnected
@@ -113,7 +113,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop, Ref, Vue } from 'vue-property-decorator'
+import { Component, Prop, Ref, mixins, toNative, Vue } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { FarmPrinterState } from '@/store/farm/printer/types'
 import MainsailLogo from '@/components/ui/MainsailLogo.vue'
@@ -132,7 +132,7 @@ import ThemeMixin from '@/components/mixins/theme'
         'mainsail-logo': MainsailLogo,
     },
 })
-export default class FarmPrinterPanel extends Mixins(BaseMixin, ThemeMixin, WebcamMixin) {
+class FarmPrinterPanel extends mixins(BaseMixin, ThemeMixin, WebcamMixin) {
     mdiPrinter3d = mdiPrinter3d
     mdiWebcam = mdiWebcam
     mdiMenuDown = mdiMenuDown
@@ -247,7 +247,7 @@ export default class FarmPrinterPanel extends Mixins(BaseMixin, ThemeMixin, Webc
         this.resizeObserver.observe(this.panel.$el)
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         this.resizeObserver?.disconnect()
     }
 
@@ -267,6 +267,7 @@ export default class FarmPrinterPanel extends Mixins(BaseMixin, ThemeMixin, Webc
         })
     }
 }
+export default toNative(FarmPrinterPanel)
 </script>
 
 <style scoped>

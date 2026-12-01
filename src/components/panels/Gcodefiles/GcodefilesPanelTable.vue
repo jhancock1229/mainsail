@@ -47,7 +47,7 @@
     </v-data-table>
 </template>
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { sortFiles } from '@/plugins/helpers'
 import { FileStateGcodefile } from '@/store/files/types'
@@ -63,7 +63,7 @@ import GcodefilesPanelTableRowFile from '@/components/panels/Gcodefiles/Gcodefil
         GcodefilesPanelTableRowFile,
     },
 })
-export default class GcodefilesPanelTable extends Mixins(BaseMixin, GcodefilesMixin) {
+class GcodefilesPanelTable extends mixins(BaseMixin, GcodefilesMixin) {
     sortFiles = sortFiles
 
     get sortBy() {
@@ -117,6 +117,7 @@ export default class GcodefilesPanelTable extends Mixins(BaseMixin, GcodefilesMi
         )
     }
 }
+export default toNative(GcodefilesPanelTable)
 </script>
 
 <style scoped>

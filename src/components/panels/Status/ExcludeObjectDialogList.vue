@@ -2,9 +2,8 @@
 
 <template>
     <div>
-        <template v-for="object in printing_objects">
+        <template v-for="object in printing_objects" :key="'div_' + object.name">
             <v-row
-                :key="'div_' + object.name"
                 class="py-3 d-flex"
                 @click="mouseOverObject(object.name)"
                 @mouseover="mouseOverObject(object.name)"
@@ -17,31 +16,30 @@
                     {{ object.name }}
                 </v-col>
                 <v-col class="col-auto py-2">
-                    <v-chip v-if="excluded_objects.includes(object.name)" pill small class="text--disabled">
+                    <v-chip v-if="excluded_objects.includes(object.name)" pill size="small" class="text-disabled">
                         {{ $t('Panels.StatusPanel.ExcludeObject.Excluded') }}
                     </v-chip>
                     <v-icon
                         v-else
-                        class="text--disabled cursor-pointer"
-                        small
+                        class="text-disabled cursor-pointer"
+                        size="small"
                         @click="openExcludeObjectDialog(object.name)">
                         {{ mdiCloseCircle }}
                     </v-icon>
                 </v-col>
             </v-row>
-            <v-divider :key="'divider_' + object.name"></v-divider>
+            <v-divider></v-divider>
         </template>
     </div>
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { mdiCloseCircle } from '@mdi/js'
 
 @Component
-export default class StatusPanelObjectsDialogList extends Mixins(BaseMixin) {
+class StatusPanelObjectsDialogList extends mixins(BaseMixin) {
     mdiCloseCircle = mdiCloseCircle
 
     @Prop({ required: false, default: '' }) declare readonly hoverName: string
@@ -67,4 +65,5 @@ export default class StatusPanelObjectsDialogList extends Mixins(BaseMixin) {
         this.$emit('update:hoverName', name)
     }
 }
+export default toNative(StatusPanelObjectsDialogList)
 </script>

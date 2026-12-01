@@ -21,12 +21,12 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '../mixins/base'
 import { TranslateResult } from 'vue-i18n'
 
 @Component
-export default class SettingsRow extends Mixins(BaseMixin) {
+class SettingsRow extends mixins(BaseMixin) {
     @Prop({ required: false, default: false }) readonly loading!: boolean
     @Prop({ required: false, default: '' }) readonly icon!: string
     @Prop({ required: true }) readonly title!: string | TranslateResult
@@ -55,6 +55,7 @@ export default class SettingsRow extends Mixins(BaseMixin) {
         return 'col-6' + defaultClasses
     }
 }
+export default toNative(SettingsRow)
 </script>
 
 <style scoped>

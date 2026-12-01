@@ -20,8 +20,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { GuiWebcamStateWebcam } from '@/store/gui/webcams/types'
 import WebcamWrapperItem from '@/components/webcams/WebcamWrapperItem.vue'
@@ -31,7 +30,7 @@ import WebcamWrapperItem from '@/components/webcams/WebcamWrapperItem.vue'
         WebcamWrapperItem,
     },
 })
-export default class WebcamWrapper extends Mixins(BaseMixin) {
+class WebcamWrapper extends mixins(BaseMixin) {
     @Prop({ type: Object, required: true }) webcam!: GuiWebcamStateWebcam
     @Prop({ type: Boolean, default: true }) showFps!: boolean
     @Prop({ type: String, default: null }) printerUrl!: string | null
@@ -41,4 +40,5 @@ export default class WebcamWrapper extends Mixins(BaseMixin) {
         return this.$store.getters['gui/webcams/getWebcams']
     }
 }
+export default toNative(WebcamWrapper)
 </script>

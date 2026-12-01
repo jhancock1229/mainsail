@@ -14,7 +14,7 @@
                         v-if="!name.startsWith('adaptive-')"
                         class="currentMeshName cursor-pointer font-weight-bold"
                         @click="showRename = true">
-                        <v-icon left small color="primary">{{ mdiPencil }}</v-icon>
+                        <v-icon start size="small" color="primary">{{ mdiPencil }}</v-icon>
                         {{ name }}
                     </span>
                     <span v-else class="font-weight-bold">{{ name }}</span>
@@ -51,7 +51,7 @@
     </panel>
 </template>
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { mdiInformation, mdiPencil } from '@mdi/js'
 import BedmeshMixin from '@/components/mixins/bedmesh'
@@ -59,7 +59,7 @@ import BedmeshMixin from '@/components/mixins/bedmesh'
 @Component({
     components: {},
 })
-export default class HeightmapCurrentProfilePanel extends Mixins(BaseMixin, BedmeshMixin) {
+class HeightmapCurrentProfilePanel extends mixins(BaseMixin, BedmeshMixin) {
     mdiInformation = mdiInformation
     mdiPencil = mdiPencil
 
@@ -125,6 +125,7 @@ export default class HeightmapCurrentProfilePanel extends Mixins(BaseMixin, Bedm
         return this.mesh_min[1] + this.index_min_y * this.y_step_size
     }
 }
+export default toNative(HeightmapCurrentProfilePanel)
 </script>
 
 <style scoped lang="scss">

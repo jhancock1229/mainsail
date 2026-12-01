@@ -10,7 +10,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import GcodefilesMixin from '@/components/mixins/gcodefiles'
 import GcodefilesPanelHeader from '@/components/panels/Gcodefiles/GcodefilesPanelHeader.vue'
@@ -20,7 +20,8 @@ import GcodefilesPanelHeaderPathSize from '@/components/panels/Gcodefiles/Gcodef
 @Component({
     components: { GcodefilesPanelHeaderPathSize, GcodefilesPanelHeader },
 })
-export default class GcodefilesPanel extends Mixins(BaseMixin, GcodefilesMixin) {
+class GcodefilesPanel extends mixins(BaseMixin, GcodefilesMixin) {
     mdiFileDocumentMultipleOutline = mdiFileDocumentMultipleOutline
 }
+export default toNative(GcodefilesPanel)
 </script>

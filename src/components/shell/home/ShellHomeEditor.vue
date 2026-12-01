@@ -44,22 +44,22 @@
                     @input="reorder(index, $event)">
                     <div v-for="id in column.blocks" :key="id" class="shell-edit-block" :data-block="id">
                         <span class="shell-edit-block__handle" :title="$t('Shell.Home.Drag')">
-                            <v-icon small>{{ mdiDragVertical }}</v-icon>
+                            <v-icon size="small">{{ mdiDragVertical }}</v-icon>
                         </span>
-                        <v-menu offset-y :max-height="360">
-                            <template #activator="{ on, attrs }">
+                        <v-menu :max-height="360">
+                            <template #activator="{ props }">
                                 <button
                                     type="button"
                                     class="shell-edit-block__name"
-                                    v-bind="attrs"
+                                    v-bind="props"
                                     :disabled="isRequired(id)"
-                                    v-on="on">
+>
                                     <span class="text-truncate">{{ homeBlockLabel(id) }}</span>
-                                    <v-icon v-if="!isRequired(id)" small>{{ mdiChevronDown }}</v-icon>
+                                    <v-icon v-if="!isRequired(id)" size="small">{{ mdiChevronDown }}</v-icon>
                                 </button>
                             </template>
-                            <v-list dense class="shell-edit-menu">
-                                <v-subheader>{{ $t('Shell.Home.ShowInstead') }}</v-subheader>
+                            <v-list density="compact" class="shell-edit-menu">
+                                <v-list-subheader>{{ $t('Shell.Home.ShowInstead') }}</v-list-subheader>
                                 <v-list-item
                                     v-for="option in replaceOptions(index, id)"
                                     :key="option.id"
@@ -87,22 +87,22 @@
                             :title="$t('Shell.Home.Remove')"
                             :aria-label="$t('Shell.Home.RemoveBlock', { name: homeBlockLabel(id) })"
                             @click="remove(index, id)">
-                            <v-icon small>{{ mdiClose }}</v-icon>
+                            <v-icon size="small">{{ mdiClose }}</v-icon>
                         </button>
                     </div>
                 </draggable>
-                <v-menu offset-y :max-height="360">
-                    <template #activator="{ on, attrs }">
+                <v-menu :max-height="360">
+                    <template #activator="{ props }">
                         <button
                             type="button"
                             class="sh-btn sh-btn--44 shell-edit-col__add"
-                            v-bind="attrs"
+                            v-bind="props"
                             :disabled="addOptions(index).length === 0"
-                            v-on="on">
+>
                             {{ $t('Shell.Home.Add') }}
                         </button>
                     </template>
-                    <v-list dense class="shell-edit-menu">
+                    <v-list density="compact" class="shell-edit-menu">
                         <v-list-item
                             v-for="option in addOptions(index)"
                             :key="option.id"
@@ -130,19 +130,19 @@
         </div>
         <footer v-if="editState === 'printing'" class="shell-edit-actions" :aria-label="$t('Shell.Print.While')">
             <div class="shell-edit-actions__label">{{ $t('Shell.Print.While') }}</div>
-            <v-menu v-for="(action, position) in actions" :key="position" offset-y top>
-                <template #activator="{ on, attrs }">
+            <v-menu v-for="(action, position) in actions" :key="position" location="top">
+                <template #activator="{ props }">
                     <button
                         type="button"
                         class="sh-btn sh-btn--56 shell-edit-actions__action"
                         :data-position="position + 1"
-                        v-bind="attrs"
-                        v-on="on">
+                        v-bind="props"
+>
                         <span class="text-truncate">{{ whileActionLabel(action) }}</span>
-                        <v-icon small>{{ mdiChevronDown }}</v-icon>
+                        <v-icon size="small">{{ mdiChevronDown }}</v-icon>
                     </button>
                 </template>
-                <v-list dense class="shell-edit-menu">
+                <v-list density="compact" class="shell-edit-menu">
                     <v-list-item
                         v-for="option in allActions"
                         :key="option"
@@ -165,8 +165,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import draggable from 'vuedraggable'
 import { mdiChevronDown, mdiClose, mdiDragVertical, mdiRestore } from '@mdi/js'
 import ConfirmationDialog from '@/components/dialogs/ConfirmationDialog.vue'
@@ -200,7 +199,7 @@ interface BlockOption {
 }
 
 @Component({ components: { ConfirmationDialog, draggable, ShellTabs } })
-export default class ShellHomeEditor extends Mixins(ShellHomeLayoutsMixin) {
+class ShellHomeEditor extends mixins(ShellHomeLayoutsMixin) {
     mdiChevronDown = mdiChevronDown
     mdiClose = mdiClose
     mdiDragVertical = mdiDragVertical
@@ -246,7 +245,7 @@ export default class ShellHomeEditor extends Mixins(ShellHomeLayoutsMixin) {
         return this.editState === 'printing' ? defaultColumns && isDefaultWhileActions(this.actions) : defaultColumns
     }
 
-    beforeDestroy(): void {
+    beforeUnmount(): void {
         stopShellHomeEdit()
     }
 
@@ -330,6 +329,7 @@ export default class ShellHomeEditor extends Mixins(ShellHomeLayoutsMixin) {
         stopShellHomeEdit()
     }
 }
+export default toNative(ShellHomeEditor)
 </script>
 
 <style scoped>

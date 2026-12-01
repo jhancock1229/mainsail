@@ -8,7 +8,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin, {
     MmuTtgMap_GROUP_SPACING,
@@ -17,7 +17,7 @@ import MmuMixin, {
 } from '@/components/mixins/mmu'
 
 @Component
-export default class MmuTtgMapLine extends Mixins(BaseMixin, MmuMixin) {
+class MmuTtgMapLine extends mixins(BaseMixin, MmuMixin) {
     @Prop({ required: true }) readonly groupNumber!: number
     @Prop({ required: true }) readonly group!: number[]
     @Prop({ required: true }) readonly index!: number
@@ -60,6 +60,7 @@ export default class MmuTtgMapLine extends Mixins(BaseMixin, MmuMixin) {
         return this.groupNumber === this.currentGroup ? 'selected' : 'regular'
     }
 }
+export default toNative(MmuTtgMapLine)
 </script>
 
 <style scoped>

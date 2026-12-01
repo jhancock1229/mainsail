@@ -31,8 +31,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import ShellHomeLayoutsMixin from '@/components/mixins/shellHomeLayouts'
 import ShellHomeIdle from '@/components/shell/ShellHomeIdle.vue'
 import ShellHomePrint from '@/components/shell/ShellHomePrint.vue'
@@ -59,7 +58,7 @@ import { resolveSpoolSource, resolveSpoolTrackerSettings } from '@/plugins/spool
         ShellSpool,
     },
 })
-export default class ShellHomeBlock extends Mixins(ShellHomeLayoutsMixin) {
+class ShellHomeBlock extends mixins(ShellHomeLayoutsMixin) {
     @Prop({ type: String, required: true }) declare readonly id: HomeBlockId
     @Prop({ type: String, required: true }) declare readonly state: HomeLayoutState
     @Prop({ type: Boolean, default: false }) declare readonly tabbed: boolean
@@ -99,6 +98,7 @@ export default class ShellHomeBlock extends Mixins(ShellHomeLayoutsMixin) {
         return { minHeight: `${block.height}px` }
     }
 }
+export default toNative(ShellHomeBlock)
 </script>
 
 <style scoped>

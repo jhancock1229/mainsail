@@ -1,7 +1,7 @@
 <template>
-    <v-menu offset-y left :close-on-content-click="false" :title="$t('Files.SetupCurrentList')">
-        <template #activator="{ on, attrs }">
-            <v-btn class="px-2 minwidth-0 ml-3" v-bind="attrs" v-on="on">
+    <v-menu location="left" :close-on-content-click="false" :title="$t('Files.SetupCurrentList')">
+        <template #activator="{ props }">
+            <v-btn class="px-2 minwidth-0 ml-3" v-bind="props">
                 <v-icon>{{ mdiCog }}</v-icon>
             </v-btn>
         </template>
@@ -58,7 +58,7 @@
     </v-menu>
 </template>
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import GcodefilesMixin from '@/components/mixins/gcodefiles'
 import { mdiCheckboxBlankOutline, mdiCheckboxMarked, mdiCog, mdiDragVertical } from '@mdi/js'
@@ -67,7 +67,7 @@ import draggable from 'vuedraggable'
 @Component({
     components: { draggable },
 })
-export default class GcodefilesPanelHeaderSettings extends Mixins(BaseMixin, GcodefilesMixin) {
+class GcodefilesPanelHeaderSettings extends mixins(BaseMixin, GcodefilesMixin) {
     mdiCheckboxBlankOutline = mdiCheckboxBlankOutline
     mdiCheckboxMarked = mdiCheckboxMarked
     mdiCog = mdiCog
@@ -77,6 +77,7 @@ export default class GcodefilesPanelHeaderSettings extends Mixins(BaseMixin, Gco
         this.$store.dispatch('gui/setGcodefilesMetadata', { name: name, value: value })
     }
 }
+export default toNative(GcodefilesPanelHeaderSettings)
 </script>
 
 <style scoped>

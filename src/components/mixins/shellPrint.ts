@@ -1,12 +1,11 @@
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins } from 'vue-facing-decorator'
 import ShellMixin from '@/components/mixins/shell'
 import { formatFilamentMeters } from '@/plugins/shellStatus'
 
 const MS_PER_SECOND = 1000
 
 @Component
-export default class ShellPrintMixin extends Mixins(ShellMixin) {
+export default class ShellPrintMixin extends mixins(ShellMixin) {
     get printStats(): Record<string, number | string | undefined> {
         return this.$store.state.printer.print_stats ?? {}
     }

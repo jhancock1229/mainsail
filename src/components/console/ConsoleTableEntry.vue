@@ -1,6 +1,6 @@
 <template>
     <v-row :class="entryStyle">
-        <v-col class="col-auto pr-0 text--disabled console-time">{{ entryFormatTime }}</v-col>
+        <v-col class="col-auto pr-0 text-disabled console-time">{{ entryFormatTime }}</v-col>
         <v-col
             v-if="!rawOutput"
             :class="messageClass"
@@ -12,13 +12,12 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import { ServerStateEvent } from '@/store/server/types'
 import BaseMixin from '@/components/mixins/base'
 
 @Component
-export default class ConsoleTableEntry extends Mixins(BaseMixin) {
+class ConsoleTableEntry extends mixins(BaseMixin) {
     @Prop({ required: true }) readonly event!: ServerStateEvent
 
     get entryStyle() {
@@ -56,6 +55,7 @@ export default class ConsoleTableEntry extends Mixins(BaseMixin) {
         }
     }
 }
+export default toNative(ConsoleTableEntry)
 </script>
 
 <style scoped>

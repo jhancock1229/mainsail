@@ -1,5 +1,5 @@
 <template>
-    <v-dialog :value="showDialog" width="400" persistent :fullscreen="isMobile">
+    <v-dialog :model-value="showDialog" width="400" persistent :fullscreen="isMobile">
         <panel
             :title="$t('ManualProbe.Headline').toString()"
             :icon="mdiArrowCollapseDown"
@@ -8,7 +8,7 @@
             style="overflow: hidden"
             :height="isMobile ? 0 : 548">
             <template #buttons>
-                <v-btn icon tile @click="sendAbort">
+                <v-btn icon rounded="0" @click="sendAbort">
                     <v-icon>{{ mdiCloseThick }}</v-icon>
                 </v-btn>
             </template>
@@ -25,24 +25,24 @@
                 <v-row>
                     <v-col class="text-left">
                         <v-btn class="" color="primary" @click="sendTestZ('--')">
-                            <v-icon small>{{ mdiMinusThick }}</v-icon>
-                            <v-icon small>{{ mdiMinusThick }}</v-icon>
+                            <v-icon size="small">{{ mdiMinusThick }}</v-icon>
+                            <v-icon size="small">{{ mdiMinusThick }}</v-icon>
                         </v-btn>
                     </v-col>
                     <v-col class="text-left">
                         <v-btn class="" color="primary" @click="sendTestZ('-')">
-                            <v-icon small>{{ mdiMinusThick }}</v-icon>
+                            <v-icon size="small">{{ mdiMinusThick }}</v-icon>
                         </v-btn>
                     </v-col>
                     <v-col class="text-right">
                         <v-btn class="" color="primary" @click="sendTestZ('+')">
-                            <v-icon small>{{ mdiPlusThick }}</v-icon>
+                            <v-icon size="small">{{ mdiPlusThick }}</v-icon>
                         </v-btn>
                     </v-col>
                     <v-col class="text-right">
                         <v-btn class="" color="primary" @click="sendTestZ('++')">
-                            <v-icon small>{{ mdiPlusThick }}</v-icon>
-                            <v-icon small>{{ mdiPlusThick }}</v-icon>
+                            <v-icon size="small">{{ mdiPlusThick }}</v-icon>
+                            <v-icon size="small">{{ mdiPlusThick }}</v-icon>
                         </v-btn>
                     </v-col>
                 </v-row>
@@ -53,10 +53,10 @@
                         <v-btn
                             v-for="(offset, index) in offsetsZ"
                             :key="`offsetsUp-${index}`"
-                            small
+                            size="small"
                             class="_btn-qs flex-grow-1 px-1"
                             @click="sendTestZ(offset.toString())">
-                            <v-icon v-if="index === 0" left small class="mr-1 ml-n1">
+                            <v-icon v-if="index === 0" start size="small" class="mr-1 ml-n1">
                                 {{ mdiArrowExpandUp }}
                             </v-icon>
                             <span>&plus;{{ offset }}</span>
@@ -66,10 +66,10 @@
                         <v-btn
                             v-for="(offset, index) in offsetsZ"
                             :key="`offsetsDown-${index}`"
-                            small
+                            size="small"
                             class="_btn-qs flex-grow-1 px-1"
                             @click="sendTestZ((offset * -1).toString())">
-                            <v-icon v-if="index === 0" left small class="mr-1 ml-n1">
+                            <v-icon v-if="index === 0" start size="small" class="mr-1 ml-n1">
                                 {{ mdiArrowCollapseDown }}
                             </v-icon>
                             <span>&minus;{{ offset }}</span>
@@ -79,10 +79,10 @@
             </sub-panel>
             <v-card-actions>
                 <v-spacer></v-spacer>
-                <v-btn text :loading="loadingAbort" @click="sendAbort">
+                <v-btn variant="text" :loading="loadingAbort" @click="sendAbort">
                     {{ $t('ManualProbe.Abort') }}
                 </v-btn>
-                <v-btn color="primary" text :loading="loadingAccept" @click="sendAccept">
+                <v-btn color="primary" variant="text" :loading="loadingAccept" @click="sendAccept">
                     {{ $t('ManualProbe.Accept') }}
                 </v-btn>
             </v-card-actions>
@@ -91,7 +91,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import Panel from '@/components/ui/Panel.vue'
 import Responsive from '@/components/ui/Responsive.vue'
@@ -109,7 +109,7 @@ import {
 @Component({
     components: { Panel, Responsive },
 })
-export default class TheManualProbeDialog extends Mixins(BaseMixin) {
+class TheManualProbeDialog extends mixins(BaseMixin) {
     mdiArrowCollapseDown = mdiArrowCollapseDown
     mdiArrowExpandUp = mdiArrowExpandUp
     mdiInformation = mdiInformation
@@ -179,6 +179,7 @@ export default class TheManualProbeDialog extends Mixins(BaseMixin) {
         this.$socket.emit('printer.gcode.script', { script: gcode }, { loading: 'manualProbeAccept' })
     }
 }
+export default toNative(TheManualProbeDialog)
 </script>
 
 <style scoped>

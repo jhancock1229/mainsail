@@ -12,7 +12,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import NavigationMixin, { NaviPoint } from '@/components/mixins/navigation'
 import ThemeMixin from '@/components/mixins/theme'
@@ -23,7 +23,7 @@ import { mdiDragVertical, mdiCheckboxMarked, mdiCheckboxBlankOutline } from '@md
 @Component({
     components: { SettingsRow, draggable },
 })
-export default class SettingsNavigationTab extends Mixins(NavigationMixin, BaseMixin, ThemeMixin) {
+class SettingsNavigationTab extends mixins(NavigationMixin, BaseMixin, ThemeMixin) {
     mdiDragVertical = mdiDragVertical
 
     @Prop({ type: Object, required: true }) naviPoint!: NaviPoint
@@ -54,4 +54,5 @@ export default class SettingsNavigationTab extends Mixins(NavigationMixin, BaseM
         this.$store.dispatch('gui/navigation/changeVisibility', this.naviPoint)
     }
 }
+export default toNative(SettingsNavigationTab)
 </script>

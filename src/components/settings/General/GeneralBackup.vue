@@ -1,6 +1,6 @@
 <template>
     <div>
-        <v-btn :loading="loadings.includes('backupDbButton')" small @click="openDialog">
+        <v-btn :loading="loadings.includes('backupDbButton')" size="small" @click="openDialog">
             {{ $t('Settings.GeneralTab.Backup') }}
         </v-btn>
         <v-dialog v-model="showDialog" persistent :width="360">
@@ -10,7 +10,7 @@
                 :margin-bottom="false"
                 :icon="mdiHelpCircle">
                 <template #buttons>
-                    <v-btn icon tile @click="closeDialog">
+                    <v-btn icon rounded="0" @click="closeDialog">
                         <v-icon>{{ mdiCloseThick }}</v-icon>
                     </v-btn>
                 </template>
@@ -40,8 +40,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
 import Panel from '@/components/ui/Panel.vue'
@@ -53,7 +52,7 @@ import SettingsGeneralDatabase from '@/components/mixins/settingsGeneralDatabase
 @Component({
     components: { Panel, SettingsRow, CheckboxList },
 })
-export default class SettingsGeneralTabBackupDatabase extends Mixins(BaseMixin, SettingsGeneralDatabase) {
+class SettingsGeneralTabBackupDatabase extends mixins(BaseMixin, SettingsGeneralDatabase) {
     mdiHelpCircle = mdiHelpCircle
     mdiCloseThick = mdiCloseThick
 
@@ -85,4 +84,5 @@ export default class SettingsGeneralTabBackupDatabase extends Mixins(BaseMixin, 
         this.showDialog = false
     }
 }
+export default toNative(SettingsGeneralTabBackupDatabase)
 </script>

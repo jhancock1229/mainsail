@@ -1,14 +1,14 @@
 <template>
     <v-row dense>
         <v-col class="pa-0">
-            <v-subheader class="_tool-slider-subheader px-1">
-                <v-icon small class="mr-2">
+            <v-list-subheader class="_tool-slider-subheader px-1">
+                <v-icon size="small" class="mr-2">
                     {{ icon }}
                 </v-icon>
                 <span>{{ label }}</span>
                 <v-btn
                     v-if="value !== defaultValue && !hasInputField"
-                    x-small
+                    size="x-small"
                     icon
                     class="ml-2"
                     :disabled="isLocked"
@@ -26,18 +26,18 @@
                         type="number"
                         hide-spin-buttons
                         hide-details
-                        outlined
-                        dense
+                        variant="outlined"
+                        density="compact"
                         class="_slider-input d-flex align-center pt-1"
                         @blur="numInput = value"
                         @focus="$event.target.select()"
                         @keydown="checkInvalidChars">
                         <template v-if="value !== defaultValue || value !== numInput" #append>
-                            <v-icon small @click="resetSlider">{{ mdiRestart }}</v-icon>
+                            <v-icon size="small" @click="resetSlider">{{ mdiRestart }}</v-icon>
                         </template>
                     </v-text-field>
                 </form>
-            </v-subheader>
+            </v-list-subheader>
             <transition name="fade">
                 <!-- display errors-->
                 <div v-show="errors().length > 0" class="_error-msg d-flex justify-end">
@@ -48,11 +48,11 @@
                 <v-btn
                     v-if="lockSliders && isTouchDevice"
                     plain
-                    small
+                    size="small"
                     icon
                     class="_lock-button"
                     @click="isLocked = !isLocked">
-                    <v-icon small :color="isLocked ? 'red' : ''">
+                    <v-icon size="small" :color="isLocked ? 'red' : ''">
                         {{ isLocked ? mdiLockOutline : mdiLockOpenVariantOutline }}
                     </v-icon>
                 </v-btn>
@@ -64,7 +64,7 @@
                     :max="processedMax"
                     :color="colorBar"
                     hide-details
-                    @change="changeSlider">
+                    @end="changeSlider">
                     <template #prepend>
                         <v-icon :disabled="isLocked || value <= min" @click="decrement">{{ mdiMinus }}</v-icon>
                     </template>
@@ -81,14 +81,14 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, mixins, toNative } from 'vue-facing-decorator'
 import { Debounce } from '@/plugins/debounce'
 import BaseMixin from '@/components/mixins/base'
 import { mdiLockOpenVariantOutline, mdiLockOutline, mdiMinus, mdiPlus, mdiRestart } from '@mdi/js'
 import { TranslateResult } from 'vue-i18n'
 
 @Component
-export default class ToolSlider extends Mixins(BaseMixin) {
+class ToolSlider extends mixins(BaseMixin) {
     mdiRestart = mdiRestart
     mdiLockOutline = mdiLockOutline
     mdiLockOpenVariantOutline = mdiLockOpenVariantOutline
@@ -96,13 +96,13 @@ export default class ToolSlider extends Mixins(BaseMixin) {
     mdiPlus = mdiPlus
 
     declare private timeout: ReturnType<typeof setTimeout>
-    private isLocked: boolean = false
+    isLocked: boolean = false
     private invalidChars: string[] = ['e', 'E', '+']
 
-    private value = 0
-    private numInput = 0
+    value = 0
+    numInput = 0
     private startValue = 0
-    private processedMax = 100
+    processedMax = 100
     private dynamicStep = 50
 
     @Prop({ type: Number, required: true }) declare readonly target: number
@@ -251,6 +251,7 @@ export default class ToolSlider extends Mixins(BaseMixin) {
         this.sendCmd()
     }
 }
+export default toNative(ToolSlider)
 </script>
 
 <style scoped>

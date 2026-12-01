@@ -10,8 +10,8 @@
                     :label="$t('Shell.Spool.Dialog.Name')"
                     :placeholder="$t('Shell.Spool.Dialog.NamePlaceholder')"
                     persistent-placeholder
-                    outlined
-                    dense
+                    variant="outlined"
+                    density="compact"
                     hide-details
                     @keyup.enter="save" />
                 <v-select
@@ -19,8 +19,8 @@
                     class="mt-4 shell-spool-dialog__material"
                     :items="materials"
                     :label="$t('Shell.Spool.Dialog.Material')"
-                    outlined
-                    dense
+                    variant="outlined"
+                    density="compact"
                     hide-details />
                 <v-text-field
                     v-model.number="sizeGrams"
@@ -32,14 +32,14 @@
                     :label="$t('Shell.Spool.Dialog.Size')"
                     :hint="$t('Shell.Spool.Dialog.SizeHint')"
                     persistent-hint
-                    outlined
-                    dense
+                    variant="outlined"
+                    density="compact"
                     @keyup.enter="save" />
             </v-card-text>
             <v-card-actions class="px-6 pb-5">
                 <v-spacer />
-                <v-btn text @click="showDialog = false">{{ $t('Buttons.Cancel') }}</v-btn>
-                <v-btn depressed class="shell-spool-dialog__save" :disabled="!valid" @click="save">
+                <v-btn variant="text" @click="showDialog = false">{{ $t('Buttons.Cancel') }}</v-btn>
+                <v-btn variant="flat" class="shell-spool-dialog__save" :disabled="!valid" @click="save">
                     {{ $t('Shell.Spool.Dialog.Save') }}
                 </v-btn>
             </v-card-actions>
@@ -48,8 +48,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, VModel, Watch } from 'vue-property-decorator'
+import { Component, Watch, VModel, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { ServerHistoryStateJob } from '@/store/server/history/types'
 import {
@@ -63,7 +62,7 @@ import {
 const MS_PER_SECOND = 1000
 
 @Component
-export default class ShellSpoolDialog extends Mixins(BaseMixin) {
+class ShellSpoolDialog extends mixins(BaseMixin) {
     @VModel({ type: Boolean }) showDialog!: boolean
 
     materials = spoolMaterials
@@ -107,6 +106,7 @@ export default class ShellSpoolDialog extends Mixins(BaseMixin) {
         this.showDialog = false
     }
 }
+export default toNative(ShellSpoolDialog)
 </script>
 
 <style scoped>

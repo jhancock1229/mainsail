@@ -40,8 +40,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { GuiWebcamStateWebcam } from '@/store/gui/webcams/types'
 import { DynamicCamLoader } from '@/components/webcams/streamers/DynamicCamLoader'
@@ -61,7 +60,7 @@ import { DynamicCamLoader } from '@/components/webcams/streamers/DynamicCamLoade
         WebrtcGo2rtcAsync: DynamicCamLoader('WebrtcGo2rtc'),
     },
 })
-export default class WebcamWrapperItem extends Mixins(BaseMixin) {
+class WebcamWrapperItem extends mixins(BaseMixin) {
     @Prop({ type: Object, required: true }) webcam!: GuiWebcamStateWebcam
     @Prop({ type: Boolean, default: true }) showFps!: boolean
     @Prop({ default: null }) printerUrl!: string | null
@@ -71,6 +70,7 @@ export default class WebcamWrapperItem extends Mixins(BaseMixin) {
         return this.webcam?.service ?? 'unknown'
     }
 }
+export default toNative(WebcamWrapperItem)
 </script>
 
 <style scoped>

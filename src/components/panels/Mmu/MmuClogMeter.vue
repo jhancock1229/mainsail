@@ -84,17 +84,19 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Ref, Watch } from 'vue-property-decorator'
+import { Component, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin, { DIRECTION_UNKNOWN } from '@/components/mixins/mmu'
 
 @Component
-export default class MmuClogMeter extends Mixins(BaseMixin, MmuMixin) {
+class MmuClogMeter extends mixins(BaseMixin, MmuMixin) {
     @Ref('dialCircle') dialCircle!: SVGCircleElement
 
     ROTATION_TIME = 1
     CIRCUMFERENCE = 2 * Math.PI * 50
-    DIAL_ARC = this.CIRCUMFERENCE * (60 / 360)
+    get DIAL_ARC() {
+        return this.CIRCUMFERENCE * (60 / 360)
+    }
     X1_START = 70 + 63 * Math.cos((120 * Math.PI) / 180)
     Y1_START = 70 + 63 * Math.sin((120 * Math.PI) / 180)
     X1_END = 70 + 63 * Math.cos((60 * Math.PI) / 180)
@@ -202,6 +204,7 @@ export default class MmuClogMeter extends Mixins(BaseMixin, MmuMixin) {
         this.dialCircle.style.transition = `stroke-dashoffset ${duration}s ease-out`
     }
 }
+export default toNative(MmuClogMeter)
 </script>
 
 <style scoped>

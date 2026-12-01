@@ -4,14 +4,14 @@
             <v-icon class="mr-3 mt-1" color="primary">{{ mdiGestureTap }}</v-icon>
             <div>
                 <div class="text-subtitle-1 font-weight-medium">{{ $t('Kiosk.Suggestion.Title') }}</div>
-                <div class="text-body-2 text--secondary">{{ $t('Kiosk.Suggestion.Description') }}</div>
+                <div class="text-body-2 text-medium-emphasis">{{ $t('Kiosk.Suggestion.Description') }}</div>
             </div>
         </div>
         <div class="kiosk-suggestion__actions mt-3">
-            <v-btn text large class="kiosk-suggestion__decline text-none" @click="decide('off')">
+            <v-btn variant="text" size="large" class="kiosk-suggestion__decline text-none" @click="decide('off')">
                 {{ $t('Kiosk.Suggestion.Decline') }}
             </v-btn>
-            <v-btn depressed large color="primary" class="kiosk-suggestion__accept text-none" @click="decide('on')">
+            <v-btn variant="flat" size="large" color="primary" class="kiosk-suggestion__accept text-none" @click="decide('on')">
                 {{ $t('Kiosk.Suggestion.Accept') }}
             </v-btn>
         </div>
@@ -19,19 +19,19 @@
 </template>
 
 <script lang="ts">
-import Vue from 'vue'
-import Component from 'vue-class-component'
+import { Component, toNative, Vue } from 'vue-facing-decorator'
 import { mdiGestureTap } from '@mdi/js'
 import { setKioskDeviceMode } from '@/plugins/kioskSession'
 
 @Component
-export default class KioskSuggestion extends Vue {
+class KioskSuggestion extends Vue {
     mdiGestureTap = mdiGestureTap
 
     decide(mode: 'on' | 'off'): void {
         setKioskDeviceMode(mode)
     }
 }
+export default toNative(KioskSuggestion)
 </script>
 
 <style scoped>

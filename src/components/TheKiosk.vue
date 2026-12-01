@@ -12,8 +12,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, mixins, toNative } from 'vue-facing-decorator'
 import { NavigationGuardNext, Route } from 'vue-router'
 import KioskMixin from '@/components/mixins/kiosk'
 import ShellMixin from '@/components/mixins/shell'
@@ -46,7 +45,7 @@ const SHELL_ACTIONS: Record<string, KioskAction> = { settings: 'settings', 'mach
 @Component({
     components: { KioskBottomBar, KioskMoreSheet, KioskPinDialog, KioskSuggestion },
 })
-export default class TheKiosk extends Mixins(KioskMixin, ShellMixin) {
+class TheKiosk extends mixins(KioskMixin, ShellMixin) {
     // resolved by App, so the kiosk and the layout agree on the interface (narrow screens and touch mode included)
     @Prop({ type: String, default: 'classic' }) declare readonly interfaceShell: InterfaceShell
 
@@ -106,7 +105,7 @@ export default class TheKiosk extends Mixins(KioskMixin, ShellMixin) {
         rememberKioskApplied(active)
     }
 
-    beforeDestroy(): void {
+    beforeUnmount(): void {
         this.destroyed = true
         window.removeEventListener('resize', updateKioskScreen)
         window.removeEventListener('storage', onKioskStorage)
@@ -178,6 +177,7 @@ export default class TheKiosk extends Mixins(KioskMixin, ShellMixin) {
         next()
     }
 }
+export default toNative(TheKiosk)
 </script>
 
 <style>

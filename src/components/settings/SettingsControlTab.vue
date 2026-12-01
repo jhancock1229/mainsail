@@ -11,12 +11,12 @@
                     <v-divider class="ml-3" />
                 </div>
                 <settings-row :title="$t('Settings.ControlTab.Style')">
-                    <v-select v-model="controlStyle" :items="controlStyles" outlined dense hide-details attach />
+                    <v-select v-model="controlStyle" :items="controlStyles" variant="outlined" density="compact" hide-details attach />
                 </settings-row>
                 <v-divider class="my-2" />
                 <template v-if="['circle', 'cross'].includes(controlStyle) && actionOptions.length > 1">
                     <settings-row :title="$t('Settings.ControlTab.OverwriteActionButton')">
-                        <v-select v-model="actionButton" :items="actionOptions" outlined dense hide-details attach />
+                        <v-select v-model="actionButton" :items="actionOptions" variant="outlined" density="compact" hide-details attach />
                     </settings-row>
                     <v-divider class="my-2" />
                 </template>
@@ -49,8 +49,8 @@
                         suffix="mm/s"
                         hide-details="auto"
                         :rules="[(v) => v > 0 || $t('Settings.ControlTab.ValueGreaterThan', { value: '0' })]"
-                        outlined
-                        dense
+                        variant="outlined"
+                        density="compact"
                         hide-spin-buttons
                         @blur="blurFeedrateXY" />
                 </settings-row>
@@ -62,8 +62,8 @@
                         suffix="mm/s"
                         hide-details="auto"
                         :rules="[(v) => v > 0 || $t('Settings.ControlTab.ValueGreaterThan', { value: '0' })]"
-                        outlined
-                        dense
+                        variant="outlined"
+                        density="compact"
                         hide-spin-buttons
                         @blur="blurFeedrateZ" />
                 </settings-row>
@@ -86,8 +86,8 @@
                                     v.length <= 9 ||
                                     $t('Settings.ControlTab.MaximumValuesVisibility', { maximum: '9' }),
                             ]"
-                            dense
-                            outlined
+                            density="compact"
+                            variant="outlined"
                             hide-spin-buttons />
                     </settings-row>
                     <v-divider class="my-2" />
@@ -108,8 +108,8 @@
                                 (v) => v.length > 0 || $t('Settings.ControlTab.MinimumValues', { minimum: '1' }),
                                 (v) => v.length <= 4 || $t('Settings.ControlTab.MaximumValues', { maximum: '4' }),
                             ]"
-                            dense
-                            outlined
+                            density="compact"
+                            variant="outlined"
                             hide-spin-buttons />
                     </settings-row>
                     <v-divider class="my-2" />
@@ -127,8 +127,8 @@
                                 (v) => v.length > 0 || $t('Settings.ControlTab.MinimumValues', { minimum: '1' }),
                                 (v) => v.length <= 4 || $t('Settings.ControlTab.MaximumValues', { maximum: '4' }),
                             ]"
-                            dense
-                            outlined
+                            density="compact"
+                            variant="outlined"
                             hide-spin-buttons />
                     </settings-row>
                     <v-divider class="my-2" />
@@ -151,8 +151,8 @@
                                     v.length <= 3 ||
                                     $t('Settings.ControlTab.MaximumValuesVisibility', { maximum: '3' }),
                             ]"
-                            dense
-                            outlined
+                            density="compact"
+                            variant="outlined"
                             hide-spin-buttons />
                     </settings-row>
                     <v-divider class="my-2" />
@@ -172,8 +172,8 @@
                                     v.length <= 3 ||
                                     $t('Settings.ControlTab.MaximumValuesVisibility', { maximum: '3' }),
                             ]"
-                            dense
-                            outlined
+                            density="compact"
+                            variant="outlined"
                             hide-spin-buttons />
                     </settings-row>
                     <v-divider class="my-2" />
@@ -187,8 +187,8 @@
                             :items="offsetZSaveOptions"
                             class="mt-0"
                             hide-details
-                            outlined
-                            dense />
+                            variant="outlined"
+                            density="compact" />
                     </settings-row>
                     <v-divider class="my-2" />
                 </template>
@@ -206,8 +206,8 @@
                             (v) => v.length > 0 || $t('Settings.ControlTab.MinimumValues', { minimum: '1' }),
                             (v) => v.length <= 4 || $t('Settings.ControlTab.MaximumValuesVisibility', { maximum: '4' }),
                         ]"
-                        dense
-                        outlined
+                        density="compact"
+                        variant="outlined"
                         hide-spin-buttons />
                 </settings-row>
                 <!-- EXTRUDER CONTROL SETTINGS -->
@@ -232,8 +232,8 @@
                             (v) => v.length > 0 || $t('Settings.ControlTab.MinimumValues', { minimum: '1' }),
                             (v) => v.length <= 5 || $t('Settings.ControlTab.MaximumValuesVisibility', { maximum: '5' }),
                         ]"
-                        dense
-                        outlined
+                        density="compact"
+                        variant="outlined"
                         hide-spin-buttons />
                 </settings-row>
                 <v-divider class="my-2" />
@@ -251,8 +251,8 @@
                             (v) => v.length > 0 || $t('Settings.ControlTab.MinimumValues', { minimum: '1' }),
                             (v) => v.length <= 5 || $t('Settings.ControlTab.MaximumValuesVisibility', { maximum: '5' }),
                         ]"
-                        dense
-                        outlined
+                        density="compact"
+                        variant="outlined"
                         hide-spin-buttons />
                 </settings-row>
                 <v-divider class="my-2" />
@@ -268,7 +268,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Ref } from 'vue-property-decorator'
+import { Component, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import ControlMixin from '@/components/mixins/control'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
@@ -278,7 +278,7 @@ import ZoffsetMixin from '@/components/mixins/zoffset'
 @Component({
     components: { SettingsRow },
 })
-export default class SettingsControlTab extends Mixins(BaseMixin, ControlMixin, ZoffsetMixin) {
+class SettingsControlTab extends mixins(BaseMixin, ControlMixin, ZoffsetMixin) {
     mdiGamepad = mdiGamepad
     mdiPrinter3dNozzle = mdiPrinter3dNozzle
 
@@ -583,4 +583,5 @@ export default class SettingsControlTab extends Mixins(BaseMixin, ControlMixin, 
         this.formControlExtruder?.validate()
     }
 }
+export default toNative(SettingsControlTab)
 </script>

@@ -7,35 +7,34 @@
         <v-card-text class="pa-0">
             <v-row align="center">
                 <v-col class="col-12 col-sm-6 col-md-4">
-                    <v-simple-table>
+                    <v-table>
                         <tbody>
                             <tr v-for="total in totals" :key="total.title">
                                 <td>{{ total.title }}</td>
                                 <td class="text-right">{{ total.value }}</td>
                             </tr>
                         </tbody>
-                    </v-simple-table>
+                    </v-table>
                 </v-col>
                 <v-col class="col-12 col-sm-6 col-md-4">
                     <history-all-print-status-chart v-if="togglePrintStatus === 'chart'" :value-name="toggleValue" />
                     <history-all-print-status-table v-else :value-name="toggleValue" />
                     <div class="text-center mb-3">
                         <v-btn-toggle v-model="togglePrintStatus" small mandatory>
-                            <v-btn small value="chart">{{ $t('History.Chart') }}</v-btn>
-                            <v-btn small value="table">{{ $t('History.Table') }}</v-btn>
+                            <v-btn size="small" value="chart">{{ $t('History.Chart') }}</v-btn>
+                            <v-btn size="small" value="table">{{ $t('History.Table') }}</v-btn>
                         </v-btn-toggle>
-                        <v-tooltip v-if="!allLoaded" top>
-                            <template #activator="{ on, attrs }">
+                        <v-tooltip v-if="!allLoaded" location="top">
+                            <template #activator="{ props }">
                                 <v-btn
-                                    outlined
-                                    small
+                                    variant="outlined"
+                                    size="small"
                                     :loading="loadings.includes('historyLoadAll')"
                                     class="ml-3 minwidth-0 px-2"
                                     color="primary"
-                                    v-bind="attrs"
-                                    v-on="on"
+                                    v-bind="props"
                                     @click="refreshHistory">
-                                    <v-icon small>{{ mdiDatabaseArrowDownOutline }}</v-icon>
+                                    <v-icon size="small">{{ mdiDatabaseArrowDownOutline }}</v-icon>
                                 </v-btn>
                             </template>
                             <span>{{ $t('History.LoadCompleteHistory') }}</span>
@@ -43,7 +42,7 @@
                     </div>
                     <div class="text-center mb-3">
                         <v-btn-toggle v-model="toggleValue" small mandatory>
-                            <v-btn v-for="option in toggleValueOptions" :key="option.value" small :value="option.value">
+                            <v-btn v-for="option in toggleValueOptions" :key="option.value" size="small" :value="option.value">
                                 {{ option.text }}
                             </v-btn>
                         </v-btn-toggle>
@@ -54,8 +53,8 @@
                     <history-printtime-avg v-else-if="toggleChart === 'printtime_avg'" />
                     <div class="text-center mt-3">
                         <v-btn-toggle v-model="toggleChart" small mandatory>
-                            <v-btn small value="filament_usage">{{ $t('History.FilamentUsage') }}</v-btn>
-                            <v-btn small value="printtime_avg">{{ $t('History.PrinttimeAvg') }}</v-btn>
+                            <v-btn size="small" value="filament_usage">{{ $t('History.FilamentUsage') }}</v-btn>
+                            <v-btn size="small" value="printtime_avg">{{ $t('History.PrinttimeAvg') }}</v-btn>
                         </v-btn-toggle>
                     </div>
                 </v-col>
@@ -65,7 +64,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import Panel from '@/components/ui/Panel.vue'
 import HistoryFilamentUsage from '@/components/charts/HistoryFilamentUsage.vue'
@@ -84,7 +83,7 @@ import { TranslateResult } from 'vue-i18n'
 @Component({
     components: { Panel, HistoryFilamentUsage, HistoryPrinttimeAvg, HistoryAllPrintStatusChart },
 })
-export default class HistoryStatisticsPanel extends Mixins(BaseMixin, HistoryMixin) {
+class HistoryStatisticsPanel extends mixins(BaseMixin, HistoryMixin) {
     mdiChartAreaspline = mdiChartAreaspline
     mdiDatabaseArrowDownOutline = mdiDatabaseArrowDownOutline
     formatPrintTime = formatPrintTime
@@ -307,4 +306,5 @@ export default class HistoryStatisticsPanel extends Mixins(BaseMixin, HistoryMix
         this.$socket.emit('server.history.list', { start: 0, limit: 50 }, { action: 'server/history/getHistory' })
     }
 }
+export default toNative(HistoryStatisticsPanel)
 </script>

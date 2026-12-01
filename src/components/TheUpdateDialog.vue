@@ -1,13 +1,13 @@
 <template>
-    <v-dialog :value="application !== ''" persistent max-width="800" class="mx-0">
+    <v-dialog :model-value="application !== ''" persistent max-width="800" class="mx-0">
         <v-card :loading="!complete">
             <template #progress>
                 <v-progress-linear color="primary" indeterminate></v-progress-linear>
             </template>
-            <v-toolbar flat dense>
+            <v-toolbar flat density="compact">
                 <v-toolbar-title>
                     <span class="subheading">
-                        <v-icon left>{{ mdiUpdate }}</v-icon>
+                        <v-icon start>{{ mdiUpdate }}</v-icon>
                         <template v-if="application.substr(0, 8) === 'recover_' && !complete">
                             {{ $t('App.UpdateDialog.Recovering', { software: application.substr(8) }) }}
                         </template>
@@ -60,7 +60,7 @@
                 </v-row>
                 <v-row>
                     <v-col class="text-center pt-5">
-                        <v-btn text :disabled="!complete" color="primary" @click="close">
+                        <v-btn variant="text" :disabled="!complete" color="primary" @click="close">
                             {{ $t('Buttons.Close') }}
                         </v-btn>
                     </v-col>
@@ -71,15 +71,14 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Ref, Watch } from 'vue-property-decorator'
+import { Component, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { ServerUpdateManagerStateMessages } from '@/store/server/updateManager/types'
 import { mdiUpdate } from '@mdi/js'
 import OverlayScrollbars from '@/components/ui/OverlayScrollbars.vue'
 
 @Component
-export default class TheUpdateDialog extends Mixins(BaseMixin) {
+class TheUpdateDialog extends mixins(BaseMixin) {
     @Ref() readonly updaterLogScroll!: OverlayScrollbars
     @Ref() readonly updaterLog!: HTMLDivElement
 
@@ -171,6 +170,7 @@ export default class TheUpdateDialog extends Mixins(BaseMixin) {
         }, 50)
     }
 }
+export default toNative(TheUpdateDialog)
 </script>
 
 <style scoped>

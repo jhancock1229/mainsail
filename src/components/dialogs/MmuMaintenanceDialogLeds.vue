@@ -15,21 +15,21 @@
             :title="$t('Panels.MmuPanel.MmuMaintenanceDialog.EntryLeds')"
             :sub-title="$t('Panels.MmuPanel.MmuMaintenanceDialog.EntryLedsDescription')"
             dense>
-            <v-select v-model="entryEffect" :items="options" hide-details outlined dense />
+            <v-select v-model="entryEffect" :items="options" hide-details variant="outlined" density="compact" />
         </settings-row>
         <settings-row
             v-if="existsExitLed"
             :title="$t('Panels.MmuPanel.MmuMaintenanceDialog.ExitLeds')"
             :sub-title="$t('Panels.MmuPanel.MmuMaintenanceDialog.ExitLedsDescription')"
             dense>
-            <v-select v-model="exitEffect" :items="options" hide-details outlined dense />
+            <v-select v-model="exitEffect" :items="options" hide-details variant="outlined" density="compact" />
         </settings-row>
         <settings-row
             v-if="existsStatusLed"
             :title="$t('Panels.MmuPanel.MmuMaintenanceDialog.StatusLeds')"
             :sub-title="$t('Panels.MmuPanel.MmuMaintenanceDialog.StatusLedsDescription')"
             dense>
-            <v-select v-model="statusEffect" :items="statusOptions" hide-details outlined dense />
+            <v-select v-model="statusEffect" :items="statusOptions" hide-details variant="outlined" density="compact" />
         </settings-row>
 
         <v-divider class="my-6" />
@@ -37,14 +37,13 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin from '@/components/mixins/mmu'
 import { convertName, toBoolean } from '@/plugins/helpers'
 
 @Component
-export default class MmuMaintenanceStateDialogLeds extends Mixins(BaseMixin, MmuMixin) {
+class MmuMaintenanceStateDialogLeds extends mixins(BaseMixin, MmuMixin) {
     @Prop({ required: true }) readonly unitName!: string
 
     get title() {
@@ -141,4 +140,5 @@ export default class MmuMaintenanceStateDialogLeds extends Mixins(BaseMixin, Mmu
         this.doSend(`MMU_LED QUIET=1 ${attribute}=${value}`)
     }
 }
+export default toNative(MmuMaintenanceStateDialogLeds)
 </script>

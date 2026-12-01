@@ -1,5 +1,5 @@
 <template>
-    <v-dialog :value="showDialog" width="400" persistent :fullscreen="isMobile">
+    <v-dialog :model-value="showDialog" width="400" persistent :fullscreen="isMobile">
         <panel
             :title="$t('BedScrews.Headline').toString()"
             :icon="mdiArrowCollapseDown"
@@ -8,7 +8,7 @@
             style="overflow: hidden"
             :height="isMobile ? 0 : 548">
             <template #buttons>
-                <v-btn icon tile @click="sendAbort">
+                <v-btn icon rounded="0" @click="sendAbort">
                     <v-icon>{{ mdiCloseThick }}</v-icon>
                 </v-btn>
             </template>
@@ -18,8 +18,8 @@
                         <v-text-field
                             v-model="currentScrewName"
                             :label="$t('BedScrews.ScrewName')"
-                            outlined
-                            dense
+                            variant="outlined"
+                            density="compact"
                             clearable
                             hide-details></v-text-field>
                     </v-col>
@@ -29,8 +29,8 @@
                         <v-text-field
                             v-model="currentScrewOutput"
                             :label="$t('BedScrews.ScrewIndex')"
-                            outlined
-                            dense
+                            variant="outlined"
+                            density="compact"
                             clearable
                             hide-details></v-text-field>
                     </v-col>
@@ -38,8 +38,8 @@
                         <v-text-field
                             v-model="acceptedScrewOutput"
                             :label="$t('BedScrews.ScrewAccepted')"
-                            outlined
-                            dense
+                            variant="outlined"
+                            density="compact"
                             clearable
                             hide-details></v-text-field>
                     </v-col>
@@ -52,13 +52,13 @@
             </v-card-text>
             <v-card-actions>
                 <v-spacer></v-spacer>
-                <v-btn text :loading="loadingAbort" @click="sendAbort">
+                <v-btn variant="text" :loading="loadingAbort" @click="sendAbort">
                     {{ $t('BedScrews.Abort') }}
                 </v-btn>
-                <v-btn color="primary" text :loading="loadingAdjusted" @click="sendAdjusted">
+                <v-btn color="primary" variant="text" :loading="loadingAdjusted" @click="sendAdjusted">
                     {{ $t('BedScrews.Adjusted') }}
                 </v-btn>
-                <v-btn color="primary" text :loading="loadingAccept" @click="sendAccept">
+                <v-btn color="primary" variant="text" :loading="loadingAccept" @click="sendAccept">
                     {{ $t('BedScrews.Accept') }}
                 </v-btn>
             </v-card-actions>
@@ -67,7 +67,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import Panel from '@/components/ui/Panel.vue'
 import Responsive from '@/components/ui/Responsive.vue'
@@ -77,7 +77,7 @@ import ControlMixin from '@/components/mixins/control'
 @Component({
     components: { Panel, Responsive },
 })
-export default class TheBedScrewsDialog extends Mixins(BaseMixin, ControlMixin) {
+class TheBedScrewsDialog extends mixins(BaseMixin, ControlMixin) {
     mdiArrowCollapseDown = mdiArrowCollapseDown
     mdiInformation = mdiInformation
     mdiCloseThick = mdiCloseThick
@@ -171,6 +171,7 @@ export default class TheBedScrewsDialog extends Mixins(BaseMixin, ControlMixin) 
         this.$socket.emit('printer.gcode.script', { script: gcode }, { loading: 'manualProbeAccept' })
     }
 }
+export default toNative(TheBedScrewsDialog)
 </script>
 
 <style scoped></style>

@@ -16,17 +16,17 @@
                                 )
                             "
                             :dynamic-slot-width="true">
-                            <v-btn small outlined class="ml-3" @click="editMacrogroup(group)">
-                                <v-icon left small>{{ mdiPencil }}</v-icon>
+                            <v-btn size="small" variant="outlined" class="ml-3" @click="editMacrogroup(group)">
+                                <v-icon start size="small">{{ mdiPencil }}</v-icon>
                                 {{ $t('Settings.Edit') }}
                             </v-btn>
                             <v-btn
-                                small
-                                outlined
+                                size="small"
+                                variant="outlined"
                                 class="ml-3 minwidth-0 px-2"
                                 color="error"
                                 @click="deleteMacrogroup(group.id)">
-                                <v-icon small>{{ mdiDelete }}</v-icon>
+                                <v-icon size="small">{{ mdiDelete }}</v-icon>
                             </v-btn>
                         </settings-row>
                     </div>
@@ -40,7 +40,7 @@
                 </template>
             </v-card-text>
             <v-card-actions class="d-flex justify-end">
-                <v-btn text color="primary" @click="addGroup">{{ $t('Settings.MacrosTab.AddGroup') }}</v-btn>
+                <v-btn variant="text" color="primary" @click="addGroup">{{ $t('Settings.MacrosTab.AddGroup') }}</v-btn>
             </v-card-actions>
         </template>
         <template v-else-if="boolFormEdit">
@@ -51,32 +51,32 @@
                         v-model="editGroup.name"
                         hide-details="auto"
                         :rules="[rules.required, rules.groupUnique]"
-                        dense
-                        outlined
-                        @change="updateGroupOptionName" />
+                        density="compact"
+                        variant="outlined"
+                        @update:model-value="updateGroupOptionName" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row :title="$t('Settings.MacrosTab.Color')">
                     <v-select
                         v-model="editGroup.color"
                         :items="groupColors"
-                        outlined
-                        dense
+                        variant="outlined"
+                        density="compact"
                         hide-details
                         attach
-                        @change="updateGroupOptionColor" />
+                        @update:model-value="updateGroupOptionColor" />
                 </settings-row>
                 <template v-if="editGroup?.color === 'custom'">
                     <v-divider class="my-2" />
                     <settings-row :title="$t('Settings.MacrosTab.CustomColor')">
-                        <v-menu bottom left offset-y :close-on-content-click="false">
-                            <template #activator="{ on, attrs }">
+                        <v-menu location="bottom left" :close-on-content-click="false">
+                            <template #activator="{ props }">
                                 <v-btn
-                                    v-bind="attrs"
+                                    v-bind="props"
                                     :color="editGroup.colorCustom"
                                     class="minwidth-0 px-5"
-                                    small
-                                    v-on="on" />
+                                    size="small"
+ />
                             </template>
                             <v-color-picker
                                 :value="editGroup.colorCustom"
@@ -88,47 +88,44 @@
                 </template>
                 <v-divider class="my-2" />
                 <settings-row :title="$t('Settings.MacrosTab.Status')">
-                    <v-tooltip top>
-                        <template #activator="{ on, attrs }">
+                    <v-tooltip location="top">
+                        <template #activator="{ props }">
                             <v-btn
-                                small
-                                outlined
-                                v-bind="attrs"
+                                size="small"
+                                variant="outlined"
+                                v-bind="props"
                                 class="ml-3 minwidth-0 px-2"
                                 :color="editGroup?.showInStandby ? '' : 'secondary'"
-                                v-on="on"
                                 @click="updateGroupOptionShowInStandby(!editGroup?.showInStandby)">
-                                <v-icon small>{{ mdiSleep }}</v-icon>
+                                <v-icon size="small">{{ mdiSleep }}</v-icon>
                             </v-btn>
                         </template>
                         <span>{{ $t('Settings.MacrosTab.ShowInStateStandby') }}</span>
                     </v-tooltip>
-                    <v-tooltip top>
-                        <template #activator="{ on, attrs }">
+                    <v-tooltip location="top">
+                        <template #activator="{ props }">
                             <v-btn
-                                small
-                                outlined
-                                v-bind="attrs"
+                                size="small"
+                                variant="outlined"
+                                v-bind="props"
                                 class="ml-3 minwidth-0 px-2"
                                 :color="editGroup?.showInPause ? '' : 'secondary'"
-                                v-on="on"
                                 @click="updateGroupOptionShowInPause(!editGroup?.showInPause)">
-                                <v-icon small>{{ mdiPause }}</v-icon>
+                                <v-icon size="small">{{ mdiPause }}</v-icon>
                             </v-btn>
                         </template>
                         <span>{{ $t('Settings.MacrosTab.ShowInStatePaused') }}</span>
                     </v-tooltip>
-                    <v-tooltip top>
-                        <template #activator="{ on, attrs }">
+                    <v-tooltip location="top">
+                        <template #activator="{ props }">
                             <v-btn
-                                small
-                                outlined
-                                v-bind="attrs"
+                                size="small"
+                                variant="outlined"
+                                v-bind="props"
                                 class="ml-3 minwidth-0 px-2"
                                 :color="editGroup?.showInPrinting ? '' : 'secondary'"
-                                v-on="on"
                                 @click="updateGroupOptionShowInPrinting(!editGroup?.showInPrinting)">
-                                <v-icon small>{{ mdiPrinter3dNozzle }}</v-icon>
+                                <v-icon size="small">{{ mdiPrinter3dNozzle }}</v-icon>
                             </v-btn>
                         </template>
                         <span>{{ $t('Settings.MacrosTab.ShowInStatePrinting') }}</span>
@@ -159,31 +156,29 @@
                                     :sub-title="getMacroDescription(macro.name)"
                                     :dynamic-slot-width="true">
                                     <template v-if="existsMacro(macro.name)">
-                                        <v-tooltip top>
-                                            <template #activator="{ on, attrs }">
+                                        <v-tooltip location="top">
+                                            <template #activator="{ props }">
                                                 <v-btn
-                                                    small
-                                                    outlined
-                                                    v-bind="attrs"
+                                                    size="small"
+                                                    variant="outlined"
+                                                    v-bind="props"
                                                     class="ml-3 minwidth-0 px-2"
                                                     :color="macro.color"
-                                                    v-on="on"
                                                     @click="changeColorMacroFromGroup(macro)">
-                                                    <v-icon small left>{{ mdiPalette }}</v-icon>
+                                                    <v-icon size="small" start>{{ mdiPalette }}</v-icon>
                                                     {{ macro.color }}
                                                 </v-btn>
                                             </template>
                                             <span>{{ $t('Settings.MacrosTab.ChangeMacroColor') }}</span>
                                         </v-tooltip>
-                                        <v-tooltip top>
-                                            <template #activator="{ on, attrs }">
+                                        <v-tooltip location="top">
+                                            <template #activator="{ props }">
                                                 <v-btn
-                                                    small
-                                                    outlined
-                                                    v-bind="attrs"
+                                                    size="small"
+                                                    variant="outlined"
+                                                    v-bind="props"
                                                     class="ml-3 minwidth-0 px-2"
                                                     :color="macro.showInStandby ? '' : 'secondary'"
-                                                    v-on="on"
                                                     @click="
                                                         updateMacroFromGroup(
                                                             macro,
@@ -191,37 +186,35 @@
                                                             !macro.showInStandby
                                                         )
                                                     ">
-                                                    <v-icon small>{{ mdiSleep }}</v-icon>
+                                                    <v-icon size="small">{{ mdiSleep }}</v-icon>
                                                 </v-btn>
                                             </template>
                                             <span>{{ $t('Settings.MacrosTab.ShowInStateStandby') }}</span>
                                         </v-tooltip>
-                                        <v-tooltip top>
-                                            <template #activator="{ on, attrs }">
+                                        <v-tooltip location="top">
+                                            <template #activator="{ props }">
                                                 <v-btn
-                                                    small
-                                                    outlined
-                                                    v-bind="attrs"
+                                                    size="small"
+                                                    variant="outlined"
+                                                    v-bind="props"
                                                     class="ml-3 minwidth-0 px-2"
                                                     :color="macro.showInPause ? '' : 'secondary'"
-                                                    v-on="on"
                                                     @click="
                                                         updateMacroFromGroup(macro, 'showInPause', !macro.showInPause)
                                                     ">
-                                                    <v-icon small>{{ mdiPause }}</v-icon>
+                                                    <v-icon size="small">{{ mdiPause }}</v-icon>
                                                 </v-btn>
                                             </template>
                                             <span>{{ $t('Settings.MacrosTab.ShowInStatePaused') }}</span>
                                         </v-tooltip>
-                                        <v-tooltip top>
-                                            <template #activator="{ on, attrs }">
+                                        <v-tooltip location="top">
+                                            <template #activator="{ props }">
                                                 <v-btn
-                                                    small
-                                                    outlined
-                                                    v-bind="attrs"
+                                                    size="small"
+                                                    variant="outlined"
+                                                    v-bind="props"
                                                     class="ml-3 minwidth-0 px-2"
                                                     :color="macro.showInPrinting ? '' : 'secondary'"
-                                                    v-on="on"
                                                     @click="
                                                         updateMacroFromGroup(
                                                             macro,
@@ -229,23 +222,22 @@
                                                             !macro.showInPrinting
                                                         )
                                                     ">
-                                                    <v-icon small>{{ mdiPrinter3dNozzle }}</v-icon>
+                                                    <v-icon size="small">{{ mdiPrinter3dNozzle }}</v-icon>
                                                 </v-btn>
                                             </template>
                                             <span>{{ $t('Settings.MacrosTab.ShowInStatePrinting') }}</span>
                                         </v-tooltip>
                                     </template>
-                                    <v-tooltip top>
-                                        <template #activator="{ on, attrs }">
+                                    <v-tooltip location="top">
+                                        <template #activator="{ props }">
                                             <v-btn
-                                                small
-                                                outlined
-                                                v-bind="attrs"
+                                                size="small"
+                                                variant="outlined"
+                                                v-bind="props"
                                                 class="ml-3 minwidth-0 px-2"
                                                 color="error"
-                                                v-on="on"
                                                 @click="removeMacroFromGroup(macro)">
-                                                <v-icon small>{{ mdiDelete }}</v-icon>
+                                                <v-icon size="small">{{ mdiDelete }}</v-icon>
                                             </v-btn>
                                         </template>
                                         <span>{{ $t('Settings.MacrosTab.DeleteMacroFromGroup') }}</span>
@@ -272,22 +264,21 @@
                             :append-icon="mdiMagnify"
                             :label="$t('Settings.MacrosTab.Search')"
                             single-line
-                            outlined
+                            variant="outlined"
                             clearable
                             hide-details
-                            dense />
+                            density="compact" />
                     </v-col>
                 </v-row>
                 <template v-if="availableMacros.length">
-                    <template v-for="(macro, index) in availableMacros">
+                    <template v-for="(macro, index) in availableMacros" :key="'availableMacro_macro_' + index">
                         <v-divider v-if="index" :key="'availableMacro_deliver_' + index" class="my-2"></v-divider>
                         <settings-row
-                            :key="'availableMacro_macro_' + index"
                             :title="macro.name"
                             :sub-title="macro.description"
                             :dynamic-slot-width="true">
-                            <v-btn small outlined class="ml-3" @click="addMacroToGroup(macro)">
-                                <v-icon left small>{{ mdiPlus }}</v-icon>
+                            <v-btn size="small" variant="outlined" class="ml-3" @click="addMacroToGroup(macro)">
+                                <v-icon start size="small">{{ mdiPlus }}</v-icon>
                                 {{ $t('Settings.MacrosTab.Add') }}
                             </v-btn>
                         </settings-row>
@@ -302,14 +293,14 @@
                 </template>
             </v-card-text>
             <v-card-actions class="d-flex justify-end">
-                <v-btn text @click="cancelEditMacrogroup">{{ $t('Buttons.Close') }}</v-btn>
+                <v-btn variant="text" @click="cancelEditMacrogroup">{{ $t('Buttons.Close') }}</v-btn>
             </v-card-actions>
         </template>
     </div>
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Watch } from 'vue-property-decorator'
+import { Component, Watch, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '../mixins/base'
 import ThemeMixin from '@/components/mixins/theme'
 import draggable from 'vuedraggable'
@@ -336,7 +327,7 @@ import { DraggableChangeEvent } from '@/types/vuedraggable'
 @Component({
     components: { SettingsRow, draggable },
 })
-export default class SettingsMacrosTabExpert extends Mixins(BaseMixin, ThemeMixin) {
+class SettingsMacrosTabExpert extends mixins(BaseMixin, ThemeMixin) {
     /**
      * Icons
      */
@@ -350,14 +341,16 @@ export default class SettingsMacrosTabExpert extends Mixins(BaseMixin, ThemeMixi
     mdiPalette = mdiPalette
     mdiMagnify = mdiMagnify
 
-    private rules = {
-        required: (value: string) => value !== '' || 'required',
-        groupUnique: (value: string) => !this.existsGroupName(value) || 'Name already exists',
+    get rules() {
+        return {
+            required: (value: string) => value !== '' || 'required',
+            groupUnique: (value: string) => !this.existsGroupName(value) || 'Name already exists',
+        }
     }
 
-    private boolFormEdit = false
+    boolFormEdit = false
     private editGroupId: string | null = ''
-    private searchMacros: string | null = null
+    searchMacros: string | null = null
 
     get groupColors() {
         return [
@@ -590,4 +583,5 @@ export default class SettingsMacrosTabExpert extends Mixins(BaseMixin, ThemeMixi
         this.$emit('scrollToTop')
     }
 }
+export default toNative(SettingsMacrosTabExpert)
 </script>

@@ -1,5 +1,4 @@
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import {
     AlertSettings,
@@ -23,7 +22,7 @@ const TOAST_DURATIONS: Record<PrinterEventSeverity, number> = {
 }
 
 @Component
-export default class EventNotificationsMixin extends Mixins(BaseMixin) {
+export default class EventNotificationsMixin extends mixins(BaseMixin) {
     get alertSettings(): AlertSettings {
         return resolveAlertSettings(this.$store.state.gui.alerts)
     }

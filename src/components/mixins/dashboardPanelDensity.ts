@@ -1,6 +1,4 @@
-import Vue from 'vue'
-import Component from 'vue-class-component'
-import { Inject } from 'vue-property-decorator'
+import { Component, Inject, Vue } from 'vue-facing-decorator'
 import { PanelDensity, applyDensityToHeight } from '@/plugins/dashboardNamedLayouts'
 
 @Component

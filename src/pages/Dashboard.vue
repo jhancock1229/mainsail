@@ -43,8 +43,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Watch } from 'vue-property-decorator'
+import { Component, Watch, mixins, toNative } from 'vue-facing-decorator'
 import AfcPanel from '@/components/panels/AfcPanel.vue'
 import ExtruderControlPanel from '@/components/panels/ExtruderControlPanel.vue'
 import DashboardLayoutsMixin from '@/components/mixins/dashboardLayouts'
@@ -106,7 +105,7 @@ interface DashboardColumn {
         KioskDashboardFrame,
     },
 })
-export default class PageDashboard extends Mixins(DashboardLayoutsMixin, KioskMixin) {
+class PageDashboard extends mixins(DashboardLayoutsMixin, KioskMixin) {
     layoutChanged = false
     layoutChangedTimeout: number | null = null
 
@@ -162,7 +161,7 @@ export default class PageDashboard extends Mixins(DashboardLayoutsMixin, KioskMi
         dashboardEditBus.previewWidths = null
     }
 
-    beforeDestroy(): void {
+    beforeUnmount(): void {
         if (this.layoutChangedTimeout !== null) window.clearTimeout(this.layoutChangedTimeout)
         stopDashboardEdit()
     }
@@ -191,6 +190,7 @@ export default class PageDashboard extends Mixins(DashboardLayoutsMixin, KioskMi
         return name.split('_')[1] ?? null
     }
 }
+export default toNative(PageDashboard)
 </script>
 
 <style scoped>

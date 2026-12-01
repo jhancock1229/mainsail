@@ -6,14 +6,13 @@
 </template>
 
 <script lang="ts">
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
-import Component from 'vue-class-component'
 import { validGcodeExtensions } from '@/store/variables'
 import { mdiTrayArrowDown } from '@mdi/js'
 
 @Component
-export default class TheFullscreenUpload extends Mixins(BaseMixin) {
+class TheFullscreenUpload extends mixins(BaseMixin) {
     mdiTrayArrowDown = mdiTrayArrowDown
     private visible = false
 
@@ -41,7 +40,7 @@ export default class TheFullscreenUpload extends Mixins(BaseMixin) {
         window.addEventListener('dragleave', this.onDragLeaveWindow)
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         window.removeEventListener('dragenter', this.onDragOverWindow)
         window.removeEventListener('dragover', this.onDragOverWindow)
         window.removeEventListener('dragleave', this.onDragLeaveWindow)
@@ -102,6 +101,7 @@ export default class TheFullscreenUpload extends Mixins(BaseMixin) {
         }
     }
 }
+export default toNative(TheFullscreenUpload)
 </script>
 
 <style>

@@ -1,29 +1,29 @@
 <template>
     <div class="dashboard-layout-bar" :class="{ 'dashboard-layout-bar--editing': editing }">
         <template v-if="!editing">
-            <v-menu offset-y :max-height="420">
-                <template #activator="{ on, attrs }">
+            <v-menu :max-height="420">
+                <template #activator="{ props }">
                     <v-btn
                         class="dashboard-layout-bar__switcher"
-                        text
-                        small
-                        v-bind="attrs"
+                        variant="text"
+                        size="small"
+                        v-bind="props"
                         :title="$t('Dashboard.Layouts.Switch')"
-                        v-on="on">
-                        <v-icon small left>{{ mdiViewDashboardOutline }}</v-icon>
+>
+                        <v-icon size="small" start>{{ mdiViewDashboardOutline }}</v-icon>
                         <span class="dashboard-layout-bar__name text-truncate">{{ activeDashboardLayout.name }}</span>
-                        <v-icon small right>{{ mdiMenuDown }}</v-icon>
+                        <v-icon size="small" end>{{ mdiMenuDown }}</v-icon>
                     </v-btn>
                 </template>
-                <v-list dense class="dashboard-layout-menu">
-                    <v-subheader>{{ $t('Dashboard.Layouts.Layouts') }}</v-subheader>
+                <v-list density="compact" class="dashboard-layout-menu">
+                    <v-list-subheader>{{ $t('Dashboard.Layouts.Layouts') }}</v-list-subheader>
                     <v-list-item
                         v-for="layout in dashboardLayouts"
                         :key="layout.id"
                         class="dashboard-layout-menu__layout"
                         @click="switchDashboardLayout(layout.id)">
                         <v-list-item-icon class="mr-3">
-                            <v-icon small :color="layout.active ? 'primary' : ''">
+                            <v-icon size="small" :color="layout.active ? 'primary' : ''">
                                 {{ layout.active ? mdiCheck : mdiViewDashboardOutline }}
                             </v-icon>
                         </v-list-item-icon>
@@ -32,28 +32,28 @@
                     <v-divider class="my-1" />
                     <v-list-item :disabled="!canAddDashboardLayout" @click="showSaveAs = true">
                         <v-list-item-icon class="mr-3">
-                            <v-icon small>{{ mdiContentSaveOutline }}</v-icon>
+                            <v-icon size="small">{{ mdiContentSaveOutline }}</v-icon>
                         </v-list-item-icon>
                         <v-list-item-title>{{ $t('Dashboard.Layouts.SaveAs') }}</v-list-item-title>
                     </v-list-item>
                     <v-list-item @click="manageLayouts">
                         <v-list-item-icon class="mr-3">
-                            <v-icon small>{{ mdiCog }}</v-icon>
+                            <v-icon size="small">{{ mdiCog }}</v-icon>
                         </v-list-item-icon>
                         <v-list-item-title>{{ $t('Dashboard.Layouts.Manage') }}</v-list-item-title>
                     </v-list-item>
                 </v-list>
             </v-menu>
             <v-spacer />
-            <v-btn class="dashboard-layout-bar__edit" text small @click="startEdit">
-                <v-icon small left>{{ mdiPencilRulerOutline }}</v-icon>
+            <v-btn class="dashboard-layout-bar__edit" variant="text" size="small" @click="startEdit">
+                <v-icon size="small" start>{{ mdiPencilRulerOutline }}</v-icon>
                 {{ $t('Dashboard.Layouts.Edit') }}
             </v-btn>
         </template>
         <v-sheet v-else class="dashboard-layout-editor" elevation="6" rounded>
             <div class="dashboard-layout-editor__row">
                 <div class="dashboard-layout-editor__title">
-                    <v-icon small left color="primary">{{ mdiPencilRulerOutline }}</v-icon>
+                    <v-icon size="small" start color="primary">{{ mdiPencilRulerOutline }}</v-icon>
                     <span class="text-truncate">
                         {{ $t('Dashboard.Layouts.Editing', { name: activeDashboardLayout.name }) }}
                     </span>
@@ -63,27 +63,27 @@
                     v-model="editState"
                     class="dashboard-layout-editor__states"
                     mandatory
-                    dense>
-                    <v-btn v-for="state in layoutStates" :key="state.value" :value="state.value" small>
-                        <v-icon small left>{{ state.icon }}</v-icon>
+                    density="compact">
+                    <v-btn v-for="state in layoutStates" :key="state.value" :value="state.value" size="small">
+                        <v-icon size="small" start>{{ state.icon }}</v-icon>
                         {{ state.text }}
                     </v-btn>
                 </v-btn-toggle>
                 <v-spacer />
-                <v-btn class="dashboard-layout-editor__done" color="primary" small depressed @click="stopEdit">
-                    <v-icon small left>{{ mdiCheck }}</v-icon>
+                <v-btn class="dashboard-layout-editor__done" color="primary" size="small" variant="flat" @click="stopEdit">
+                    <v-icon size="small" start>{{ mdiCheck }}</v-icon>
                     {{ $t('Dashboard.Layouts.Done') }}
                 </v-btn>
             </div>
             <div class="dashboard-layout-editor__row">
                 <template v-if="canChangeColumns">
-                    <span class="text-caption text--secondary">{{ $t('Dashboard.Layouts.Columns') }}</span>
+                    <span class="text-caption text-medium-emphasis">{{ $t('Dashboard.Layouts.Columns') }}</span>
                     <dashboard-column-controls
                         class="dashboard-layout-editor__columns"
                         :layout-viewport="layoutViewport"
                         @preview="previewWidths" />
                 </template>
-                <span class="dashboard-layout-editor__hint text-caption text--secondary">
+                <span class="dashboard-layout-editor__hint text-caption text-medium-emphasis">
                     <template v-if="editState !== 'idle'">
                         {{
                             isCustomized
@@ -94,8 +94,8 @@
                     <template v-else>{{ $t('Dashboard.Layouts.EditHint') }}</template>
                 </span>
                 <v-spacer />
-                <v-btn class="dashboard-layout-editor__reset" text small @click="resetLayout">
-                    <v-icon small left>{{ mdiRestore }}</v-icon>
+                <v-btn class="dashboard-layout-editor__reset" variant="text" size="small" @click="resetLayout">
+                    <v-icon size="small" start>{{ mdiRestore }}</v-icon>
                     {{ $t('Dashboard.Layouts.Reset') }}
                 </v-btn>
             </div>
@@ -111,8 +111,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import DashboardLayoutsMixin from '@/components/mixins/dashboardLayouts'
 import DashboardColumnControls from '@/components/dashboard/DashboardColumnControls.vue'
 import LayoutNameDialog from '@/components/layouts/LayoutNameDialog.vue'
@@ -138,7 +137,7 @@ import { TranslateResult } from 'vue-i18n'
 @Component({
     components: { DashboardColumnControls, LayoutNameDialog },
 })
-export default class DashboardLayoutBar extends Mixins(DashboardLayoutsMixin) {
+class DashboardLayoutBar extends mixins(DashboardLayoutsMixin) {
     @Prop({ type: String, required: true }) declare readonly layoutViewport: string
 
     mdiCheck = mdiCheck
@@ -207,6 +206,7 @@ export default class DashboardLayoutBar extends Mixins(DashboardLayoutsMixin) {
         this.editDashboardLayout('resetStateLayout', { layoutState: this.editState, viewport: this.layoutViewport })
     }
 }
+export default toNative(DashboardLayoutBar)
 </script>
 
 <style scoped>

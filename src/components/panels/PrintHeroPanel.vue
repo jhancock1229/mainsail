@@ -24,8 +24,8 @@
                         <span class="print-hero__filename text-truncate">{{ filename }}</span>
                     </div>
                     <div class="print-hero__actions">
-                        <v-tooltip v-for="button in buttons" :key="button.loadingName" bottom>
-                            <template #activator="{ on, attrs }">
+                        <v-tooltip v-for="button in buttons" :key="button.loadingName" location="bottom">
+                            <template #activator="{ props }">
                                 <v-btn
                                     icon
                                     dark
@@ -33,8 +33,7 @@
                                     :class="'print-hero__action--' + button.name"
                                     :aria-label="button.text"
                                     :loading="loadings.includes(button.loadingName)"
-                                    v-bind="attrs"
-                                    v-on="on"
+                                    v-bind="props"
                                     @click="button.click">
                                     <v-icon :color="button.color">{{ button.icon }}</v-icon>
                                 </v-btn>
@@ -96,8 +95,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import ConfirmationDialog from '@/components/dialogs/ConfirmationDialog.vue'
 import PrintHeroSettings from '@/components/panels/PrintHero/PrintHeroSettings.vue'
@@ -144,7 +142,7 @@ interface PrintHeroTile {
 @Component({
     components: { ConfirmationDialog, PrintHeroSettings, PrintHeroTimeline, WebcamWrapperItem },
 })
-export default class PrintHeroPanel extends Mixins(BaseMixin) {
+class PrintHeroPanel extends mixins(BaseMixin) {
     mdiStopCircleOutline = mdiStopCircleOutline
 
     showCancelJobDialog = false
@@ -403,6 +401,7 @@ export default class PrintHeroPanel extends Mixins(BaseMixin) {
         this.$socket.emit('printer.print.start', { filename: this.filename }, { loading: 'statusPrintReprint' })
     }
 }
+export default toNative(PrintHeroPanel)
 </script>
 
 <style scoped>

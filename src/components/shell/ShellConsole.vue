@@ -10,15 +10,14 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Ref } from 'vue-property-decorator'
+import { Component, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import ConsoleMixin from '@/components/mixins/console'
 import ConsoleTable from '@/components/console/ConsoleTable.vue'
 import ConsoleTextarea from '@/components/inputs/ConsoleTextarea.vue'
 
 @Component({ components: { ConsoleTable, ConsoleTextarea } })
-export default class ShellConsole extends Mixins(BaseMixin, ConsoleMixin) {
+class ShellConsole extends mixins(BaseMixin, ConsoleMixin) {
     @Ref() readonly gcodeCommandField!: ConsoleTextarea
 
     get events(): unknown[] {
@@ -29,6 +28,7 @@ export default class ShellConsole extends Mixins(BaseMixin, ConsoleMixin) {
         this.gcodeCommandField.setGcode(message)
     }
 }
+export default toNative(ShellConsole)
 </script>
 
 <style scoped>

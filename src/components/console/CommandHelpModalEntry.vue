@@ -1,7 +1,7 @@
 <template>
     <v-list-item class="px-0" :two-line="twoLine">
         <v-list-item-content class="px-0">
-            <v-list-item-title class="primary--text font-weight-bold cursor-pointer" @click="onCommand">
+            <v-list-item-title class="text-primary font-weight-bold cursor-pointer" @click="onCommand">
                 {{ command }}
             </v-list-item-title>
             <v-list-item-subtitle v-if="description" class="text-wrap">{{ description }}</v-list-item-subtitle>
@@ -11,11 +11,10 @@
 
 <script lang="ts">
 import BaseMixin from '@/components/mixins/base'
-import { Mixins, Prop } from 'vue-property-decorator'
-import Component from 'vue-class-component'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 
 @Component
-export default class CommandHelpModalEntry extends Mixins(BaseMixin) {
+class CommandHelpModalEntry extends mixins(BaseMixin) {
     @Prop({ required: true, type: String }) readonly command!: string
 
     get commands(): { [key: string]: { help?: string } } {
@@ -38,4 +37,5 @@ export default class CommandHelpModalEntry extends Mixins(BaseMixin) {
         this.$emit('click-on-command', this.command)
     }
 }
+export default toNative(CommandHelpModalEntry)
 </script>

@@ -2,22 +2,22 @@
     <div class="settings-kiosk-tab">
         <v-card flat>
             <v-card-text>
-                <div class="text-overline text--secondary">{{ $t('Settings.KioskTab.ThisScreen') }}</div>
+                <div class="text-overline text-medium-emphasis">{{ $t('Settings.KioskTab.ThisScreen') }}</div>
                 <settings-row
                     :title="$t('Settings.KioskTab.Enable')"
                     :sub-title="enableDescription"
                     :dynamic-slot-width="true">
                     <div @click.stop="toggleDevice">
-                        <v-switch :input-value="kioskActive" readonly hide-details class="mt-0 kiosk-enable-switch" />
+                        <v-switch :model-value="kioskActive" readonly hide-details class="mt-0 kiosk-enable-switch" />
                     </div>
                 </settings-row>
-                <div class="text-caption text--secondary mt-2 kiosk-url-hint">
+                <div class="text-caption text-medium-emphasis mt-2 kiosk-url-hint">
                     {{ $t('Settings.KioskTab.UrlHint') }}
                     <code>{{ kioskUrl }}</code>
                 </div>
                 <v-divider class="my-4" />
-                <div class="text-overline text--secondary">{{ $t('Settings.KioskTab.AllScreens') }}</div>
-                <div class="text-caption text--secondary mb-2">{{ $t('Settings.KioskTab.AllScreensDescription') }}</div>
+                <div class="text-overline text-medium-emphasis">{{ $t('Settings.KioskTab.AllScreens') }}</div>
+                <div class="text-caption text-medium-emphasis mb-2">{{ $t('Settings.KioskTab.AllScreensDescription') }}</div>
                 <settings-row
                     :title="$t('Settings.KioskTab.SmallScreens')"
                     :sub-title="smallScreensDescription"
@@ -26,12 +26,12 @@
                         v-model="smallScreens"
                         :items="smallScreenItems"
                         hide-details
-                        outlined
-                        dense
+                        variant="outlined"
+                        density="compact"
                         attach
                         class="kiosk-small-screens" />
                 </settings-row>
-                <v-alert v-if="lockoutRisk" dense text type="warning" class="mt-3 mb-0 kiosk-lockout-warning">
+                <v-alert v-if="lockoutRisk" density="compact" text type="warning" class="mt-3 mb-0 kiosk-lockout-warning">
                     {{ $t('Settings.KioskTab.LockoutWarning') }}
                 </v-alert>
                 <template v-if="newShell">
@@ -40,24 +40,24 @@
                     <div class="kiosk-section-subtitle">{{ $t('Settings.KioskTab.ShellPagesDescription') }}</div>
                     <div v-for="page in shellExposure" :key="page.id" class="kiosk-shell-page">
                         <v-checkbox
-                            :input-value="page.exposed"
+                            :model-value="page.exposed"
                             :label="page.title"
                             :data-shell="page.id"
                             hide-details
                             class="kiosk-shell-checkbox mt-2"
-                            @change="setShellExposed(page.id, $event)" />
+                            @update:model-value="setShellExposed(page.id, $event)" />
                         <div v-if="page.tabs.length > 1" class="d-flex flex-wrap kiosk-shell-tabs">
                             <v-checkbox
                                 v-for="tab in page.tabs"
                                 :key="tab.id"
-                                :input-value="tab.exposed"
+                                :model-value="tab.exposed"
                                 :label="tab.title"
                                 :data-shell="tab.id"
                                 :disabled="!page.exposed"
                                 hide-details
-                                dense
+                                density="compact"
                                 class="kiosk-exposure-checkbox mt-1"
-                                @change="setShellExposed(tab.id, $event)" />
+                                @update:model-value="setShellExposed(tab.id, $event)" />
                         </div>
                     </div>
                 </template>
@@ -70,13 +70,13 @@
                         <v-select
                             v-model="bottomBar"
                             :items="bottomBarItems"
-                            item-text="title"
+                            item-title="title"
                             item-value="name"
                             multiple
                             small-chips
                             hide-details
-                            outlined
-                            dense
+                            variant="outlined"
+                            density="compact"
                             attach
                             class="kiosk-bottom-bar-select" />
                     </settings-row>
@@ -87,12 +87,12 @@
                         <v-checkbox
                             v-for="page in hideablePages"
                             :key="page.name"
-                            :input-value="!kioskSettings.hiddenPages.includes(page.name)"
+                            :model-value="!kioskSettings.hiddenPages.includes(page.name)"
                             :label="page.title"
                             :data-page="page.name"
                             hide-details
                             class="kiosk-exposure-checkbox mt-2"
-                            @change="setExposed('hiddenPages', page.name, $event)" />
+                            @update:model-value="setExposed('hiddenPages', page.name, $event)" />
                     </div>
                     <v-divider class="my-4" />
                     <div class="kiosk-section-title">{{ $t('Settings.KioskTab.Panels') }}</div>
@@ -101,12 +101,12 @@
                         <v-checkbox
                             v-for="panel in hideablePanels"
                             :key="panel.name"
-                            :input-value="!kioskSettings.hiddenPanels.includes(panel.name)"
+                            :model-value="!kioskSettings.hiddenPanels.includes(panel.name)"
                             :label="panel.title"
                             :data-panel="panel.name"
                             hide-details
                             class="kiosk-exposure-checkbox mt-2"
-                            @change="setExposed('hiddenPanels', panel.name, $event)" />
+                            @update:model-value="setExposed('hiddenPanels', panel.name, $event)" />
                     </div>
                 </template>
                 <v-divider class="my-4" />
@@ -128,16 +128,16 @@
                         :value="action.rule"
                         :items="ruleItems"
                         hide-details
-                        outlined
-                        dense
+                        variant="outlined"
+                        density="compact"
                         attach
                         :class="'kiosk-action-select kiosk-action-' + action.name"
-                        @change="setRule(action.name, $event)" />
+                        @update:model-value="setRule(action.name, $event)" />
                 </settings-row>
-                <div class="text-caption text--secondary mt-3 kiosk-coverage">
+                <div class="text-caption text-medium-emphasis mt-3 kiosk-coverage">
                     {{ $t('Settings.KioskTab.Coverage') }}
                 </div>
-                <v-alert v-if="pinRuleWithoutPin" dense text type="warning" class="mt-3 mb-0 kiosk-pin-missing">
+                <v-alert v-if="pinRuleWithoutPin" density="compact" text type="warning" class="mt-3 mb-0 kiosk-pin-missing">
                     {{ $t('Settings.KioskTab.PinMissing') }}
                 </v-alert>
                 <v-divider class="my-4" />
@@ -145,14 +145,14 @@
                     :title="$t('Settings.KioskTab.Pin')"
                     :sub-title="kioskHasPin ? $t('Settings.KioskTab.PinIsSet') : $t('Settings.KioskTab.PinNotSet')"
                     :mobile-second-row="true">
-                    <v-btn v-if="kioskHasPin" small text color="error" class="mr-2 kiosk-pin-remove" @click="removePin">
+                    <v-btn v-if="kioskHasPin" size="small" variant="text" color="error" class="mr-2 kiosk-pin-remove" @click="removePin">
                         {{ $t('Settings.KioskTab.RemovePin') }}
                     </v-btn>
-                    <v-btn small outlined class="kiosk-pin-set" @click="startSetPin">
+                    <v-btn size="small" variant="outlined" class="kiosk-pin-set" @click="startSetPin">
                         {{ kioskHasPin ? $t('Settings.KioskTab.ChangePin') : $t('Settings.KioskTab.SetPin') }}
                     </v-btn>
                 </settings-row>
-                <v-alert dense text type="info" class="mt-3 mb-0 kiosk-pin-honesty">
+                <v-alert density="compact" text type="info" class="mt-3 mb-0 kiosk-pin-honesty">
                     {{ $t('Kiosk.Pin.Honesty') }}
                     {{ $t('Settings.KioskTab.PinRecovery') }}
                 </v-alert>
@@ -172,7 +172,7 @@
                         @submit="onPinEntered" />
                 </v-card-text>
                 <v-card-actions class="pt-0">
-                    <v-btn block text large @click="showSetPin = false">{{ $t('Buttons.Cancel') }}</v-btn>
+                    <v-btn block variant="text" size="large" @click="showSetPin = false">{{ $t('Buttons.Cancel') }}</v-btn>
                 </v-card-actions>
             </v-card>
         </v-dialog>
@@ -180,8 +180,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import DashboardMixin from '@/components/mixins/dashboard'
 import { KioskPage } from '@/components/mixins/kiosk'
 import KioskNavigationMixin from '@/components/mixins/kioskNavigation'
@@ -225,7 +224,7 @@ interface ActionRow {
 @Component({
     components: { KioskPinPad, SettingsRow },
 })
-export default class SettingsKioskTab extends Mixins(KioskNavigationMixin, DashboardMixin) {
+class SettingsKioskTab extends mixins(KioskNavigationMixin, DashboardMixin) {
     bottomBarMax = BOTTOM_BAR_MAX
     pinMin = PIN_MIN_LENGTH
     pinMax = PIN_MAX_LENGTH
@@ -404,6 +403,7 @@ export default class SettingsKioskTab extends Mixins(KioskNavigationMixin, Dashb
         this.$store.dispatch('gui/removeKioskPin')
     }
 }
+export default toNative(SettingsKioskTab)
 </script>
 
 <style scoped>

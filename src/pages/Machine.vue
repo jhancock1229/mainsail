@@ -21,7 +21,7 @@
     </v-container>
 </template>
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import KlippyStatePanel from '@/components/panels/KlippyStatePanel.vue'
 import UpdatePanel from '@/components/panels/Machine/UpdatePanel.vue'
@@ -39,5 +39,6 @@ import SystemPanel from '@/components/panels/Machine/SystemPanel.vue'
         KlippyStatePanel,
     },
 })
-export default class PageMachine extends Mixins(BaseMixin) {}
+class PageMachine extends mixins(BaseMixin) {}
+export default toNative(PageMachine)
 </script>

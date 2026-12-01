@@ -9,7 +9,7 @@
             <start-print-dialog-thumbnail :file="file" :current-path="currentPath" />
             <v-card-title class="text-h5">{{ $t('Dialogs.StartPrint.Headline') }}</v-card-title>
             <v-card-text class="pb-0">
-                <p class="body-2">
+                <p class="text-body-2">
                     {{ question }}
                 </p>
             </v-card-text>
@@ -20,11 +20,11 @@
             <v-divider v-if="showDivider" class="my-0" />
             <v-card-actions>
                 <v-spacer />
-                <v-btn text @click="closeDialog">{{ $t('Buttons.Cancel') }}</v-btn>
+                <v-btn variant="text" @click="closeDialog">{{ $t('Buttons.Cancel') }}</v-btn>
                 <v-btn
                     ref="printButton"
                     color="primary"
-                    text
+                    variant="text"
                     :disabled="printerIsPrinting || !klipperReadyForGui"
                     @click="startPrint(file.filename)">
                     {{ $t('Dialogs.StartPrint.Print') }}
@@ -36,7 +36,7 @@
 
 <script lang="ts">
 import Vue from 'vue'
-import { Component, Mixins, Prop, Ref, VModel, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, Ref, VModel, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { FileStateGcodefile } from '@/store/files/types'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
@@ -47,7 +47,7 @@ import AfcMixin from '@/components/mixins/afc'
 @Component({
     components: { SettingsRow },
 })
-export default class StartPrintDialog extends Mixins(BaseMixin, AfcMixin) {
+class StartPrintDialog extends mixins(BaseMixin, AfcMixin) {
     mdiPrinter3d = mdiPrinter3d
 
     @VModel({ type: Boolean }) showDialog!: boolean
@@ -117,4 +117,5 @@ export default class StartPrintDialog extends Mixins(BaseMixin, AfcMixin) {
         this.$store.dispatch('files/requestMetadata', [{ filename: fullPath.join('/') }])
     }
 }
+export default toNative(StartPrintDialog)
 </script>

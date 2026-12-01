@@ -1,17 +1,17 @@
 <template>
-    <v-btn :href="href" class="primary--text logfile-btn" @click="downloadLog">
+    <v-btn :href="href" class="text-primary logfile-btn" @click="downloadLog">
         <v-icon class="mr-2">{{ mdiDownload }}</v-icon>
         {{ name }}
     </v-btn>
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { mdiDownload } from '@mdi/js'
 
 @Component
-export default class LogfilesPanel extends Mixins(BaseMixin) {
+class LogfilesPanel extends mixins(BaseMixin) {
     mdiDownload = mdiDownload
 
     @Prop({ type: String, required: true }) name!: string
@@ -35,6 +35,7 @@ export default class LogfilesPanel extends Mixins(BaseMixin) {
         if (href) window.open(href)
     }
 }
+export default toNative(LogfilesPanel)
 </script>
 
 <style scoped>

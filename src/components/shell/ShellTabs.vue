@@ -15,9 +15,7 @@
 </template>
 
 <script lang="ts">
-import Vue from 'vue'
-import Component from 'vue-class-component'
-import { Prop } from 'vue-property-decorator'
+import { Component, Prop, toNative, Vue } from 'vue-facing-decorator'
 
 export interface ShellTabItem {
     id: string
@@ -25,10 +23,11 @@ export interface ShellTabItem {
 }
 
 @Component
-export default class ShellTabs extends Vue {
+class ShellTabs extends Vue {
     @Prop({ type: Array, required: true }) declare readonly tabs: ShellTabItem[]
     @Prop({ type: String, default: '' }) declare readonly value: string
     @Prop({ type: String, required: true }) declare readonly label: string
     @Prop({ type: Boolean, default: false }) declare readonly small: boolean
 }
+export default toNative(ShellTabs)
 </script>

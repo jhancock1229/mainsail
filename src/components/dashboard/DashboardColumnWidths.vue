@@ -1,7 +1,7 @@
 <template>
     <div ref="strip" class="column-widths" :class="{ 'column-widths--dragging': dragIndex !== null }">
-        <template v-for="(width, index) in shownWidths">
-            <div :key="'segment-' + index" class="column-widths__segment" :style="{ flexGrow: width }">
+        <template v-for="(width, index) in shownWidths" :key="'segment-' + index">
+            <div class="column-widths__segment" :style="{ flexGrow: width }">
                 {{ percent(width) }}
             </div>
             <div
@@ -22,8 +22,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop, Ref, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import {
     COLUMN_WIDTH_UNITS,
@@ -33,7 +32,7 @@ import {
 } from '@/plugins/dashboardNamedLayouts'
 
 @Component
-export default class DashboardColumnWidths extends Mixins(BaseMixin) {
+class DashboardColumnWidths extends mixins(BaseMixin) {
     @Prop({ type: Array, required: true }) declare readonly widths: number[]
 
     @Ref() readonly strip!: HTMLElement
@@ -56,7 +55,7 @@ export default class DashboardColumnWidths extends Mixins(BaseMixin) {
         this.pendingWidths = null
     }
 
-    beforeDestroy(): void {
+    beforeUnmount(): void {
         this.removeListeners()
     }
 
@@ -107,6 +106,7 @@ export default class DashboardColumnWidths extends Mixins(BaseMixin) {
         window.removeEventListener('pointercancel', this.endDrag)
     }
 }
+export default toNative(DashboardColumnWidths)
 </script>
 
 <style scoped>

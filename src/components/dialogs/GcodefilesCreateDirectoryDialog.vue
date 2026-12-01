@@ -2,7 +2,7 @@
     <v-dialog v-model="showDialog" width="400">
         <panel :title="$t('Files.NewDirectory')" card-class="gcodefiles-new-directory-dialog" :margin-bottom="false">
             <template #buttons>
-                <v-btn icon tile @click="closePrompt">
+                <v-btn icon rounded="0" @click="closePrompt">
                     <v-icon>{{ mdiCloseThick }}</v-icon>
                 </v-btn>
             </template>
@@ -18,11 +18,11 @@
             </v-card-text>
             <v-card-actions>
                 <v-spacer />
-                <v-btn text @click="closePrompt">{{ $t('Buttons.Cancel') }}</v-btn>
+                <v-btn variant="text" @click="closePrompt">{{ $t('Buttons.Cancel') }}</v-btn>
                 <v-btn
                     :disabled="isInvalidName || name.length === 0"
                     color="primary"
-                    text
+                    variant="text"
                     @click="createDirectoryAction">
                     {{ $t('Files.Create') }}
                 </v-btn>
@@ -32,7 +32,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Ref, VModel, Watch } from 'vue-property-decorator'
+import { Component, Watch, Ref, VModel, mixins, toNative } from 'vue-facing-decorator'
 import type { FocusableRef } from '@/types/vuetify'
 import BaseMixin from '@/components/mixins/base'
 import Panel from '@/components/ui/Panel.vue'
@@ -42,7 +42,7 @@ import GcodefilesMixin from '@/components/mixins/gcodefiles'
 @Component({
     components: { Panel },
 })
-export default class GcodefilesCreateDirectoryDialog extends Mixins(BaseMixin, GcodefilesMixin) {
+class GcodefilesCreateDirectoryDialog extends mixins(BaseMixin, GcodefilesMixin) {
     mdiCloseThick = mdiCloseThick
 
     name = ''
@@ -51,10 +51,12 @@ export default class GcodefilesCreateDirectoryDialog extends Mixins(BaseMixin, G
     @VModel({ type: Boolean }) showDialog!: boolean
     @Ref() readonly inputField!: FocusableRef
 
-    nameInputRules = [
-        (value: string) => !!value || this.$t('Files.InvalidNameEmpty'),
-        (value: string) => !this.existsFilename(value) || this.$t('Files.InvalidNameAlreadyExists'),
-    ]
+    get nameInputRules() {
+        return [
+            (value: string) => !!value || this.$t('Files.InvalidNameEmpty'),
+            (value: string) => !this.existsFilename(value) || this.$t('Files.InvalidNameAlreadyExists'),
+        ]
+    }
 
     updateIsInvalidName(value: boolean) {
         this.isInvalidName = value
@@ -86,4 +88,5 @@ export default class GcodefilesCreateDirectoryDialog extends Mixins(BaseMixin, G
         })
     }
 }
+export default toNative(GcodefilesCreateDirectoryDialog)
 </script>

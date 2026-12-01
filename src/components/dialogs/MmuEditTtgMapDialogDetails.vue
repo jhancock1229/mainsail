@@ -15,7 +15,7 @@
                         <v-alert
                             v-if="selectedGateWarnings.length > 0"
                             color="warning"
-                            dense
+                            density="compact"
                             text
                             class="mt-2 max-width-100">
                             <p class="mb-2">{{ $t('Panels.MmuPanel.TtgMapDialog.Mismatch') }}</p>
@@ -26,7 +26,7 @@
                     </v-list-item-content>
                 </v-list-item>
             </v-list>
-            <div v-else class="body-2 text--secondary">{{ toolRowText }}</div>
+            <div v-else class="text-body-2 text-medium-emphasis">{{ toolRowText }}</div>
         </v-col>
         <v-col cols="1" class="d-flex justify-center align-center">
             <span class="triangle" />
@@ -61,8 +61,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin, { GATE_UNKNOWN, TOOL_GATE_BYPASS } from '@/components/mixins/mmu'
 import { FileStateGcodefile } from '@/store/files/types'
@@ -70,7 +69,7 @@ import Vue from 'vue'
 import { colorsMatch, convertStringToArray, getFileFilamentColors } from '@/plugins/helpers'
 
 @Component
-export default class MmuEditTtgMapDialogDetails extends Mixins(BaseMixin, MmuMixin) {
+class MmuEditTtgMapDialogDetails extends mixins(BaseMixin, MmuMixin) {
     @Prop({ required: true }) readonly tool!: number
     @Prop({ default: null }) readonly file!: FileStateGcodefile | null
 
@@ -236,6 +235,7 @@ export default class MmuEditTtgMapDialogDetails extends Mixins(BaseMixin, MmuMix
         })
     }
 }
+export default toNative(MmuEditTtgMapDialogDetails)
 </script>
 
 <style scoped>

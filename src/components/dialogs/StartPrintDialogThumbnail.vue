@@ -9,14 +9,14 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { FileStateGcodefile } from '@/store/files/types'
 import { defaultBigThumbnailBackground, thumbnailBigMin } from '@/store/variables'
 import { escapePath } from '@/plugins/helpers'
 
 @Component
-export default class StartPrintDialogThumbnail extends Mixins(BaseMixin) {
+class StartPrintDialogThumbnail extends mixins(BaseMixin) {
     @Prop({ required: true }) readonly file!: FileStateGcodefile
     @Prop({ required: true, default: '' }) readonly currentPath!: string
 
@@ -69,6 +69,7 @@ export default class StartPrintDialogThumbnail extends Mixins(BaseMixin) {
         return this.bigThumbnail?.width ?? 400
     }
 }
+export default toNative(StartPrintDialogThumbnail)
 </script>
 
 <style scoped>

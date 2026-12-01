@@ -9,14 +9,13 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import WebcamWrapperItem from '@/components/webcams/WebcamWrapperItem.vue'
 import { GuiWebcamStateWebcam } from '@/store/gui/webcams/types'
 
 @Component({ components: { WebcamWrapperItem } })
-export default class ShellCamera extends Mixins(BaseMixin) {
+class ShellCamera extends mixins(BaseMixin) {
     get webcam(): GuiWebcamStateWebcam | null {
         const webcams: GuiWebcamStateWebcam[] = this.$store.getters['gui/webcams/getWebcams'] ?? []
         const selected = this.$store.state.gui.view.webcam?.currentCam?.dashboard ?? 'all'
@@ -24,6 +23,7 @@ export default class ShellCamera extends Mixins(BaseMixin) {
         return webcams.find((webcam) => webcam.name === selected) ?? webcams[0] ?? null
     }
 }
+export default toNative(ShellCamera)
 </script>
 
 <style scoped>

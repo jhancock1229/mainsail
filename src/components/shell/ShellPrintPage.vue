@@ -25,8 +25,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import ShellMixin from '@/components/mixins/shell'
 import ShellHeader from '@/components/shell/ShellHeader.vue'
 import ShellTabs, { ShellTabItem } from '@/components/shell/ShellTabs.vue'
@@ -42,7 +41,7 @@ import JobqueuePanel from '@/components/panels/JobqueuePanel.vue'
         ViewerPage: () => import('@/pages/Viewer.vue'),
     },
 })
-export default class ShellPrintPage extends Mixins(ShellMixin) {
+class ShellPrintPage extends mixins(ShellMixin) {
     @Prop({ type: String, default: 'files' }) declare readonly tab: string
 
     get tabs(): ShellTabItem[] {
@@ -52,6 +51,7 @@ export default class ShellPrintPage extends Mixins(ShellMixin) {
         }))
     }
 }
+export default toNative(ShellPrintPage)
 </script>
 
 <style scoped>

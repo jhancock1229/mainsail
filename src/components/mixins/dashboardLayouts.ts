@@ -1,4 +1,4 @@
-import Component from 'vue-class-component'
+import { Component } from 'vue-facing-decorator'
 import DashboardMixin from '@/components/mixins/dashboard'
 import type { LayoutCreateResult, LayoutSaveResult } from '@/store/gui/layoutSync'
 import {

@@ -6,14 +6,14 @@
             show-arrows
             center-active
             :height="tabsHeight"
-            background-color="transparent">
+            bg-color="transparent">
             <v-tab
                 v-for="name in shownPanels"
                 :key="name"
                 :tab-value="name"
                 class="kiosk-dashboard__tab text-none"
                 :data-panel="name">
-                <v-icon left small>{{ convertPanelnameToIcon(name) }}</v-icon>
+                <v-icon start size="small">{{ convertPanelnameToIcon(name) }}</v-icon>
                 {{ getPanelName(name) }}
             </v-tab>
         </v-tabs>
@@ -34,15 +34,14 @@
                 </v-window-item>
             </v-window>
         </div>
-        <div class="kiosk-dashboard__position text-center text-caption text--secondary">
+        <div class="kiosk-dashboard__position text-center text-caption text-medium-emphasis">
             {{ $t('Kiosk.Dashboard.Position', { current: selectedIndex + 1, total: shownPanels.length }) }}
         </div>
     </div>
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Ref, Watch } from 'vue-property-decorator'
+import { Component, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import DashboardMixin from '@/components/mixins/dashboard'
 import KioskMixin from '@/components/mixins/kiosk'
 import { getViewportLayoutKeys } from '@/plugins/dashboardLayoutState'
@@ -60,7 +59,7 @@ import { GuiStateLayoutoption } from '@/store/gui/types'
 
 const TABS_HEIGHT = 48
 @Component
-export default class KioskDashboardFrame extends Mixins(DashboardMixin, KioskMixin) {
+class KioskDashboardFrame extends mixins(DashboardMixin, KioskMixin) {
     @Ref() readonly panelContainer!: HTMLElement
 
     tabsHeight = TABS_HEIGHT
@@ -128,7 +127,7 @@ export default class KioskDashboardFrame extends Mixins(DashboardMixin, KioskMix
         this.findEmptyPanels()
     }
 
-    beforeDestroy(): void {
+    beforeUnmount(): void {
         this.contentObserver?.disconnect()
     }
 
@@ -167,6 +166,7 @@ export default class KioskDashboardFrame extends Mixins(DashboardMixin, KioskMix
         if (target !== undefined) this.selected = target
     }
 }
+export default toNative(KioskDashboardFrame)
 </script>
 
 <style scoped>

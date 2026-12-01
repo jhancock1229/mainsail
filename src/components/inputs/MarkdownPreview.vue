@@ -1,15 +1,14 @@
 <template>
-    <article class="markdown-preview pa-4 text--primary" v-html="renderedMarkdown" />
+    <article class="markdown-preview pa-4 text-high-emphasis" v-html="renderedMarkdown" />
 </template>
 
 <script lang="ts">
-import Vue from 'vue'
-import { Component, Prop } from 'vue-property-decorator'
+import { Component, Prop, toNative, Vue } from 'vue-facing-decorator'
 import DOMPurify from 'dompurify'
 import { marked } from 'marked'
 
 @Component
-export default class MarkdownPreview extends Vue {
+class MarkdownPreview extends Vue {
     @Prop({ type: String, required: true }) readonly source!: string
     @Prop({ type: String, required: true }) readonly sourceUrl!: string
 
@@ -40,6 +39,7 @@ export default class MarkdownPreview extends Vue {
         return previewDocument.body.innerHTML
     }
 }
+export default toNative(MarkdownPreview)
 </script>
 
 <style lang="scss" scoped>

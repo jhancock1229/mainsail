@@ -2,44 +2,41 @@
     <v-row>
         <v-col class="px-6 pt-3 pb-6 d-flex flex-row justify-space-between">
             <v-item-group class="_btn-group d-flex flex-nowrap w-100 py-0">
-                <v-tooltip v-if="toolLoaded" top>
-                    <template #activator="{ on, attrs }">
+                <v-tooltip v-if="toolLoaded" location="top">
+                    <template #activator="{ props }">
                         <v-btn
                             :disabled="printerIsPrintingOnly"
-                            dense
+                            density="compact"
                             class="flex-grow-1 px-0 first-btn"
-                            v-bind="attrs"
-                            v-on="on"
+                            v-bind="props"
                             @click="unloadLane">
-                            <v-icon small>{{ mdiArrowUpBold }}</v-icon>
+                            <v-icon size="small">{{ mdiArrowUpBold }}</v-icon>
                         </v-btn>
                     </template>
                     <span>{{ $t('Panels.AfcPanel.UnloadLane') }}</span>
                 </v-tooltip>
-                <v-tooltip v-else top>
-                    <template #activator="{ on, attrs }">
+                <v-tooltip v-else location="top">
+                    <template #activator="{ props }">
                         <v-btn
                             :disabled="printerIsPrintingOnly"
-                            dense
+                            density="compact"
                             class="flex-grow-1 px-0 first-btn"
-                            v-bind="attrs"
-                            v-on="on"
+                            v-bind="props"
                             @click="loadLane">
-                            <v-icon small>{{ mdiArrowDownBold }}</v-icon>
+                            <v-icon size="small">{{ mdiArrowDownBold }}</v-icon>
                         </v-btn>
                     </template>
                     <span>{{ $t('Panels.AfcPanel.LoadLane') }}</span>
                 </v-tooltip>
-                <v-tooltip top>
-                    <template #activator="{ on, attrs }">
+                <v-tooltip location="top">
+                    <template #activator="{ props }">
                         <v-btn
                             :disabled="toolLoaded || (!laneRunout && toolLoaded)"
-                            dense
+                            density="compact"
                             class="flex-grow-1 px-0 last-btn"
-                            v-bind="attrs"
-                            v-on="on"
+                            v-bind="props"
                             @click="ejectLane">
-                            <v-icon small>{{ mdiEject }}</v-icon>
+                            <v-icon size="small">{{ mdiEject }}</v-icon>
                         </v-btn>
                     </template>
                     <span>{{ $t('Panels.AfcPanel.EjectFilament') }}</span>
@@ -49,14 +46,14 @@
     </v-row>
 </template>
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import AfcMixin from '@/components/mixins/afc'
 import ExtruderMixin from '@/components/mixins/extruder'
 import { mdiArrowDownBold, mdiArrowUpBold, mdiEject } from '@mdi/js'
 
 @Component
-export default class AfcPanelUnitLaneActions extends Mixins(BaseMixin, AfcMixin, ExtruderMixin) {
+class AfcPanelUnitLaneActions extends mixins(BaseMixin, AfcMixin, ExtruderMixin) {
     mdiArrowUpBold = mdiArrowUpBold
     mdiArrowDownBold = mdiArrowDownBold
     mdiEject = mdiEject
@@ -98,6 +95,7 @@ export default class AfcPanelUnitLaneActions extends Mixins(BaseMixin, AfcMixin,
         this.$socket.emit('printer.gcode.script', { script: gcode })
     }
 }
+export default toNative(AfcPanelUnitLaneActions)
 </script>
 
 <style scoped>

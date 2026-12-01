@@ -6,7 +6,7 @@
             card-class="spoolman-change-spool-dialog"
             :margin-bottom="false">
             <template #buttons>
-                <v-btn icon tile @click="close">
+                <v-btn icon rounded="0" @click="close">
                     <v-icon>{{ mdiCloseThick }}</v-icon>
                 </v-btn>
             </template>
@@ -15,8 +15,8 @@
                     v-model="search"
                     :append-icon="mdiMagnify"
                     :label="$t('Panels.SpoolmanPanel.Search')"
-                    outlined
-                    dense
+                    variant="outlined"
+                    density="compact"
                     hide-details
                     style="max-width: 300px" />
                 <v-spacer />
@@ -73,8 +73,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop, VModel, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, VModel, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import Panel from '@/components/ui/Panel.vue'
 import { mdiCloseThick, mdiAdjust, mdiDatabase, mdiMagnify, mdiRefresh, mdiEject } from '@mdi/js'
@@ -83,7 +82,7 @@ import SpoolmanChangeSpoolDialogRow from '@/components/dialogs/SpoolmanChangeSpo
 @Component({
     components: { SpoolmanChangeSpoolDialogRow, Panel },
 })
-export default class SpoolmanChangeSpoolDialog extends Mixins(BaseMixin) {
+class SpoolmanChangeSpoolDialog extends mixins(BaseMixin) {
     mdiAdjust = mdiAdjust
     mdiCloseThick = mdiCloseThick
     mdiDatabase = mdiDatabase
@@ -266,4 +265,5 @@ export default class SpoolmanChangeSpoolDialog extends Mixins(BaseMixin) {
         this.search = ''
     }
 }
+export default toNative(SpoolmanChangeSpoolDialog)
 </script>

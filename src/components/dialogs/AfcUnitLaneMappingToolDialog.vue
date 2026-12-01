@@ -6,7 +6,7 @@
             card-class="afc-unit-lane-mapping-tool-dialog"
             :margin-bottom="false">
             <template #buttons>
-                <v-btn icon tile @click="closeDialog">
+                <v-btn icon rounded="0" @click="closeDialog">
                     <v-icon>{{ mdiCloseThick }}</v-icon>
                 </v-btn>
             </template>
@@ -35,7 +35,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop, VModel } from 'vue-property-decorator'
+import { Component, Prop, VModel, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import Panel from '@/components/ui/Panel.vue'
 import { mdiCloseThick } from '@mdi/js'
@@ -45,7 +45,7 @@ import AfcMixin from '@/components/mixins/afc'
 @Component({
     components: { Panel },
 })
-export default class AfcUnitLaneMappingToolDialog extends Mixins(BaseMixin, AfcMixin) {
+class AfcUnitLaneMappingToolDialog extends mixins(BaseMixin, AfcMixin) {
     afcIconLogo = afcIconLogo
     mdiCloseThick = mdiCloseThick
 
@@ -78,4 +78,5 @@ export default class AfcUnitLaneMappingToolDialog extends Mixins(BaseMixin, AfcM
         this.showDialog = false
     }
 }
+export default toNative(AfcUnitLaneMappingToolDialog)
 </script>

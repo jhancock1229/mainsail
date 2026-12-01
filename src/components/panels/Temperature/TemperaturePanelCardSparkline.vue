@@ -25,8 +25,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import {
     SparklinePoint,
@@ -44,7 +43,7 @@ const MILLISECONDS = 1000
 let sparklineCount = 0
 
 @Component
-export default class TemperaturePanelCardSparkline extends Mixins(BaseMixin) {
+class TemperaturePanelCardSparkline extends mixins(BaseMixin) {
     @Prop({ type: String, required: true }) readonly objectName!: string
     @Prop({ type: String, required: true }) readonly color!: string
     @Prop({ type: Number, required: true }) readonly windowSeconds!: number
@@ -85,6 +84,7 @@ export default class TemperaturePanelCardSparkline extends Mixins(BaseMixin) {
         return getSparklineY(this.target, this.range, this.height)
     }
 }
+export default toNative(TemperaturePanelCardSparkline)
 </script>
 
 <style scoped>

@@ -1,6 +1,6 @@
 <template>
-    <v-card class="mx-auto fill-height" max-width="300" tile>
-        <v-list class="fill-height" dense>
+    <v-card class="mx-auto fill-height" max-width="300" rounded="0">
+        <v-list class="fill-height" density="compact">
             <v-list-item v-if="column < 2">
                 <v-row>
                     <v-col class="col-auto pr-0 pl-8">
@@ -35,8 +35,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import draggable from 'vuedraggable'
 import { mdiInformation, mdiLock } from '@mdi/js'
 import DashboardLayoutsMixin from '@/components/mixins/dashboardLayouts'
@@ -47,7 +46,7 @@ import { DashboardLayoutState } from '@/plugins/dashboardLayoutState'
 @Component({
     components: { SettingsDashboardSortableItem, draggable },
 })
-export default class SettingsDashboardSortable extends Mixins(DashboardLayoutsMixin) {
+class SettingsDashboardSortable extends mixins(DashboardLayoutsMixin) {
     /**
      * Icons
      */
@@ -93,6 +92,7 @@ export default class SettingsDashboardSortable extends Mixins(DashboardLayoutsMi
         this.saveLayout(newLayout)
     }
 }
+export default toNative(SettingsDashboardSortable)
 </script>
 
 <style scoped>

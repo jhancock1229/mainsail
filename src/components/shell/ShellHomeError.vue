@@ -45,8 +45,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, mixins, toNative } from 'vue-facing-decorator'
 import { shellCompactState } from '@/plugins/shellCompactState'
 import ShellPrintMixin from '@/components/mixins/shellPrint'
 import ShellTabs, { ShellTabItem } from '@/components/shell/ShellTabs.vue'
@@ -61,7 +60,7 @@ import { ErrorExplanation, explainError } from '@/plugins/errorExplainer'
 @Component({
     components: { ErrorExplainer, KlippyStatePanel, ShellCamera, ShellConsole, ShellEvents, ShellHeat, ShellTabs },
 })
-export default class ShellHomeError extends Mixins(ShellPrintMixin) {
+class ShellHomeError extends mixins(ShellPrintMixin) {
     @Prop({ type: String, default: '' }) declare readonly block: string
 
     view = 'console'
@@ -95,6 +94,7 @@ export default class ShellHomeError extends Mixins(ShellPrintMixin) {
         this.$socket.emit('printer.print.start', { filename: this.printFilename }, { loading: 'statusPrintReprint' })
     }
 }
+export default toNative(ShellHomeError)
 </script>
 
 <style scoped>

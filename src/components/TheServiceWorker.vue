@@ -9,18 +9,17 @@
             </v-card-text>
             <v-card-actions>
                 <v-spacer />
-                <v-btn text color="primary" @click="update">{{ $t('App.TheServiceWorker.Update') }}</v-btn>
+                <v-btn variant="text" color="primary" @click="update">{{ $t('App.TheServiceWorker.Update') }}</v-btn>
             </v-card-actions>
         </panel>
     </v-dialog>
 </template>
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 
 @Component
-export default class TheServiceWorker extends Mixins(BaseMixin) {
+class TheServiceWorker extends mixins(BaseMixin) {
     showDialog = false
     updateSW: ((reloadPage?: boolean | undefined) => Promise<void>) | null = null
 
@@ -57,4 +56,5 @@ export default class TheServiceWorker extends Mixins(BaseMixin) {
         })
     }
 }
+export default toNative(TheServiceWorker)
 </script>

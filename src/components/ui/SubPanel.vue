@@ -12,8 +12,8 @@
 <template>
     <div>
         <div class="px-3 d-flex align-center">
-            <v-btn class="px-0 btn-collapsible" plain small :ripple="false" @click="expand = !expand">
-                <v-icon small :class="!expand ? 'icon-rotate-n90' : ''">
+            <v-btn class="px-0 btn-collapsible" plain size="small" :ripple="false" @click="expand = !expand">
+                <v-icon size="small" :class="!expand ? 'icon-rotate-n90' : ''">
                     {{ expand ? iconExpanded : iconCollapsed }}
                 </v-icon>
                 <span class="pl-1">{{ title }}</span>
@@ -29,13 +29,12 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { mdiChevronDown } from '@mdi/js'
 
 @Component
-export default class Panel extends Mixins(BaseMixin) {
+class Panel extends mixins(BaseMixin) {
     @Prop({ required: false, default: mdiChevronDown }) declare readonly iconExpanded: string | null
     @Prop({ required: false, default: mdiChevronDown }) declare readonly iconCollapsed: string | null
     @Prop({ required: true, default: '' }) declare readonly title: string
@@ -53,4 +52,5 @@ export default class Panel extends Mixins(BaseMixin) {
         })
     }
 }
+export default toNative(Panel)
 </script>

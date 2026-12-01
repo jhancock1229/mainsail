@@ -1,6 +1,6 @@
 <template>
-    <v-subheader class="_light-subheader">
-        <v-icon small left @click="toggle">
+    <v-list-subheader class="_light-subheader">
+        <v-icon size="small" start @click="toggle">
             {{ isOn ? mdiLightbulbOnOutline : mdiLightbulbOutline }}
         </v-icon>
         <span>{{ group.name }}</span>
@@ -16,17 +16,17 @@
             :name="name"
             :index="group.start"
             @update-color="sendCommand" />
-    </v-subheader>
+    </v-list-subheader>
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { mdiLightbulbOutline, mdiLightbulbOnOutline } from '@mdi/js'
 import { GuiMiscellaneousStateEntryLightgroup } from '@/store/gui/miscellaneous/types'
 
 @Component
-export default class MiscellaneousLightNeopixelGroup extends Mixins(BaseMixin) {
+class MiscellaneousLightNeopixelGroup extends mixins(BaseMixin) {
     mdiLightbulbOnOutline = mdiLightbulbOnOutline
     mdiLightbulbOutline = mdiLightbulbOutline
 
@@ -113,6 +113,7 @@ export default class MiscellaneousLightNeopixelGroup extends Mixins(BaseMixin) {
         this.$socket.emit('printer.gcode.script', { script: gcode })
     }
 }
+export default toNative(MiscellaneousLightNeopixelGroup)
 </script>
 
 <style scoped>

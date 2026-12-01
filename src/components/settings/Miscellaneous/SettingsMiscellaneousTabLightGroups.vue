@@ -15,11 +15,11 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 
 @Component
-export default class SettingsMiscellaneousTabLightGroups extends Mixins(BaseMixin) {
+class SettingsMiscellaneousTabLightGroups extends mixins(BaseMixin) {
     @Prop({ type: String, required: true }) readonly type!: string
     @Prop({ type: String, required: true }) readonly name!: string
 
@@ -40,4 +40,5 @@ export default class SettingsMiscellaneousTabLightGroups extends Mixins(BaseMixi
         this.$emit('close')
     }
 }
+export default toNative(SettingsMiscellaneousTabLightGroups)
 </script>

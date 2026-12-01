@@ -129,8 +129,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop, Ref } from 'vue-property-decorator'
+import { Component, Prop, Ref, mixins, toNative } from 'vue-facing-decorator'
 import { mdiSnowflake } from '@mdi/js'
 import ShellMixin from '@/components/mixins/shell'
 import ShellCamera from '@/components/shell/ShellCamera.vue'
@@ -155,7 +154,7 @@ const MAX_PRESETS = 6
 const MS_PER_SECOND = 1000
 
 @Component({ components: { ConfirmationDialog, ShellCamera, ShellSpool, StartPrintDialog } })
-export default class ShellHomeIdle extends Mixins(ShellMixin) {
+class ShellHomeIdle extends mixins(ShellMixin) {
     @Prop({ type: String, default: '' }) declare readonly block: string
 
     mdiSnowflake = mdiSnowflake
@@ -291,6 +290,7 @@ export default class ShellHomeIdle extends Mixins(ShellMixin) {
         if (file) startShellUpload(file, String(this.apiUrl))
     }
 }
+export default toNative(ShellHomeIdle)
 </script>
 
 <style scoped>

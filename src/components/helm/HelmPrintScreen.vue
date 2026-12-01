@@ -175,8 +175,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import {
     mdiAirFilter,
     mdiCheck,
@@ -225,7 +224,7 @@ interface HeaterChip {
  * On the smallest screens the same parts are split over three tabs.
  */
 @Component({ components: { ConfirmationDialog } })
-export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
+class HelmPrintScreen extends mixins(ShellPrintMixin) {
     mdiAirFilter = mdiAirFilter
     mdiCheck = mdiCheck
     mdiFan = mdiFan
@@ -394,7 +393,7 @@ export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
         this.stopListening = listenToMedia('(max-height: 400px)', (matches) => (this.tiny = matches))
     }
 
-    beforeDestroy(): void {
+    beforeUnmount(): void {
         this.stopListening?.()
     }
 
@@ -427,6 +426,7 @@ export default class HelmPrintScreen extends Mixins(ShellPrintMixin) {
         this.$socket.emit('printer.print.start', { filename: this.printFilename }, { loading: 'statusPrintReprint' })
     }
 }
+export default toNative(HelmPrintScreen)
 </script>
 
 <style scoped>
