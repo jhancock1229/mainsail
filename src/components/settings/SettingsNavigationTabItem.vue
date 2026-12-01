@@ -1,11 +1,11 @@
 <template>
     <v-row class="my-2 mx-0" :style="draggableBgStyle">
-        <v-col class="col-auto pr-0 d-flex py-2">
+        <v-col cols="auto" class="pr-0 d-flex py-2">
             <v-icon class="handle">{{ mdiDragVertical }}</v-icon>
         </v-col>
         <v-col class="py-2">
             <settings-row :title="title" :sub-title="subtitle" :dynamic-slot-width="true">
-                <v-icon :color="checkboxColor" @click="changeVisibility" v-html="checkboxIcon" />
+                <v-icon :color="checkboxColor" :icon="checkboxIcon" @click="changeVisibility" />
             </settings-row>
         </v-col>
     </v-row>
@@ -17,11 +17,10 @@ import BaseMixin from '@/components/mixins/base'
 import NavigationMixin, { NaviPoint } from '@/components/mixins/navigation'
 import ThemeMixin from '@/components/mixins/theme'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
-import draggable from 'vuedraggable'
 import { mdiDragVertical, mdiCheckboxMarked, mdiCheckboxBlankOutline } from '@mdi/js'
 
 @Component({
-    components: { SettingsRow, draggable },
+    components: { SettingsRow },
 })
 class SettingsNavigationTab extends mixins(NavigationMixin, BaseMixin, ThemeMixin) {
     mdiDragVertical = mdiDragVertical
@@ -41,7 +40,7 @@ class SettingsNavigationTab extends mixins(NavigationMixin, BaseMixin, ThemeMixi
     get checkboxColor() {
         if (this.naviPoint.visible) return 'primary'
 
-        return 'grey lighten-1'
+        return 'grey-lighten-1'
     }
 
     get checkboxIcon() {

@@ -11,11 +11,9 @@
                         <template #activator="{ props }">
                             <v-btn :color="backgroundColor" class="minwidth-0 px-5" size="small" v-bind="props"></v-btn>
                         </template>
-                        <v-color-picker
-                            :model-value="backgroundColor"
-                            hide-mode-switch
-                            mode="rgba"
-                            @update:model-value="updateColorValue('backgroundColor', $event)"></v-color-picker>
+                        <settings-color-picker
+                            :color="backgroundColor"
+                            @change="updateColorValue('backgroundColor', $event)" />
                     </v-menu>
                 </settings-row>
                 <v-divider class="my-2"></v-divider>
@@ -24,11 +22,7 @@
                         <template #activator="{ props }">
                             <v-btn :color="gridColor" class="minwidth-0 px-5" size="small" v-bind="props"></v-btn>
                         </template>
-                        <v-color-picker
-                            :model-value="gridColor"
-                            hide-mode-switch
-                            mode="rgba"
-                            @update:model-value="updateColorValue('gridColor', $event)"></v-color-picker>
+                        <settings-color-picker :color="gridColor" @change="updateColorValue('gridColor', $event)" />
                     </v-menu>
                 </settings-row>
                 <v-divider class="my-2"></v-divider>
@@ -37,11 +31,9 @@
                         <template #activator="{ props }">
                             <v-btn :color="progressColor" class="minwidth-0 px-5" size="small" v-bind="props"></v-btn>
                         </template>
-                        <v-color-picker
-                            :model-value="progressColor"
-                            hide-mode-switch
-                            mode="rgba"
-                            @update:model-value="updateColorValue('progressColor', $event)"></v-color-picker>
+                        <settings-color-picker
+                            :color="progressColor"
+                            @change="updateColorValue('progressColor', $event)" />
                     </v-menu>
                 </settings-row>
                 <v-divider class="my-2"></v-divider>
@@ -62,11 +54,9 @@
                                         v-bind="props"></v-btn>
                                 </v-col>
                             </template>
-                            <v-color-picker
-                                :model-value="extruderColors[index]"
-                                hide-mode-switch
-                                mode="rgba"
-                                @update:model-value="colorsUpdated($event, index)"></v-color-picker>
+                            <settings-color-picker
+                                :color="extruderColors[index]"
+                                @change="colorsUpdated($event, index)" />
                         </v-menu>
                     </v-row>
                 </settings-row>
@@ -80,11 +70,9 @@
                                 size="small"
                                 v-bind="props"></v-btn>
                         </template>
-                        <v-color-picker
-                            :model-value="minFeedColor"
-                            hide-mode-switch
-                            mode="rgba"
-                            @update:model-value="updateColorValue('minFeedColor', $event)"></v-color-picker>
+                        <settings-color-picker
+                            :color="minFeedColor"
+                            @change="updateColorValue('minFeedColor', $event)" />
                     </v-menu>
                     <v-text-field
                         v-model="minFeed"
@@ -107,11 +95,9 @@
                                 size="small"
                                 v-bind="props"></v-btn>
                         </template>
-                        <v-color-picker
-                            :model-value="maxFeedColor"
-                            hide-mode-switch
-                            mode="rgba"
-                            @update:model-value="updateColorValue('maxFeedColor', $event)"></v-color-picker>
+                        <settings-color-picker
+                            :color="maxFeedColor"
+                            @change="updateColorValue('maxFeedColor', $event)" />
                     </v-menu>
                     <v-text-field
                         v-model="maxFeed"
@@ -133,12 +119,13 @@
 import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
+import SettingsColorPicker from '@/components/settings/SettingsColorPicker.vue'
 import { Debounce } from '@/plugins/debounce'
 import { set } from '@/plugins/reactivity'
-import { clearColorObject, ColorPickerValue } from '@/plugins/helpers'
+import { clearColorObject } from '@/plugins/helpers'
 
 @Component({
-    components: { SettingsRow },
+    components: { SettingsRow, SettingsColorPicker },
 })
 class SettingsGCodeViewerTab extends mixins(BaseMixin) {
     get showAxes(): boolean {
@@ -154,7 +141,7 @@ class SettingsGCodeViewerTab extends mixins(BaseMixin) {
     }
 
     @Debounce(500)
-    colorsUpdated(value: ColorPickerValue, index: number): void {
+    colorsUpdated(value: string, index: number): void {
         const colors = [...this.extruderColors]
         colors[index] = clearColorObject(value)
         this.$store.dispatch('gui/saveSetting', { name: 'gcodeViewer.extruderColors', value: colors })
@@ -185,7 +172,7 @@ class SettingsGCodeViewerTab extends mixins(BaseMixin) {
     }
 
     @Debounce(500)
-    updateColorValue(colorElement: string, newVal: ColorPickerValue): void {
+    updateColorValue(colorElement: string, newVal: string): void {
         set(this, colorElement, clearColorObject(newVal))
     }
 

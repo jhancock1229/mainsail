@@ -62,18 +62,17 @@
                                         :aria-label="$t('Settings.AppearanceTab.Accent')"
                                         size="small" />
                                 </template>
-                                <v-color-picker
-                                    :model-value="accentColor"
-                                    hide-mode-switch
+                                <settings-color-picker
+                                    :color="accentColor"
                                     mode="hexa"
                                     class="appearance-accent-picker"
-                                    @update:model-value="updateAccent" />
+                                    @change="updateAccent" />
                             </v-menu>
                         </settings-row>
                         <v-alert
                             v-if="accentNotes.length"
                             density="compact"
-                            text
+                            variant="tonal"
                             :type="isShell ? 'info' : 'warning'"
                             class="mt-1 mb-2 text-body-2 appearance-contrast-warning">
                             <div v-for="note in accentNotes" :key="note">{{ note }}</div>
@@ -158,13 +157,14 @@
                                 variant="outlined"
                                 density="compact"
                                 @update:model-value="setToken('tone', $event)">
-                                <template #item="{ item }">
-                                    <div class="d-flex align-center justify-space-between" style="width: 100%">
-                                        <span>{{ item.text }}</span>
-                                        <span class="appearance-swatches appearance-swatches--tone ml-3">
-                                            <span :style="{ background: item.color }" />
-                                        </span>
-                                    </div>
+                                <template #item="{ item, props }">
+                                    <v-list-item v-bind="props">
+                                        <template #append>
+                                            <span class="appearance-swatches appearance-swatches--tone ml-3">
+                                                <span :style="{ background: item.raw.color }" />
+                                            </span>
+                                        </template>
+                                    </v-list-item>
                                 </template>
                             </v-select>
                         </settings-row>
@@ -248,8 +248,12 @@
                                 variant="outlined"
                                 density="compact"
                                 @update:model-value="setToken('font', $event)">
-                                <template #item="{ item }">
-                                    <span :style="{ fontFamily: item.family }">{{ item.text }}</span>
+                                <template #item="{ item, props }">
+                                    <v-list-item v-bind="props">
+                                        <template #title>
+                                            <span :style="{ fontFamily: item.raw.family }">{{ item.title }}</span>
+                                        </template>
+                                    </v-list-item>
                                 </template>
                             </v-select>
                         </settings-row>
@@ -277,16 +281,17 @@
                                     variant="outlined"
                                     density="compact"
                                     @update:model-value="setToken('chartPalette', $event)">
-                                    <template #item="{ item }">
-                                        <div class="d-flex align-center justify-space-between" style="width: 100%">
-                                            <span>{{ item.text }}</span>
-                                            <span class="appearance-swatches ml-3">
-                                                <span
-                                                    v-for="color in item.colors"
-                                                    :key="color"
-                                                    :style="{ background: color }" />
-                                            </span>
-                                        </div>
+                                    <template #item="{ item, props }">
+                                        <v-list-item v-bind="props">
+                                            <template #append>
+                                                <span class="appearance-swatches ml-3">
+                                                    <span
+                                                        v-for="color in item.raw.colors"
+                                                        :key="color"
+                                                        :style="{ background: color }" />
+                                                </span>
+                                            </template>
+                                        </v-list-item>
                                     </template>
                                 </v-select>
                                 <div class="appearance-swatches appearance-swatches--current mt-1">
@@ -321,7 +326,7 @@
                         <v-alert
                             v-if="importMessage"
                             density="compact"
-                            text
+                            variant="tonal"
                             closable
                             :type="importFailed ? 'error' : 'success'"
                             class="mt-1 mb-2 text-body-2 appearance-import-message"
@@ -359,10 +364,11 @@ import { mdiDownload, mdiRestart, mdiUpload } from '@mdi/js'
 import BaseMixin from '@/components/mixins/base'
 import ThemeMixin from '@/components/mixins/theme'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
+import SettingsColorPicker from '@/components/settings/SettingsColorPicker.vue'
 import ThemePresetCard from '@/components/settings/Appearance/ThemePresetCard.vue'
 import ThemeClassicPreview from '@/components/settings/Appearance/ThemeClassicPreview.vue'
 import ThemeShellPreview from '@/components/settings/Appearance/ThemeShellPreview.vue'
-import { clearColorObject, ColorPickerValue } from '@/plugins/helpers'
+import { clearColorObject } from '@/plugins/helpers'
 import { InterfaceShell } from '@/plugins/shellNavigation'
 import { defaultPrimaryColor } from '@/store/variables'
 import {
@@ -433,7 +439,7 @@ interface PresetCard {
 }
 
 @Component({
-    components: { SettingsRow, ThemePresetCard, ThemeClassicPreview, ThemeShellPreview },
+    components: { SettingsRow, SettingsColorPicker, ThemePresetCard, ThemeClassicPreview, ThemeShellPreview },
 })
 class SettingsAppearanceTab extends mixins(BaseMixin, ThemeMixin) {
     @Inject({ from: 'settingsInterface', default: 'classic' }) readonly settingsInterface!: InterfaceShell
@@ -550,33 +556,34 @@ class SettingsAppearanceTab extends mixins(BaseMixin, ThemeMixin) {
         return themeDensities.map((value) => ({ text: this.optionText('Densities', value), value }))
     }
 
-    get surfaceOptions(): { text: string; value: ThemeSurface }[] {
-        return themeSurfaces.map((value) => ({ text: this.optionText('Surfaces', value), value }))
+    // the items of a v-select: Vuetify 3 reads the label from `title`
+    get surfaceOptions(): { title: string; value: ThemeSurface }[] {
+        return themeSurfaces.map((value) => ({ title: this.optionText('Surfaces', value), value }))
     }
 
     get tintOptions(): { text: string; value: ThemeTint }[] {
         return themeTints.map((value) => ({ text: this.optionText('Tints', value), value }))
     }
 
-    get toneOptions(): { text: string; value: ShellTone; color: string }[] {
+    get toneOptions(): { title: string; value: ShellTone; color: string }[] {
         return shellTones.map((value) => ({
-            text: this.optionText('Tones', value),
+            title: this.optionText('Tones', value),
             value,
             color: shellPalette(value, this.dark).bg,
         }))
     }
 
-    get fontOptions(): { text: string; value: ThemeFont; family: string }[] {
+    get fontOptions(): { title: string; value: ThemeFont; family: string }[] {
         return themeFontNames.map((value) => ({
-            text: this.optionText('Fonts', value),
+            title: this.optionText('Fonts', value),
             value,
             family: themeFonts[value],
         }))
     }
 
-    get chartPaletteOptions(): { text: string; value: ThemeChartPalette; colors: string[] }[] {
+    get chartPaletteOptions(): { title: string; value: ThemeChartPalette; colors: string[] }[] {
         return themeChartPaletteNames.map((value) => ({
-            text: this.optionText('ChartPalettes', value),
+            title: this.optionText('ChartPalettes', value),
             value,
             colors: this.swatches(value),
         }))
@@ -708,7 +715,7 @@ class SettingsAppearanceTab extends mixins(BaseMixin, ThemeMixin) {
         this.setToken('radius', value)
     }
 
-    updateAccent(value: ColorPickerValue): void {
+    updateAccent(value: string): void {
         const accent = clearColorObject(value).toLowerCase()
         if (!this.isValidToken('accent', accent) || accent === this.tokens.accent.toLowerCase()) return
 

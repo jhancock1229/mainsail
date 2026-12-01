@@ -11,7 +11,7 @@
                 <v-alert
                     v-if="browserHint"
                     density="compact"
-                    text
+                    variant="tonal"
                     color="info"
                     class="notification-rules__hint text-body-2 mt-3 mb-1"
                     :icon="mdiInformationOutline">
@@ -86,6 +86,7 @@
                             <td class="text-center px-1">
                                 <v-btn
                                     icon
+                                    variant="text"
                                     size="small"
                                     :disabled="!notifyEnabled || event.silent"
                                     :title="$t('Settings.NotificationsTab.TestDescription')"
@@ -316,7 +317,7 @@ export default toNative(SettingsNotificationsTab)
     background: transparent !important;
 }
 
-.notification-rules__hint ::v-deep .v-alert__icon {
+.notification-rules__hint :deep(.v-alert__prepend) {
     align-self: center;
 }
 </style>

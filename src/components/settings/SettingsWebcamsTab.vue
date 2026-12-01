@@ -54,7 +54,7 @@ class SettingsWebcamsTab extends mixins(BaseMixin, WebcamMixin) {
     typeForm: 'create' | 'edit' = 'create'
     formWebcam: GuiWebcamStateWebcam = {} as GuiWebcamStateWebcam
 
-    get webcams() {
+    get webcams(): GuiWebcamStateWebcam[] {
         return this.$store.state.gui.webcams.webcams ?? []
     }
 

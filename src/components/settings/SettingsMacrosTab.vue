@@ -6,10 +6,11 @@
                 <v-select
                     v-model="mode"
                     :items="modes"
+                    item-title="text"
                     variant="outlined"
                     density="compact"
                     hide-details
-                    attach></v-select>
+                    :menu-props="{ attach: true }"></v-select>
             </settings-row>
             <v-divider class="my-2"></v-divider>
         </v-card-text>

@@ -41,7 +41,7 @@
                 <v-alert
                     v-if="shortcutError"
                     density="compact"
-                    text
+                    variant="tonal"
                     type="warning"
                     class="mt-2 mb-0 command-palette-shortcut-error">
                     {{ $t('Settings.CommandPaletteTab.ShortcutErrors.' + shortcutError) }}
@@ -63,13 +63,12 @@
                         density="compact"
                         class="command-palette-add-favourite"
                         @update:model-value="addFavourite">
-                        <template #item="{ item }">
-                            <v-list-item-icon class="mr-3">
-                                <v-icon size="small">{{ item.icon }}</v-icon>
-                            </v-list-item-icon>
-
-                            <v-list-item-title>{{ item.title }}</v-list-item-title>
-                            <v-list-item-subtitle>{{ item.kind }}</v-list-item-subtitle>
+                        <template #item="{ item, props }">
+                            <v-list-item v-bind="props" :subtitle="item.raw.kind">
+                                <template #prepend>
+                                    <v-icon size="small" class="mr-3">{{ item.raw.icon }}</v-icon>
+                                </template>
+                            </v-list-item>
                         </template>
                     </v-autocomplete>
                 </settings-row>
@@ -95,6 +94,7 @@
                             </div>
                             <v-btn
                                 icon
+                                variant="text"
                                 size="small"
                                 :title="$t('Settings.CommandPaletteTab.RemoveFavourite')"
                                 :aria-label="$t('Settings.CommandPaletteTab.RemoveFavourite')"

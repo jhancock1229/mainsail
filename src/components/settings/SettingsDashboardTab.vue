@@ -1,5 +1,5 @@
 <style scoped>
-.dashboard-rows-container /deep/ .v-list-item-group {
+.dashboard-rows-container :deep(.dashboard-sortable-list) {
     min-height: 80px;
 }
 
@@ -11,7 +11,7 @@
 <template>
     <v-card flat>
         <v-card-text>
-            <v-alert v-if="inNewShell" class="dashboard-classic-note" type="info" density="compact" text>
+            <v-alert v-if="inNewShell" class="dashboard-classic-note" type="info" density="compact" variant="tonal">
                 {{ $t('Shell.Home.ClassicNote') }}
                 <router-link to="/settings/home">{{ $t('Shell.Home.Layouts') }}</router-link>
             </v-alert>

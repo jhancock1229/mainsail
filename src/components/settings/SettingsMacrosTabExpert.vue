@@ -43,7 +43,7 @@
                 <v-btn variant="text" color="primary" @click="addGroup">{{ $t('Settings.MacrosTab.AddGroup') }}</v-btn>
             </v-card-actions>
         </template>
-        <template v-else-if="boolFormEdit">
+        <template v-else-if="boolFormEdit && editGroup">
             <v-card-text>
                 <h3 class="text-h5 mb-3">{{ $t('Settings.MacrosTab.EditGroup') }}</h3>
                 <settings-row :title="$t('Settings.MacrosTab.Name')">
@@ -60,10 +60,11 @@
                     <v-select
                         v-model="editGroup.color"
                         :items="groupColors"
+                        item-title="text"
                         variant="outlined"
                         density="compact"
                         hide-details
-                        attach
+                        :menu-props="{ attach: true }"
                         @update:model-value="updateGroupOptionColor" />
                 </settings-row>
                 <template v-if="editGroup?.color === 'custom'">
@@ -77,11 +78,9 @@
                                     class="minwidth-0 px-5"
                                     size="small" />
                             </template>
-                            <v-color-picker
-                                :model-value="editGroup.colorCustom"
-                                hide-mode-switch
-                                mode="rgba"
-                                @update:model-value="updateGroupOptionColorCustom" />
+                            <settings-color-picker
+                                :color="editGroup.colorCustom"
+                                @change="updateGroupOptionColorCustom" />
                         </v-menu>
                     </settings-row>
                 </template>
@@ -143,7 +142,7 @@
                         @change="updateMacroOrder">
                         <template #item="{ element: macro, index }">
                             <v-row class="my-2 mx-0" :style="draggableBgStyle">
-                                <v-col class="col-auto pr-0 d-flex py-2">
+                                <v-col cols="auto" class="pr-0 d-flex py-2">
                                     <v-icon class="handle">{{ mdiDragVertical }}</v-icon>
                                 </v-col>
                                 <v-col class="py-2">
@@ -263,7 +262,7 @@
                     <v-col class="py-0">
                         <v-text-field
                             v-model="searchMacros"
-                            :append-icon="mdiMagnify"
+                            :append-inner-icon="mdiMagnify"
                             :label="$t('Settings.MacrosTab.Search')"
                             single-line
                             variant="outlined"
@@ -304,6 +303,7 @@ import BaseMixin from '../mixins/base'
 import ThemeMixin from '@/components/mixins/theme'
 import draggable from 'vuedraggable'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
+import SettingsColorPicker from '@/components/settings/SettingsColorPicker.vue'
 import { Debounce } from '@/plugins/debounce'
 import { PrinterStateMacro } from '@/store/printer/types'
 import { GuiMacrosStateMacrogroup, GuiMacrosStateMacrogroupMacro } from '@/store/gui/macros/types'
@@ -318,13 +318,13 @@ import {
     mdiPencil,
     mdiMagnify,
 } from '@mdi/js'
-import { clearColorObject, ColorPickerValue } from '@/plugins/helpers'
+import { clearColorObject } from '@/plugins/helpers'
 import { MAX_NAMED_LAYOUTS } from '@/plugins/dashboardNamedLayouts'
 import type { LayoutSaveResult } from '@/store/gui/layoutSync'
 import { DraggableChangeEvent } from '@/types/vuedraggable'
 
 @Component({
-    components: { SettingsRow, draggable },
+    components: { SettingsRow, SettingsColorPicker, draggable },
 })
 class SettingsMacrosTabExpert extends mixins(BaseMixin, ThemeMixin) {
     /**
@@ -556,7 +556,7 @@ class SettingsMacrosTabExpert extends mixins(BaseMixin, ThemeMixin) {
     }
 
     @Debounce(250)
-    updateGroupOptionColorCustom(newVal: ColorPickerValue) {
+    updateGroupOptionColorCustom(newVal: string) {
         this.updateMacrogroupOption('colorCustom', clearColorObject(newVal))
     }
 

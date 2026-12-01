@@ -3,7 +3,7 @@
         <v-card v-if="!form.bool" flat>
             <v-card-text>
                 <h3 class="text-h5 mb-3">{{ $t('Settings.RemotePrintersTab.RemotePrinters') }}</h3>
-                <v-alert v-if="!canAddPrinters" :icon="mdiAlertOutline" type="warning" text>
+                <v-alert v-if="!canAddPrinters" :icon="mdiAlertOutline" type="warning" variant="tonal">
                     {{ $t('Settings.RemotePrintersTab.UseConfigJson') }}
                 </v-alert>
                 <div v-for="(printer, index) in printers" :key="printer.id">
