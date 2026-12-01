@@ -2,12 +2,12 @@ import { Component, Vue } from 'vue-facing-decorator'
 
 @Component
 export default class ThemeMixin extends Vue {
-    protected fgColor(alpha: number = 1, dark: boolean = this.$vuetify.theme.global.current.dark): string {
+    fgColor(alpha: number = 1, dark: boolean = this.$vuetify.theme.global.current.dark): string {
         const base = dark ? 255 : 0
         return `rgba(${base}, ${base}, ${base}, ${alpha})`
     }
 
-    protected bgColor(alpha: number = 1) {
+    bgColor(alpha: number = 1) {
         return this.fgColor(alpha, !this.$vuetify.theme.global.current.dark)
     }
 

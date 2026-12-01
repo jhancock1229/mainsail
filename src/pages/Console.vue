@@ -98,8 +98,8 @@ class PageConsole extends mixins(BaseMixin, ConsoleMixin) {
     mdiCog = mdiCog
     mdiTrashCan = mdiTrashCan
 
-    @Ref() readonly consoleScroll!: OverlayScrollbars
-    @Ref() readonly gcodeCommandField!: ConsoleTextarea
+    @Ref() readonly consoleScroll!: InstanceType<typeof OverlayScrollbars>
+    @Ref() readonly gcodeCommandField!: InstanceType<typeof ConsoleTextarea>
 
     get events() {
         return this.$store.getters['server/getConsoleEvents'](this.consoleDirection === 'table')

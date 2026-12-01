@@ -14,7 +14,7 @@ import { Component, Prop, Watch, Ref, mixins, toNative } from 'vue-facing-decora
 import BaseMixin from '@/components/mixins/base'
 import ThemeMixin from '@/components/mixins/theme'
 import HistoryStatsMixin from '@/components/mixins/historyStats'
-import type { ECBasicOption } from 'echarts/types/dist/shared.d'
+import type { ECBasicOption } from 'echarts/types/dist/shared'
 import type { ECharts } from 'echarts/core'
 import type { EChartRef } from '@/types/echarts'
 import { formatPrintTime } from '@/plugins/helpers'

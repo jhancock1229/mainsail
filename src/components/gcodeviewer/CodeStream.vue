@@ -72,7 +72,7 @@ export default toNative(CodeStream)
 </script>
 
 <style scoped>
-/deep/ .cm-activeLine {
+:deep(.cm-activeLine) {
     background-color: #333 !important;
 }
 

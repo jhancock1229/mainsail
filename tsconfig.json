@@ -18,7 +18,9 @@
         "types": ["cypress", "vite/client"],
         "paths": {
             "@/*": ["./src/*"],
-            "vuex": ["./node_modules/vuex/types/index.d.ts"]
+            "vuex": ["./node_modules/vuex/types/index.d.ts"],
+            "typed_janus_js": ["./node_modules/typed_janus_js/dist/index.d.ts"],
+            "typed_janus_js/dist/interfaces/janus": ["./node_modules/typed_janus_js/dist/interfaces/janus.d.ts"]
         },
         "lib": ["esnext", "dom", "dom.iterable", "scripthost"],
         "typeRoots": ["./node_modules/@types", "./node_modules/cypress/types"]

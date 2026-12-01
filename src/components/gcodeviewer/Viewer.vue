@@ -109,7 +109,6 @@
                                     hide-details
                                     variant="outlined"></v-select>
                                 <v-menu
-                                    :offset-x="true"
                                     location="top"
                                     :close-on-content-click="false"
                                     :title="$t('Files.SetupCurrentList')">

@@ -124,7 +124,8 @@ class MjpegstreamerAdaptive extends mixins(BaseMixin, WebcamMixin) {
     }
 
     refreshFrame() {
-        if (!this.isVisible) return
+        // the img element is gone after unmount, a late load/error event can still queue a timer
+        if (!this.isVisible || !this.image) return
 
         if (this.timer !== null) {
             window.clearTimeout(this.timer)

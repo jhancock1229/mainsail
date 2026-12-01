@@ -124,30 +124,30 @@ export default toNative(DashboardPanelSlot)
     user-select: none;
 }
 
-.dashboard-slot--editing ::v-deep .panel {
+.dashboard-slot--editing :deep(.panel) {
     margin-bottom: 0 !important;
 }
 
-.dashboard-slot--compact ::v-deep .panel {
+.dashboard-slot--compact :deep(.panel) {
     margin-bottom: 12px !important;
 }
 
-.dashboard-slot--capped ::v-deep .panel > .panel-toolbar ~ div {
+.dashboard-slot--capped :deep(.panel > .panel-toolbar ~ div) {
     max-height: 220px;
     overflow-y: auto;
 }
 
-.dashboard-slot--compact ::v-deep .webcam-panel img,
-.dashboard-slot--compact ::v-deep .webcam-panel video {
+.dashboard-slot--compact :deep(.webcam-panel img),
+.dashboard-slot--compact :deep(.webcam-panel video) {
     max-height: 220px;
     object-fit: contain;
 }
 
-.dashboard-slot--compact ::v-deep .print-hero__stage {
+.dashboard-slot--compact :deep(.print-hero__stage) {
     min-height: 220px;
 }
 
-.dashboard-slot--expanded ::v-deep .print-hero__stage {
+.dashboard-slot--expanded :deep(.print-hero__stage) {
     min-height: clamp(420px, 90cqw, 640px);
 }
 </style>
