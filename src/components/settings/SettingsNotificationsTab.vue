@@ -6,12 +6,7 @@
                     :title="$t('Settings.NotificationsTab.NotifyEnabled')"
                     :sub-title="$t('Settings.NotificationsTab.NotifyEnabledDescription')"
                     :dynamic-slot-width="true">
-                    <v-switch
-                        v-model="notifyEnabled"
-                        hide-details
-                        class="mt-0 d-inline-flex"
-                        data-setting="notifyEnabled"
-                        @click.self="notifyEnabled = !notifyEnabled" />
+                    <v-switch v-model="notifyEnabled" hide-details class="mt-0" data-setting="notifyEnabled" />
                 </settings-row>
                 <v-alert
                     v-if="browserHint"
@@ -109,12 +104,7 @@
                     :title="$t('Settings.NotificationsTab.ExplainErrors')"
                     :sub-title="$t('Settings.NotificationsTab.ExplainErrorsDescription')"
                     :dynamic-slot-width="true">
-                    <v-switch
-                        v-model="explainErrors"
-                        hide-details
-                        class="mt-0 d-inline-flex"
-                        data-setting="explainErrors"
-                        @click.self="explainErrors = !explainErrors" />
+                    <v-switch v-model="explainErrors" hide-details class="mt-0" data-setting="explainErrors" />
                 </settings-row>
             </v-card-text>
         </v-card>
