@@ -1,0 +1,10 @@
+{
+    "note": "APIs from apis.json that may appear in the build without a core-js polyfill. Each value names the guard that keeps the use safe on Safari 13. Review an entry whenever the check reports a new chunk using it.",
+    "allowed": {
+        "BigInt": "guarded: object-inspect (via qs/axios) reads it as `typeof BigInt === 'undefined' ? null : ...`",
+        "ResizeObserver": "polyfilled outside core-js: src/polyfills.ts, the first import of src/main.ts, installs resize-observer-polyfill on window when it is missing",
+        "WeakRef": "guarded: Babylon.js Observable (G-code viewer chunk) uses `isWeakRefSupported ? new WeakRef(this) : { deref }`",
+        "cancelIdleCallback": "guarded: Vuetify checks `typeof cancelIdleCallback !== 'undefined'`; CodeMirror only calls it when requestIdleCallback exists",
+        "requestIdleCallback": "guarded: Vuetify and CodeMirror check `typeof requestIdleCallback` and fall back to setTimeout or a direct call"
+    }
+}
