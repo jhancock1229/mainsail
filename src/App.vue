@@ -594,6 +594,7 @@ export default toNative(App)
 @import './assets/styles/themeTokens.css';
 @import './assets/styles/shell.css';
 @import './assets/styles/shell-compact.css';
+@import './assets/styles/vuetify-floor.css';
 
 :root {
     --app-height: 100%;

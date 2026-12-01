@@ -125,7 +125,8 @@ export default toNative(Panel)
 <style>
 /* Vuetify 2 spacing: 16px start padding on the content (none at the end here), no margin and no growth on the title */
 .v-card.panel .v-toolbar__content {
-    padding-inline: 16px 0;
+    padding-left: 16px;
+    padding-right: 0;
 }
 .v-card.panel .v-toolbar__content > .v-toolbar-title {
     flex: 0 1 auto;

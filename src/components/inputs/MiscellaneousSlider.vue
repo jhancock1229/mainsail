@@ -2,7 +2,8 @@
     <v-container class="px-0 py-2">
         <v-row>
             <v-col :class="pwm ? 'pb-1' : 'pb-3'">
-                <v-list-subheader class="_fan-slider-subheader">
+                <!-- a plain row with the subheader styles: VListSubheader wraps its content in a nowrap, overflow-hidden box -->
+                <div class="v-list-subheader _fan-slider-subheader">
                     <v-icon
                         v-if="type === 'led' && target > 0"
                         class="mr-2"
@@ -43,7 +44,7 @@
                             @focus="$event.target.select()"
                             @keydown="checkInvalidChars" />
                     </form>
-                </v-list-subheader>
+                </div>
                 <transition v-if="controllable && pwm" name="fade">
                     <!-- display errors -->
                     <div v-show="errors.length > 0" class="_error-msg d-flex justify-end">
@@ -328,16 +329,7 @@ export default toNative(MiscellaneousSlider)
 <style scoped>
 ._fan-slider-subheader {
     height: auto;
-    padding-inline-start: 16px;
-}
-
-/* Vuetify 3 wraps the content in a nowrap text box; Vuetify 2 laid the children out in the flex row itself */
-._fan-slider-subheader :deep(.v-list-subheader__text) {
-    display: flex;
-    flex: 1 1 auto;
-    align-items: center;
-    min-width: 0;
-    overflow: visible;
+    padding-left: 16px;
 }
 
 ._lock-button {
