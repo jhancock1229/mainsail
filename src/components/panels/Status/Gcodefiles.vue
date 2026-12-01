@@ -1,11 +1,13 @@
 <template>
     <v-card ref="filesGcodeCard" class="filesGcodeCard" flat>
+        <!-- gcodeFiles is sorted and limited already, and the rows are this panel's own, so there is no header -->
         <v-data-table
             :items="gcodeFiles"
+            :headers="headers"
+            item-value="filename"
+            hide-default-header
             hide-default-footer
-            class="dashboard-gcodes-table"
-            :sort-by="[{ key: 'time_added', order: 'asc' }]"
-            mobile-breakpoint="0">
+            class="dashboard-gcodes-table">
             <template #no-data>
                 <div class="text-center">{{ $t('Panels.StatusPanel.EmptyGcodes') }}</div>
             </template>
@@ -44,8 +46,12 @@ class StatusPanelGcodefiles extends mixins(BaseMixin, ControlMixin) {
         return this.$store.state.gui.uiSettings.dashboardFilesFilter ?? []
     }
 
-    get gcodeFiles() {
-        let gcodes = this.$store.getters['files/getAllGcodes'] ?? []
+    get headers() {
+        return [{ key: 'filename', sortable: false }]
+    }
+
+    get gcodeFiles(): FileStateGcodefile[] {
+        let gcodes: FileStateGcodefile[] = this.$store.getters['files/getAllGcodes'] ?? []
 
         if (this.filesFilter.length > 0 && this.filesFilter.length < 3) {
             gcodes = gcodes.filter((file: FileStateGcodefile) => {

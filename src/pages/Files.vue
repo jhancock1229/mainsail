@@ -1,16 +1,16 @@
 <template>
     <v-row v-if="existGcodesRootDirectory">
-        <v-col :class="showJobQueue ? 'col-12 col-md-8 pt-0 pt-md-3 order-1 order-md-0' : 'col-12'">
+        <v-col cols="12" :md="showJobQueue ? 8 : 12" :class="showJobQueue ? 'pt-0 pt-md-3 order-1 order-md-0' : ''">
             <gcodefiles-panel></gcodefiles-panel>
         </v-col>
-        <v-col v-if="showJobQueue" class="col-12 col-md-4 pb-0 pb-sm-3 order-0 order-md-1">
+        <v-col v-if="showJobQueue" cols="12" md="4" class="pb-0 pb-sm-3 order-0 order-md-1">
             <jobqueue-panel></jobqueue-panel>
         </v-col>
     </v-row>
     <v-row v-else>
         <v-alert
             density="compact"
-            text
+            variant="tonal"
             type="warning"
             elevation="2"
             class="mx-auto mt-6"

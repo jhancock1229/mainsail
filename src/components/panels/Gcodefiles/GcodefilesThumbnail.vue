@@ -1,10 +1,10 @@
 <template>
-    <v-icon v-if="item.isDirectory">{{ mdiFolder }}</v-icon>
+    <v-icon v-if="'isDirectory' in item && item.isDirectory">{{ mdiFolder }}</v-icon>
     <v-tooltip
         v-else-if="smallThumbnailUrl"
         location="top"
         content-class="tooltip__content-opacity1"
-        :color="bigThumbnailTooltipColor"
+        :content-props="{ style: { backgroundColor: bigThumbnailTooltipColor } }"
         :disabled="!bigThumbnailUrl">
         <template #activator="{ props }">
             <load-image>
@@ -24,7 +24,7 @@
             </load-image>
         </template>
         <span>
-            <img :src="bigThumbnailUrl" width="250" :alt="item.filename" />
+            <img :src="bigThumbnailUrl ?? undefined" width="250" :alt="item.filename" />
         </span>
     </v-tooltip>
     <v-icon v-else>{{ mdiFile }}</v-icon>

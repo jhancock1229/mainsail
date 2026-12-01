@@ -9,14 +9,14 @@
                 card-class="pause-at-layer-dialog"
                 :margin-bottom="false">
                 <template #buttons>
-                    <v-btn icon rounded="0" @click="hideDialog">
+                    <v-btn icon variant="text" rounded="0" @click="hideDialog">
                         <v-icon>{{ mdiCloseThick }}</v-icon>
                     </v-btn>
                 </template>
                 <v-card-text>
                     <v-row v-if="type === 'atLayer' && macroSettingsPauseAtLayerEnable">
                         <v-col>
-                            <v-alert text type="warning" border="start">
+                            <v-alert variant="tonal" type="warning" border="start">
                                 {{
                                     $t('Panels.StatusPanel.PauseAtLayer.DescriptionPauseAtLayerActive', {
                                         layer: macroSettingsPauseAtLayerLayer,
@@ -28,7 +28,7 @@
                     </v-row>
                     <v-row v-if="type === 'nextLayer' && macroSettingsPauseNextLayerEnable">
                         <v-col>
-                            <v-alert text type="warning" border="start">
+                            <v-alert variant="tonal" type="warning" border="start">
                                 {{
                                     $t('Panels.StatusPanel.PauseAtLayer.DescriptionPauseNextLayerActive', {
                                         call: macroSettingsPauseAtLayerCall,
@@ -105,12 +105,12 @@ class StatusPanelPauseAtLayerDialog extends mixins(BaseMixin) {
     get items() {
         return [
             {
-                text: this.$t('Panels.StatusPanel.PauseAtLayer.AtLayer'),
+                title: this.$t('Panels.StatusPanel.PauseAtLayer.AtLayer'),
                 value: 'atLayer',
                 status: this.existsSetPauseAtLayer,
             },
             {
-                text: this.$t('Panels.StatusPanel.PauseAtLayer.NextLayer'),
+                title: this.$t('Panels.StatusPanel.PauseAtLayer.NextLayer'),
                 value: 'nextLayer',
                 status: this.existsSetPauseNextLayer,
             },
@@ -124,11 +124,11 @@ class StatusPanelPauseAtLayerDialog extends mixins(BaseMixin) {
     get itemsCall() {
         return [
             {
-                text: 'PAUSE',
+                title: 'PAUSE',
                 value: 'PAUSE',
             },
             {
-                text: 'M600',
+                title: 'M600',
                 value: 'M600',
             },
         ]

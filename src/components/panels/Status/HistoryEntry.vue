@@ -3,13 +3,13 @@
         v-longpress:600="openContextMenu"
         class="history-list-entry d-flex flex-row flex-nowrap cursor-pointer"
         @contextmenu="openContextMenu($event)">
-        <v-col class="col-auto d-flex flex-column justify-center pr-0 py-0">
+        <v-col cols="auto" class="d-flex flex-column justify-center pr-0 py-0">
             <v-tooltip
                 v-if="smallThumbnail"
                 location="top"
                 :disabled="!bigThumbnail"
                 content-class="tooltip__content-opacity1"
-                :color="bigThumbnailTooltipColor">
+                :content-props="{ style: { backgroundColor: bigThumbnailTooltipColor } }">
                 <template #activator="{ props }">
                     <load-image class="text-center width-32">
                         <template #image>
@@ -27,7 +27,7 @@
                         </template>
                     </load-image>
                 </template>
-                <span><img :src="bigThumbnail" :width="250" :alt="job.filename" /></span>
+                <span><img :src="bigThumbnail || undefined" :width="250" :alt="job.filename" /></span>
             </v-tooltip>
             <v-icon v-else>{{ mdiFile }}</v-icon>
         </v-col>
@@ -38,7 +38,7 @@
             </div>
             <small v-if="description" class="text-truncate">{{ description }}</small>
         </v-col>
-        <v-col class="col-auto d-flex flex-column justify-center pa-0 pr-3">
+        <v-col cols="auto" class="d-flex flex-column justify-center pa-0 pr-3">
             <v-tooltip location="top">
                 <template #activator="{ props }">
                     <span v-bind="props">
@@ -50,7 +50,7 @@
                 <span>{{ statusName }}</span>
             </v-tooltip>
         </v-col>
-        <v-menu v-model="showContextMenu" :position-x="contextMenuX" :position-y="contextMenuY" absolute>
+        <v-menu v-model="showContextMenu" :target="[contextMenuX, contextMenuY]">
             <v-list>
                 <v-list-item
                     v-if="job.exists && file"

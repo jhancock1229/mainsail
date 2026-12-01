@@ -89,7 +89,7 @@ class HistoryListPanelDetailMaintenanceHistoryEntry extends mixins(BaseMixin) {
         if (!this.showGoals || !this.item.reminder.filament.bool) return output
 
         const value = this.item.reminder.filament?.value ?? 0
-        if (this.restFilament > value) return [...output, 'error--text', 'font-weight-bold']
+        if (this.restFilament > value) return [...output, 'text-error', 'font-weight-bold']
 
         return output
     }
@@ -124,7 +124,7 @@ class HistoryListPanelDetailMaintenanceHistoryEntry extends mixins(BaseMixin) {
         if (!this.showGoals || !this.item.reminder.printtime.bool) return output
 
         const value = this.item.reminder.printtime?.value ?? 0
-        if (this.restPrinttime > value) return [...output, 'error--text', 'font-weight-bold']
+        if (this.restPrinttime > value) return [...output, 'text-error', 'font-weight-bold']
 
         return output
     }
@@ -157,7 +157,7 @@ class HistoryListPanelDetailMaintenanceHistoryEntry extends mixins(BaseMixin) {
         if (!this.showGoals || !this.item.reminder.date.bool) return output
 
         const value = this.item.reminder.date?.value ?? 0
-        if (this.restDays > value) return [...output, 'error--text', 'font-weight-bold']
+        if (this.restDays > value) return [...output, 'text-error', 'font-weight-bold']
 
         return output
     }

@@ -38,7 +38,7 @@ describe('Print hero panel', () => {
     it('appears below the status panel when a print starts and shows the key numbers', () => {
         startPrint()
 
-        cy.get(`${sel.main} .row`)
+        cy.get(`${sel.main} ${sel.row}`)
             .first()
             .children()
             .first()
@@ -251,7 +251,7 @@ describe('Print hero panel', () => {
 
         const heroIsFirst = () =>
             cy
-                .get(`${sel.main} .row`)
+                .get(`${sel.main} ${sel.row}`)
                 .first()
                 .children()
                 .first()
@@ -342,12 +342,12 @@ describe('Print hero panel', () => {
         const isSimplified = () => {
             cy.get(`${statusPanel} .statusPanel-big-thumbnail`).should('not.exist')
             cy.get(`${statusPanel} ${sel.tab}[data-tab="status"]`).should('not.exist')
-            cy.get(`${statusPanel} ${sel.activeTab}`).should('have.attr', 'href', '#files')
+            cy.get(`${statusPanel} ${sel.activeTab}`).should('have.attr', 'data-tab', 'files')
             cy.contains(`${statusPanel} ${sel.activeWindowItem}`, 'demo.gcode').should('be.visible')
         }
         const isStock = () => {
             cy.get(`${statusPanel} .statusPanel-big-thumbnail`).should('be.visible')
-            cy.get(`${statusPanel} ${sel.activeTab}`).should('have.attr', 'href', '#status')
+            cy.get(`${statusPanel} ${sel.activeTab}`).should('have.attr', 'data-tab', 'status')
             cy.contains(`${statusPanel} ${sel.activeWindowItem}`, 'Estimate').should('be.visible')
             cy.contains(`${statusPanel} ${sel.activeWindowItem}`, '60 mm/s').should('be.visible')
         }
@@ -362,9 +362,9 @@ describe('Print hero panel', () => {
         cy.contains(statusPanel, /Layer \d+\/120/)
         cy.get(`${statusPanel} ${sel.tab}[data-tab="history"]`).should('exist')
         cy.get(`${statusPanel} ${sel.tab}[data-tab="jobqueue"]`).should('exist')
-        cy.get(`${statusPanel} .panel-toolbar ${sel.btn}.warning--text`).click()
+        cy.get(`${statusPanel} .panel-toolbar ${sel.btn}.text-warning`).click()
         cy.contains(`${hero} .print-hero__state`, 'Paused')
-        cy.get(`${statusPanel} .panel-toolbar ${sel.btn}.success--text`).click()
+        cy.get(`${statusPanel} .panel-toolbar ${sel.btn}.text-success`).click()
         cy.contains(`${hero} .print-hero__state`, 'Printing')
 
         openHeroSettings()
@@ -382,7 +382,7 @@ describe('Print hero panel', () => {
     })
 
     it('leaves the status panel alone while there is no print', () => {
-        cy.get(`.status-panel ${sel.activeTab}`).should('have.attr', 'href', '#files')
+        cy.get(`.status-panel ${sel.activeTab}`).should('have.attr', 'data-tab', 'files')
 
         startPrint('seconds=5&warmup=1')
         cy.contains(`${hero} .print-hero__state`, 'Finished', { timeout: 15000 })
@@ -391,7 +391,7 @@ describe('Print hero panel', () => {
 
         cy.get(`${hero} .print-hero__action--clear`).click()
         cy.contains('.status-panel .panel-toolbar', 'Standby')
-        cy.get(`.status-panel ${sel.activeTab}`).should('have.attr', 'href', '#files')
+        cy.get(`.status-panel ${sel.activeTab}`).should('have.attr', 'data-tab', 'files')
     })
 
     it('can be hidden in the dashboard settings like any other panel', () => {

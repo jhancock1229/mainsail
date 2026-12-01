@@ -28,7 +28,8 @@
                             <template #activator="{ props }">
                                 <v-btn
                                     icon
-                                    dark
+                                    theme="dark"
+                                    variant="text"
                                     class="print-hero__action"
                                     :class="'print-hero__action--' + button.name"
                                     :aria-label="button.text"
@@ -461,16 +462,16 @@ export default toNative(PrintHeroPanel)
 }
 
 .print-hero__stage--webcam .print-hero__backdrop > div,
-.print-hero__backdrop ::v-deep .webcamBackground {
+.print-hero__backdrop :deep(.webcamBackground) {
     width: 100%;
     height: 100%;
     max-height: none;
 }
 
-.print-hero__backdrop ::v-deep .webcamImage,
-.print-hero__backdrop ::v-deep video,
-.print-hero__backdrop ::v-deep canvas,
-.print-hero__backdrop ::v-deep iframe {
+.print-hero__backdrop :deep(.webcamImage),
+.print-hero__backdrop :deep(video),
+.print-hero__backdrop :deep(canvas),
+.print-hero__backdrop :deep(iframe) {
     width: 100%;
     height: 100%;
     object-fit: cover;

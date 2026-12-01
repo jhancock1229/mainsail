@@ -5,7 +5,7 @@
             :small="true"
             class="my-0"
             @change-spool="showChangeSpoolDialog = true" />
-        <v-alert v-for="alert in alerts" :key="alert.text" text :color="alert.color" class="mx-3">
+        <v-alert v-for="alert in alerts" :key="alert.text" variant="tonal" :color="alert.color" class="mx-3">
             {{ alert.text }}
         </v-alert>
         <div class="text-center">

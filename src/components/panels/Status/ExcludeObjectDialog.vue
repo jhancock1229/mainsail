@@ -9,19 +9,19 @@
                 card-class="exclude-object-dialog"
                 :margin-bottom="false">
                 <template #buttons>
-                    <v-btn icon rounded="0" @click="hideDialog">
+                    <v-btn icon variant="text" rounded="0" @click="hideDialog">
                         <v-icon>{{ mdiCloseThick }}</v-icon>
                     </v-btn>
                 </template>
                 <v-container>
                     <v-row>
-                        <v-col class="col-12 col-sm-6 pb-0 pb-sm-3">
+                        <v-col cols="12" sm="6" class="pb-0 pb-sm-3">
                             <status-panel-exclude-object-dialog-map
                                 :hover-name="hoverName"
                                 @update:name="updateExcludeObjectDialogName"
                                 @update:bool="updateExcludeObjectDialogBool"></status-panel-exclude-object-dialog-map>
                         </v-col>
-                        <v-col class="col-12 col-sm-6 pt-0 pt-sm-3">
+                        <v-col cols="12" sm="6" class="pt-0 pt-sm-3">
                             <status-panel-exclude-object-dialog-list
                                 :exclude-object-dialog-name="excludeObjectDialogName"
                                 :exclude-object-dialog-bool="excludeObjectDialogBool"

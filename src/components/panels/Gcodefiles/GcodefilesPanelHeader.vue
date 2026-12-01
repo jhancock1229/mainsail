@@ -1,6 +1,6 @@
 <template>
     <v-row>
-        <v-col class="col-12 d-flex align-center">
+        <v-col cols="12" class="d-flex align-center">
             <v-text-field
                 v-model="search"
                 :append-icon="mdiMagnify"
@@ -68,7 +68,7 @@ import { Component, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import GcodefilesMixin from '@/components/mixins/gcodefiles'
 import { mdiCloudDownload, mdiDelete, mdiFolderPlus, mdiMagnify, mdiRefresh, mdiUpload } from '@mdi/js'
-import { FileStateFile } from '@/store/files/types'
+import { FileStateFile, FileStateGcodefile } from '@/store/files/types'
 import { escapePath, generateTimestamp } from '@/plugins/helpers'
 import ConfirmationDialog from '@/components/dialogs/ConfirmationDialog.vue'
 import { validGcodeExtensions } from '@/store/variables'
@@ -179,7 +179,7 @@ class GcodefilesPanelHeader extends mixins(BaseMixin, GcodefilesMixin) {
     }
 
     deleteSelectedFiles(): void {
-        this.selectedFiles.forEach((item) => {
+        this.selectedFiles.forEach((item: FileStateGcodefile) => {
             if (item.isDirectory) {
                 this.$socket.emit(
                     'server.files.delete_directory',

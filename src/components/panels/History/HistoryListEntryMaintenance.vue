@@ -6,7 +6,7 @@
         @contextmenu="showContextMenu($event)"
         @click="detailsDialogBool = true">
         <td class="pr-0">
-            <v-checkbox-btn v-ripple :value="isSelected" class="pa-0 mr-0" @click.stop="select(!isSelected)" />
+            <v-checkbox-btn :model-value="isSelected" class="pa-0 mr-0" @click.stop="toggleSelect" />
         </td>
         <td class="px-0 text-center" style="width: 32px">
             <v-icon color="primary">{{ icon }}</v-icon>
@@ -39,7 +39,7 @@
             {{ formatDateTime(item.start_time * 1000, false) }}
         </td>
         <td :colspan="tableFields.length - 1" />
-        <v-menu v-model="contextMenuBool" :position-x="contextMenuX" :position-y="contextMenuY" absolute>
+        <v-menu v-model="contextMenuBool" :target="[contextMenuX, contextMenuY]">
             <v-list>
                 <v-list-item @click="detailsDialogBool = true">
                     <v-icon class="mr-1">{{ mdiTextBoxSearch }}</v-icon>
@@ -93,6 +93,7 @@ class HistoryListPanel extends mixins(BaseMixin) {
     @Prop({ type: Object, required: true }) readonly item!: GuiMaintenanceStateEntry
     @Prop({ type: Array, required: true }) readonly tableFields!: HistoryListPanelCol[]
     @Prop({ type: Boolean, required: true }) readonly isSelected!: boolean
+    @Prop({ type: Function, required: true }) readonly toggleSelect!: (event: MouseEvent) => void
 
     get restFilament() {
         const start = this.item?.start_filament ?? 0
@@ -177,10 +178,6 @@ class HistoryListPanel extends mixins(BaseMixin) {
         if (this.item.end_time !== null) return mdiNotebookCheck
 
         return mdiNotebook
-    }
-
-    select(newVal: boolean) {
-        this.$emit('select', newVal)
     }
 
     showContextMenu(e: MouseEvent | LongpressEvent) {

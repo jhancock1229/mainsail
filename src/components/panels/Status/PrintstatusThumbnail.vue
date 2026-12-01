@@ -32,7 +32,7 @@
                             {{ current_filename }}
                         </span>
                     </v-col>
-                    <v-col v-if="thumbnailSmall" class="pa-2 pl-0 col-auto">
+                    <v-col v-if="thumbnailSmall" cols="auto" class="pa-2 pl-0">
                         <template v-if="thumbnailSmall && thumbnailBig">
                             <v-tooltip location="top" content-class="tooltip__content-opacity1">
                                 <template #activator="{ props }">
@@ -240,7 +240,7 @@ class StatusPanelPrintstatusThumbnail extends mixins(BaseMixin) {
     get thumbnailBlurHeight() {
         if (this.thumbnailFactor === 0) return 0
 
-        return (this.thumbnailBigHeight * this.thumbnailFactor).toFixed()
+        return Math.round(this.thumbnailBigHeight * this.thumbnailFactor)
     }
 
     get printstatusThumbnailZoom() {

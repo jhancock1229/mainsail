@@ -2,7 +2,7 @@
     <v-dialog v-model="showDialog" width="400">
         <panel :title="$t('Files.NewDirectory')" card-class="gcodefiles-new-directory-dialog" :margin-bottom="false">
             <template #buttons>
-                <v-btn icon rounded="0" @click="closePrompt">
+                <v-btn icon variant="text" rounded="0" @click="closePrompt">
                     <v-icon>{{ mdiCloseThick }}</v-icon>
                 </v-btn>
             </template>
@@ -13,7 +13,6 @@
                     :label="$t('Files.Name')"
                     required
                     :rules="nameInputRules"
-                    @update:error="updateIsInvalidName"
                     @keydown.enter="createDirectoryAction" />
             </v-card-text>
             <v-card-actions>
@@ -46,7 +45,6 @@ class GcodefilesCreateDirectoryDialog extends mixins(BaseMixin, GcodefilesMixin)
     mdiCloseThick = mdiCloseThick
 
     name = ''
-    isInvalidName = false
 
     @VModel({ type: Boolean }) showDialog!: boolean
     @Ref() readonly inputField!: FocusableRef
@@ -58,8 +56,8 @@ class GcodefilesCreateDirectoryDialog extends mixins(BaseMixin, GcodefilesMixin)
         ]
     }
 
-    updateIsInvalidName(value: boolean) {
-        this.isInvalidName = value
+    get isInvalidName() {
+        return this.nameInputRules.some((rule) => rule(this.name) !== true)
     }
 
     createDirectoryAction() {
@@ -81,7 +79,6 @@ class GcodefilesCreateDirectoryDialog extends mixins(BaseMixin, GcodefilesMixin)
         if (!newVal) return
 
         this.name = ''
-        this.isInvalidName = false
 
         setTimeout(() => {
             this.inputField?.focus()

@@ -6,6 +6,7 @@
                 color="success"
                 :loading="loadings.includes('startJobqueue')"
                 icon
+                variant="text"
                 rounded="0"
                 :disabled="!klipperReadyForGui"
                 @click="startJobqueue">
@@ -21,6 +22,7 @@
                 color="warning"
                 :loading="loadings.includes('pauseJobqueue')"
                 icon
+                variant="text"
                 rounded="0"
                 @click="pauseJobqueue">
                 <v-tooltip location="top">

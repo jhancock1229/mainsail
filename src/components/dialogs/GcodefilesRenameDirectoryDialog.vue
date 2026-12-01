@@ -5,7 +5,7 @@
             card-class="gcodefiles-rename-directory-dialog"
             :margin-bottom="false">
             <template #buttons>
-                <v-btn icon rounded="0" @click="closePrompt">
+                <v-btn icon variant="text" rounded="0" @click="closePrompt">
                     <v-icon>{{ mdiCloseThick }}</v-icon>
                 </v-btn>
             </template>
@@ -16,7 +16,6 @@
                     :label="$t('Files.Name')"
                     required
                     :rules="nameInputRules"
-                    @update:error="updateIsInvalidName"
                     @keydown.enter="renameDirectoryAction" />
             </v-card-text>
             <v-card-actions>
@@ -47,7 +46,6 @@ class GcodefilesRenameDirectoryDialog extends mixins(BaseMixin, GcodefilesMixin)
     mdiCloseThick = mdiCloseThick
 
     name = ''
-    isInvalidName = true
 
     @VModel({ type: Boolean }) showDialog!: boolean
     @Prop({ type: Object, required: true }) item!: FileStateGcodefile
@@ -60,8 +58,8 @@ class GcodefilesRenameDirectoryDialog extends mixins(BaseMixin, GcodefilesMixin)
         ]
     }
 
-    updateIsInvalidName(value: boolean) {
-        this.isInvalidName = value
+    get isInvalidName() {
+        return this.nameInputRules.some((rule) => rule(this.name) !== true)
     }
 
     renameDirectoryAction() {
@@ -86,7 +84,6 @@ class GcodefilesRenameDirectoryDialog extends mixins(BaseMixin, GcodefilesMixin)
         if (!newVal) return
 
         this.name = this.item.filename
-        this.isInvalidName = true
 
         setTimeout(() => {
             this.inputField?.focus()

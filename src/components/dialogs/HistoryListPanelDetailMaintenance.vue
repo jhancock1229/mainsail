@@ -6,10 +6,10 @@
             card-class="history-maintenance-dialog"
             :margin-bottom="false">
             <template #buttons>
-                <v-btn icon rounded="0" @click="showEditDialog = true">
+                <v-btn icon variant="text" rounded="0" @click="showEditDialog = true">
                     <v-icon>{{ mdiPencil }}</v-icon>
                 </v-btn>
-                <v-btn icon rounded="0" @click="closeDialog">
+                <v-btn icon variant="text" rounded="0" @click="closeDialog">
                     <v-icon>{{ mdiCloseThick }}</v-icon>
                 </v-btn>
             </template>
@@ -25,7 +25,7 @@
                 </v-card-text>
                 <v-divider class="mt-3 mb-0" />
                 <v-card-text class="pt-0 mb-0 pb-0">
-                    <v-timeline align="top" density="compact">
+                    <v-timeline align="start" density="compact">
                         <v-timeline-item class="pb-1" size="small">
                             <strong>{{ outputFirstPointOfHistory }}</strong>
                         </v-timeline-item>

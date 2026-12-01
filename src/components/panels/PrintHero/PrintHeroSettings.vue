@@ -1,9 +1,11 @@
 <template>
-    <v-menu location="bottom end" :close-on-content-click="false" content-class="print-hero-settings">
+    <v-menu location="bottom end" :close-on-content-click="false" content-class="print-hero-settings" eager>
+        <!-- eager keeps the menu content in the DOM once it was closed, as Vuetify 2 did -->
         <template #activator="{ props }">
             <v-btn
                 icon
-                dark
+                theme="dark"
+                variant="text"
                 class="print-hero-settings__button"
                 :aria-label="$t('Panels.PrintHeroPanel.Settings')"
                 v-bind="props">

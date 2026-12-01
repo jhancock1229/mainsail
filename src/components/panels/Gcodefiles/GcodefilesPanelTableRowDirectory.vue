@@ -12,13 +12,13 @@
         @dragstart="onDragStart"
         @drag="onDrag">
         <td class="file-list__select-td pr-0">
-            <v-checkbox-btn v-ripple :value="isSelected" class="pa-0 mr-0" @click.stop="select(!isSelected)" />
+            <v-checkbox-btn :model-value="isSelected" class="pa-0 mr-0" @click.stop="toggleSelect" />
         </td>
         <td class="px-0 text-center" style="width: 32px">
             <v-icon>{{ mdiFolder }}</v-icon>
         </td>
         <td class=" " :colspan="tableColumns.length + 2">{{ item.filename }}</td>
-        <v-menu v-model="showContextMenu" :position-x="showContextMenuX" :position-y="showContextMenuY" absolute>
+        <v-menu v-model="showContextMenu" :target="[showContextMenuX, showContextMenuY]">
             <v-list>
                 <v-list-item @click="showRenameDirectoryDialog = true">
                     <v-icon class="mr-1">{{ mdiRenameBox }}</v-icon>
@@ -65,7 +65,7 @@ class GcodefilesPanelTableRowDirectory extends mixins(BaseMixin, GcodefilesMixin
 
     @Prop({ type: Object, required: true }) readonly item!: FileStateGcodefile
     @Prop({ type: Boolean, required: true }) readonly isSelected!: boolean
-    @Prop({ type: Function, required: true }) readonly select!: (value: boolean) => void
+    @Prop({ type: Function, required: true }) readonly toggleSelect!: (event: MouseEvent) => void
 
     get trClasses() {
         return {

@@ -6,7 +6,7 @@
             card-class="history-edit-maintenance-dialog"
             :margin-bottom="false">
             <template #buttons>
-                <v-btn icon rounded="0" @click="closeDialog">
+                <v-btn icon variant="text" rounded="0" @click="closeDialog">
                     <v-icon>{{ mdiCloseThick }}</v-icon>
                 </v-btn>
             </template>
@@ -168,15 +168,15 @@ class HistoryListPanelAddMaintenance extends mixins(BaseMixin) {
     get reminderItems() {
         return [
             {
-                text: this.$t('History.NoReminder').toString(),
+                title: this.$t('History.NoReminder').toString(),
                 value: null,
             },
             {
-                text: this.$t('History.OneTime').toString(),
+                title: this.$t('History.OneTime').toString(),
                 value: 'one-time',
             },
             {
-                text: this.$t('History.Repeat').toString(),
+                title: this.$t('History.Repeat').toString(),
                 value: 'repeat',
             },
         ]

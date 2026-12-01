@@ -1,0 +1,7 @@
+# B5 (files, jobs, history and status): the G-code file browser, the print status, print hero, history and timelapse
+# panels, the job queue, their dialogs and the Files, History and Timelapse pages. Errors in these files fail
+# `npm run typecheck`, and the eslint-plugin-vuetify rules apply to them.
+src/components/panels/{Gcodefiles,Status,PrintHero,History,Timelapse}/**
+src/components/panels/{GcodefilesPanel,HistoryListPanel,HistoryStatisticsPanel,JobqueuePanel,StatusPanel,PrintHeroPanel}.vue
+src/components/dialogs/{Start,History,Gcodefiles,Timelapse,Jobqueue,Add,Confirmation}*.vue
+src/pages/{Files,History,Timelapse}.vue
