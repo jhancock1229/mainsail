@@ -180,7 +180,6 @@ import MmuMixin, {
 import type { ServerSpoolmanStateSpool } from '@/store/server/spoolman/types'
 import { mdiSpeedometer, mdiRestart, mdiMinus, mdiPlus, mdiAdjust } from '@mdi/js'
 import { Debounce } from '@/plugins/debounce'
-import { VColorPickerColor } from '@/types/vuetify'
 
 @Component
 class MmuEditGateMapDialogGateDetails extends mixins(BaseMixin, MmuMixin) {
@@ -417,9 +416,10 @@ class MmuEditGateMapDialogGateDetails extends mixins(BaseMixin, MmuMixin) {
         return date.toLocaleDateString()
     }
 
+    // the picker emits `#RRGGBB` while the alpha is 1; the gate map stores `RRGGBBAA` (see formColorString)
     @Debounce(500)
-    selectFilamentColor(newColor: VColorPickerColor) {
-        this.filamentColor = newColor.hexa
+    selectFilamentColor(newColor: string) {
+        this.filamentColor = newColor.length === 7 ? `${newColor}FF` : newColor
     }
 
     selectSpoolmanSpool(newSpool: ServerSpoolmanStateSpool) {
