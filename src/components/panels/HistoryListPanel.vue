@@ -130,8 +130,10 @@
             mobile-breakpoint="0"
             show-select
             @update:sort-by="
-                sortBy = $event[0]?.key ?? ''
-                sortDesc = $event[0]?.order === 'desc'
+                (event) => {
+                    sortBy = event[0]?.key ?? ''
+                    sortDesc = event[0]?.order === 'desc'
+                }
             "
             @update:items-per-page="countPerPage = $event">
             <template #no-data>

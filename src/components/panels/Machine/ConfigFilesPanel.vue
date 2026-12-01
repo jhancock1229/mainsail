@@ -114,8 +114,10 @@
                 show-select
                 @update:page="currentPage = $event"
                 @update:sort-by="
-                    sortBy = $event[0]?.key ?? ''
-                    sortDesc = $event[0]?.order === 'desc'
+                    (event) => {
+                        sortBy = event[0]?.key ?? ''
+                        sortDesc = event[0]?.order === 'desc'
+                    }
                 "
                 @update:items-per-page="countPerPage = $event">
                 <template #no-data>
@@ -241,9 +243,11 @@
             fullscreen
             class="fill-height"
             @keydown.esc="
-                dialogImage.show = false
-                dialogImage.item.url = null
-                dialogImage.item.svg = null
+                () => {
+                    dialogImage.show = false
+                    dialogImage.item.url = null
+                    dialogImage.item.svg = null
+                }
             ">
             <panel
                 :title="dialogImage.item.name ?? ''"
@@ -254,9 +258,11 @@
                         icon
                         rounded="0"
                         @click="
-                            dialogImage.show = false
-                            dialogImage.item.url = null
-                            dialogImage.item.svg = null
+                            () => {
+                                dialogImage.show = false
+                                dialogImage.item.url = null
+                                dialogImage.item.svg = null
+                            }
                         ">
                         <v-icon>{{ mdiCloseThick }}</v-icon>
                     </v-btn>
