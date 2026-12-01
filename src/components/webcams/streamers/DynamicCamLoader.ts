@@ -1,4 +1,4 @@
-import { defineAsyncComponent } from 'vue'
+import { defineAsyncComponent, type AsyncComponentLoader } from 'vue'
 
 type StreamerTypes =
     | 'Hlsstreamer'
@@ -42,4 +42,4 @@ function getDynamicCamImport(componentName: StreamerTypes) {
 }
 
 export const DynamicCamLoader = (componentName: StreamerTypes) =>
-    defineAsyncComponent(getDynamicCamImport(componentName))
+    defineAsyncComponent(getDynamicCamImport(componentName) as AsyncComponentLoader)

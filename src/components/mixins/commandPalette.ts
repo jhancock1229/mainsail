@@ -47,7 +47,7 @@ export default class CommandPaletteMixin extends mixins(NavigationMixin) {
             dashboardLayouts: this.paletteShell === 'classic' ? this.paletteDashboardLayouts : [],
             homeLayouts: this.paletteShell === 'new' ? this.paletteHomeLayouts : [],
             interfaceShell: commandPaletteBus.switchableShell ?? undefined,
-            t: (key, values) => this.$t(key, values).toString(),
+            t: (key, values) => this.$t(key, values ?? {}),
         })
     }
 

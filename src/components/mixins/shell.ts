@@ -133,7 +133,7 @@ export default class ShellMixin extends mixins(BaseMixin) {
     }
 
     formatDuration(seconds: number): string {
-        return formatShellDuration(seconds, (key, values) => this.$t(key, values).toString())
+        return formatShellDuration(seconds, (key, values) => this.$t(key, values ?? {}))
     }
 
     sendGcode(script: string, loading?: string): void {

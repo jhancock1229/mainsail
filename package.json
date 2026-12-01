@@ -20,7 +20,7 @@
         "i18n-extract": "node ./scripts/i18n-extract.js",
         "preview": "vite preview",
         "start": "vite build && vite preview",
-        "typecheck": "tsc --noEmit -p .",
+        "typecheck": "node scripts/vue3-ready/typecheck.mjs",
         "verify": "eslint --max-warnings 0 . && npm run format:check && npm run typecheck && npm run test:unit && npm run build",
         "test": "start-server-and-test preview http://127.0.0.1:4173/ 'cypress run'",
         "test:ui": "cypress open",

@@ -139,7 +139,7 @@ export const getters: GetterTree<GuiNotificationState, RootState> = {
                     id: `dependency/${dependency.serviceName}/${dependency.neededVersion}`,
                     priority: 'high',
                     title: i18n.global.t('App.Notifications.DependencyName', { name: dependency.serviceName }).toString(),
-                    description: i18n
+                    description: i18n.global
                         .t('App.Notifications.DependencyDescription', {
                             name: dependency.serviceName,
                             installedVersion: dependency.installedVersion,
@@ -222,7 +222,7 @@ export const getters: GetterTree<GuiNotificationState, RootState> = {
                     id: `moonrakerFailedComponent/${component}`,
                     priority: 'high',
                     title: i18n.global.t('App.Notifications.MoonrakerWarnings.MoonrakerComponent', { component }).toString(),
-                    description: i18n
+                    description: i18n.global
                         .t('App.Notifications.MoonrakerWarnings.MoonrakerFailedComponentDescription', { component })
                         .toString(),
                     date,
@@ -257,10 +257,10 @@ export const getters: GetterTree<GuiNotificationState, RootState> = {
                 notifications.push({
                     id: `moonrakerFailedInitComponent/${component}`,
                     priority: 'high',
-                    title: i18n
+                    title: i18n.global
                         .t('App.Notifications.MoonrakerWarnings.MoonrakerInitComponent', { component })
                         .toString(),
-                    description: i18n
+                    description: i18n.global
                         .t('App.Notifications.MoonrakerWarnings.MoonrakerFailedInitComponentDescription', { component })
                         .toString(),
                     date,
@@ -296,10 +296,10 @@ export const getters: GetterTree<GuiNotificationState, RootState> = {
                 // add possible translations
                 if (warning.type === 'deprecated_value') {
                     title = i18n.global.t('App.Notifications.KlipperWarnings.DeprecatedValueHeadline').toString()
-                    description = i18n.global.t('App.Notifications.KlipperWarnings.DeprecatedValue', warning).toString()
+                    description = i18n.global.t('App.Notifications.KlipperWarnings.DeprecatedValue', { ...warning })
                 } else if (warning.type === 'deprecated_option') {
                     title = i18n.global.t('App.Notifications.KlipperWarnings.DeprecatedOptionHeadline').toString()
-                    description = i18n.global.t('App.Notifications.KlipperWarnings.DeprecatedOption', warning).toString()
+                    description = i18n.global.t('App.Notifications.KlipperWarnings.DeprecatedOption', { ...warning })
                 } else if (warning.type === 'runtime_warning') {
                     title = i18n.global.t('App.Notifications.KlipperWarnings.KlipperRuntimeWarning').toString()
                 }
@@ -355,7 +355,7 @@ export const getters: GetterTree<GuiNotificationState, RootState> = {
                 id: `browserWarning/${minBrowserVersion.name}/${minBrowserVersion.version}`,
                 priority: 'critical',
                 title: i18n.global.t('App.Notifications.BrowserWarnings.Headline').toString(),
-                description: i18n
+                description: i18n.global
                     .t('App.Notifications.BrowserWarnings.Description', {
                         name: minBrowserVersion.name,
                         version: browser.version,
