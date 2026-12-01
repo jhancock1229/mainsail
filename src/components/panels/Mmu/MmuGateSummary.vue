@@ -1,17 +1,15 @@
 <template>
     <v-list-item :lines="lines" :class="listItemClass">
-        <v-list-item-content class="my-0">
-            <div class="text-overline reduced-line-height" :class="toplineClass">{{ title }}</div>
-            <v-list-item-title :class="titleClass">
-                {{ name }}
-            </v-list-item-title>
-            <v-list-item-subtitle class="d-flex justify-space-between w-100" :class="subtitleClass">
-                {{ subtitle }}
-            </v-list-item-subtitle>
-            <v-list-item-subtitle class="d-flex justify-space-between w-100 smaller-font">
-                {{ extra }}
-            </v-list-item-subtitle>
-        </v-list-item-content>
+        <div class="text-overline reduced-line-height" :class="toplineClass">{{ title }}</div>
+        <v-list-item-title :class="titleClass">
+            {{ name }}
+        </v-list-item-title>
+        <v-list-item-subtitle class="d-flex justify-space-between w-100" :class="subtitleClass">
+            {{ subtitle }}
+        </v-list-item-subtitle>
+        <v-list-item-subtitle class="d-flex justify-space-between w-100 smaller-font">
+            {{ extra }}
+        </v-list-item-subtitle>
     </v-list-item>
 </template>
 

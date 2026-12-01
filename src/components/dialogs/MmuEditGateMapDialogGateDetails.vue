@@ -200,7 +200,7 @@ class MmuEditGateMapDialogGateDetails extends mixins(BaseMixin, MmuMixin) {
 
     @Watch('selectedGate', { immediate: true })
     onSelectedGateChanged() {
-        this.useSpoolman = this.spoolId === null || this.spoolId > 0
+        this.useSpoolman = this.spoolId === null || Number(this.spoolId) > 0
     }
 
     get extruderSettings() {
@@ -479,16 +479,16 @@ export default toNative(MmuEditGateMapDialogGateDetails)
     margin-left: 12px;
 }
 
-._slider-input >>> .v-input__slot {
+._slider-input :deep(.v-field) {
     min-height: 1rem !important;
 }
 
-._slider-input >>> .v-text-field__slot input {
+._slider-input :deep(.v-field__input) {
     padding-top: 4px;
     padding-bottom: 4px;
 }
 
-._slider-input >>> .v-input__append-inner {
+._slider-input :deep(.v-field__append-inner) {
     margin: auto -5px auto 0 !important;
 }
 </style>

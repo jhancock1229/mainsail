@@ -104,13 +104,13 @@ class MmuMaintenanceStateDialogUnit extends mixins(BaseMixin, MmuMixin) {
     }
 
     get name() {
-        const name = this.mmuUnit?.name ?? 'Unit'
+        const name = this.unit?.name ?? 'Unit'
 
         return `MMU #${this.unitIndex + 1} - ${name}`
     }
 
     get selectorType() {
-        return this.mmuUnit.selectorType ?? 'VirtualSelector'
+        return this.unit?.selector_type ?? 'VirtualSelector'
     }
 
     get isRotaryOrServoSelector() {
