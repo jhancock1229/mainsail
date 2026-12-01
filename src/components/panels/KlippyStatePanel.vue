@@ -4,7 +4,7 @@
             v-if="klippyIsConnected"
             :color="messageType.color"
             density="compact"
-            text
+            variant="tonal"
             border="start"
             class="mb-0 mb-6">
             <!-- KLIPPER MESSAGE TITLE -->
@@ -69,7 +69,7 @@
             </v-card-text>
         </v-alert>
         <!-- Power OFF panel -->
-        <v-alert v-else-if="isPrinterPowerOff" density="compact" text border="start" class="mb-6">
+        <v-alert v-else-if="isPrinterPowerOff" density="compact" variant="tonal" border="start" class="mb-6">
             <p class="font-weight-medium d-flex align-center">
                 <v-icon class="pr-2">{{ messageType.icon }}</v-icon>
                 {{ $t('Panels.KlippyStatePanel.PrinterSwitchedOff') }}
@@ -85,7 +85,12 @@
             </v-row>
         </v-alert>
         <!-- DISCONNECTED INFOGRAPHIC -->
-        <v-alert v-else-if="klipperState === 'disconnected'" density="compact" text border="start" class="mb-6">
+        <v-alert
+            v-else-if="klipperState === 'disconnected'"
+            density="compact"
+            variant="tonal"
+            border="start"
+            class="mb-6">
             <p class="font-weight-medium d-flex align-center">
                 <v-icon class="pr-2">{{ messageType.icon }}</v-icon>
                 {{ serviceReportsMoonraker }}

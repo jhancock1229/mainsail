@@ -2,10 +2,10 @@
     <div>
         <v-row>
             <template v-if="klipperReadyForGui">
-                <v-col class="col-12 col-md-8 pb-0">
+                <v-col class="v-col-12 v-col-md-8 pb-0">
                     <heightmap-chart-panel />
                 </v-col>
-                <v-col class="col-12 col-md-4">
+                <v-col class="v-col-12 v-col-md-4">
                     <heightmap-current-profile-panel />
                     <heightmap-profiles-panel />
                 </v-col>
@@ -14,7 +14,7 @@
                 <v-col>
                     <v-alert
                         density="compact"
-                        text
+                        variant="tonal"
                         type="warning"
                         elevation="2"
                         class="mx-auto mt-6"

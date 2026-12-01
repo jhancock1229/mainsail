@@ -24,7 +24,7 @@
                 </template>
                 <span v-else>{{ versionOutput }}</span>
             </v-col>
-            <v-col class="col-auto pr-6 text-right" align-self="center">
+            <v-col class="v-col-auto pr-6 text-right" align-self="center">
                 <v-chip
                     v-if="anomalies.length > 0"
                     size="small"
@@ -53,16 +53,16 @@
                         </template>
                         <v-list density="compact" class="py-0">
                             <v-list-item v-if="!isCorrupt" @click="doRecovery(false)">
-                                <v-list-item-icon class="mr-0 pt-1">
-                                    <v-icon size="small">{{ mdiReload }}</v-icon>
-                                </v-list-item-icon>
+                                <template #prepend>
+                                    <v-icon size="small" class="mr-2 pt-1">{{ mdiReload }}</v-icon>
+                                </template>
 
                                 <v-list-item-title>{{ $t('Machine.UpdatePanel.SoftRecovery') }}</v-list-item-title>
                             </v-list-item>
                             <v-list-item :disabled="!existsRecoveryUrl" @click="doRecovery(true)">
-                                <v-list-item-icon class="mr-0 pt-1">
-                                    <v-icon size="small">{{ mdiReload }}</v-icon>
-                                </v-list-item-icon>
+                                <template #prepend>
+                                    <v-icon size="small" class="mr-2 pt-1">{{ mdiReload }}</v-icon>
+                                </template>
 
                                 <v-list-item-title>{{ $t('Machine.UpdatePanel.HardRecovery') }}</v-list-item-title>
                             </v-list-item>
@@ -89,7 +89,7 @@
                     v-for="(message, index) in warnings"
                     :key="'warnings_' + index"
                     density="compact"
-                    text
+                    variant="tonal"
                     color="orange"
                     border="start"
                     :icon="mdiCloseCircle">
@@ -103,7 +103,7 @@
                     v-for="(message, index) in anomalies"
                     :key="'anomalies_' + index"
                     density="compact"
-                    text
+                    variant="tonal"
                     color="grey"
                     border="start"
                     :icon="mdiInformation">

@@ -3,11 +3,11 @@
         <v-container>
             <responsive
                 :breakpoints="{
-                    small: (el) => el.width <= 350,
+                    small: (el: { width: number }) => el.width <= 350,
                 }">
                 <template #default="{ el }">
                     <v-row>
-                        <v-col :class="{ 'col-12': el.is.small }">
+                        <v-col :class="{ 'v-col-12': el.is.small }">
                             <number-input
                                 :label="$t('Panels.ExtruderControlPanel.FirmwareRetractionSettings.RetractLength')"
                                 param="RETRACT_LENGTH"
@@ -23,7 +23,7 @@
                                 unit="mm"
                                 @submit="sendCmd" />
                         </v-col>
-                        <v-col :class="{ 'col-12': el.is.small }">
+                        <v-col :class="{ 'v-col-12': el.is.small }">
                             <number-input
                                 :label="$t('Panels.ExtruderControlPanel.FirmwareRetractionSettings.RetractSpeed')"
                                 param="RETRACT_SPEED"
@@ -41,7 +41,7 @@
                         </v-col>
                     </v-row>
                     <v-row>
-                        <v-col :class="{ 'col-12': el.is.small }">
+                        <v-col :class="{ 'v-col-12': el.is.small }">
                             <number-input
                                 :label="
                                     $t('Panels.ExtruderControlPanel.FirmwareRetractionSettings.UnretractExtraLength')
@@ -59,7 +59,7 @@
                                 unit="mm"
                                 @submit="sendCmd" />
                         </v-col>
-                        <v-col :class="{ 'col-12': el.is.small }">
+                        <v-col :class="{ 'v-col-12': el.is.small }">
                             <number-input
                                 :label="$t('Panels.ExtruderControlPanel.FirmwareRetractionSettings.UnretractSpeed')"
                                 param="UNRETRACT_SPEED"

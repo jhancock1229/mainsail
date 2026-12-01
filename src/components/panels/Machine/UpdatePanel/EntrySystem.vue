@@ -12,7 +12,7 @@
                 </template>
                 <span v-else>{{ $t('Machine.UpdatePanel.OSPackages') }}</span>
             </v-col>
-            <v-col class="col-auto pr-6 text-right" align-self="center">
+            <v-col class="v-col-auto pr-6 text-right" align-self="center">
                 <v-chip
                     size="small"
                     label

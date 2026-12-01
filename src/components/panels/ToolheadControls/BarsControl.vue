@@ -2,7 +2,7 @@
     <div>
         <!-- HOME ALL / ACTION BUTTON -->
         <v-row no-gutters>
-            <v-col class="col-12 pb-0 text-center">
+            <v-col class="v-col-12 pb-0 text-center">
                 <v-btn
                     size="small"
                     :disabled="['printing'].includes(printer_state)"
@@ -56,12 +56,12 @@
         <!-- X MOVEMENT BUTTONGROUPS -->
         <v-row dense>
             <v-col class="text-center">
-                <v-item-group class="_btn-group row no-gutters">
+                <v-item-group class="_btn-group">
                     <v-btn
                         v-for="steps of stepsXYsorted"
                         :key="'x-' + steps"
                         :disabled="['printing'].includes(printer_state)"
-                        class="btnMinWidthAuto col btnGroup"
+                        class="btnMinWidthAuto btnGroup"
                         @click="doSendMove('X-' + steps, feedrateXY)">
                         <span class="text-body-2">–{{ steps }}</span>
                     </v-btn>
@@ -77,7 +77,7 @@
                         v-for="steps of stepsXYsortedReverse"
                         :key="'x+' + steps"
                         :disabled="['printing'].includes(printer_state)"
-                        class="btnMinWidthAuto col btnGroup"
+                        class="btnMinWidthAuto btnGroup"
                         @click="doSendMove('X+' + steps, feedrateXY)">
                         <span class="text-body-2">+{{ steps }}</span>
                     </v-btn>
@@ -87,12 +87,12 @@
         <!-- Y MOVEMENT BUTTONGROUPS -->
         <v-row dense>
             <v-col class="text-center">
-                <v-item-group class="_btn-group row no-gutters">
+                <v-item-group class="_btn-group">
                     <v-btn
                         v-for="steps of stepsXYsorted"
                         :key="'y-' + steps"
                         :disabled="['printing'].includes(printer_state)"
-                        class="btnMinWidthAuto col btnGroup"
+                        class="btnMinWidthAuto btnGroup"
                         @click="doSendMove('Y-' + steps, feedrateXY)">
                         <span class="text-body-2">–{{ steps }}</span>
                     </v-btn>
@@ -108,7 +108,7 @@
                         v-for="steps of stepsXYsortedReverse"
                         :key="'y+' + steps"
                         :disabled="['printing'].includes(printer_state)"
-                        class="btnMinWidthAuto col btnGroup"
+                        class="btnMinWidthAuto btnGroup"
                         @click="doSendMove('Y+' + steps, feedrateXY)">
                         <span class="text-body-2">+{{ steps }}</span>
                     </v-btn>
@@ -118,12 +118,12 @@
         <!-- Z MOVEMENT BUTTONGROUPS -->
         <v-row dense>
             <v-col class="text-center">
-                <v-item-group class="_btn-group row no-gutters">
+                <v-item-group class="_btn-group">
                     <v-btn
                         v-for="steps of stepsZsorted"
                         :key="'z-' + steps"
                         :disabled="['printing'].includes(printer_state)"
-                        class="btnMinWidthAuto col btnGroup"
+                        class="btnMinWidthAuto btnGroup"
                         @click="doSendMove('Z-' + steps, feedrateZ)">
                         <span class="text-body-2">–{{ steps }}</span>
                     </v-btn>
@@ -139,7 +139,7 @@
                         v-for="steps of stepsZsortedReverse"
                         :key="'z+' + steps"
                         :disabled="['printing'].includes(printer_state)"
-                        class="btnMinWidthAuto col btnGroup"
+                        class="btnMinWidthAuto btnGroup"
                         @click="doSendMove('Z+' + steps, feedrateZ)">
                         <span class="text-body-2">+{{ steps }}</span>
                     </v-btn>
@@ -202,6 +202,7 @@ export default toNative(BarsControl)
 }
 
 .btnMinWidthAuto {
+    flex: 1 1 0;
     min-width: auto !important;
 }
 

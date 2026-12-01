@@ -1,15 +1,15 @@
 <template>
     <responsive
         :breakpoints="{
-            small: (el) => el.width <= 350,
-            medium: (el) => el.width > 350 && el.width <= 500,
+            small: (el: { width: number }) => el.width <= 350,
+            medium: (el: { width: number }) => el.width > 350 && el.width <= 500,
         }">
         <template #default="{ el }">
             <v-container>
                 <v-row>
                     <v-col
                         v-if="extruders.length > 1"
-                        :class="{ 'col-12': el.is.small || el.is.medium, 'col-4': !el.is.small && !el.is.medium }">
+                        :class="{ 'v-col-12': el.is.small || el.is.medium, 'v-col-4': !el.is.small && !el.is.medium }">
                         <div class="d-flex align-center">
                             <v-btn
                                 v-if="selectedExtruder !== activeExtruder"
@@ -29,8 +29,8 @@
                     </v-col>
                     <v-col
                         :class="{
-                            'col-12': el.is.small || el.is.medium,
-                            'col-8': extruders.length > 1 && !el.is.small && !el.is.medium,
+                            'v-col-12': el.is.small || el.is.medium,
+                            'v-col-8': extruders.length > 1 && !el.is.small && !el.is.medium,
                         }">
                         <pressure-advance-settings :extruder="selectedExtruder" :is-small="el.is.small" />
                     </v-col>

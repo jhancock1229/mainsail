@@ -166,19 +166,25 @@ class ExtruderControlPanel extends mixins(BaseMixin, ControlMixin, ExtruderMixin
     get canExecuteLoadMacro(): boolean {
         if (this.extrudePossible) return true
 
-        return this.heatWaitGcodes.some((gcode) => this.loadFilamentMacro?.prop.gcode.includes(gcode))
+        return this.heatWaitGcodes.some((gcode) =>
+            (this.loadFilamentMacro?.prop.gcode as string | undefined)?.includes(gcode)
+        )
     }
 
     get canExecuteUnloadMacro(): boolean {
         if (this.extrudePossible) return true
 
-        return this.heatWaitGcodes.some((gcode) => this.unloadFilamentMacro?.prop.gcode.includes(gcode))
+        return this.heatWaitGcodes.some((gcode) =>
+            (this.unloadFilamentMacro?.prop.gcode as string | undefined)?.includes(gcode)
+        )
     }
 
     get canExecutePurgeMacro(): boolean {
         if (this.extrudePossible) return true
 
-        return this.heatWaitGcodes.some((gcode) => this.purgeFilamentMacro?.prop.gcode.includes(gcode))
+        return this.heatWaitGcodes.some((gcode) =>
+            (this.purgeFilamentMacro?.prop.gcode as string | undefined)?.includes(gcode)
+        )
     }
 
     get showFilamentMacros(): boolean {

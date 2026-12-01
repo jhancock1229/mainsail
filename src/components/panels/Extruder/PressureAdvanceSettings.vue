@@ -1,6 +1,6 @@
 <template>
     <v-row>
-        <v-col :class="{ 'col-6': !isSmall, 'col-12': isSmall }">
+        <v-col :class="{ 'v-col-6': !isSmall, 'v-col-12': isSmall }">
             <number-input
                 :label="$t('Panels.ExtruderControlPanel.PressureAdvanceSettings.Advance')"
                 param="ADVANCE"
@@ -16,7 +16,7 @@
                 unit="s"
                 @submit="sendCmd" />
         </v-col>
-        <v-col :class="{ 'col-6': !isSmall, 'col-12': isSmall }">
+        <v-col :class="{ 'v-col-6': !isSmall, 'v-col-12': isSmall }">
             <number-input
                 :label="$t('Panels.ExtruderControlPanel.PressureAdvanceSettings.SmoothTime')"
                 param="SMOOTH_TIME"

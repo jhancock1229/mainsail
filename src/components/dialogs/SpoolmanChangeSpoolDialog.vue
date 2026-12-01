@@ -45,17 +45,16 @@
             </v-card-title>
             <v-card-text class="px-0 pb-0">
                 <v-data-table
+                    v-model:sort-by="sortBy"
                     :headers="headers"
                     :items="spools"
-                    item-key="id"
+                    item-value="id"
                     :search="search"
-                    :sort-by="[{ key: 'last_used', order: 'desc' }]"
                     :custom-filter="customFilter">
                     <template #no-data>
-                        <div class="text-center">{{ $t('Panels.SpoolmanPanel.NoSpools') }}</div>
-                    </template>
-                    <template #no-results>
-                        <div class="text-center">{{ $t('Panels.SpoolmanPanel.NoResults') }}</div>
+                        <div class="text-center">
+                            {{ search ? $t('Panels.SpoolmanPanel.NoResults') : $t('Panels.SpoolmanPanel.NoSpools') }}
+                        </div>
                     </template>
 
                     <template #item="{ item }">
@@ -95,6 +94,7 @@ class SpoolmanChangeSpoolDialog extends mixins(BaseMixin) {
     @Prop({ required: false, default: true }) declare readonly setActiveSpool?: boolean
 
     search = ''
+    sortBy: { key: string; order: 'asc' | 'desc' }[] = [{ key: 'last_used', order: 'desc' }]
 
     get spools(): ServerSpoolmanStateSpool[] {
         return this.$store.state.server.spoolman.spools ?? []
@@ -112,30 +112,31 @@ class SpoolmanChangeSpoolDialog extends mixins(BaseMixin) {
     get headers() {
         return [
             {
-                text: ' ',
-                align: 'start',
+                title: ' ',
+                align: 'start' as const,
+                key: 'icon',
                 sortable: false,
             },
             {
-                text: this.$t('Panels.SpoolmanPanel.Filament'),
-                align: 'start',
-                value: 'filament.name',
+                title: this.$t('Panels.SpoolmanPanel.Filament'),
+                align: 'start' as const,
+                key: 'filament.name',
                 sortable: false,
             },
             {
-                text: this.$t('Panels.SpoolmanPanel.Material'),
-                align: 'center',
-                value: 'filament.material',
+                title: this.$t('Panels.SpoolmanPanel.Material'),
+                align: 'center' as const,
+                key: 'filament.material',
             },
             {
-                text: this.$t('Panels.SpoolmanPanel.LastUsed'),
-                align: 'end',
-                value: 'last_used',
+                title: this.$t('Panels.SpoolmanPanel.LastUsed'),
+                align: 'end' as const,
+                key: 'last_used',
             },
             {
-                text: this.$t('Panels.SpoolmanPanel.Weight'),
-                align: 'end',
-                value: 'remaining_weight',
+                title: this.$t('Panels.SpoolmanPanel.Weight'),
+                align: 'end' as const,
+                key: 'remaining_weight',
             },
         ]
     }
@@ -162,7 +163,10 @@ class SpoolmanChangeSpoolDialog extends mixins(BaseMixin) {
         this.$store.dispatch('server/spoolman/refreshSpools')
     }
 
-    customFilter(_value: unknown, search: string, item: ServerSpoolmanStateSpool): boolean {
+    customFilter(_value: unknown, search: string, internalItem?: { raw: ServerSpoolmanStateSpool }): boolean {
+        const item = internalItem?.raw
+        if (!item) return false
+
         if (search.trim().startsWith('web+spoolman:s-')) {
             const spoolId = parseInt(search.split('-')[1] ?? -1)
             return item.id === spoolId

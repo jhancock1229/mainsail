@@ -17,11 +17,6 @@
                     :label="$t('Heightmap.Name')"
                     required
                     :rules="rules"
-                    @update:error="
-                        (newVal) => {
-                            isInvalidName = newVal
-                        }
-                    "
                     @keyup.enter="calibrateMesh" />
             </v-card-text>
             <v-card-actions>
@@ -48,8 +43,11 @@ class HeightmapRenameProfileDialog extends mixins(BaseMixin) {
     @VModel({ type: Boolean }) showDialog!: boolean
     @Ref() readonly input!: FocusableRef
 
-    isInvalidName = false
     name = ''
+
+    get isInvalidName() {
+        return this.rules.some((rule) => rule(this.name) !== true)
+    }
 
     get rules() {
         return [

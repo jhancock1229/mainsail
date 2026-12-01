@@ -2,18 +2,18 @@
     <v-container v-if="showCoordinates || showPosition" :class="containerClass">
         <responsive
             :breakpoints="{
-                xsmall: (el) => el.width <= 320,
-                small: (el) => el.width > 320 && el.width <= 460,
-                medium: (el) => el.width > 460 && el.width <= 560,
-                large: (el) => el.width > 560,
+                xsmall: (el: { width: number }) => el.width <= 320,
+                small: (el: { width: number }) => el.width > 320 && el.width <= 460,
+                medium: (el: { width: number }) => el.width > 460 && el.width <= 560,
+                large: (el: { width: number }) => el.width > 560,
             }">
             <template #default="{ el }">
                 <v-row v-if="showPosition" class="flex-nowrap pb-1">
                     <v-col
                         :class="{
-                            'col-5': el.is.small,
-                            'col-4': el.is.xsmall || el.is.medium,
-                            'col-3': el.is.large,
+                            'v-col-5': el.is.small,
+                            'v-col-4': el.is.xsmall || el.is.medium,
+                            'v-col-3': el.is.large,
                         }"
                         class="v-subheader text-medium-emphasis mr-2">
                         <v-icon size="small" class="mr-1">{{ mdiCrosshairsGps }}</v-icon>
@@ -30,7 +30,7 @@
                     </v-col>
                 </v-row>
                 <v-row v-if="showCoordinates" dense>
-                    <v-col :class="el.is.xsmall ? 'col-12' : 'col-4'">
+                    <v-col :class="el.is.xsmall ? 'v-col-12' : 'v-col-4'">
                         <move-to-input
                             v-model="input.x.pos"
                             :label="livePositions.x"
@@ -41,7 +41,7 @@
                             :disabled="!xAxisHomed"
                             @submit="sendCmd" />
                     </v-col>
-                    <v-col :class="el.is.xsmall ? 'col-12' : 'col-4'">
+                    <v-col :class="el.is.xsmall ? 'v-col-12' : 'v-col-4'">
                         <move-to-input
                             v-model="input.y.pos"
                             :label="livePositions.y"
@@ -52,7 +52,7 @@
                             :disabled="!yAxisHomed"
                             @submit="sendCmd" />
                     </v-col>
-                    <v-col :class="el.is.xsmall ? 'col-12' : 'col-4'">
+                    <v-col :class="el.is.xsmall ? 'v-col-12' : 'v-col-4'">
                         <move-to-input
                             v-model="input.z.pos"
                             :label="livePositions.z"
