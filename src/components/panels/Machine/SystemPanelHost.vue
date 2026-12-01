@@ -122,7 +122,7 @@
                 </div>
             </v-col>
             <v-col v-if="cpuUsage !== null" class="px-2 col-auto d-flex flex-column justify-center align-center">
-                <v-progress-circular :rotate="-90" :size="55" :width="7" :value="cpuUsage" :color="cpuUsageColor">
+                <v-progress-circular :rotate="-90" :size="55" :width="7" :model-value="cpuUsage" :color="cpuUsageColor">
                     {{ cpuUsage }}
                 </v-progress-circular>
                 <span class="mt-2">{{ $t('Machine.SystemPanel.Cpu') }}</span>
@@ -132,7 +132,7 @@
                     :rotate="-90"
                     :size="55"
                     :width="7"
-                    :value="hostStats.loadPercent"
+                    :model-value="hostStats.loadPercent"
                     :color="hostStats.loadProgressColor">
                     {{ hostStats.loadPercent }}
                 </v-progress-circular>
@@ -145,7 +145,7 @@
                     :rotate="-90"
                     :size="55"
                     :width="7"
-                    :value="hostStats.memUsage"
+                    :model-value="hostStats.memUsage"
                     :color="hostStats.memUsageColor">
                     {{ hostStats.memUsage }}
                 </v-progress-circular>

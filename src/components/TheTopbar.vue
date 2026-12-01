@@ -1,6 +1,6 @@
 <template>
     <div>
-        <v-app-bar elevate-on-scroll :height="topbarHeight" class="topbar pa-0">
+        <v-app-bar scroll-behavior="elevate" :height="topbarHeight" class="topbar pa-0">
             <v-app-bar-nav-icon rounded="0" @click.stop="naviDrawer = !naviDrawer" />
             <router-link to="/">
                 <inline-svg v-if="sidebarLogo && isSvgLogo" :src="sidebarLogo" :class="logoClasses" />
@@ -77,7 +77,7 @@
             <br />
             {{ Math.round(uploadSnackbar.percent) }} % @ {{ formatFilesize(Math.round(uploadSnackbar.speed)) }}/s
             <br />
-            <v-progress-linear class="mt-2" :value="uploadSnackbar.percent"></v-progress-linear>
+            <v-progress-linear class="mt-2" :model-value="uploadSnackbar.percent"></v-progress-linear>
             <template #actions>
                 <v-btn color="red" variant="text" style="min-width: auto" @click="cancelUpload">
                     <v-icon class="0">{{ mdiClose }}</v-icon>

@@ -20,7 +20,7 @@
                                 :loading="loadings.includes('babySteppingClear')"
                                 variant="text"
                                 size="small"
-                                plain
+                                variant="plain"
                                 class="px-2 mr-1"
                                 @click="clearZOffset()">
                                 <v-icon size="small">{{ mdiBroom }}</v-icon>
@@ -31,7 +31,7 @@
                                 color="primary"
                                 variant="text"
                                 size="small"
-                                plain
+                                variant="plain"
                                 class="px-2"
                                 @click="saveZOffset">
                                 <v-icon size="small">{{ mdiContentSave }}</v-icon>

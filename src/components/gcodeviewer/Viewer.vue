@@ -214,7 +214,7 @@
                 <br />
                 <strong>{{ loadedFile }}</strong>
             </div>
-            <v-progress-linear class="mt-2" :value="loadingPercent"></v-progress-linear>
+            <v-progress-linear class="mt-2" :model-value="loadingPercent"></v-progress-linear>
             <template #actions>
                 <v-btn color="red" variant="text" style="min-width: auto" @click="cancelRendering()">
                     <v-icon class="0">{{ mdiClose }}</v-icon>
@@ -229,7 +229,7 @@
                     <br />
                     <strong>{{ downloadSnackbar.filename }}</strong>
                 </div>
-                <v-progress-linear class="mt-2" :value="downloadSnackbar.percent" />
+                <v-progress-linear class="mt-2" :model-value="downloadSnackbar.percent" />
             </template>
             <template v-else>
                 <div>

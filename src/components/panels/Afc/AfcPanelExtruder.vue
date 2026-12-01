@@ -1,5 +1,5 @@
 <template>
-    <div class="rounded-lg grey border-1" :class="containerClasses">
+    <div class="rounded-lg bg-grey border-1" :class="containerClasses">
         <v-row>
             <v-col class="pl-6 py-4 text-no-wrap">
                 <v-tooltip location="top">

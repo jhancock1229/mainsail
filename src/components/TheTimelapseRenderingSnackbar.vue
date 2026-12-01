@@ -2,7 +2,7 @@
     <div>
         <v-snackbar v-model="boolShowDialogRunning" :timeout="-1" :model-value="true" fixed location="bottom right">
             <div>{{ $t('Timelapse.TimelapseRendering') }}...</div>
-            <v-progress-linear v-if="progress > 0" class="mt-2" :value="progress" indeterminate />
+            <v-progress-linear v-if="progress > 0" class="mt-2" :model-value="progress" indeterminate />
             <v-progress-linear v-if="progress === 0" class="mt-2" indeterminate />
         </v-snackbar>
         <v-snackbar v-model="boolShowDialogSuccess" :timeout="5000" :model-value="true" fixed location="bottom right">

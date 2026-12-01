@@ -20,7 +20,7 @@
                     :disabled="['printing', 'paused'].includes(printer_state)"
                     tabindex="-1"
                     size="x-small"
-                    plain
+                    variant="plain"
                     v-bind="props"
                     class="pa-0"
                     style="min-width: 24px"

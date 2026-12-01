@@ -13,11 +13,11 @@
                     <v-list-item-icon class="my-3 mr-3 menu-item-icon">
                         <v-icon>{{ icon }}</v-icon>
                     </v-list-item-icon>
-                    <v-list-item-content>
+                    
                         <v-list-item-title rounded="0" class="menu-item-title">
                             {{ title }}
                         </v-list-item-title>
-                    </v-list-item-content>
+                    
                 </v-list-item>
             </template>
             <span>{{ title }}</span>

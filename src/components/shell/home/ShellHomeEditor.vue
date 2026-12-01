@@ -66,12 +66,12 @@
                                     :disabled="!option.fits"
                                     :data-block="option.id"
                                     @click="replace(index, id, option.id)">
-                                    <v-list-item-content>
+                                    
                                         <v-list-item-title>{{ option.label }}</v-list-item-title>
                                         <v-list-item-subtitle v-if="!option.fits">
                                             {{ $t('Shell.Home.NoRoom') }}
                                         </v-list-item-subtitle>
-                                    </v-list-item-content>
+                                    
                                 </v-list-item>
                                 <v-list-item v-if="replaceOptions(index, id).length === 0" disabled>
                                     <v-list-item-title>{{ $t('Shell.Home.NothingLeft') }}</v-list-item-title>
@@ -109,12 +109,12 @@
                             :disabled="!option.fits"
                             :data-block="option.id"
                             @click="add(index, option.id)">
-                            <v-list-item-content>
+                            
                                 <v-list-item-title>{{ option.label }}</v-list-item-title>
                                 <v-list-item-subtitle v-if="!option.fits">
                                     {{ $t('Shell.Home.NoRoom') }}
                                 </v-list-item-subtitle>
-                            </v-list-item-content>
+                            
                         </v-list-item>
                     </v-list>
                 </v-menu>

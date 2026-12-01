@@ -1,5 +1,5 @@
 <template>
-    <div class="grey flex-grow-1 afc-unit-lane d-flex flex-column" :class="laneStatusClass">
+    <div class="bg-grey flex-grow-1 afc-unit-lane d-flex flex-column" :class="laneStatusClass">
         <afc-panel-unit-lane-header :name="name" />
         <template v-if="laneReady">
             <afc-panel-unit-lane-body :name="name" />

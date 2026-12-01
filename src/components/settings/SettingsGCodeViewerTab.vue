@@ -17,10 +17,10 @@
 ></v-btn>
                         </template>
                         <v-color-picker
-                            :value="backgroundColor"
+                            :model-value="backgroundColor"
                             hide-mode-switch
                             mode="rgba"
-                            @update:color="updateColorValue('backgroundColor', $event)"></v-color-picker>
+                            @update:model-value="updateColorValue('backgroundColor', $event)"></v-color-picker>
                     </v-menu>
                 </settings-row>
                 <v-divider class="my-2"></v-divider>
@@ -30,10 +30,10 @@
                             <v-btn :color="gridColor" class="minwidth-0 px-5" size="small" v-bind="props"></v-btn>
                         </template>
                         <v-color-picker
-                            :value="gridColor"
+                            :model-value="gridColor"
                             hide-mode-switch
                             mode="rgba"
-                            @update:color="updateColorValue('gridColor', $event)"></v-color-picker>
+                            @update:model-value="updateColorValue('gridColor', $event)"></v-color-picker>
                     </v-menu>
                 </settings-row>
                 <v-divider class="my-2"></v-divider>
@@ -48,10 +48,10 @@
 ></v-btn>
                         </template>
                         <v-color-picker
-                            :value="progressColor"
+                            :model-value="progressColor"
                             hide-mode-switch
                             mode="rgba"
-                            @update:color="updateColorValue('progressColor', $event)"></v-color-picker>
+                            @update:model-value="updateColorValue('progressColor', $event)"></v-color-picker>
                     </v-menu>
                 </settings-row>
                 <v-divider class="my-2"></v-divider>
@@ -75,10 +75,10 @@
                                 </v-col>
                             </template>
                             <v-color-picker
-                                :value="extruderColors[index]"
+                                :model-value="extruderColors[index]"
                                 hide-mode-switch
                                 mode="rgba"
-                                @update:color="colorsUpdated($event, index)"></v-color-picker>
+                                @update:model-value="colorsUpdated($event, index)"></v-color-picker>
                         </v-menu>
                     </v-row>
                 </settings-row>
@@ -94,10 +94,10 @@
 ></v-btn>
                         </template>
                         <v-color-picker
-                            :value="minFeedColor"
+                            :model-value="minFeedColor"
                             hide-mode-switch
                             mode="rgba"
-                            @update:color="updateColorValue('minFeedColor', $event)"></v-color-picker>
+                            @update:model-value="updateColorValue('minFeedColor', $event)"></v-color-picker>
                     </v-menu>
                     <v-text-field
                         v-model="minFeed"
@@ -122,10 +122,10 @@
 ></v-btn>
                         </template>
                         <v-color-picker
-                            :value="maxFeedColor"
+                            :model-value="maxFeedColor"
                             hide-mode-switch
                             mode="rgba"
-                            @update:color="updateColorValue('maxFeedColor', $event)"></v-color-picker>
+                            @update:model-value="updateColorValue('maxFeedColor', $event)"></v-color-picker>
                     </v-menu>
                     <v-text-field
                         v-model="maxFeed"

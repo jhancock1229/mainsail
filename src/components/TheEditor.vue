@@ -4,7 +4,7 @@
             v-model="show"
             persistent
             fullscreen
-            hide-overlay
+            :scrim="false"
             :transition="false"
             @close="close"
             @keydown.esc="escClose"
@@ -94,8 +94,8 @@
                                     v-if="item.type == 'section'"
                                     icon
                                     size="small"
-                                    plain
-                                    color="grey darken-2"
+                                    variant="plain"
+                                    color="grey-darken-2"
                                     :href="klipperConfigReference + '#' + item.name.split(' ')[0]"
                                     target="_blank">
                                     <v-icon size="small" class="mr-1">{{ mdiHelpCircle }}</v-icon>
@@ -120,7 +120,7 @@
                 <br />
                 <v-progress-linear
                     class="mt-2"
-                    :value="(100 * loaderProgress.loaded) / loaderProgress.total"></v-progress-linear>
+                    :model-value="(100 * loaderProgress.loaded) / loaderProgress.total"></v-progress-linear>
             </template>
             <template v-else>
                 <v-progress-linear class="mt-2" indeterminate></v-progress-linear>

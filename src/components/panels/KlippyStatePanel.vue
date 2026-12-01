@@ -1,6 +1,6 @@
 <template>
     <div v-if="klipperState !== 'ready' && socketIsConnected">
-        <v-alert v-if="klippyIsConnected" :color="messageType.color" density="compact" text border="left" class="mb-0 mb-6">
+        <v-alert v-if="klippyIsConnected" :color="messageType.color" density="compact" text border="start" class="mb-0 mb-6">
             <!-- KLIPPER MESSAGE TITLE -->
             <p class="font-weight-medium d-flex align-center">
                 <v-icon :color="messageType.color" class="pr-2">{{ messageType.icon }}</v-icon>
@@ -17,8 +17,8 @@
                         <v-btn
                             v-if="!suggestedActions.includes('restart')"
                             size="small"
-                            outlined
-                            text
+                            variant="outlined"
+                            variant="text"
                             :class="buttonClasses"
                             @click="restart">
                             <v-icon class="mr-sm-2">{{ mdiRestart }}</v-icon>
@@ -27,8 +27,8 @@
                         <v-btn
                             v-if="!suggestedActions.includes('firmwareRestart')"
                             size="small"
-                            outlined
-                            text
+                            variant="outlined"
+                            variant="text"
                             :class="buttonClasses"
                             @click="firmwareRestart">
                             <v-icon class="mr-sm-2">{{ mdiRestart }}</v-icon>
@@ -41,8 +41,8 @@
                             v-if="!suggestedActions.includes('klipperLog')"
                             :href="apiUrl + '/server/files/klippy.log'"
                             size="small"
-                            outlined
-                            text
+                            variant="outlined"
+                            variant="text"
                             :class="buttonClasses"
                             @click="downloadLog">
                             <v-icon class="mr-2">{{ mdiDownload }}</v-icon>
@@ -51,8 +51,8 @@
                         <v-btn
                             :href="apiUrl + '/server/files/moonraker.log'"
                             size="small"
-                            outlined
-                            text
+                            variant="outlined"
+                            variant="text"
                             :class="buttonClasses"
                             @click="downloadLog">
                             <v-icon class="mr-2">{{ mdiDownload }}</v-icon>
@@ -67,7 +67,7 @@
             </v-card-text>
         </v-alert>
         <!-- Power OFF panel -->
-        <v-alert v-else-if="isPrinterPowerOff" density="compact" text border="left" class="mb-6">
+        <v-alert v-else-if="isPrinterPowerOff" density="compact" text border="start" class="mb-6">
             <p class="font-weight-medium d-flex align-center">
                 <v-icon class="pr-2">{{ messageType.icon }}</v-icon>
                 {{ $t('Panels.KlippyStatePanel.PrinterSwitchedOff') }}
@@ -75,7 +75,7 @@
             <p>{{ $t('Panels.KlippyStatePanel.PrinterSwitchedOffDescription') }}</p>
             <v-row>
                 <v-col class="text-center">
-                    <v-btn size="small" outlined text :class="`${messageType.color}--text my-1`" @click="powerOn">
+                    <v-btn size="small" variant="outlined" variant="text" :class="`${messageType.color}--text my-1`" @click="powerOn">
                         <v-icon class="mr-sm-2">{{ mdiPower }}</v-icon>
                         {{ $t('Panels.KlippyStatePanel.PowerOn') }}
                     </v-btn>
@@ -83,7 +83,7 @@
             </v-row>
         </v-alert>
         <!-- DISCONNECTED INFOGRAPHIC -->
-        <v-alert v-else-if="klipperState === 'disconnected'" density="compact" text border="left" class="mb-6">
+        <v-alert v-else-if="klipperState === 'disconnected'" density="compact" text border="start" class="mb-6">
             <p class="font-weight-medium d-flex align-center">
                 <v-icon class="pr-2">{{ messageType.icon }}</v-icon>
                 {{ serviceReportsMoonraker }}

@@ -11,7 +11,7 @@
                 </v-btn>
                 <command-help-modal @onCommand="commandClick($event)" />
                 <v-menu
-                    :top="consoleDirection === 'shell'"
+                    :location="consoleDirection === 'shell' ? 'top' : undefined"
                     :close-on-content-click="false"
                     :title="$t('Console.SetupConsole')">
                     <template #activator="{ props }">

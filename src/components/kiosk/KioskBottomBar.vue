@@ -4,7 +4,7 @@
             v-for="page in kioskBottomPages"
             :key="page.name"
             :to="page.path"
-            active-class=""
+            selected-class=""
             exact-active-class=""
             class="kiosk-bottom-bar__item"
             :class="{ 'kiosk-bottom-bar__item--current': page.name === $route.name }"

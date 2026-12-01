@@ -29,7 +29,7 @@
                         v-for="(action, position) in activeHomeLayout.actions"
                         :key="position"
                         class="home-settings__action"
-                        :value="action"
+                        :model-value="action"
                         :items="actionItems"
                         :data-position="position + 1"
                         density="compact"

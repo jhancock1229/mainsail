@@ -58,11 +58,11 @@
  />
                                 </template>
                                 <v-color-picker
-                                    :value="accentColor"
+                                    :model-value="accentColor"
                                     hide-mode-switch
                                     mode="hexa"
                                     class="appearance-accent-picker"
-                                    @update:color="updateAccent" />
+                                    @update:model-value="updateAccent" />
                             </v-menu>
                         </settings-row>
                         <v-alert
@@ -89,14 +89,14 @@
                                 <v-icon size="small">{{ mdiRestart }}</v-icon>
                             </v-btn>
                             <v-slider
-                                :value="tokens.radius"
+                                :model-value="tokens.radius"
                                 hide-details
                                 class="appearance-radius"
                                 :min="minRadius"
                                 :max="maxRadius"
                                 :step="1"
                                 :label="tokens.radius + 'px'"
-                                @input="previewRadius"
+                                @update:model-value="previewRadius"
                                 @end="saveRadius" />
                         </settings-row>
                     </div>
@@ -116,7 +116,7 @@
                                 <v-icon size="small">{{ mdiRestart }}</v-icon>
                             </v-btn>
                             <v-btn-toggle
-                                :value="tokens.density"
+                                :model-value="tokens.density"
                                 mandatory
                                 density="compact"
                                 class="appearance-density"
@@ -142,7 +142,7 @@
                                 <v-icon size="small">{{ mdiRestart }}</v-icon>
                             </v-btn>
                             <v-select
-                                :value="tokens.tone"
+                                :model-value="tokens.tone"
                                 :items="toneOptions"
                                 class="mt-0 appearance-tone"
                                 hide-details
@@ -176,7 +176,7 @@
                                     <v-icon size="small">{{ mdiRestart }}</v-icon>
                                 </v-btn>
                                 <v-select
-                                    :value="tokens.surface"
+                                    :model-value="tokens.surface"
                                     :items="surfaceOptions"
                                     class="mt-0 appearance-surface"
                                     hide-details
@@ -201,7 +201,7 @@
                                     <v-icon size="small">{{ mdiRestart }}</v-icon>
                                 </v-btn>
                                 <v-btn-toggle
-                                    :value="tokens.tint"
+                                    :model-value="tokens.tint"
                                     mandatory
                                     density="compact"
                                     class="appearance-tint"
@@ -232,7 +232,7 @@
                                 <v-icon size="small">{{ mdiRestart }}</v-icon>
                             </v-btn>
                             <v-select
-                                :value="tokens.font"
+                                :model-value="tokens.font"
                                 :items="fontOptions"
                                 class="mt-0 appearance-font"
                                 hide-details
@@ -261,7 +261,7 @@
                             </v-btn>
                             <div class="appearance-chart">
                                 <v-select
-                                    :value="tokens.chartPalette"
+                                    :model-value="tokens.chartPalette"
                                     :items="chartPaletteOptions"
                                     class="mt-0 appearance-chart-palette"
                                     hide-details
@@ -313,10 +313,10 @@
                             v-if="importMessage"
                             density="compact"
                             text
-                            dismissible
+                            closable
                             :type="importFailed ? 'error' : 'success'"
                             class="mt-1 mb-2 text-body-2 appearance-import-message"
-                            @input="importMessage = ''">
+                            @update:model-value="importMessage = ''">
                             {{ importMessage }}
                         </v-alert>
                     </div>

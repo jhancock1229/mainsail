@@ -66,7 +66,7 @@
                     :rotate="-90"
                     :size="55"
                     :width="7"
-                    :value="mcu.loadPercent"
+                    :model-value="mcu.loadPercent"
                     :color="mcu.loadProgressColor">
                     {{ mcu.loadPercent }}
                 </v-progress-circular>

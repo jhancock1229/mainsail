@@ -125,7 +125,7 @@
                     </div>
                     <v-select
                         v-else
-                        :value="action.rule"
+                        :model-value="action.rule"
                         :items="ruleItems"
                         hide-details
                         variant="outlined"

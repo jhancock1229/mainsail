@@ -67,10 +67,10 @@
                             <v-list-item-icon class="mr-3">
                                 <v-icon size="small">{{ item.icon }}</v-icon>
                             </v-list-item-icon>
-                            <v-list-item-content>
+                            
                                 <v-list-item-title>{{ item.title }}</v-list-item-title>
                                 <v-list-item-subtitle>{{ item.kind }}</v-list-item-subtitle>
-                            </v-list-item-content>
+                            
                         </template>
                     </v-autocomplete>
                 </settings-row>

@@ -105,8 +105,8 @@
                         <v-checkbox
                             v-model="showOptionalSettings"
                             class="ml-2"
-                            :on-icon="mdiShowOptional"
-                            :off-icon="mdiHideOptional"
+                            :true-icon="mdiShowOptional"
+                            :false-icon="mdiHideOptional"
                             :true-value="false"
                             :false-value="true" />
                         <v-spacer />
@@ -172,8 +172,8 @@
                         <v-checkbox
                             v-model="showOptionalSettings"
                             class="ml-2"
-                            :on-icon="mdiShowOptional"
-                            :off-icon="mdiHideOptional"
+                            :true-icon="mdiShowOptional"
+                            :false-icon="mdiHideOptional"
                             :true-value="false"
                             :false-value="true" />
                         <v-spacer />

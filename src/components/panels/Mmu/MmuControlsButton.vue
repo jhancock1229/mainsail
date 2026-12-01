@@ -4,14 +4,14 @@
             <v-btn
                 ref="button"
                 block
-                :small="btnSizeSmall"
-                :large="btnSizeLarge"
+                :size="btnSizeSmall ? 'small' : undefined"
+                :size="btnSizeLarge ? 'large' : undefined"
                 color="secondary"
                 :disabled="disabled"
                 :loading="btnLoading"
                 v-bind="props"
                 @click="sendCommand">
-                <v-icon :left="!showTooltip">{{ icon }}</v-icon>
+                <v-icon :start="!showTooltip">{{ icon }}</v-icon>
                 <template v-if="!showTooltip">{{ text }}</template>
             </v-btn>
         </template>

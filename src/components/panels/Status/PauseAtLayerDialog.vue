@@ -16,7 +16,7 @@
                 <v-card-text>
                     <v-row v-if="type === 'atLayer' && macroSettingsPauseAtLayerEnable">
                         <v-col>
-                            <v-alert text type="warning" border="left">
+                            <v-alert text type="warning" border="start">
                                 {{
                                     $t('Panels.StatusPanel.PauseAtLayer.DescriptionPauseAtLayerActive', {
                                         layer: macroSettingsPauseAtLayerLayer,
@@ -28,7 +28,7 @@
                     </v-row>
                     <v-row v-if="type === 'nextLayer' && macroSettingsPauseNextLayerEnable">
                         <v-col>
-                            <v-alert text type="warning" border="left">
+                            <v-alert text type="warning" border="start">
                                 {{
                                     $t('Panels.StatusPanel.PauseAtLayer.DescriptionPauseNextLayerActive', {
                                         call: macroSettingsPauseAtLayerCall,

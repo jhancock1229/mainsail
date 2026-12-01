@@ -48,9 +48,9 @@
             <v-chip
                 v-for="preset in presets"
                 :key="preset.value"
-                :small="!isTouchDevice"
+                :size="!isTouchDevice ? 'small' : undefined"
                 label
-                :outlined="preset.value !== target"
+                :variant="preset.value !== target ? 'outlined' : undefined"
                 :color="preset.value === target ? 'primary' : undefined"
                 :disabled="presetsDisabled"
                 @click="setTarget(preset.value)">

@@ -4,14 +4,14 @@
         v-model="gcode"
         :items="items"
         :label="$t('Panels.MiniconsolePanel.SendCode')"
-        solo
+        variant="solo"
         class="gcode-command-field"
         autocomplete="off"
         no-resize
         auto-grow
         :rows="rows"
         hide-details
-        outlined
+        variant="outlined"
         density="compact"
         :prepend-icon="isTouchDevice ? mdiChevronDoubleRight : ''"
         :append-icon="mdiSend"

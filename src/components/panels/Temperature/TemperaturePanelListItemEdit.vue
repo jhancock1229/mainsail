@@ -22,9 +22,9 @@
                         <v-color-picker
                             hide-mode-switch
                             mode="hexa"
-                            :value="color"
+                            :model-value="color"
                             class="mx-auto"
-                            @update:color="setChartColor" />
+                            @update:model-value="setChartColor" />
                     </v-col>
                 </v-row>
             </v-card-text>

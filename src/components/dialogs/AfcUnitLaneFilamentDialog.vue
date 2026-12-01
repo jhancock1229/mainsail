@@ -29,7 +29,7 @@
                         hide-details />
                 </settings-row>
                 <v-divider class="my-3" />
-                <v-color-picker hide-mode-switch mode="hexa" :value="color" class="mx-auto" @update:color="setColor" />
+                <v-color-picker hide-mode-switch mode="hexa" :model-value="color" class="mx-auto" @update:model-value="setColor" />
             </v-card-text>
             <v-card-actions>
                 <v-spacer />

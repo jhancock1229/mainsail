@@ -33,9 +33,9 @@
                                                     {{ convertWebcamIcon(icon.value) }}
                                                 </v-icon>
                                             </v-list-item-icon>
-                                            <v-list-item-content>
+                                            
                                                 <v-list-item-title v-text="icon.text" />
-                                            </v-list-item-content>
+                                            
                                         </v-list-item>
                                     </v-list>
                                 </v-menu>
@@ -179,10 +179,10 @@
  />
                                     </template>
                                     <v-color-picker
-                                        :value="nozzleCrosshairColor"
+                                        :model-value="nozzleCrosshairColor"
                                         hide-mode-switch
                                         mode="rgba"
-                                        @update:color="updateLogoColor" />
+                                        @update:model-value="updateLogoColor" />
                                 </v-menu>
                                 <div class="v-label v-label--active text-subtitle-1 d-inline-block ml-2 mt-2">
                                     {{ $t('Settings.WebcamsTab.Color') }}

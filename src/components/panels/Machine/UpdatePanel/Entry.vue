@@ -29,7 +29,7 @@
                     v-if="anomalies.length > 0"
                     size="small"
                     label
-                    :outlined="!toggleAnomalies"
+                    :variant="!toggleAnomalies ? 'outlined' : undefined"
                     color="grey"
                     class="minwidth-0 px-1 mr-2"
                     @click="toggleAnomalies = !toggleAnomalies">
@@ -57,17 +57,17 @@
                                 <v-list-item-icon class="mr-0 pt-1">
                                     <v-icon size="small">{{ mdiReload }}</v-icon>
                                 </v-list-item-icon>
-                                <v-list-item-content>
+                                
                                     <v-list-item-title>{{ $t('Machine.UpdatePanel.SoftRecovery') }}</v-list-item-title>
-                                </v-list-item-content>
+                                
                             </v-list-item>
                             <v-list-item :disabled="!existsRecoveryUrl" @click="doRecovery(true)">
                                 <v-list-item-icon class="mr-0 pt-1">
                                     <v-icon size="small">{{ mdiReload }}</v-icon>
                                 </v-list-item-icon>
-                                <v-list-item-content>
+                                
                                     <v-list-item-title>{{ $t('Machine.UpdatePanel.HardRecovery') }}</v-list-item-title>
-                                </v-list-item-content>
+                                
                             </v-list-item>
                         </v-list>
                     </v-menu>
@@ -94,7 +94,7 @@
                     density="compact"
                     text
                     color="orange"
-                    border="left"
+                    border="start"
                     :icon="mdiCloseCircle">
                     <p class="text-disabled mb-0">{{ message }}</p>
                 </v-alert>
@@ -108,7 +108,7 @@
                     density="compact"
                     text
                     color="grey"
-                    border="left"
+                    border="start"
                     :icon="mdiInformation">
                     {{ message }}
                 </v-alert>

@@ -13,7 +13,7 @@
             <v-toolbar-title class="d-flex align-center">
                 <slot v-if="hasIconSlot" name="icon" />
                 <v-icon v-if="icon !== null && !hasIconSlot" start>{{ icon }}</v-icon>
-                <span v-if="title" class="subheading">{{ title }}</span>
+                <span v-if="title" class="text-subtitle-1">{{ title }}</span>
             </v-toolbar-title>
             <slot name="buttons-title" />
             <v-spacer />

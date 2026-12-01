@@ -77,7 +77,7 @@
                             hide-details="auto"
                             multiple
                             small-chips
-                            :deletable-chips="true"
+                            :closable-chips="true"
                             append-icon=""
                             type="number"
                             :rules="[
@@ -101,7 +101,7 @@
                             hide-details="auto"
                             multiple
                             small-chips
-                            :deletable-chips="true"
+                            :closable-chips="true"
                             append-icon=""
                             type="number"
                             :rules="[
@@ -120,7 +120,7 @@
                             hide-details="auto"
                             multiple
                             small-chips
-                            :deletable-chips="true"
+                            :closable-chips="true"
                             append-icon=""
                             type="number"
                             :rules="[
@@ -142,7 +142,7 @@
                             hide-details="auto"
                             multiple
                             small-chips
-                            :deletable-chips="true"
+                            :closable-chips="true"
                             append-icon=""
                             type="number"
                             :rules="[
@@ -163,7 +163,7 @@
                             hide-details="auto"
                             multiple
                             small-chips
-                            :deletable-chips="true"
+                            :closable-chips="true"
                             append-icon=""
                             type="number"
                             :rules="[
@@ -199,7 +199,7 @@
                         hide-details="auto"
                         multiple
                         small-chips
-                        :deletable-chips="true"
+                        :closable-chips="true"
                         append-icon=""
                         type="number"
                         :rules="[
@@ -225,7 +225,7 @@
                         hide-details="auto"
                         multiple
                         small-chips
-                        :deletable-chips="true"
+                        :closable-chips="true"
                         append-icon=""
                         type="number"
                         :rules="[
@@ -244,7 +244,7 @@
                         hide-details="auto"
                         multiple
                         small-chips
-                        :deletable-chips="true"
+                        :closable-chips="true"
                         append-icon=""
                         type="number"
                         :rules="[

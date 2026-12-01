@@ -344,7 +344,7 @@
                                 <span class="text-body-2">{{ step }}</span>
                             </v-btn>
                         </v-btn-toggle>
-                        <div v-else class="font-weight-bold warning rounded pa-2">
+                        <div v-else class="font-weight-bold bg-warning rounded pa-2">
                             {{ $t('Panels.ToolheadControlPanel.PleaseConfigureSteps') }}
                             <br />
                             <router-link style="color: white" to="/settings/interface">

@@ -47,7 +47,7 @@
             <v-card-text class="pa-0 d-flex align-center">
                 <v-btn
                     v-if="lockSliders && isTouchDevice"
-                    plain
+                    variant="plain"
                     size="small"
                     icon
                     class="_lock-button"

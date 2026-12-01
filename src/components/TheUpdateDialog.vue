@@ -6,7 +6,7 @@
             </template>
             <v-toolbar flat density="compact">
                 <v-toolbar-title>
-                    <span class="subheading">
+                    <span class="text-subtitle-1">
                         <v-icon start>{{ mdiUpdate }}</v-icon>
                         <template v-if="application.substr(0, 8) === 'recover_' && !complete">
                             {{ $t('App.UpdateDialog.Recovering', { software: application.substr(8) }) }}

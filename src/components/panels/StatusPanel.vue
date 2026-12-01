@@ -14,7 +14,7 @@
                     :rotate="-90"
                     :size="30"
                     :width="5"
-                    :value="printPercent"
+                    :model-value="printPercent"
                     color="primary"
                     class="mr-3" />
             </template>

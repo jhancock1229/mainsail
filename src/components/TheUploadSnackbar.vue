@@ -5,7 +5,7 @@
         <br />
         {{ percent }} % @ {{ speed }}/s
         <br />
-        <v-progress-linear class="mt-2" :value="percent"></v-progress-linear>
+        <v-progress-linear class="mt-2" :model-value="percent"></v-progress-linear>
         <template #actions>
             <v-btn color="red" variant="text" style="min-width: auto" @click="cancelUpload">
                 <v-icon class="0">{{ mdiClose }}</v-icon>

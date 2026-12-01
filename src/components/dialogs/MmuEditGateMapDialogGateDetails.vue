@@ -125,14 +125,14 @@
             <v-col cols="12" md="6" class="d-flex justify-center align-center">
                 <v-color-picker
                     v-if="!useSpoolman"
-                    :value="filamentColor"
+                    :model-value="filamentColor"
                     hide-inputs
                     swatches-max-height="120px"
                     show-swatches
                     mode="hexa"
                     show-alpha
                     hide-opacity="false"
-                    @update:color="selectFilamentColor" />
+                    @update:model-value="selectFilamentColor" />
                 <div v-else>
                     <div :class="!spoolIdExists ? 'no-spool' : ''">
                         <spool-icon

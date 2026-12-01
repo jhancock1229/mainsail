@@ -28,7 +28,7 @@
                         :disabled="(value >= max && max !== null) || error || disabled"
                         class="mt-n3"
                         icon
-                        plain
+                        variant="plain"
                         size="small"
                         @click="incrementValue">
                         <v-icon>{{ mdiChevronUp }}</v-icon>
@@ -37,7 +37,7 @@
                         :disabled="value <= min || error || disabled"
                         class="mb-n3"
                         icon
-                        plain
+                        variant="plain"
                         size="small"
                         @click="decrementValue">
                         <v-icon>{{ mdiChevronDown }}</v-icon>

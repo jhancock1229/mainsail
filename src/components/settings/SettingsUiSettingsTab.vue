@@ -54,10 +54,10 @@
                             <v-btn v-bind="props" :color="logoColor" class="minwidth-0 px-5" size="small" />
                         </template>
                         <v-color-picker
-                            :value="logoColor"
+                            :model-value="logoColor"
                             hide-mode-switch
                             mode="rgba"
-                            @update:color="updateLogoColor" />
+                            @update:model-value="updateLogoColor" />
                     </v-menu>
                 </settings-row>
                 <v-divider class="my-2" />
@@ -75,10 +75,10 @@
                             <v-btn v-bind="props" :color="primaryColor" class="minwidth-0 px-5" size="small" />
                         </template>
                         <v-color-picker
-                            :value="primaryColor"
+                            :model-value="primaryColor"
                             hide-mode-switch
                             mode="rgba"
-                            @update:color="updatePrimaryColor" />
+                            @update:model-value="updatePrimaryColor" />
                     </v-menu>
                 </settings-row>
                 <v-divider class="my-2" />
@@ -130,10 +130,10 @@
  />
                             </template>
                             <v-color-picker
-                                :value="bigThumbnailBackground"
+                                :model-value="bigThumbnailBackground"
                                 hide-mode-switch
                                 mode="rgba"
-                                @update:color="updateBigThumbnailBackground" />
+                                @update:model-value="updateBigThumbnailBackground" />
                         </v-menu>
                     </settings-row>
                 </template>

@@ -3,7 +3,7 @@
 <template>
     <v-menu location="bottom" :offset-x="true">
         <template #activator="{ props }">
-            <v-icon class="nav-arrow right" v-bind="props">{{ mdiChevronDown }}</v-icon>
+            <v-icon class="nav-arrow float-right" v-bind="props">{{ mdiChevronDown }}</v-icon>
         </template>
 
         <v-list density="compact">
@@ -14,10 +14,10 @@
                 :disabled="!printer.socket.isConnected"
                 link
                 @click="changePrinter(printer)">
-                <v-list-item-content>
+                
                     <v-list-item-title>{{ getPrinterName(printer._namespace) }}</v-list-item-title>
                     <v-list-item-subtitle>{{ getPrinterDescription(printer) }}</v-list-item-subtitle>
-                </v-list-item-content>
+                
             </v-list-item>
         </v-list>
     </v-menu>

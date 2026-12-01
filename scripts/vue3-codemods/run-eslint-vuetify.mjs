@@ -57,7 +57,22 @@ export async function runEslintVuetify(patterns, { write = false, importer } = {
     const plugin = await loadPlugin(importer)
     if (!plugin) throw new Error(MISSING_PLUGIN_MESSAGE)
     const { ESLint } = await import('eslint')
-    const eslint = new ESLint({ overrideConfigFile: true, overrideConfig: buildConfig(plugin), fix: write })
+    // The plugin's flat configs carry no parser or `files`, so on their own every .vue file is ignored.
+    // Only the vuetify rules run here, so every other eslint-disable comment looks unused; do not report or
+    // (with --fix) delete them.
+    const parserSetup = {
+        files: ['**/*.vue'],
+        linterOptions: { reportUnusedDisableDirectives: 'off' },
+        languageOptions: {
+            parser: (await import('vue-eslint-parser')).default,
+            parserOptions: { parser: (await import('@typescript-eslint/parser')).default, sourceType: 'module' },
+        },
+    }
+    const eslint = new ESLint({
+        overrideConfigFile: true,
+        overrideConfig: [parserSetup, ...buildConfig(plugin).map((c) => ({ files: ['**/*.vue'], ...c }))],
+        fix: write,
+    })
     const results = await eslint.lintFiles(patterns)
     if (write) await ESLint.outputFixes(results)
     return summarize(results)

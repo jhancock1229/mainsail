@@ -38,10 +38,10 @@
                         <v-list-item-icon>
                             <v-icon>{{ mdiExitToApp }}</v-icon>
                         </v-list-item-icon>
-                        <v-list-item-content>
+                        
                             <v-list-item-title>{{ $t('Kiosk.Exit') }}</v-list-item-title>
                             <v-list-item-subtitle>{{ $t('Kiosk.ExitDescription') }}</v-list-item-subtitle>
-                        </v-list-item-content>
+                        
                         <v-list-item-action v-if="kioskHasPin">
                             <v-icon size="small">{{ mdiLockOutline }}</v-icon>
                         </v-list-item-action>

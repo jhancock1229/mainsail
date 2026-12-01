@@ -236,7 +236,7 @@
         </v-menu>
         <v-dialog
             v-model="dialogImage.show"
-            hide-overlay
+            :scrim="false"
             fullscreen
             class="fill-height"
             @keydown.esc="
@@ -456,7 +456,7 @@
             <br />
             {{ Math.round(uploadSnackbar.percent) }} % @ {{ formatFilesize(Math.round(uploadSnackbar.speed)) }}/s
             <br />
-            <v-progress-linear class="mt-2" :value="uploadSnackbar.percent" />
+            <v-progress-linear class="mt-2" :model-value="uploadSnackbar.percent" />
             <template #actions>
                 <v-btn color="red" variant="text" style="min-width: auto" @click="cancelUpload">
                     <v-icon class="0">{{ mdiClose }}</v-icon>

@@ -2,8 +2,8 @@
     <v-menu
         v-model="boolMenu"
         location="bottom"
-        :left="!isMobile"
-        :close-on-click="true"
+        :location="!isMobile ? 'left' : undefined"
+        :persistent="!(true)"
         :close-on-content-click="false"
         origin="center center"
         transition="slide-y-transition"
@@ -12,7 +12,7 @@
             <v-btn icon rounded="0" class="minwidth-0" v-bind="props">
                 <v-badge
                     :content="notifications.length <= 9 ? notifications.length : '9+'"
-                    :value="notifications.length > 0"
+                    :model-value="notifications.length > 0"
                     :color="colorBadge"
                     overlap>
                     <v-icon>{{ attrs['aria-expanded'] === 'false' ? mdiBellOutline : mdiBell }}</v-icon>

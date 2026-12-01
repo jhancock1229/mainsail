@@ -1,5 +1,5 @@
 <template>
-    <v-alert :class="`notification-menu-entry--priority-${entry.priority}`" text :color="alertColor" border="left">
+    <v-alert :class="`notification-menu-entry--priority-${entry.priority}`" text :color="alertColor" border="start">
         <v-row align="start" class="flex-nowrap">
             <v-col class="grow pb-2">
                 <div class="notification-menu-entry__headline mb-1 text-subtitle-1">
@@ -34,14 +34,14 @@
                 <v-btn
                     v-if="entryType !== 'maintenance'"
                     icon
-                    plain
+                    variant="plain"
                     :color="alertColor"
                     class="mb-2"
                     @click="xButtonAction">
                     <v-icon>{{ mdiClose }}</v-icon>
                 </v-btn>
                 <v-spacer />
-                <v-btn icon plain retain-focus-on-click :color="alertColor" @click="expand = !expand">
+                <v-btn icon variant="plain" retain-focus-on-click :color="alertColor" @click="expand = !expand">
                     <v-icon>{{ mdiBellOffOutline }}</v-icon>
                 </v-btn>
             </v-col>
@@ -59,9 +59,9 @@
                             :key="reminder.text"
                             :color="alertColor"
                             size="x-small"
-                            plain
-                            text
-                            outlined
+                            variant="plain"
+                            variant="text"
+                            variant="outlined"
                             class="mx-1"
                             @click="reminder.clickFunction">
                             {{ reminder.text }}

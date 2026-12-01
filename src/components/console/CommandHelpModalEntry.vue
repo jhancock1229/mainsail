@@ -1,5 +1,5 @@
 <template>
-    <v-list-item class="px-0" :two-line="twoLine">
+    <v-list-item class="px-0" :lines="twoLine ? 'two' : undefined">
         <v-list-item-content class="px-0">
             <v-list-item-title class="text-primary font-weight-bold cursor-pointer" @click="onCommand">
                 {{ command }}

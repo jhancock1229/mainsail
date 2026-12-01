@@ -20,9 +20,9 @@
                         <v-list-item-icon class="mr-2">
                             <v-icon size="small" class="mt-1">{{ mdiWebcamOff }}</v-icon>
                         </v-list-item-icon>
-                        <v-list-item-content>
+                        
                             <v-list-item-title>{{ $t('Panels.FarmPrinterPanel.WebcamOff') }}</v-list-item-title>
-                        </v-list-item-content>
+                        
                     </v-list-item>
                     <v-list-item
                         v-for="webcam of printer_webcams"
@@ -32,9 +32,9 @@
                         <v-list-item-icon class="mr-2">
                             <v-icon size="small" class="mt-1">{{ convertWebcamIcon(webcam.icon) }}</v-icon>
                         </v-list-item-icon>
-                        <v-list-item-content>
+                        
                             <v-list-item-title v-text="webcam.name" />
-                        </v-list-item-content>
+                        
                     </v-list-item>
                 </v-list>
             </v-menu>

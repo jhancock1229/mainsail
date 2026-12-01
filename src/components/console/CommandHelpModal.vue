@@ -8,7 +8,7 @@
                 v-else
                 class="gcode-command-btn px-2 minwidth-0"
                 color="lightgray"
-                :small="isMini"
+                :size="isMini ? 'small' : undefined"
                 v-bind="props"
 >
                 <v-icon>{{ mdiHelp }}</v-icon>

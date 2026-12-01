@@ -1,5 +1,5 @@
 <template>
-    <v-container fluid py-0 px-0>
+    <v-container class="py-0 px-0" fluid>
         <v-row>
             <v-col class="col-12 col-md-6 pb-0 pb-md-3">
                 <config-files-panel></config-files-panel>
