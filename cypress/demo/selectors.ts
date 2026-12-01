@@ -20,10 +20,13 @@ export const sel = {
 
     // overlays. Vuetify 3 renders an overlay as `.v-overlay.v-dialog|v-menu|v-tooltip` with the content (and the
     // component's content-class) on its `.v-overlay__content` child, so these name that content element. Specs compose
-    // `${sel.activeDialog}.command-palette` and `${sel.tooltipContent}${sel.activeMenu}`, which still read right.
+    // `${sel.activeDialog}.command-palette`, which still reads right. `activeMenu` matches open menus only (also the
+    // menus of selects and autocompletes), not dialogs or tooltips. `menuContent` matches a menu while it is open or
+    // still closing: Vuetify 3 removes it when the leave transition ends (an eager menu stays, hidden).
     activeDialog: '.v-dialog.v-overlay--active > .v-overlay__content',
     activeOverlay: '.v-overlay--active',
-    activeMenu: '.v-overlay--active > .v-overlay__content',
+    activeMenu: '.v-menu.v-overlay--active > .v-overlay__content',
+    activeTooltip: '.v-tooltip.v-overlay--active > .v-overlay__content',
     menuContent: '.v-menu > .v-overlay__content',
     tooltipContent: '.v-tooltip',
     toast: '.v-toast',

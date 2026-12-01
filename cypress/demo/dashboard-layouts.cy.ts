@@ -1,4 +1,4 @@
-import { columnPanels, demo, openDashboard, openDashboardSettings } from './support'
+import { columnPanels, demo, menusClosed, noneVisible, openDashboard, openDashboardSettings } from './support'
 import { sel } from './selectors'
 
 const mod = Cypress.platform === 'darwin' ? '{meta}' : '{ctrl}'
@@ -14,15 +14,19 @@ const noRawKeys = (selector: string) =>
         .invoke('text')
         .should('not.match', /Dashboard\.Layouts|Settings\.DashboardTab|Buttons\./)
 const switchTo = (name: string) => {
+    menusClosed()
     switcher().click()
     cy.contains(`${sel.activeMenu} .dashboard-layout-menu__layout`, name).click()
     switcher().should('contain', name)
+    menusClosed()
 }
 const saveAs = (name: string) => {
+    menusClosed()
     switcher().click()
     cy.contains(`${sel.activeMenu} ${sel.listItem}`, 'Save as new layout').click()
     cy.get('.layout-name-dialog input').type(`${name}{enter}`)
     switcher().should('contain', name)
+    noneVisible('.layout-name-dialog')
 }
 const openSeeded = (seed: string) => {
     demo('reset')
@@ -246,6 +250,7 @@ describe('Dashboard layouts', () => {
             cy.contains('.layout-list__delete-dialog button', 'Delete').click()
             layoutNames((names) => expect(names).to.deep.equal(['Everyday']))
             layoutRow('Everyday').should('have.class', 'layout-list__item--active')
+            noneVisible('.layout-list__delete-dialog')
             cy.get('body').type('{esc}')
             switcher().should('contain', 'Everyday')
         })

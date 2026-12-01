@@ -19,6 +19,16 @@ export const useTouchScreen = () => {
     })
 }
 
+// Vuetify 3 removes a menu's content when its leave transition ends. A key typed or a click made while it runs goes to
+// the focused element inside it, which can be removed between two key events (Cypress types Ctrl and K 10 ms apart),
+// and the rest of the keys never reach the window. Wait for every menu to be gone (or hidden, for an eager one) before
+// the next step. noneVisible does the same for other overlays, by their content class.
+export const noneVisible = (selector: string) =>
+    cy
+        .get('body')
+        .should(($body) => expect($body.find(selector).filter(':visible').length, `visible ${selector}`).to.equal(0))
+export const menusClosed = () => noneVisible(sel.menuContent)
+
 export const openShell = (path = '/', seed: string[] = []) => {
     demoRequest('reset')
     seed.forEach((command) => demoRequest(command))

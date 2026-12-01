@@ -122,7 +122,7 @@ describe('Temperature cards', () => {
         menu().contains('button', 'Table').click()
         closeSettings()
         cy.contains('.temperature-panel-table tr', 'Electronics').find('.state div').trigger('mouseenter')
-        cy.get(`${sel.tooltipContent}${sel.activeMenu}`)
+        cy.get(sel.activeTooltip)
             .invoke('text')
             .should('match', /Avg: [1-9]\d* %/)
     })
