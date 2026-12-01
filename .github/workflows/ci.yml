@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [develop]
+    branches: [develop, 'migration/**']
   pull_request:
-    branches: [develop]
+    branches: [develop, 'migration/**']
   workflow_dispatch:
 
 jobs:
@@ -90,6 +90,9 @@ jobs:
 
       - name: Run typecheck
         run: npm run typecheck
+
+      - name: Vue 3 migration checks (templates, locale strings, phase ownership)
+        run: npm run check:vue3
 
   demo:
     name: Demo Tests
