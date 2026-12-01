@@ -2,18 +2,12 @@
     <div>
         <v-tooltip location="right" :open-delay="500" :disabled="navigationStyle !== 'iconsOnly'">
             <template #activator="{ props }">
-                <v-list-item
-                    :router="to !== undefined"
-                    :to="to"
-                    :href="href"
-                    :target="target"
-                    :class="itemClass"
-                    v-bind="props">
-                    <v-list-item-icon class="my-3 mr-3 menu-item-icon">
-                        <v-icon>{{ icon }}</v-icon>
-                    </v-list-item-icon>
+                <v-list-item :to="to" :href="href" :target="target" :class="itemClass" :prepend-gap="12" v-bind="props">
+                    <template #prepend>
+                        <v-icon class="menu-item-icon">{{ icon }}</v-icon>
+                    </template>
 
-                    <v-list-item-title rounded="0" class="menu-item-title">
+                    <v-list-item-title class="menu-item-title">
                         {{ title }}
                     </v-list-item-title>
                 </v-list-item>
@@ -86,7 +80,7 @@ export default toNative(SidebarItem)
     border-right: 4px solid rgb(var(--v-theme-primary));
 }
 
-.menu-item-icon {
+.v-list-item .menu-item-icon {
     opacity: 0.85;
 }
 

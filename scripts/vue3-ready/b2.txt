@@ -1,0 +1,4 @@
+# B2 (shared UI kit): the Panel toolbar, the console text field and the other shared inputs. Errors in these files fail
+# `npm run typecheck`, and the eslint-plugin-vuetify rules apply to them.
+src/components/ui/**
+src/components/inputs/**

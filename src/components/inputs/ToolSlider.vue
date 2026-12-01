@@ -32,7 +32,7 @@
                         @blur="numInput = value"
                         @focus="$event.target.select()"
                         @keydown="checkInvalidChars">
-                        <template v-if="value !== defaultValue || value !== numInput" #append>
+                        <template v-if="value !== defaultValue || value !== numInput" #append-inner>
                             <v-icon size="small" @click="resetSlider">{{ mdiRestart }}</v-icon>
                         </template>
                     </v-text-field>
@@ -259,6 +259,15 @@ export default toNative(ToolSlider)
     height: auto;
 }
 
+/* Vuetify 3 wraps the content in a nowrap text box; Vuetify 2 laid the children out in the flex row itself */
+._tool-slider-subheader :deep(.v-list-subheader__text) {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    min-width: 0;
+    overflow: visible;
+}
+
 ._lock-button {
     margin-left: -6px;
 }
@@ -291,16 +300,17 @@ export default toNative(ToolSlider)
     margin-left: 12px;
 }
 
-._slider-input >>> .v-input__slot {
-    min-height: 1rem !important;
+/* Vuetify 2 `.v-input__slot { min-height: 1rem }` and 4px input padding */
+._slider-input :deep(.v-field) {
+    --v-input-control-height: 1rem;
+    --v-input-padding-top: 0px;
+    --v-field-padding-top: 4px;
+    --v-field-padding-bottom: 4px;
 }
 
-._slider-input >>> .v-text-field__slot input {
-    padding-top: 4px;
-    padding-bottom: 4px;
-}
-
-._slider-input >>> .v-input__append-inner {
-    margin: auto -5px auto 0 !important;
+._slider-input :deep(.v-field__append-inner) {
+    align-items: center;
+    padding-top: 0;
+    margin-inline-end: -5px;
 }
 </style>

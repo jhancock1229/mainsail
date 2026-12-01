@@ -14,7 +14,8 @@
                 @blur="value = target"
                 @focus="$event.target.select()" />
         </form>
-        <v-menu v-if="presets" location="left" title="Preheat">
+        <!-- Vuetify 2 `offset-y left`: below the button, right edges aligned -->
+        <v-menu v-if="presets" location="bottom end" title="Preheat">
             <template #activator="{ props }">
                 <v-btn
                     :disabled="['printing', 'paused'].includes(printer_state)"
@@ -132,15 +133,14 @@ export default toNative(TemperatureInput)
 </script>
 
 <style scoped>
-._temp-input >>> .v-input__slot {
-    min-height: 1rem !important;
-    padding-left: 8px !important;
-    padding-right: 8px !important;
-}
-
-._temp-input >>> .v-text-field__slot input {
-    padding-top: 4px;
-    padding-bottom: 4px;
+/* Vuetify 2 `.v-input__slot { min-height: 1rem; padding: 0 8px }` and 4px input padding */
+._temp-input :deep(.v-field) {
+    --v-input-control-height: 1rem;
+    --v-input-padding-top: 0px;
+    --v-field-padding-top: 4px;
+    --v-field-padding-bottom: 4px;
+    --v-field-padding-start: 8px;
+    --v-field-padding-end: 8px;
 }
 
 ._preset {

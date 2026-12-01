@@ -8,17 +8,20 @@
                 <span>{{ state }} ({{ subState }})</span>
             </v-tooltip>
         </v-list-item-title>
-        <v-list-item-action class="my-0 d-flex flex-row" style="min-width: auto">
-            <v-btn v-if="state === 'inactive'" icon size="small" @click="clickStart">
-                <v-icon size="small">{{ mdiPlay }}</v-icon>
-            </v-btn>
-            <v-btn v-else icon size="small" @click="clickRestart">
-                <v-icon size="small">{{ mdiRestart }}</v-icon>
-            </v-btn>
-            <v-btn icon size="small" :disabled="disableStopButton" :style="styleStopButton" @click="clickStop">
-                <v-icon size="small">{{ mdiStop }}</v-icon>
-            </v-btn>
-        </v-list-item-action>
+        <!-- Vuetify 3 puts default-slot children in the content column; the actions belong in `append` -->
+        <template #append>
+            <v-list-item-action class="my-0 d-flex flex-row" style="min-width: auto">
+                <v-btn v-if="state === 'inactive'" icon size="small" @click="clickStart">
+                    <v-icon size="small">{{ mdiPlay }}</v-icon>
+                </v-btn>
+                <v-btn v-else icon size="small" @click="clickRestart">
+                    <v-icon size="small">{{ mdiRestart }}</v-icon>
+                </v-btn>
+                <v-btn icon size="small" :disabled="disableStopButton" :style="styleStopButton" @click="clickStop">
+                    <v-icon size="small">{{ mdiStop }}</v-icon>
+                </v-btn>
+            </v-list-item-action>
+        </template>
         <confirmation-dialog
             v-model="showRestartDialog"
             :title="dialogRestartTitle"

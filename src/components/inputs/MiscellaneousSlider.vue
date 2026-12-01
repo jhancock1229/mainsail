@@ -22,10 +22,8 @@
                     <v-icon v-else-if="type.includes('fan')" size="small" :class="fanClasses">{{ mdiFan }}</v-icon>
                     <span>{{ convertName(name) }}</span>
                     <v-spacer />
-                    <small v-if="rpm !== null" :class="rpmClasses">{{ Math.round(rpm ?? 0) }} RPM</small>
-                    <span v-if="!controllable" class="font-weight-bold">
-                        {{ Math.round(parseFloat(value) * 100) }} %
-                    </span>
+                    <small v-if="rpm !== null" :class="rpmClasses">{{ Math.round(Number(rpm ?? 0)) }} RPM</small>
+                    <span v-if="!controllable" class="font-weight-bold">{{ Math.round(value * 100) }} %</span>
                     <v-icon v-if="controllable && !pwm" @click="switchOutputPin">
                         {{ value ? mdiToggleSwitch : mdiToggleSwitchOffOutline }}
                     </v-icon>
@@ -41,7 +39,7 @@
                             variant="outlined"
                             density="compact"
                             class="_slider-input pt-1"
-                            @blur="inputValue = Math.round(parseFloat(sliderValue) * 100)"
+                            @blur="inputValue = Math.round(sliderValue * 100)"
                             @focus="$event.target.select()"
                             @keydown="checkInvalidChars" />
                     </form>
@@ -298,7 +296,7 @@ class MiscellaneousSlider extends mixins(BaseMixin) {
         const output = []
         if (!this.controllable) output.push(['mr-3', 'mt-1'])
         else output.push(['mt-2'])
-        if (this.rpm === 0 && this.value > 0) output.push('red--text')
+        if (this.rpm === 0 && this.value > 0) output.push('text-red')
 
         return output
     }
@@ -330,6 +328,16 @@ export default toNative(MiscellaneousSlider)
 <style scoped>
 ._fan-slider-subheader {
     height: auto;
+    padding-inline-start: 16px;
+}
+
+/* Vuetify 3 wraps the content in a nowrap text box; Vuetify 2 laid the children out in the flex row itself */
+._fan-slider-subheader :deep(.v-list-subheader__text) {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    min-width: 0;
+    overflow: visible;
 }
 
 ._lock-button {
@@ -364,11 +372,11 @@ export default toNative(MiscellaneousSlider)
     margin-left: 12px;
 }
 
-._slider-input >>> .v-input__slot {
-    min-height: 1rem !important;
-}
-
-._slider-input >>> .v-text-field__slot input {
-    padding: 4px 0 4px;
+/* Vuetify 2 `.v-input__slot { min-height: 1rem }` and 4px input padding */
+._slider-input :deep(.v-field) {
+    --v-input-control-height: 1rem;
+    --v-input-padding-top: 0px;
+    --v-field-padding-top: 4px;
+    --v-field-padding-bottom: 4px;
 }
 </style>

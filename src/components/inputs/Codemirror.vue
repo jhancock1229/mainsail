@@ -30,7 +30,7 @@ import {
     yamlLightHighlightStyle,
 } from '@/plugins/codemirror/highlightStyles'
 
-@Component
+@Component({ emits: ['ready', 'lineChange', 'update:modelValue'] })
 class Codemirror extends mixins(BaseMixin, ThemeMixin) {
     private content = ''
     private codemirror: null | EditorView = null
@@ -41,8 +41,9 @@ class Codemirror extends mixins(BaseMixin, ThemeMixin) {
     @Prop({ required: false, default: '' })
     declare readonly code: string
 
+    // `v-model` in Vue 3: `modelValue` / `update:modelValue` (Vue 2: `value` / `input`)
     @Prop({ required: false, default: '' })
-    declare value: string
+    declare modelValue: string
 
     @Prop({ required: false, default: 'codemirror' })
     declare readonly name: string
@@ -50,7 +51,7 @@ class Codemirror extends mixins(BaseMixin, ThemeMixin) {
     @Prop({ required: false, default: '' })
     declare readonly fileExtension: string
 
-    @Watch('value')
+    @Watch('modelValue')
     valueChanged(newVal: string) {
         const cm_value = this.cminstance?.state?.doc.toString()
         if (newVal !== cm_value) {
@@ -77,7 +78,7 @@ class Codemirror extends mixins(BaseMixin, ThemeMixin) {
         this.cminstance = this.codemirror
 
         this.$nextTick(() => {
-            this.setCmValue(this.code || this.value || this.content)
+            this.setCmValue(this.code || this.modelValue || this.content)
 
             this.$emit('ready', this.codemirror)
         })
@@ -104,7 +105,7 @@ class Codemirror extends mixins(BaseMixin, ThemeMixin) {
                 }
                 this.content = update.state?.doc.toString()
                 if (this.$emit) {
-                    this.$emit('input', this.content)
+                    this.$emit('update:modelValue', this.content)
                 }
             }),
         ]

@@ -1,7 +1,8 @@
 <style scoped></style>
 
 <template>
-    <v-menu location="bottom" :offset-x="true">
+    <!-- Vuetify 2 `bottom offset-x`: beside the activator, opening downwards from its top edge -->
+    <v-menu location="end top">
         <template #activator="{ props }">
             <v-icon class="nav-arrow float-right" v-bind="props">{{ mdiChevronDown }}</v-icon>
         </template>

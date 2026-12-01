@@ -8,12 +8,15 @@
             :class="getToolbarClass"
             :height="panelToolbarHeight"
             class="panel-toolbar"
-            :style="additionalStyle">
+            :style="toolbarStyle">
+            <!-- no `density` here: Vuetify 3 subtracts 16px from `height` for density="compact" (Vuetify 2 `dense`
+                 was 48px), so the default density keeps the 48px toolbar -->
             <slot name="buttons-left" />
             <v-toolbar-title class="d-flex align-center">
                 <slot v-if="hasIconSlot" name="icon" />
                 <v-icon v-if="icon !== null && !hasIconSlot" start>{{ icon }}</v-icon>
                 <!-- `subheading` is a Mainsail hook (shell.css, demo specs); text-subtitle-1 is the Vuetify 3 type style -->
+                <!-- eslint-disable-next-line vuetify/no-deprecated-typography -- a Mainsail hook class, not Vuetify typography -->
                 <span v-if="title" class="subheading text-subtitle-1">{{ title }}</span>
             </v-toolbar-title>
             <slot name="buttons-title" />
@@ -81,8 +84,15 @@ class Panel extends mixins(BaseMixin) {
         return output
     }
 
-    get additionalStyle() {
-        return this.$vuetify.theme.global.current.dark ? '' : 'border-bottom: 1px solid #A8A8A8'
+    /**
+     * Vuetify 3 applies the `height` prop to `.v-toolbar__content` only, so the light theme's border made the toolbar
+     * 49px. The height on the toolbar itself (border-box) keeps the Vuetify 2 size.
+     */
+    get toolbarStyle() {
+        const style: Record<string, string> = { height: `${this.panelToolbarHeight}px` }
+        if (!this.$vuetify.theme.global.current.dark) style.borderBottom = '1px solid #A8A8A8'
+
+        return style
     }
 }
 export default toNative(Panel)
@@ -106,15 +116,20 @@ export default toNative(Panel)
     overflow-y: hidden;
 }
 
-::v-deep .panel-toolbar .v-btn {
+:deep(.panel-toolbar .v-btn) {
     height: 100% !important;
     max-height: none;
 }
 </style>
 
 <style>
+/* Vuetify 2 spacing: 16px start padding on the content (none at the end here), no margin and no growth on the title */
 .v-card.panel .v-toolbar__content {
-    padding-right: 0;
+    padding-inline: 16px 0;
+}
+.v-card.panel .v-toolbar__content > .v-toolbar-title {
+    flex: 0 1 auto;
+    margin-inline-start: 0;
 }
 .v-card.panel .v-toolbar__content .subheading {
     user-select: none;
