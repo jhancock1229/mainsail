@@ -15,20 +15,19 @@
                 </v-row>
             </v-list-item>
             <draggable
+                item-key="name"
                 v-model="layout"
                 handle=".handle"
                 class="v-list-item-group fill-height"
                 ghost-class="ghost"
                 :group="groupname"
                 :force-fallback="true">
-                <transition-group>
+                <template #item="{ element }">
                     <settings-dashboard-sortable-item
-                        v-for="element in layout"
-                        :key="`item-${element.name}`"
                         :name="element.name"
                         :visible="element.visible"
                         @change-visible="changeVisible" />
-                </transition-group>
+                </template>
             </draggable>
         </v-list>
     </v-card>

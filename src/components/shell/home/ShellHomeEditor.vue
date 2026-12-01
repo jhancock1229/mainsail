@@ -35,61 +35,63 @@
                         @input="setMode(index, $event)" />
                 </div>
                 <draggable
-                    :value="column.blocks"
+                    :item-key="(id: string) => id"
+                    :model-value="column.blocks"
                     class="shell-edit-col__blocks"
                     handle=".shell-edit-block__handle"
                     ghost-class="shell-edit-block--ghost"
                     :animation="150"
                     :force-fallback="true"
-                    @input="reorder(index, $event)">
-                    <div v-for="id in column.blocks" :key="id" class="shell-edit-block" :data-block="id">
-                        <span class="shell-edit-block__handle" :title="$t('Shell.Home.Drag')">
-                            <v-icon size="small">{{ mdiDragVertical }}</v-icon>
-                        </span>
-                        <v-menu :max-height="360">
-                            <template #activator="{ props }">
-                                <button
-                                    type="button"
-                                    class="shell-edit-block__name"
-                                    v-bind="props"
-                                    :disabled="isRequired(id)"
->
-                                    <span class="text-truncate">{{ homeBlockLabel(id) }}</span>
-                                    <v-icon v-if="!isRequired(id)" size="small">{{ mdiChevronDown }}</v-icon>
-                                </button>
-                            </template>
-                            <v-list density="compact" class="shell-edit-menu">
-                                <v-list-subheader>{{ $t('Shell.Home.ShowInstead') }}</v-list-subheader>
-                                <v-list-item
-                                    v-for="option in replaceOptions(index, id)"
-                                    :key="option.id"
-                                    :disabled="!option.fits"
-                                    :data-block="option.id"
-                                    @click="replace(index, id, option.id)">
-                                    
+                    @update:model-value="reorder(index, $event)">
+                    <template #item="{ element: id }">
+                        <div class="shell-edit-block" :data-block="id">
+                            <span class="shell-edit-block__handle" :title="$t('Shell.Home.Drag')">
+                                <v-icon size="small">{{ mdiDragVertical }}</v-icon>
+                            </span>
+                            <v-menu :max-height="360">
+                                <template #activator="{ props }">
+                                    <button
+                                        type="button"
+                                        class="shell-edit-block__name"
+                                        v-bind="props"
+                                        :disabled="isRequired(id)">
+                                        <span class="text-truncate">{{ homeBlockLabel(id) }}</span>
+                                        <v-icon v-if="!isRequired(id)" size="small">{{ mdiChevronDown }}</v-icon>
+                                    </button>
+                                </template>
+                                <v-list density="compact" class="shell-edit-menu">
+                                    <v-list-subheader>{{ $t('Shell.Home.ShowInstead') }}</v-list-subheader>
+                                    <v-list-item
+                                        v-for="option in replaceOptions(index, id)"
+                                        :key="option.id"
+                                        :disabled="!option.fits"
+                                        :data-block="option.id"
+                                        @click="replace(index, id, option.id)">
                                         <v-list-item-title>{{ option.label }}</v-list-item-title>
                                         <v-list-item-subtitle v-if="!option.fits">
                                             {{ $t('Shell.Home.NoRoom') }}
                                         </v-list-item-subtitle>
-                                    
-                                </v-list-item>
-                                <v-list-item v-if="replaceOptions(index, id).length === 0" disabled>
-                                    <v-list-item-title>{{ $t('Shell.Home.NothingLeft') }}</v-list-item-title>
-                                </v-list-item>
-                            </v-list>
-                        </v-menu>
-                        <span v-if="isRequired(id)" class="shell-edit-block__note">{{ $t('Shell.Home.Always') }}</span>
-                        <button
-                            v-else
-                            type="button"
-                            class="shell-edit-block__remove"
-                            :disabled="column.blocks.length < 2"
-                            :title="$t('Shell.Home.Remove')"
-                            :aria-label="$t('Shell.Home.RemoveBlock', { name: homeBlockLabel(id) })"
-                            @click="remove(index, id)">
-                            <v-icon size="small">{{ mdiClose }}</v-icon>
-                        </button>
-                    </div>
+                                    </v-list-item>
+                                    <v-list-item v-if="replaceOptions(index, id).length === 0" disabled>
+                                        <v-list-item-title>{{ $t('Shell.Home.NothingLeft') }}</v-list-item-title>
+                                    </v-list-item>
+                                </v-list>
+                            </v-menu>
+                            <span v-if="isRequired(id)" class="shell-edit-block__note">
+                                {{ $t('Shell.Home.Always') }}
+                            </span>
+                            <button
+                                v-else
+                                type="button"
+                                class="shell-edit-block__remove"
+                                :disabled="column.blocks.length < 2"
+                                :title="$t('Shell.Home.Remove')"
+                                :aria-label="$t('Shell.Home.RemoveBlock', { name: homeBlockLabel(id) })"
+                                @click="remove(index, id)">
+                                <v-icon size="small">{{ mdiClose }}</v-icon>
+                            </button>
+                        </div>
+                    </template>
                 </draggable>
                 <v-menu :max-height="360">
                     <template #activator="{ props }">
@@ -97,8 +99,7 @@
                             type="button"
                             class="sh-btn sh-btn--44 shell-edit-col__add"
                             v-bind="props"
-                            :disabled="addOptions(index).length === 0"
->
+                            :disabled="addOptions(index).length === 0">
                             {{ $t('Shell.Home.Add') }}
                         </button>
                     </template>
@@ -109,12 +110,10 @@
                             :disabled="!option.fits"
                             :data-block="option.id"
                             @click="add(index, option.id)">
-                            
-                                <v-list-item-title>{{ option.label }}</v-list-item-title>
-                                <v-list-item-subtitle v-if="!option.fits">
-                                    {{ $t('Shell.Home.NoRoom') }}
-                                </v-list-item-subtitle>
-                            
+                            <v-list-item-title>{{ option.label }}</v-list-item-title>
+                            <v-list-item-subtitle v-if="!option.fits">
+                                {{ $t('Shell.Home.NoRoom') }}
+                            </v-list-item-subtitle>
                         </v-list-item>
                     </v-list>
                 </v-menu>
@@ -136,8 +135,7 @@
                         type="button"
                         class="sh-btn sh-btn--56 shell-edit-actions__action"
                         :data-position="position + 1"
-                        v-bind="props"
->
+                        v-bind="props">
                         <span class="text-truncate">{{ whileActionLabel(action) }}</span>
                         <v-icon size="small">{{ mdiChevronDown }}</v-icon>
                     </button>

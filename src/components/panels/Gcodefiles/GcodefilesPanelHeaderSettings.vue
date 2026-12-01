@@ -32,27 +32,30 @@
             </v-list-item>
             <v-divider />
             <draggable
+                item-key="value"
                 v-model="configurableHeaders"
                 handle=".handle"
                 class="v-list-item-group"
                 ghost-class="ghost"
                 group="gcodeFilesColumnOrder"
                 :force-fallback="true">
-                <v-list-item v-for="header of configurableHeaders" :key="header.value" class="minHeight36">
-                    <v-row>
-                        <v-col class="col-auto pr-0">
-                            <v-icon class="handle">{{ mdiDragVertical }}</v-icon>
-                        </v-col>
-                        <v-col>{{ header.text }}</v-col>
-                        <v-col class="col-auto pl-0">
-                            <v-icon
-                                :color="header.visible ? 'primary' : 'grey lighten-1'"
-                                @click.stop="changeMetadataVisible(header.value, !header.visible)">
-                                {{ header.visible ? mdiCheckboxMarked : mdiCheckboxBlankOutline }}
-                            </v-icon>
-                        </v-col>
-                    </v-row>
-                </v-list-item>
+                <template #item="{ element: header }">
+                    <v-list-item class="minHeight36">
+                        <v-row>
+                            <v-col class="col-auto pr-0">
+                                <v-icon class="handle">{{ mdiDragVertical }}</v-icon>
+                            </v-col>
+                            <v-col>{{ header.text }}</v-col>
+                            <v-col class="col-auto pl-0">
+                                <v-icon
+                                    :color="header.visible ? 'primary' : 'grey lighten-1'"
+                                    @click.stop="changeMetadataVisible(header.value, !header.visible)">
+                                    {{ header.visible ? mdiCheckboxMarked : mdiCheckboxBlankOutline }}
+                                </v-icon>
+                            </v-col>
+                        </v-row>
+                    </v-list-item>
+                </template>
             </draggable>
         </v-list>
     </v-menu>

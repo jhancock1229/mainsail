@@ -67,42 +67,42 @@
                             <v-list-item-icon class="mr-3">
                                 <v-icon size="small">{{ item.icon }}</v-icon>
                             </v-list-item-icon>
-                            
-                                <v-list-item-title>{{ item.title }}</v-list-item-title>
-                                <v-list-item-subtitle>{{ item.kind }}</v-list-item-subtitle>
-                            
+
+                            <v-list-item-title>{{ item.title }}</v-list-item-title>
+                            <v-list-item-subtitle>{{ item.kind }}</v-list-item-subtitle>
                         </template>
                     </v-autocomplete>
                 </settings-row>
                 <draggable
+                    item-key="id"
                     v-if="favourites.length"
                     v-model="favourites"
                     handle=".handle"
                     ghost-class="ghost"
                     :force-fallback="true"
                     class="command-palette-favourites mt-2">
-                    <div
-                        v-for="favourite in favourites"
-                        :key="favourite.id"
-                        class="command-palette-favourite d-flex align-center my-2 px-2 py-1"
-                        :style="draggableBgStyle">
-                        <v-icon class="handle mr-2">{{ mdiDragVertical }}</v-icon>
-                        <v-icon size="small" class="mr-3">{{ favourite.icon }}</v-icon>
-                        <div class="command-palette-favourite__text">
-                            <div class="text-truncate">{{ favourite.title }}</div>
-                            <div class="text-caption text-truncate command-palette-favourite__kind">
-                                {{ favourite.kind }}
+                    <template #item="{ element: favourite }">
+                        <div
+                            class="command-palette-favourite d-flex align-center my-2 px-2 py-1"
+                            :style="draggableBgStyle">
+                            <v-icon class="handle mr-2">{{ mdiDragVertical }}</v-icon>
+                            <v-icon size="small" class="mr-3">{{ favourite.icon }}</v-icon>
+                            <div class="command-palette-favourite__text">
+                                <div class="text-truncate">{{ favourite.title }}</div>
+                                <div class="text-caption text-truncate command-palette-favourite__kind">
+                                    {{ favourite.kind }}
+                                </div>
                             </div>
+                            <v-btn
+                                icon
+                                size="small"
+                                :title="$t('Settings.CommandPaletteTab.RemoveFavourite')"
+                                :aria-label="$t('Settings.CommandPaletteTab.RemoveFavourite')"
+                                @click="togglePalettePin(favourite.id)">
+                                <v-icon size="small">{{ mdiClose }}</v-icon>
+                            </v-btn>
                         </div>
-                        <v-btn
-                            icon
-                            size="small"
-                            :title="$t('Settings.CommandPaletteTab.RemoveFavourite')"
-                            :aria-label="$t('Settings.CommandPaletteTab.RemoveFavourite')"
-                            @click="togglePalettePin(favourite.id)">
-                            <v-icon size="small">{{ mdiClose }}</v-icon>
-                        </v-btn>
-                    </div>
+                    </template>
                 </draggable>
                 <p v-else class="text-caption mt-3 mb-0 command-palette-no-favourites">
                     {{ $t('Settings.CommandPaletteTab.NoFavourites') }}

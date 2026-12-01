@@ -12,7 +12,8 @@
                 <v-col v-for="column in columns" :key="column.key" class="dashboard-column" :style="column.style">
                     <status-panel v-if="column.index === 0" />
                     <draggable
-                        :value="column.panels"
+                        item-key="name"
+                        :model-value="column.panels"
                         class="dashboard-column__panels"
                         handle=".dashboard-slot__handle"
                         ghost-class="dashboard-slot--ghost"
@@ -21,20 +22,20 @@
                         :animation="150"
                         :force-fallback="true"
                         :data-empty-text="$t('Dashboard.Layouts.EmptyColumn')"
-                        @input="saveColumn(column, $event)">
-                        <dashboard-panel-slot
-                            v-for="component in column.panels"
-                            :key="'dashboard-' + column.key + '-' + component.name"
-                            :name="component.name"
-                            :visible="component.visible"
-                            :editing="editing"
-                            :density="getPanelDensity(component.name)"
-                            @cycle-density="cyclePanelDensity(component.name)"
-                            @toggle-visible="toggleVisible(column, component.name)">
-                            <component
-                                :is="extractPanelName(component.name)"
-                                :panel-id="extractPanelId(component.name)"></component>
-                        </dashboard-panel-slot>
+                        @update:model-value="saveColumn(column, $event)">
+                        <template #item="{ element: component }">
+                            <dashboard-panel-slot
+                                :name="component.name"
+                                :visible="component.visible"
+                                :editing="editing"
+                                :density="getPanelDensity(component.name)"
+                                @cycle-density="cyclePanelDensity(component.name)"
+                                @toggle-visible="toggleVisible(column, component.name)">
+                                <component
+                                    :is="extractPanelName(component.name)"
+                                    :panel-id="extractPanelId(component.name)"></component>
+                            </dashboard-panel-slot>
+                        </template>
                     </draggable>
                 </v-col>
             </v-row>
