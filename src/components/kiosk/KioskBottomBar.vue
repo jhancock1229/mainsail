@@ -10,12 +10,12 @@
             :class="{ 'kiosk-bottom-bar__item--current': page.name === $route.name }"
             :aria-current="page.name === $route.name ? 'page' : null"
             :data-page="page.name">
-            <span class="kiosk-bottom-bar__label">{{ page.title }}</span>
             <v-icon>{{ page.icon }}</v-icon>
+            <span class="kiosk-bottom-bar__label">{{ page.title }}</span>
         </v-btn>
         <v-btn class="kiosk-bottom-bar__more" :active="false" @click="$emit('more')">
-            <span class="kiosk-bottom-bar__label">{{ $t('Kiosk.More') }}</span>
             <v-icon>{{ mdiDotsHorizontal }}</v-icon>
+            <span class="kiosk-bottom-bar__label">{{ $t('Kiosk.More') }}</span>
         </v-btn>
     </v-bottom-navigation>
 </template>

@@ -388,6 +388,13 @@ class App extends mixins(BaseMixin, ThemeMixin, KioskMixin) {
         commandPaletteBus.switchableShell = shell === 'helm' ? 'new' : shell
     }
 
+    // Vuetify 3 teleports menus and dialogs to a container on <body>, outside <v-app>: the touch-mode class is set on
+    // <html> as well, so the kiosk.css rules for overlays (the larger menu rows and buttons) reach them
+    @Watch('kioskActive', { immediate: true })
+    kioskActiveChanged(active: boolean): void {
+        document.documentElement.classList.toggle('kiosk-mode', active)
+    }
+
     @Watch('classicRedirect', { immediate: true })
     classicRedirectChanged(path: string | null): void {
         if (path !== null) this.$router.replace(path)

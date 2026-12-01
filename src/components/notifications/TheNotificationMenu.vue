@@ -23,7 +23,7 @@
                         <template v-for="(entry, index) in notifications" :key="entry.id">
                             <notification-menu-entry
                                 :entry="entry"
-                                :class="index < notifications.length - 1 ? '' : 'mb-0'"
+                                :class="index < notifications.length - 1 ? 'mb-4' : 'mb-0'"
                                 :parent-state="boolMenu" />
                         </template>
                     </v-card-text>

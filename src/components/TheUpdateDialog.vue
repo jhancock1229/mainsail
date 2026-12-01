@@ -116,7 +116,8 @@ class TheUpdateDialog extends mixins(BaseMixin) {
         )
     }
 
-    @Watch('messages')
+    // the store pushes to the array, which a shallow Vue 3 watcher does not see: the length changes on every line
+    @Watch('messages.length')
     messagesChanged() {
         setTimeout(() => {
             this.updaterLogScroll?.scrollTo({ y: '100%' })
