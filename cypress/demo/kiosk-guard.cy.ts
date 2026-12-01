@@ -15,7 +15,7 @@ const withPin = seed('pin', pinRecord)
 const nav = (page: string) => cy.get(`.shell-rail__link[data-page="${page}"]`)
 const section = (key: string) => cy.get(`.shell-sections__tab[data-entry="${key}"]`)
 const headline = () => cy.get('.shell-header__title')
-const pinPrompt = () => cy.get(`.kiosk-pin-dialog${sel.activeDialog}`)
+const pinPrompt = () => cy.get(`${sel.activeDialog}.kiosk-pin-dialog`)
 const toast = (text: string) => cy.contains(sel.toast, text)
 const sent = (log: string, check: (entries: string[]) => void) =>
     cy.request(`${demoUrl()}/${log}`).should((response) => check(response.body as string[]))

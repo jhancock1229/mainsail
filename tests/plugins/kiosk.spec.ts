@@ -1500,14 +1500,23 @@ describe('the pin prompt above the top bar and the stop', () => {
         return value ? Number(value[1]) : null
     }
 
-    // The dialog layer of the installed Vuetify (3.x): every overlay, a v-dialog included, gets an inline z-index from
-    // the overlay stack that starts at VOverlay's default zIndex prop
+    // The dialog layer of the installed Vuetify (3.x): every overlay gets an inline z-index from the overlay stack, which
+    // starts at the zIndex prop of the component. VDialog sets its own default (2400) over VOverlay's (2000), so the
+    // dialog's default is read, and VOverlay's only if VDialog stops setting one
     const vuetifyCss = fs.readFileSync(path.resolve(__dirname, '../../node_modules/vuetify/dist/vuetify.css'), 'utf8')
     const vuetifyOverlayJs = fs.readFileSync(
         path.resolve(__dirname, '../../node_modules/vuetify/lib/components/VOverlay/VOverlay.js'),
         'utf8'
     )
-    const vuetifyDialogLayer = Number(/zIndex:\s*\{[^}]*default:\s*(\d+)/.exec(vuetifyOverlayJs)?.[1])
+    // The pin card: Vuetify 3 puts the dialog's content-class on the .v-overlay__content child of the .v-dialog overlay
+    const PIN_CARD = '.kiosk-pin-open .v-dialog > .v-overlay__content.kiosk-pin-dialog'
+    const vuetifyDialogJs = fs.readFileSync(
+        path.resolve(__dirname, '../../node_modules/vuetify/lib/components/VDialog/VDialog.js'),
+        'utf8'
+    )
+    const vuetifyDialogLayer = Number(
+        /zIndex:\s*(\d+)/.exec(vuetifyDialogJs)?.[1] ?? /zIndex:\s*\{[^}]*default:\s*(\d+)/.exec(vuetifyOverlayJs)?.[1]
+    )
     // Geometry in px, from the values of kiosk.css: the strip, the card margin, and the stop's bottom edge
     const STRIP = 48
     const MARGIN = 4
@@ -1524,26 +1533,17 @@ describe('the pin prompt above the top bar and the stop', () => {
     it('keeps the pin card below the top bar without a selector that older browsers lack', () => {
         // The has selector is not in Safari before 15.4 or Firefox before 121, where a rule that uses it is dropped entirely
         expect(css).not.toContain(':has(')
-        expect(ruleBody('.kiosk-pin-open .v-dialog.kiosk-pin-dialog')).toMatch(
-            /margin-top:\s*calc\(var\(--kiosk-pin-top-strip\)/
-        )
+        expect(ruleBody(PIN_CARD)).toMatch(/margin-top:\s*calc\(var\(--kiosk-pin-top-strip\)/)
         expect(ruleBody('.kiosk-pin-open')).toMatch(/--kiosk-pin-top-strip:\s*48px/)
     })
 
-    // B1: known Vuetify 3 regression, owned by B10 (kiosk.css). Vuetify 3 has no .v-dialog max-height rule; the card is
-    // .v-overlay__content. Turn this back into it() once kiosk.css targets the Vuetify 3 structure.
-    it.fails(
-        'sets the max-height of the pin card to the viewport less the strip and the margins, at a higher specificity',
-        () => {
-            expect(ruleBody('.kiosk-pin-open .v-dialog.kiosk-pin-dialog')).toMatch(
-                /max-height:\s*calc\(100%\s*-\s*var\(--kiosk-pin-top-strip\)\s*-\s*8px\)/
-            )
-            expect(ruleBody('.kiosk-pin-open .v-dialog.kiosk-pin-dialog')).toMatch(/margin:\s*4px;/)
-            // Vuetify's rule is .v-dialog:not(.v-dialog--fullscreen), two classes. The card rule has three, so it wins a tie
-            expect(vuetifyCss).toContain('.v-dialog:not(.v-dialog--fullscreen) {\n  max-height: 90%;')
-            expect('.kiosk-pin-open .v-dialog.kiosk-pin-dialog'.match(/\.[\w-]+/g)).toHaveLength(3)
-        }
-    )
+    it('sets the max-height of the pin card to the viewport less the strip and the margins, at a higher specificity', () => {
+        expect(ruleBody(PIN_CARD)).toMatch(/max-height:\s*calc\(100%\s*-\s*var\(--kiosk-pin-top-strip\)\s*-\s*8px\)/)
+        expect(ruleBody(PIN_CARD)).toMatch(/margin:\s*4px;/)
+        // Vuetify's rule is .v-dialog > .v-overlay__content, two classes. The card rule has four, so it wins a tie
+        expect(vuetifyCss).toContain('.v-dialog > .v-overlay__content {\n  max-height: calc(100% - 48px);')
+        expect(PIN_CARD.match(/\.[\w-]+/g)).toHaveLength(4)
+    })
 
     it('keeps the pin card inside the strip and above the bottom at 800x480 and 480x320', () => {
         // The card at its max-height is H - 56 tall, which the test computes from the strip and the margins
@@ -1562,9 +1562,7 @@ describe('the pin prompt above the top bar and the stop', () => {
         expect(cardEdges(320, 264)).toEqual({ top: 52, bottom: 316 })
     })
 
-    // B1: known Vuetify 3 regression, owned by B10 (kiosk.css). Vuetify 3 overlays start at z-index 2000, above the
-    // 1000 that kiosk.css gives the stop. Turn this back into it() once kiosk.css raises the stop above that layer.
-    it.fails('lifts the stop and the top bar above the dialog layer, and lowers toasts beneath the stop', () => {
+    it('lifts the stop and the top bar above the dialog layer, and lowers toasts beneath the stop', () => {
         // the layer is read from the installed Vuetify
         expect(vuetifyDialogLayer).toBeGreaterThan(0)
         const stopLayer = zIndexOf('.kiosk-pin-open .shell--compact .shell-rail__stop') as number

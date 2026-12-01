@@ -340,7 +340,7 @@ describe('Small-screen shell: touch mode and the operator view', () => {
         demoRequest('status').its('body').should('contain', 'klipper: ready')
 
         cy.get('.shell-rail__stop').click()
-        cy.get(`.kiosk-pin-dialog${sel.activeDialog}`).should('not.exist')
+        cy.get(`${sel.activeDialog}.kiosk-pin-dialog`).should('not.exist')
         nav('home').click()
         headline().should('have.text', 'The printer has shut down')
 
@@ -360,7 +360,7 @@ describe('Small-screen shell: touch mode and the operator view', () => {
         cy.location('pathname').should('eq', '/settings')
         cy.get('.shell-settings__tab[data-tab="kiosk"]').click()
         cy.get('.settings-kiosk-tab').should('be.visible')
-        cy.get(`.kiosk-pin-dialog${sel.activeDialog}`).should('not.exist')
+        cy.get(`${sel.activeDialog}.kiosk-pin-dialog`).should('not.exist')
     })
 
     it('guards the config files and blocks what the owner blocks', () => {
