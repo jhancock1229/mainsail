@@ -1,17 +1,17 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
 import MarkdownPreview from '@/components/inputs/MarkdownPreview.vue'
+import { mountComponent } from '../setup/mount'
+
+type Preview = { renderedMarkdown: string }
 
 function render(source: string) {
-    const preview = new MarkdownPreview({
-        propsData: {
-            source,
-            sourceUrl: 'http://printer.local/server/files/config/notes/notes.md',
-        },
+    const wrapper = mountComponent(MarkdownPreview, {
+        props: { source, sourceUrl: 'http://printer.local/server/files/config/notes/notes.md' },
     })
     const container = document.createElement('div')
-    container.innerHTML = preview.renderedMarkdown
-    preview.$destroy()
+    container.innerHTML = (wrapper.vm as unknown as Preview).renderedMarkdown
+    wrapper.unmount()
     return container
 }
 
@@ -77,13 +77,14 @@ describe('MarkdownPreview', () => {
         expect(output.textContent).toContain('Text')
     })
 
-    it('updates the preview when the source changes', () => {
-        const preview = new MarkdownPreview({
-            propsData: { source: '# Before', sourceUrl: 'http://printer.local/server/files/config/notes.md' },
+    it('updates the preview when the source changes', async () => {
+        const wrapper = mountComponent(MarkdownPreview, {
+            props: { source: '# Before', sourceUrl: 'http://printer.local/server/files/config/notes.md' },
         })
+        const preview = wrapper.vm as unknown as Preview
         expect(preview.renderedMarkdown).toContain('Before')
-        Object.assign(preview.$props, { source: '# After' })
+        await wrapper.setProps({ source: '# After' })
         expect(preview.renderedMarkdown).toContain('After')
-        preview.$destroy()
+        wrapper.unmount()
     })
 })

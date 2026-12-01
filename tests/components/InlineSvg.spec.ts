@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import Vue from 'vue'
+import { flushPromises } from '@vue/test-utils'
 import InlineSvg from '@/components/ui/InlineSvg.vue'
+import { mountComponent } from '../setup/mount'
 import { sanitizeSvg } from '@/plugins/sanitizeSvg'
 
 const dirty = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" width="10" onload="alert(1)">
@@ -39,14 +40,15 @@ describe('InlineSvg', () => {
         const fetchMock = vi.fn().mockResolvedValue({ ok: true, text: () => Promise.resolve(dirty) })
         vi.stubGlobal('fetch', fetchMock)
 
-        const vm = new Vue({
-            render: (h) => h(InlineSvg, { props: { src: '/logo-test.svg' }, class: ['nav-logo', 'ml-2'] }),
-        }).$mount()
-        await new Promise((resolve) => setTimeout(resolve, 0))
-        await vm.$nextTick()
+        const wrapper = mountComponent(InlineSvg, {
+            props: { src: '/logo-test.svg' },
+            attrs: { class: ['nav-logo', 'ml-2'] },
+        })
+        await flushPromises()
+        await wrapper.vm.$nextTick()
 
         expect(fetchMock).toHaveBeenCalledWith('/logo-test.svg')
-        const svg = vm.$el as SVGElement
+        const svg = wrapper.element as SVGElement
         expect(svg.tagName.toLowerCase()).toBe('svg')
         expect(svg.classList.contains('nav-logo')).toBe(true)
         expect(svg.classList.contains('ml-2')).toBe(true)

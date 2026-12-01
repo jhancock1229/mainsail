@@ -1,8 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import Vue from 'vue'
 import { setSocket } from '@/plugins/socket'
 import type { WebSocketClient } from '@/plugins/webSocketClient'
-import Vuex, { Store } from 'vuex'
+import { createStore as createVuexStore, Store } from 'vuex'
 import type { HomeEditIntent } from '@/store/gui/shellHomeActions'
 import { actions } from '@/store/gui/actions'
 import { mutations } from '@/store/gui/mutations'
@@ -17,7 +16,6 @@ import {
 import type { GuiState } from '@/store/gui/types'
 import { layoutSocket, type LayoutSocket } from './layoutSocket'
 
-Vue.use(Vuex)
 
 type GuiStore = Store<{ gui: GuiState }>
 
@@ -30,7 +28,7 @@ const createStore = (prepare: (state: GuiState) => void = () => {}): GuiStore =>
     const state = getDefaultState()
     prepare(state)
 
-    const store = new Vuex.Store({
+    const store = createVuexStore({
         modules: { gui: { namespaced: true, state, actions, mutations } },
     }) as unknown as GuiStore
     mounted = store

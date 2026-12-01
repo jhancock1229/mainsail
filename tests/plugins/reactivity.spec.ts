@@ -1,18 +1,18 @@
 import { describe, expect, it, vi } from 'vitest'
-import Vue from 'vue'
+import { reactive, watch as vueWatch } from 'vue'
 import { del, set } from '@/plugins/reactivity'
 
 // Watches an expression and records how often it fires (sync, so no ticks needed).
 const watch = (expression: () => unknown) => {
     const spy = vi.fn()
-    new Vue().$watch(expression, spy, { sync: true } as never)
+    vueWatch(expression, spy, { flush: 'sync' })
 
     return spy
 }
 
 describe('reactivity seam', () => {
     it('adds a new key reactively', () => {
-        const state = Vue.observable({ items: {} as Record<string, number> })
+        const state = reactive({ items: {} as Record<string, number> })
         const spy = watch(() => state.items.a)
 
         set(state.items, 'a', 1)
@@ -26,7 +26,7 @@ describe('reactivity seam', () => {
     })
 
     it('replaces array items reactively', () => {
-        const state = Vue.observable({ list: [1, 2, 3] })
+        const state = reactive({ list: [1, 2, 3] })
         const spy = watch(() => state.list.join(','))
 
         set(state.list, 1, 9)
@@ -36,7 +36,7 @@ describe('reactivity seam', () => {
     })
 
     it('deletes a key reactively', () => {
-        const state = Vue.observable({ items: { a: 1, b: 2 } as Record<string, number> })
+        const state = reactive({ items: { a: 1, b: 2 } as Record<string, number> })
         const spy = watch(() => Object.keys(state.items).join(','))
 
         del(state.items, 'a')
@@ -46,7 +46,7 @@ describe('reactivity seam', () => {
     })
 
     it('removes array items by index', () => {
-        const state = Vue.observable({ list: [1, 2, 3] })
+        const state = reactive({ list: [1, 2, 3] })
 
         del(state.list, 0)
 

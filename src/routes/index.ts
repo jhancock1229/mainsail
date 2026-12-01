@@ -140,7 +140,7 @@ const routes: AppRoute[] = [
 
 // The shell renders these pages itself, so their route renders nothing. vue-router 4 drops a record whose
 // component is null (vue-router 3 kept it), so these get an empty component instead.
-const ShellOnlyPage = defineComponent({ name: 'ShellOnlyPage', render: () => null })
+const ShellOnlyPage = defineComponent({ render: () => null })
 const shellOnlyPaths = ['/print/:tab?', '/tune/:tab?', '/fix/:tab?', '/machine/:tab?', '/settings/:tab?']
 shellOnlyPaths.forEach((path) => {
     routes.push({ title: null, component: ShellOnlyPage, alwaysShow: false, showInNavi: false, path })

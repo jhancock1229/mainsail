@@ -1,10 +1,10 @@
+// @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import Vue from 'vue'
-import Vuex from 'vuex'
+import { nextTick } from 'vue'
+import { createStore } from 'vuex'
 import en from '../../../src/locales/en.json'
 import ShellHomeLayoutsMixin, { pruneSavedHomeNotices } from '@/components/mixins/shellHomeLayouts'
-
-Vue.use(Vuex)
+import { mountMixin } from '../../setup/mount'
 
 const toast = { info: vi.fn(), error: vi.fn(), success: vi.fn() }
 
@@ -17,8 +17,6 @@ const lookup = (key: string): string => {
 const translate = (key: string, values: Record<string, unknown> = {}) => ({
     toString: () => lookup(key).replace(/\{(\w+)\}/g, (_match, name: string) => String(values[name] ?? `{${name}}`)),
 })
-
-const target = Vue.prototype as unknown as Record<string, unknown>
 
 // Each stored layout has its own id, because a notice is said only once per session for each id, state and kind.
 const shellHome = (active: string, items: Record<string, unknown>) => ({ active, showMenu: true, items })
@@ -47,12 +45,15 @@ const PRINTER = '//printer-a:7125'
 const noticeKey = (printer = PRINTER): string => `mainsail.shellHome.notices:${printer}`
 
 const instanceWith = (home: unknown, printer = PRINTER) => {
-    const store = new Vuex.Store({
+    const store = createStore({
         state: { gui: { shellHome: home } },
         getters: { 'socket/getUrl': () => printer },
     })
-    // The mixin is a Vue component: constructing it with the store gives it the same $store a mounted page has.
-    const instance = new ShellHomeLayoutsMixin({ store } as never)
+    // The mixin is a component: mounting it with the store gives it the same $store a mounted page has.
+    const { vm: instance } = mountMixin<ShellHomeLayoutsMixin>(ShellHomeLayoutsMixin, {
+        plugins: [store],
+        global: { mocks: { $toast: toast, $t: translate } },
+    })
 
     return { instance, store }
 }
@@ -74,15 +75,11 @@ const memoryStorage = () => {
 }
 
 beforeEach(() => {
-    target.$toast = toast
-    target.$t = translate
     toast.info.mockClear()
     vi.stubGlobal('localStorage', memoryStorage())
 })
 
 afterEach(() => {
-    delete target.$toast
-    delete target.$t
     vi.unstubAllGlobals()
 })
 
@@ -222,7 +219,7 @@ describe('noticing a Home layout that was changed to be read', () => {
 
         // The layout menu, the command palette and settings all end up changing the stored active id the same way.
         store.state.gui.shellHome = shellHome('switch-b', items)
-        await Vue.nextTick()
+        await nextTick()
 
         expect(toast.info).toHaveBeenCalledTimes(1)
         expect(toast.info).toHaveBeenCalledWith(
@@ -238,7 +235,7 @@ describe('noticing a repair that arrives while Home is open', () => {
 
         // A save from this session, or from another one, stores the repaired column's state while the page is open.
         store.state.gui.shellHome = shellHome('late-a', { 'late-a': { name: 'A', order: 0, layout: partial } })
-        await Vue.nextTick()
+        await nextTick()
 
         expect(toast.info).toHaveBeenCalledTimes(1)
         expect(toast.info).toHaveBeenCalledWith(
@@ -267,7 +264,7 @@ describe('noticing a repair that arrives while Home is open', () => {
             },
         }
         store.state.gui.shellHome = shellHome('two-a', { 'two-a': { name: 'A', order: 0, layout: second } })
-        await Vue.nextTick()
+        await nextTick()
 
         expect(toast.info).toHaveBeenCalledTimes(2)
         expect(toast.info).toHaveBeenLastCalledWith(
@@ -277,9 +274,9 @@ describe('noticing a repair that arrives while Home is open', () => {
 
     it('says nothing again for a column that was already said, when the same repair is read again', async () => {
         const { store } = instanceWith(shellHome('again-a', { 'again-a': { name: 'A', order: 0, layout: tallColumn } }))
-        await Vue.nextTick()
+        await nextTick()
         store.state.gui.shellHome = shellHome('again-a', { 'again-a': { name: 'A', order: 0, layout: tallColumn } })
-        await Vue.nextTick()
+        await nextTick()
 
         expect(toast.info).toHaveBeenCalledTimes(1)
     })
@@ -525,7 +522,7 @@ describe('keeping the notices on the device', () => {
 
         // A change to the stored layouts while the page is open goes through the same guarded path.
         first.store.state.gui.shellHome = repaired('blocked-a')
-        await Vue.nextTick()
+        await nextTick()
         expect(toast.info).toHaveBeenCalledTimes(1)
 
         // A second mount says the repair once more, since nothing could be saved on the device.

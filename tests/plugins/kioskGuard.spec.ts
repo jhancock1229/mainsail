@@ -12,7 +12,7 @@ const toast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn() }))
 vi.mock('@/plugins/toast', () => ({ toast }))
 
 vi.mock('@/plugins/i18n', () => ({
-    default: { t: (key: string) => ({ toString: () => key }) },
+    default: { global: { t: (key: string) => key } },
 }))
 
 type Guard = (method: string, params: unknown) => true | Promise<boolean>
