@@ -93,7 +93,7 @@ import { mdiFileOutline, mdiFile } from '@mdi/js'
 import { Debounce } from '@/plugins/debounce'
 import { escapePath } from '@/plugins/helpers'
 import { FileStateFileThumbnail } from '@/store/files/types'
-import Vue from 'vue'
+import type { ComponentPublicInstance as Vue } from 'vue'
 
 @Component({})
 class StatusPanelPrintstatusThumbnail extends mixins(BaseMixin) {

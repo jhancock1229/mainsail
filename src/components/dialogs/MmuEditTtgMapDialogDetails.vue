@@ -65,7 +65,7 @@ import { Component, Prop, Watch, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin, { GATE_UNKNOWN, TOOL_GATE_BYPASS } from '@/components/mixins/mmu'
 import { FileStateGcodefile } from '@/store/files/types'
-import Vue from 'vue'
+import type { ComponentPublicInstance as Vue } from 'vue'
 import { colorsMatch, convertStringToArray, getFileFilamentColors } from '@/plugins/helpers'
 
 @Component

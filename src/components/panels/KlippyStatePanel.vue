@@ -18,7 +18,6 @@
                             v-if="!suggestedActions.includes('restart')"
                             size="small"
                             variant="outlined"
-                            variant="text"
                             :class="buttonClasses"
                             @click="restart">
                             <v-icon class="mr-sm-2">{{ mdiRestart }}</v-icon>
@@ -28,7 +27,6 @@
                             v-if="!suggestedActions.includes('firmwareRestart')"
                             size="small"
                             variant="outlined"
-                            variant="text"
                             :class="buttonClasses"
                             @click="firmwareRestart">
                             <v-icon class="mr-sm-2">{{ mdiRestart }}</v-icon>
@@ -42,7 +40,6 @@
                             :href="apiUrl + '/server/files/klippy.log'"
                             size="small"
                             variant="outlined"
-                            variant="text"
                             :class="buttonClasses"
                             @click="downloadLog">
                             <v-icon class="mr-2">{{ mdiDownload }}</v-icon>
@@ -52,7 +49,6 @@
                             :href="apiUrl + '/server/files/moonraker.log'"
                             size="small"
                             variant="outlined"
-                            variant="text"
                             :class="buttonClasses"
                             @click="downloadLog">
                             <v-icon class="mr-2">{{ mdiDownload }}</v-icon>
@@ -75,7 +71,7 @@
             <p>{{ $t('Panels.KlippyStatePanel.PrinterSwitchedOffDescription') }}</p>
             <v-row>
                 <v-col class="text-center">
-                    <v-btn size="small" variant="outlined" variant="text" :class="`${messageType.color}--text my-1`" @click="powerOn">
+                    <v-btn size="small" variant="outlined" :class="`${messageType.color}--text my-1`" @click="powerOn">
                         <v-icon class="mr-sm-2">{{ mdiPower }}</v-icon>
                         {{ $t('Panels.KlippyStatePanel.PowerOn') }}
                     </v-btn>

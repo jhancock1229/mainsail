@@ -4,8 +4,7 @@
             <v-btn
                 ref="button"
                 block
-                :size="btnSizeSmall ? 'small' : undefined"
-                :size="btnSizeLarge ? 'large' : undefined"
+                :size="btnSizeSmall ? 'small' : btnSizeLarge ? 'large' : undefined"
                 color="secondary"
                 :disabled="disabled"
                 :loading="btnLoading"
@@ -23,7 +22,7 @@
 import { Component, Prop, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin from '@/components/mixins/mmu'
-import Vue from 'vue'
+import type { ComponentPublicInstance as Vue } from 'vue'
 
 @Component
 class MmuControlsButton extends mixins(BaseMixin, MmuMixin) {

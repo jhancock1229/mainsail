@@ -4,13 +4,12 @@
 
 <script lang="ts">
 import { Component, Prop, Watch, toNative, Vue } from 'vue-facing-decorator'
-import { PropSync } from 'vue-property-decorator'
 import { EditorView, basicSetup } from 'codemirror'
 import { EditorState } from '@codemirror/state'
 
 @Component({})
 class CodeStream extends Vue {
-    @PropSync('currentline') currentLineNumber!: number
+    @Prop({ type: Number, default: 0 }) declare currentline: number
     @Prop({ type: String, default: '' }) declare document: string
     @Prop({ type: Boolean, default: false }) declare isSimulating: boolean
     @Prop({ type: Boolean, default: false }) declare shown: boolean
@@ -55,7 +54,7 @@ class CodeStream extends Vue {
         }
     }
 
-    @Watch('currentLineNumber')
+    @Watch('currentline')
     currentlineUpdated(to: number) {
         if (this.view && this.shown) {
             const line = this.view.state.doc.lineAt(to)

@@ -35,7 +35,7 @@
 </template>
 
 <script lang="ts">
-import Vue from 'vue'
+import type { ComponentPublicInstance as Vue } from 'vue'
 import { Component, Prop, Watch, Ref, VModel, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { FileStateGcodefile } from '@/store/files/types'

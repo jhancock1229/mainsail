@@ -4,7 +4,6 @@
         v-model="gcode"
         :items="items"
         :label="$t('Panels.MiniconsolePanel.SendCode')"
-        variant="solo"
         class="gcode-command-field"
         autocomplete="off"
         no-resize

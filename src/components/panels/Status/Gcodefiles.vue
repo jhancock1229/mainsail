@@ -24,7 +24,7 @@ import ControlMixin from '@/components/mixins/control'
 import { FileStateGcodefile } from '@/store/files/types'
 import Panel from '@/components/ui/Panel.vue'
 import StatusPanelGcodefilesEntry from '@/components/panels/Status/GcodefilesEntry.vue'
-import Vue from 'vue'
+import type { ComponentPublicInstance as Vue } from 'vue'
 import { Debounce } from '@/plugins/debounce'
 
 @Component({

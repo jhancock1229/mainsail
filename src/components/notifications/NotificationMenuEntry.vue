@@ -59,8 +59,6 @@
                             :key="reminder.text"
                             :color="alertColor"
                             size="x-small"
-                            variant="plain"
-                            variant="text"
                             variant="outlined"
                             class="mx-1"
                             @click="reminder.clickFunction">

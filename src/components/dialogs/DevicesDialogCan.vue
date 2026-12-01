@@ -31,7 +31,6 @@
                                     href="https://docs.mainsail.xyz/overview/features/query-devices#can-devices"
                                     color="info"
                                     variant="outlined"
-                                    variant="text"
                                     size="small">
                                     open guide
                                 </v-btn>

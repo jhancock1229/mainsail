@@ -156,7 +156,7 @@
 </template>
 
 <script lang="ts">
-import Vue from 'vue'
+import type { ComponentPublicInstance as Vue } from 'vue'
 import { Component, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import CommandPaletteMixin from '@/components/mixins/commandPalette'

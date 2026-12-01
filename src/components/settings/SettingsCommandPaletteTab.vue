@@ -127,7 +127,7 @@
 </template>
 
 <script lang="ts">
-import Vue from 'vue'
+import type { ComponentPublicInstance as Vue } from 'vue'
 import { Component, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import ThemeMixin from '@/components/mixins/theme'

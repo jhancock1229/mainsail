@@ -240,8 +240,8 @@
             fullscreen
             class="fill-height"
             @keydown.esc="
-                dialogImage.show = false
-                dialogImage.item.url = null
+                dialogImage.show = false;
+                dialogImage.item.url = null;
                 dialogImage.item.svg = null
             ">
             <panel
@@ -253,8 +253,8 @@
                         icon
                         rounded="0"
                         @click="
-                            dialogImage.show = false
-                            dialogImage.item.url = null
+                            dialogImage.show = false;
+                            dialogImage.item.url = null;
                             dialogImage.item.svg = null
                         ">
                         <v-icon>{{ mdiCloseThick }}</v-icon>
