@@ -62,10 +62,10 @@
                         <v-icon size="small" class="mr-1">{{ mdiRestart }}</v-icon>
                         {{ $t('Editor.SaveRestart') }}
                     </v-btn>
-                    <v-btn v-if="isWriteable && !markdownPreview" icon rounded="0" @click="save(null)">
+                    <v-btn v-if="isWriteable && !markdownPreview" icon variant="text" rounded="0" @click="save(null)">
                         <v-icon>{{ mdiContentSave }}</v-icon>
                     </v-btn>
-                    <v-btn icon rounded="0" @click="close">
+                    <v-btn icon variant="text" rounded="0" @click="close">
                         <v-icon>{{ mdiCloseThick }}</v-icon>
                     </v-btn>
                 </template>
@@ -87,13 +87,15 @@
                         <v-treeview
                             activatable
                             density="compact"
-                            :active="structureActive"
-                            :open="structureOpen"
-                            :item-key="treeviewItemKeyProp"
+                            :activated="structureActive"
+                            :opened="structureOpen"
+                            :item-value="treeviewItemKeyProp"
+                            item-title="name"
                             :items="configFileStructure"
                             class="w-100"
-                            @update:active="activeChanges">
-                            <template #label="{ item }">
+                            @update:activated="activeChanges"
+                            @update:opened="structureOpenChanged">
+                            <template #title="{ item }">
                                 <div
                                     class="cursor-pointer _structure-sidebar-item"
                                     :class="
@@ -120,7 +122,7 @@
                 </v-card-text>
             </panel>
         </v-dialog>
-        <v-snackbar v-model="loaderBool" :timeout="-1" fixed location="bottom right">
+        <v-snackbar v-model="loaderBool" :timeout="-1" location="bottom right">
             <div>
                 {{ snackbarHeadline }}
                 <br />
@@ -141,7 +143,7 @@
             </template>
             <template #actions>
                 <v-btn color="red" variant="text" style="min-width: auto" rounded="0" @click="cancelDownload">
-                    <v-icon class="0">{{ mdiClose }}</v-icon>
+                    <v-icon>{{ mdiClose }}</v-icon>
                 </v-btn>
             </template>
         </v-snackbar>
@@ -152,7 +154,7 @@
                 :title="$t('Editor.UnsavedChanges')"
                 :margin-bottom="false">
                 <template #buttons>
-                    <v-btn icon rounded="0" @click="dialogConfirmChange = false">
+                    <v-btn icon variant="text" rounded="0" @click="dialogConfirmChange = false">
                         <v-icon>{{ mdiCloseThick }}</v-icon>
                     </v-btn>
                 </template>
@@ -246,7 +248,7 @@ class TheEditor extends mixins(BaseMixin) {
     mdiUsb = mdiUsb
     mdiFormatListCheckbox = mdiFormatListCheckbox
 
-    @Ref() readonly editor!: typeof Codemirror
+    @Ref() readonly editor!: InstanceType<typeof Codemirror>
 
     get changed() {
         return this.$store.state.editor.changed ?? false
@@ -499,18 +501,23 @@ class TheEditor extends mixins(BaseMixin) {
         this.structureActiveChangedBySidebar = true
     }
 
-    activeChanges(activeItems: Array<ConfigFileSection[typeof this.treeviewItemKeyProp]>) {
+    activeChanges(activated: unknown) {
         if (!this.structureActiveChangedBySidebar) {
             return
         }
 
         this.structureActiveChangedBySidebar = false
 
+        const activeItems = (activated ?? []) as Array<ConfigFileSection[typeof this.treeviewItemKeyProp]>
         if (!activeItems.length) {
             return
         }
 
         this.editor?.gotoLine(activeItems[0])
+    }
+
+    structureOpenChanged(opened: unknown) {
+        this.structureOpen = (opened ?? []) as number[]
     }
 
     lineChanges(line: number) {
@@ -548,11 +555,11 @@ class TheEditor extends mixins(BaseMixin) {
 export default toNative(TheEditor)
 </script>
 <style scoped>
-::v-deep .ͼ1 .cm-panel.cm-search *:focus:not(.focus-visible) {
+:deep(.ͼ1 .cm-panel.cm-search *:focus:not(.focus-visible)) {
     outline: none;
 }
 
-::v-deep .ͼ1 .cm-panel.cm-search input[type='checkbox'] {
+:deep(.ͼ1 .cm-panel.cm-search input[type='checkbox']) {
     width: 2.2em;
     height: 2.2em;
     color: dodgerblue;
@@ -562,7 +569,7 @@ export default toNative(TheEditor)
     outline: 0;
     flex-grow: 0;
     border-radius: 4px;
-    background: var(--v-toolbar-base);
+    background: var(--ms-toolbar-base);
     transition: background 300ms;
     cursor: pointer;
     margin-right: 0.5em;
@@ -570,7 +577,7 @@ export default toNative(TheEditor)
 
 /* Pseudo element for check styling */
 
-::v-deep .ͼ1 .cm-panel.cm-search input[type='checkbox']::before {
+:deep(.ͼ1 .cm-panel.cm-search input[type='checkbox']::before) {
     content: '';
     color: transparent;
     display: block;
@@ -586,11 +593,11 @@ export default toNative(TheEditor)
 
 /* Checked */
 
-::v-deep .ͼ1 .cm-panel.cm-search input[type='checkbox']:checked {
+:deep(.ͼ1 .cm-panel.cm-search input[type='checkbox']:checked) {
     background-color: var(--color-primary);
 }
 
-::v-deep .ͼ1 .cm-panel.cm-search input[type='checkbox']:checked::before {
+:deep(.ͼ1 .cm-panel.cm-search input[type='checkbox']:checked::before) {
     box-shadow: none;
     background-color: var(--color-primary);
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E %3Cpath d='M15.88 8.29L10 14.17l-1.88-1.88a.996.996 0 1 0-1.41 1.41l2.59 2.59c.39.39 1.02.39 1.41 0L17.3 9.7a.996.996 0 0 0 0-1.41c-.39-.39-1.03-.39-1.42 0z' fill='%23fffff'/%3E %3C/svg%3E");
@@ -643,7 +650,7 @@ html.theme--light ._structure-sidebar-key {
     color: #0000ff;
 }
 
-::v-deep .v-treeview-node__level + .v-treeview-node__level {
-    width: 12px;
+.structure-sidebar :deep(.v-list-group) {
+    --list-indent-size: 12px;
 }
 </style>

@@ -13,7 +13,7 @@
                 :class="{ 'shell-rail__link--active': page.id === shellLocation.page }"
                 :data-page="page.id"
                 :aria-label="page.title"
-                :aria-current="page.id === shellLocation.page ? 'page' : null">
+                :aria-current="page.id === shellLocation.page ? 'page' : undefined">
                 {{ compact ? page.short : page.title }}
             </router-link>
         </div>
@@ -24,6 +24,7 @@
                 <template #activator="{ props }">
                     <v-btn
                         icon
+                        variant="text"
                         class="mode-toggle-button"
                         :aria-label="modeToggleLabel"
                         v-bind="props"
@@ -38,6 +39,7 @@
             <v-btn
                 v-if="compact && showSearch"
                 icon
+                variant="text"
                 class="shell-rail__search-icon"
                 :aria-label="$t('Shell.Rail.Search')"
                 @click="openPalette">
@@ -46,6 +48,7 @@
             <v-btn
                 v-if="shellTouchMode"
                 icon
+                variant="text"
                 class="shell-rail__leave"
                 :aria-label="$t('Kiosk.Exit')"
                 :title="$t('Kiosk.Exit')"
@@ -108,7 +111,7 @@ class ShellRail extends mixins(ShellMixin, CommandPaletteMixin, KioskMixin) {
 
     showEmergencyStopDialog = false
 
-    @Ref() readonly palette!: TheCommandPalette
+    @Ref() readonly palette!: InstanceType<typeof TheCommandPalette>
 
     get pages(): { id: string; path: string; title: string; short: string }[] {
         const landing = shellPages.map((page) => resolveShellLocation(page.path, this.shellAvailability))
@@ -258,20 +261,20 @@ export default toNative(ShellRail)
     padding: 0 2px 6px;
 }
 
-.shell-rail__tools ::v-deep .v-btn {
+.shell-rail__tools :deep(.v-btn) {
     width: 40px !important;
     height: 40px !important;
     border-radius: var(--shell-radius);
     color: var(--shell-muted);
 }
 
-.shell-rail__tools ::v-deep .v-btn .v-icon {
+.shell-rail__tools :deep(.v-btn .v-icon) {
     font-size: 20px;
     height: 20px;
     width: 20px;
 }
 
-.shell-rail__tools ::v-deep .v-btn .v-icon svg {
+.shell-rail__tools :deep(.v-btn .v-icon svg) {
     height: 20px;
     width: 20px;
 }
@@ -284,17 +287,17 @@ export default toNative(ShellRail)
     justify-content: center;
 }
 
-.shell-rail__about ::v-deep .v-icon {
+.shell-rail__about :deep(.v-icon) {
     color: var(--shell-muted);
 }
 
-.shell-rail__about ::v-deep .v-icon svg {
+.shell-rail__about :deep(.v-icon svg) {
     height: 20px;
     width: 20px;
 }
 
-.shell-rail__palette ::v-deep .command-palette-trigger,
-.shell-rail__palette ::v-deep .command-palette-trigger-icon {
+.shell-rail__palette :deep(.command-palette-trigger),
+.shell-rail__palette :deep(.command-palette-trigger-icon) {
     display: none !important;
 }
 

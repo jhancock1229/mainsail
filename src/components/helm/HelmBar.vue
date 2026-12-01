@@ -21,7 +21,7 @@
                 class="helm-bar__link"
                 :class="{ 'helm-bar__link--active': page.id === shellLocation.page }"
                 :data-page="page.id"
-                :aria-current="page.id === shellLocation.page ? 'page' : null">
+                :aria-current="page.id === shellLocation.page ? 'page' : undefined">
                 <v-icon class="helm-bar__link-icon" aria-hidden="true">{{ page.icon }}</v-icon>
                 <span class="helm-bar__link-text">{{ page.title }}</span>
             </router-link>
@@ -43,6 +43,7 @@
                 <template #activator="{ props }">
                     <v-btn
                         icon
+                        variant="text"
                         class="mode-toggle-button helm-bar__optional"
                         :aria-label="modeToggleLabel"
                         v-bind="props"
@@ -59,7 +60,7 @@
                 :class="{ 'helm-bar__settings--active': shellLocation.page === 'settings' }"
                 data-page="settings"
                 :aria-label="$t('Shell.Pages.settings')"
-                :aria-current="shellLocation.page === 'settings' ? 'page' : null">
+                :aria-current="shellLocation.page === 'settings' ? 'page' : undefined">
                 <v-icon>{{ mdiCogOutline }}</v-icon>
             </router-link>
             <span class="helm-bar__about helm-bar__optional"><about-dialog /></span>
@@ -134,7 +135,7 @@ class HelmBar extends mixins(ShellPrintMixin, CommandPaletteMixin) {
 
     showEmergencyStopDialog = false
 
-    @Ref() readonly palette!: TheCommandPalette
+    @Ref() readonly palette!: InstanceType<typeof TheCommandPalette>
 
     /**
      * Each destination pairs its label with a picture of what it is: a house for Home, a printer for Print, and so on
@@ -362,7 +363,7 @@ export default toNative(HelmBar)
     }
 }
 
-.helm-bar__tools ::v-deep .v-btn,
+.helm-bar__tools :deep(.v-btn),
 .helm-bar__settings,
 .helm-bar__about {
     width: 44px !important;
@@ -371,9 +372,9 @@ export default toNative(HelmBar)
     color: var(--shell-muted);
 }
 
-.helm-bar__tools ::v-deep .v-btn .v-icon,
+.helm-bar__tools :deep(.v-btn .v-icon),
 .helm-bar__settings .v-icon,
-.helm-bar__about ::v-deep .v-icon {
+.helm-bar__about :deep(.v-icon) {
     font-size: 20px;
     height: 20px;
     width: 20px;
@@ -401,8 +402,8 @@ export default toNative(HelmBar)
     color: var(--shell-active-text);
 }
 
-.helm-bar__palette ::v-deep .command-palette-trigger,
-.helm-bar__palette ::v-deep .command-palette-trigger-icon {
+.helm-bar__palette :deep(.command-palette-trigger),
+.helm-bar__palette :deep(.command-palette-trigger-icon) {
     display: none !important;
 }
 
@@ -647,7 +648,7 @@ export default toNative(HelmBar)
 
 /* A 320 x 240 or 480 x 272 display: every pixel of height counts, so the bars give back a few more. */
 @media (max-width: 959px) and (max-height: 300px) {
-    .helm-bar__tools ::v-deep .v-btn,
+    .helm-bar__tools :deep(.v-btn),
     .helm-bar__settings {
         width: 40px !important;
         height: 40px !important;
@@ -728,8 +729,8 @@ export default toNative(HelmBar)
 }
 
 /* The icons are SVGs that Vuetify draws at 24 px; set the SVG itself, not only the wrapper. */
-.helm-bar__link-icon ::v-deep svg,
-.helm-bar__stop-icon ::v-deep svg {
+.helm-bar__link-icon :deep(svg),
+.helm-bar__stop-icon :deep(svg) {
     width: 20px;
     height: 20px;
 }

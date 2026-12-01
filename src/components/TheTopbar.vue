@@ -1,6 +1,7 @@
 <template>
     <div>
-        <v-app-bar scroll-behavior="elevate" :height="topbarHeight" class="topbar pa-0">
+        <!-- order -1 puts the bar above the drawer in Vuetify 3's layout, as `clipped` did in Vuetify 2 -->
+        <v-app-bar scroll-behavior="elevate" :height="topbarHeight" :order="-1" class="topbar pa-0">
             <v-app-bar-nav-icon rounded="0" @click.stop="naviDrawer = !naviDrawer" />
             <router-link to="/">
                 <inline-svg v-if="sidebarLogo && isSvgLogo" :src="sidebarLogo" :class="logoClasses" />
@@ -21,7 +22,7 @@
                 v-if="showSaveConfigButton"
                 rounded="0"
                 :icon="$vuetify.display.smAndDown"
-                :variant="$vuetify.display.mdAndUp ? 'text' : undefined"
+                variant="text"
                 color="primary"
                 class="button-min-width-auto px-3 d-none d-sm-flex save-config-button"
                 :disabled="printerIsPrinting"
@@ -34,7 +35,7 @@
                 v-if="boolShowUploadAndPrint"
                 rounded="0"
                 :icon="$vuetify.display.smAndDown"
-                :variant="$vuetify.display.mdAndUp ? 'text' : undefined"
+                variant="text"
                 color="primary"
                 class="button-min-width-auto px-3 d-none d-sm-flex upload-and-start-button"
                 :loading="loadings.includes('btnUploadAndStart')"
@@ -46,7 +47,7 @@
                 v-if="klippyIsConnected"
                 rounded="0"
                 :icon="$vuetify.display.smAndDown"
-                :variant="$vuetify.display.mdAndUp ? 'text' : undefined"
+                variant="text"
                 color="error"
                 class="button-min-width-auto px-3 emergency-button"
                 :loading="loadings.includes('topbarEmergencyStop')"
@@ -58,6 +59,7 @@
                 <template #activator="{ props }">
                     <v-btn
                         icon
+                        variant="text"
                         rounded="0"
                         class="mode-toggle-button"
                         :aria-label="modeToggleLabel"
@@ -72,7 +74,7 @@
             <the-settings-menu class="topbar-settings-menu" />
             <the-top-corner-menu class="topbar-corner-menu" />
         </v-app-bar>
-        <v-snackbar v-model="uploadSnackbar.status" :timeout="-1" fixed location="bottom right">
+        <v-snackbar v-model="uploadSnackbar.status" :timeout="-1" location="bottom right">
             <strong>{{ $t('App.TopBar.Uploading') }} {{ uploadSnackbar.filename }}</strong>
             <br />
             {{ Math.round(uploadSnackbar.percent) }} % @ {{ formatFilesize(Math.round(uploadSnackbar.speed)) }}/s
@@ -80,7 +82,7 @@
             <v-progress-linear class="mt-2" :model-value="uploadSnackbar.percent"></v-progress-linear>
             <template #actions>
                 <v-btn color="red" variant="text" style="min-width: auto" @click="cancelUpload">
-                    <v-icon class="0">{{ mdiClose }}</v-icon>
+                    <v-icon>{{ mdiClose }}</v-icon>
                 </v-btn>
             </template>
         </v-snackbar>
@@ -364,7 +366,7 @@ export default toNative(TheTopbar)
 
 <style scoped>
 /*noinspection CssUnusedSymbol*/
-::v-deep .topbar .v-toolbar__content {
+:deep(.topbar .v-toolbar__content) {
     padding-top: 0 !important;
     padding-bottom: 0 !important;
 }
@@ -377,7 +379,7 @@ export default toNative(TheTopbar)
     height: 100% !important;
     max-height: none;
 }
-::v-deep .topbar .nav-logo {
+:deep(.topbar .nav-logo) {
     width: auto;
     height: 32px;
 }
@@ -385,11 +387,5 @@ export default toNative(TheTopbar)
 .topbar .v-btn.v-btn--icon {
     /*noinspection CssUnresolvedCustomProperty*/
     width: var(--topbar-icon-btn-width) !important;
-}
-/*noinspection CssUnusedSymbol*/
-@media (min-width: 768px) {
-    header.topbar {
-        z-index: 8 !important;
-    }
 }
 </style>

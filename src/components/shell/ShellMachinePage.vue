@@ -4,9 +4,9 @@
         <shell-tabs
             class="sh-page__tabs"
             :tabs="tabs"
-            :value="tab"
+            :model-value="tab"
             :label="$t('Shell.Pages.machine')"
-            @input="goTo('machine', $event)" />
+            @update:model-value="goTo('machine', $event)" />
         <div class="sh-columns sh-columns--1">
             <div class="sh-host" :data-section="tab" :class="'shell-machine__' + tab">
                 <config-files-panel v-if="tab === 'config'" />

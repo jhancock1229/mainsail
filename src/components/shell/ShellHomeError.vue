@@ -102,7 +102,7 @@ export default toNative(ShellHomeError)
     align-items: center;
 }
 
-.shell-error__klippy ::v-deep .v-alert {
+.shell-error__klippy :deep(.v-alert) {
     margin-bottom: 0 !important;
 }
 
@@ -111,7 +111,7 @@ export default toNative(ShellHomeError)
     line-height: 1.5;
 }
 
-.shell-error__explainer ::v-deep .error-explainer__title {
+.shell-error__explainer :deep(.error-explainer__title) {
     font-size: 20px !important;
     font-weight: 600 !important;
     line-height: 1.35;

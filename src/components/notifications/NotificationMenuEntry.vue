@@ -1,19 +1,23 @@
 <template>
-    <v-alert :class="`notification-menu-entry--priority-${entry.priority}`" text :color="alertColor" border="start">
+    <v-alert
+        :class="`notification-menu-entry--priority-${entry.priority}`"
+        variant="tonal"
+        :color="alertColor"
+        border="start">
         <v-row align="start" class="flex-nowrap">
-            <v-col class="grow pb-2">
+            <v-col class="flex-grow-1 pb-2">
                 <div class="notification-menu-entry__headline mb-1 text-subtitle-1">
                     <a
                         v-if="'url' in entry"
-                        :class="`text-decoration-none ${alertColor}--text `"
+                        :class="`text-decoration-none text-${alertColor}`"
                         :href="entry.url"
                         target="_blank">
-                        <v-icon size="small" :class="`${alertColor}--text pb-1`">
+                        <v-icon size="small" :class="`text-${alertColor} pb-1`">
                             {{ mdiLinkVariant }}
                         </v-icon>
                         {{ entry.title }}
                     </a>
-                    <span v-else :class="`${alertColor}--text`">{{ entry.title }}</span>
+                    <span v-else :class="`text-${alertColor}`">{{ entry.title }}</span>
                 </div>
                 <p
                     class="notification-menu-entry__description text-body-2 mb-0 text-disabled font-weight-light"
@@ -30,7 +34,7 @@
             </v-col>
             <v-col
                 v-if="entry.priority !== 'critical'"
-                class="shrink pl-0 pb-1 pt-1 pr-2 d-flex flex-column align-self-stretch justify-space-between">
+                class="flex-grow-0 flex-shrink-1 pl-0 pb-1 pt-1 pr-2 d-flex flex-column align-self-stretch justify-space-between">
                 <v-btn
                     v-if="entryType !== 'maintenance'"
                     icon
@@ -41,7 +45,7 @@
                     <v-icon>{{ mdiClose }}</v-icon>
                 </v-btn>
                 <v-spacer />
-                <v-btn icon variant="plain" retain-focus-on-click :color="alertColor" @click="expand = !expand">
+                <v-btn icon variant="plain" :color="alertColor" @click="expand = !expand">
                     <v-icon>{{ mdiBellOffOutline }}</v-icon>
                 </v-btn>
             </v-col>
@@ -108,7 +112,7 @@ class NotificationMenuEntry extends mixins(BaseMixin) {
     get formatedText() {
         return this.entry.description.replace(
             /(\bhttps?:\/\/[-A-Z0-9+&@#/%?=~_|!:,.;]*[-A-Z0-9+&@#/%=~_|])/gim,
-            '<a href="$1" target="_blank" class="' + this.alertColor + '--text">$1</a>'
+            '<a href="$1" target="_blank" class="text-' + this.alertColor + '">$1</a>'
         )
     }
 

@@ -56,8 +56,8 @@
                 </div>
                 <div class="shell-ready__presets">
                     <button
-                        v-for="preset in presets"
-                        :key="preset.id"
+                        v-for="(preset, index) in presets"
+                        :key="preset.id ?? index"
                         type="button"
                         class="sh-btn shell-ready__preset"
                         @click="preheat(preset)">
@@ -231,13 +231,15 @@ class ShellHomeIdle extends mixins(ShellMixin) {
 
     fileMeta(file: FileStateGcodefile): string {
         const parts: string[] = []
-        if (file.estimated_time > 0) parts.push(this.formatDuration(file.estimated_time))
+        const estimatedTime = file.estimated_time ?? 0
+        if (estimatedTime > 0) parts.push(this.formatDuration(estimatedTime))
 
         const diameter =
             this.$store.state.printer.configfile?.settings?.extruder?.filament_diameter ?? DEFAULT_FILAMENT_DIAMETER
+        const weightTotal = file.filament_weight_total ?? 0
         const weight =
-            file.filament_weight_total > 0
-                ? file.filament_weight_total
+            weightTotal > 0
+                ? weightTotal
                 : filamentLengthToWeight(file.filament_total ?? 0, diameter, materialDensity(file.filament_type))
         if (weight > 0) parts.push(formatSpoolWeight(weight))
 

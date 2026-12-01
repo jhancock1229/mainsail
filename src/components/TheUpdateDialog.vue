@@ -1,12 +1,12 @@
 <template>
     <v-dialog :model-value="application !== ''" persistent max-width="800" class="mx-0">
         <v-card :loading="!complete">
-            <template #progress>
-                <v-progress-linear color="primary" indeterminate></v-progress-linear>
+            <template #loader="{ isActive }">
+                <v-progress-linear :active="isActive" color="primary" indeterminate></v-progress-linear>
             </template>
             <v-toolbar flat density="compact">
                 <v-toolbar-title>
-                    <span class="subheading text-subtitle-1">
+                    <span class="text-subtitle-1">
                         <v-icon start>{{ mdiUpdate }}</v-icon>
                         <template v-if="application.substr(0, 8) === 'recover_' && !complete">
                             {{ $t('App.UpdateDialog.Recovering', { software: application.substr(8) }) }}
@@ -27,33 +27,24 @@
                 <v-row>
                     <v-col class="py-6 px-0">
                         <overlay-scrollbars ref="updaterLogScroll" class="updaterLogScroll">
-                            <v-data-table
-                                ref="updaterLog"
-                                :headers="headers"
-                                :items="messages"
-                                item-key="date"
-                                hide-default-footer
-                                hide-default-header
-                                disable-pagination
-                                class="updaterLog"
-                                :custom-sort="customSort"
-                                :sort-by="[{ key: 'date', order: 'desc' }]"
-                                color="primary">
-                                <template #no-data>
-                                    <div class="py-2">{{ $t('App.UpdateDialog.Empty') }}</div>
-                                </template>
-
-                                <template #item="{ item }">
-                                    <tr>
-                                        <td class="log-cell title-cell py-2">
-                                            {{ formatTime(item.date) }}
+                            <!-- a log without header, footer, paging or sorting UI: a plain table, oldest line first -->
+                            <v-table class="updaterLog">
+                                <tbody>
+                                    <tr v-if="sortedMessages.length === 0">
+                                        <td class="text-center" colspan="2">
+                                            <div class="py-2">{{ $t('App.UpdateDialog.Empty') }}</div>
                                         </td>
-                                        <td class="log-cell content-cell pl-0 py-2" colspan="2" style="width: 100%">
+                                    </tr>
+                                    <tr v-for="(item, index) in sortedMessages" :key="index">
+                                        <td class="log-cell title-cell py-2">
+                                            {{ formatLogTime(item.date) }}
+                                        </td>
+                                        <td class="log-cell content-cell pl-0 py-2" style="width: 100%">
                                             <span v-if="item.message" class="message" v-html="item.message"></span>
                                         </td>
                                     </tr>
-                                </template>
-                            </v-data-table>
+                                </tbody>
+                            </v-table>
                         </overlay-scrollbars>
                     </v-col>
                 </v-row>
@@ -78,25 +69,9 @@ import OverlayScrollbars from '@/components/ui/OverlayScrollbars.vue'
 
 @Component
 class TheUpdateDialog extends mixins(BaseMixin) {
-    @Ref() readonly updaterLogScroll!: OverlayScrollbars
-    @Ref() readonly updaterLog!: HTMLDivElement
+    @Ref() readonly updaterLogScroll!: InstanceType<typeof OverlayScrollbars>
 
     mdiUpdate = mdiUpdate
-
-    headers = [
-        {
-            text: 'Date',
-            value: 'date',
-            width: '1%',
-            dateType: 'Date',
-        },
-        {
-            text: 'Message',
-            sortable: false,
-            value: 'message',
-            width: '99%',
-        },
-    ]
 
     get application() {
         return this.$store.state.server.updateManager.updateResponse.application ?? ''
@@ -110,33 +85,12 @@ class TheUpdateDialog extends mixins(BaseMixin) {
         return this.$store.state.server.updateManager.updateResponse.complete ?? true
     }
 
-    customSort(items: ServerUpdateManagerStateMessages[], sortBy: string[], sortDesc: boolean[]) {
-        const sortKey = sortBy[0]
-        const isDescending = sortDesc[0]
-
-        items.sort((a, b) => {
-            if (sortKey === 'date') {
-                const aDate = new Date(a.date).getTime()
-                const bDate = new Date(b.date).getTime()
-
-                if (!isDescending) return bDate - aDate
-
-                return aDate - bDate
-            }
-
-            if (sortKey === 'message') {
-                if (!isDescending) return a.message.toLowerCase().localeCompare(b.message.toLowerCase())
-
-                return b.message.toLowerCase().localeCompare(a.message.toLowerCase())
-            }
-
-            return 0
-        })
-
-        return items
+    // the order the Vuetify 2 table showed: oldest line first, so the newest is at the bottom where the log scrolls to
+    get sortedMessages(): ServerUpdateManagerStateMessages[] {
+        return [...this.messages].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
     }
 
-    formatTime(date: Date) {
+    formatLogTime(date: Date) {
         const hours = date.getHours() < 10 ? '0' + date.getHours().toString() : date.getHours()
         const minutes = date.getMinutes() < 10 ? '0' + date.getMinutes().toString() : date.getMinutes()
         const seconds = date.getSeconds() < 10 ? '0' + date.getSeconds().toString() : date.getSeconds()
@@ -162,7 +116,8 @@ class TheUpdateDialog extends mixins(BaseMixin) {
         )
     }
 
-    @Watch('messages')
+    // the store pushes to the array, which a shallow Vue 3 watcher does not see: the length changes on every line
+    @Watch('messages.length')
     messagesChanged() {
         setTimeout(() => {
             this.updaterLogScroll?.scrollTo({ y: '100%' })
@@ -184,7 +139,7 @@ export default toNative(TheUpdateDialog)
     vertical-align: top;
 }
 
-.updaterLog.v-data-table > .v-data-table__wrapper > table > tbody > tr > td {
+.updaterLog > .v-table__wrapper > table > tbody > tr > td {
     height: auto;
 }
 </style>

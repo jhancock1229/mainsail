@@ -123,7 +123,7 @@ describe('Touch and kiosk mode', () => {
         visiblePanelTitles((titles) => expect(titles).to.deep.equal(['Standby']))
 
         swipe('.kiosk-dashboard__panel:visible .panel-toolbar', 320, 80)
-        cy.get('.kiosk-dashboard__tab').eq(1).should('have.class', 'v-tab--active')
+        cy.get('.kiosk-dashboard__tab').eq(1).should('match', sel.activeTab)
         visiblePanelTitles((titles) => expect(titles).to.have.length(1).and.not.to.include('Standby'))
         cy.get('.kiosk-dashboard__tab[data-panel="print-hero"]').should('not.exist')
 
@@ -132,7 +132,7 @@ describe('Touch and kiosk mode', () => {
 
         cy.get('.kiosk-dashboard__tab[data-panel="toolhead-control"]').click()
         swipe(`.kiosk-dashboard__panel:visible ${sel.slider}`, 320, 80)
-        cy.get('.kiosk-dashboard__tab[data-panel="toolhead-control"]').should('have.class', 'v-tab--active')
+        cy.get('.kiosk-dashboard__tab[data-panel="toolhead-control"]').should('match', sel.activeTab)
     })
 
     it('follows the printer state: the print progress opens when a print starts', () => {
@@ -140,7 +140,7 @@ describe('Touch and kiosk mode', () => {
         cy.get('.kiosk-dashboard__tab[data-panel="temperature"]').click()
 
         demo('print')
-        cy.get('.kiosk-dashboard__tab[data-panel="print-hero"]').should('have.class', 'v-tab--active')
+        cy.get('.kiosk-dashboard__tab[data-panel="print-hero"]').should('match', sel.activeTab)
         cy.get('.kiosk-dashboard__tab').should(($tabs) => {
             const names = $tabs.toArray().map((tab) => tab.dataset.panel)
             expect(names.slice(0, 2)).to.deep.equal(['status', 'print-hero'])

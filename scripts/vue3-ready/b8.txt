@@ -1,0 +1,9 @@
+# B8 (shell and app chrome): the new shell, Helm, the classic top bar and sidebar, the The*.vue app components,
+# notifications, touch mode (kiosk) and the command palette. Errors in these files fail `npm run typecheck`, and the
+# eslint-plugin-vuetify rules apply to them.
+src/components/shell/**
+src/components/helm/**
+src/components/The*.vue
+src/components/notifications/**
+src/components/kiosk/**
+src/components/commandPalette/**

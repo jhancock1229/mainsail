@@ -34,7 +34,7 @@ export default toNative(ShellCamera)
 }
 
 .shell-camera > div,
-.shell-camera ::v-deep .webcamBackground {
+.shell-camera :deep(.webcamBackground) {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -43,10 +43,10 @@ export default toNative(ShellCamera)
     background: transparent !important;
 }
 
-.shell-camera ::v-deep .webcamImage,
-.shell-camera ::v-deep video,
-.shell-camera ::v-deep canvas,
-.shell-camera ::v-deep iframe {
+.shell-camera :deep(.webcamImage),
+.shell-camera :deep(video),
+.shell-camera :deep(canvas),
+.shell-camera :deep(iframe) {
     width: 100%;
     height: 100%;
     object-fit: contain;

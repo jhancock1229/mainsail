@@ -4,9 +4,9 @@
         <shell-tabs
             class="sh-page__tabs"
             :tabs="tabs"
-            :value="tab"
+            :model-value="tab"
             :label="$t('Shell.Pages.tune')"
-            @input="goTo('tune', $event)" />
+            @update:model-value="goTo('tune', $event)" />
 
         <shell-tune-move v-if="tab === 'move'" />
 
@@ -76,7 +76,7 @@
                                 :value="heater.value"
                                 :aria-invalid="heater.target === null ? 'true' : 'false'"
                                 :aria-label="$t('Shell.Tune.Pid.Target', { heater: heater.label })"
-                                @input="setPidInput(heater.name, $event.target.value)" />
+                                @input="setPidInput(heater.name, ($event.target as HTMLInputElement).value)" />
                             <button
                                 type="button"
                                 class="sh-btn sh-btn--44"
@@ -399,7 +399,7 @@ export default toNative(ShellTunePage)
     column-gap: 16px;
 }
 
-.shell-tune__macros ::v-deep .panel {
+.shell-tune__macros :deep(.panel) {
     break-inside: avoid;
 }
 </style>

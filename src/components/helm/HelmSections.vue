@@ -17,7 +17,7 @@
 import { Component, Watch, toNative, Vue } from 'vue-facing-decorator'
 
 const COLUMN_SELECTOR = '.sh-columns > *'
-const HEADING_SELECTOR = 'h2, h3, .sh-h2, .subheading, .v-toolbar__title'
+const HEADING_SELECTOR = 'h2, h3, .sh-h2, .subheading, .v-toolbar-title'
 const SWIPE_DISTANCE = 60
 const SWIPE_TILT = 40
 

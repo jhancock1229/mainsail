@@ -13,7 +13,7 @@
 
 <script lang="ts">
 import { Component, Prop, Watch, mixins, toNative } from 'vue-facing-decorator'
-import { NavigationGuardNext, Route } from 'vue-router'
+import { NavigationGuardNext, RouteLocationNormalized } from 'vue-router'
 import KioskMixin from '@/components/mixins/kiosk'
 import ShellMixin from '@/components/mixins/shell'
 import KioskBottomBar from '@/components/kiosk/KioskBottomBar.vue'
@@ -143,14 +143,15 @@ class TheKiosk extends mixins(KioskMixin, ShellMixin) {
         else if (current.rule !== 'allow' && current.key !== this.unlockedKey) this.$router.replace('/')
     }
 
-    gateFor(route: Route): RouteGate {
+    gateFor(route: RouteLocationNormalized): RouteGate {
         const open: RouteGate = { rule: 'allow', key: null, action: null }
         if (!this.kioskActive) return open
 
         if (this.classicShell) {
-            const rule = routeRule(route.name, this.kioskSettings)
+            const name = typeof route.name === 'string' ? route.name : null
+            const rule = routeRule(name, this.kioskSettings)
 
-            return { rule, key: route.name ?? null, action: route.name === CLASSIC_CONFIG_ROUTE ? 'configEdit' : null }
+            return { rule, key: name, action: name === CLASSIC_CONFIG_ROUTE ? 'configEdit' : null }
         }
 
         const location = resolveShellLocation(route.path, this.shellAvailability)
@@ -159,13 +160,17 @@ class TheKiosk extends mixins(KioskMixin, ShellMixin) {
         return { rule: shellLocationRule(location, this.kioskSettings), key: shellLockKey(location), action }
     }
 
-    async guardRoute(to: Route, from: Route, next: NavigationGuardNext): Promise<void> {
+    async guardRoute(
+        to: RouteLocationNormalized,
+        from: RouteLocationNormalized,
+        next: NavigationGuardNext
+    ): Promise<void> {
         const gate = this.gateFor(to)
         const unlocked = gate.rule === 'pin' && gate.key === this.unlockedKey
         if (!unlocked) this.lock()
         if (gate.rule === 'allow' || unlocked) return next()
 
-        const stay = (): void => next(from.matched.length ? false : '/')
+        const stay = (): void => (from.matched.length ? next(false) : next('/'))
         if (gate.rule === 'block') {
             if (gate.action !== null) notifyKioskBlocked(gate.action)
             return stay()

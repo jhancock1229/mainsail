@@ -4,9 +4,8 @@
         v-model="naviDrawer"
         :rail="navigationStyle === 'iconsOnly'"
         :width="navigationWidth"
-        :temporary="boolNaviTemp"
-        :style="sidebarCssVars">
-        <template #img>
+        :temporary="boolNaviTemp">
+        <template #image>
             <v-img :src="sidebarBackground" height="100%" />
         </template>
 
@@ -14,7 +13,6 @@
             <v-list class="pr-0 pt-0 ml-0">
                 <v-list-item
                     v-if="isMobile"
-                    router
                     to="/"
                     :class="mobileLogoClass"
                     :style="`height: ${topbarHeight}px`"
@@ -30,9 +28,11 @@
         </overlay-scrollbars>
         <template #append>
             <v-list-item class="small-list-item mb-2">
-                <v-list-item-icon class="menu-item-icon">
-                    <about-dialog />
-                </v-list-item-icon>
+                <template #prepend>
+                    <span class="menu-item-icon">
+                        <about-dialog />
+                    </span>
+                </template>
             </v-list-item>
         </template>
     </v-navigation-drawer>
@@ -79,15 +79,6 @@ class TheSidebar extends mixins(NavigationMixin, BaseMixin, ThemeMixin) {
 
     get boolNaviTemp(): boolean {
         return !this.isMobile && this.$vuetify.display.mdAndDown
-    }
-
-    get sidebarCssVars(): Record<string, string> {
-        if (!this.boolNaviTemp) return {}
-
-        return {
-            top: `${topbarHeight}px !important`,
-            'padding-bottom': `${topbarHeight}px`,
-        }
     }
 
     get sidebarLogo(): string {

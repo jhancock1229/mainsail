@@ -1,11 +1,14 @@
 <template>
     <div>
-        <v-btn icon rounded="0" @click="showSettings = true">
+        <v-btn icon variant="text" rounded="0" @click="showSettings = true">
             <v-icon>{{ mdiCogs }}</v-icon>
         </v-btn>
+        <!-- Vuetify 3 removes the content of a closed dialog, Vuetify 2 mounted it on the first opening and kept it:
+             eager from the first opening on does the same, so the tabs do not mount (and load) at start-up -->
         <v-dialog
             v-model="showSettings"
             width="900"
+            :eager="openedOnce"
             persistent
             :fullscreen="isMobile"
             scrollable
@@ -18,33 +21,29 @@
                 style="overflow: hidden"
                 :height="isMobile ? 0 : 548">
                 <template #buttons>
-                    <v-btn icon rounded="0" @click="showSettings = false">
+                    <v-btn icon variant="text" rounded="0" @click="showSettings = false">
                         <v-icon>{{ mdiCloseThick }}</v-icon>
                     </v-btn>
                 </template>
                 <template v-if="isMobile">
                     <v-tabs v-model="activeTab" :center-active="true" :show-arrows="true">
-                        <v-tab
-                            v-for="(tab, index) of tabTitles"
-                            :key="index"
-                            :href="'#' + tab.name"
-                            class="justify-start">
-                            <v-icon start v-html="tab.icon"></v-icon>
+                        <v-tab v-for="(tab, index) of tabTitles" :key="index" :value="tab.name" class="justify-start">
+                            <v-icon start>{{ tab.icon }}</v-icon>
                             {{ tab.title }}
                         </v-tab>
                     </v-tabs>
                 </template>
                 <v-row class="flex-row flex-nowrap">
-                    <v-col v-if="!isMobile" class="col-auto pr-0">
+                    <v-col v-if="!isMobile" cols="auto" class="pr-0">
                         <overlay-scrollbars ref="settingsTabsScroll" class="settings-tabs-bar height500">
                             <v-tabs v-model="activeTab" direction="vertical">
                                 <v-tab
                                     v-for="(tab, index) of tabTitles"
                                     :key="index"
-                                    :href="'#' + tab.name"
+                                    :value="tab.name"
                                     class="justify-start"
                                     style="width: 200px">
-                                    <v-icon start v-html="tab.icon"></v-icon>
+                                    <v-icon start>{{ tab.icon }}</v-icon>
                                     <span class="text-truncate">{{ tab.title }}</span>
                                 </v-tab>
                             </v-tabs>
@@ -140,12 +139,13 @@ import OverlayScrollbars from '@/components/ui/OverlayScrollbars.vue'
     },
 })
 class TheSettingsMenu extends mixins(BaseMixin) {
-    @Ref() readonly settingsScroll!: OverlayScrollbars
+    @Ref() readonly settingsScroll!: InstanceType<typeof OverlayScrollbars>
 
     mdiCloseThick = mdiCloseThick
     mdiCogs = mdiCogs
 
     showSettings = false
+    openedOnce = false
     activeTab = 'general'
 
     get tabTitles() {
@@ -264,6 +264,11 @@ class TheSettingsMenu extends mixins(BaseMixin) {
         })
     }
 
+    @Watch('showSettings')
+    showSettingsChanged(show: boolean): void {
+        if (show) this.openedOnce = true
+    }
+
     @Watch('activeTab')
     activeTabWatch() {
         this.scrollToTop()
@@ -312,11 +317,5 @@ html.theme--light .settings-tabs-bar {
 .settings-tabs.height500 {
     height: 500px;
     max-height: calc(var(--app-height) - 111px);
-}
-</style>
-
-<style>
-.settings-tabs .v-select__selections input {
-    width: 100px;
 }
 </style>

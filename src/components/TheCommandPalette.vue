@@ -15,6 +15,7 @@
         <v-btn
             v-else
             icon
+            variant="text"
             rounded="0"
             class="command-palette-trigger-icon"
             :aria-label="$t('CommandPalette.Open')"
@@ -32,7 +33,7 @@
                     <template v-if="confirming">
                         <div class="command-palette__confirm pa-6">
                             <div class="d-flex align-center mb-4">
-                                <div class="command-palette__confirm-icon mr-4" :class="confirmColor + '--text'">
+                                <div class="command-palette__confirm-icon mr-4" :class="'text-' + confirmColor">
                                     <v-icon :color="confirmColor">{{ confirming.icon }}</v-icon>
                                 </div>
                                 <div class="min-width-0">
@@ -79,7 +80,13 @@
                                 aria-controls="command-palette-results"
                                 :aria-label="$t('CommandPalette.Placeholder')"
                                 :placeholder="$t('CommandPalette.Placeholder')" />
-                            <v-btn v-if="isMobile" icon size="small" :aria-label="$t('Buttons.Close')" @click="close">
+                            <v-btn
+                                v-if="isMobile"
+                                icon
+                                variant="text"
+                                size="small"
+                                :aria-label="$t('Buttons.Close')"
+                                @click="close">
                                 <v-icon>{{ mdiClose }}</v-icon>
                             </v-btn>
                             <kbd v-else class="command-palette-key">{{ $t('CommandPalette.Keys.Esc') }}</kbd>
@@ -207,7 +214,7 @@ class TheCommandPalette extends mixins(BaseMixin, CommandPaletteMixin) {
     @Ref() readonly input!: HTMLInputElement | undefined
     @Ref() readonly results!: HTMLElement | undefined
     @Ref() readonly confirmButton!: Vue | undefined
-    @Ref() readonly startPrintDialog!: StartPrintDialog | undefined
+    @Ref() readonly startPrintDialog!: InstanceType<typeof StartPrintDialog> | undefined
 
     show = false
     query = ''
@@ -667,17 +674,18 @@ export default toNative(TheCommandPalette)
 </style>
 
 <style>
-.v-dialog.command-palette:not(.v-dialog--fullscreen) {
+/* Vuetify 3 puts the content-class on the dialog's .v-overlay__content; .v-dialog--fullscreen stays on the root */
+.v-dialog:not(.v-dialog--fullscreen) > .v-overlay__content.command-palette {
     align-self: flex-start;
     margin-top: 12vh;
     border-radius: 12px;
 }
 
-.v-dialog--fullscreen.command-palette .command-palette__results {
+.v-dialog--fullscreen > .v-overlay__content.command-palette .command-palette__results {
     max-height: none;
 }
 
-.v-dialog--fullscreen.command-palette .command-palette__card {
+.v-dialog--fullscreen > .v-overlay__content.command-palette .command-palette__card {
     height: 100%;
     border-radius: 0 !important;
 }

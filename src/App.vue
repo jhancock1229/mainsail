@@ -251,7 +251,7 @@ class App extends mixins(BaseMixin, ThemeMixin, KioskMixin) {
 
     get cssVars(): { [key: string]: string } {
         return {
-            '--v-btn-text-primary': this.currentPrimary.text,
+            '--ms-btn-text-primary': this.currentPrimary.text,
             '--color-logo': this.logoColor,
             '--color-primary': this.currentPrimary.color,
             '--color-warning': this.warningColor,
@@ -352,6 +352,17 @@ class App extends mixins(BaseMixin, ThemeMixin, KioskMixin) {
         })
     }
 
+    // Vuetify 3 teleports dialogs, menus and snackbars to a container outside `.v-application`, so the variables bound
+    // to <v-app> do not reach them. They are set on <html> as well, the way the shell variables are.
+    @Watch('cssVars', { immediate: true })
+    cssVarsChanged(variables: Record<string, string>, previous?: Record<string, string>): void {
+        const style = document.documentElement.style
+        Object.keys(previous ?? {}).forEach((name) => {
+            if (!(name in variables)) style.removeProperty(name)
+        })
+        Object.entries(variables).forEach(([name, value]) => style.setProperty(name, value))
+    }
+
     @Watch('shellVariables', { immediate: true })
     shellVariablesChanged(variables: Record<string, string>): void {
         const style = document.documentElement.style
@@ -375,6 +386,13 @@ class App extends mixins(BaseMixin, ThemeMixin, KioskMixin) {
         document.documentElement.classList.toggle('shell-new', usesShellStyles(shell))
         document.documentElement.classList.toggle('shell-helm', shell === 'helm')
         commandPaletteBus.switchableShell = shell === 'helm' ? 'new' : shell
+    }
+
+    // Vuetify 3 teleports menus and dialogs to a container on <body>, outside <v-app>: the touch-mode class is set on
+    // <html> as well, so the kiosk.css rules for overlays (the larger menu rows and buttons) reach them
+    @Watch('kioskActive', { immediate: true })
+    kioskActiveChanged(active: boolean): void {
+        document.documentElement.classList.toggle('kiosk-mode', active)
     }
 
     @Watch('classicRedirect', { immediate: true })
@@ -573,7 +591,6 @@ export default toNative(App)
 @import './assets/styles/page.css';
 @import './assets/styles/sidebar.css';
 @import './assets/styles/utils.css';
-@import './assets/styles/updateManager.css';
 @import './assets/styles/themeTokens.css';
 @import './assets/styles/shell.css';
 @import './assets/styles/shell-compact.css';
@@ -589,8 +606,8 @@ export default toNative(App)
 }
 
 /*noinspection CssUnusedSymbol*/
-.v-btn:not(.v-btn--outlined).primary {
+.v-btn.bg-primary {
     /*noinspection CssUnresolvedCustomProperty*/
-    color: var(--v-btn-text-primary);
+    color: var(--ms-btn-text-primary) !important;
 }
 </style>

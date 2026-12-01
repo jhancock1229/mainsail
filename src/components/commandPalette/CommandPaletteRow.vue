@@ -27,6 +27,7 @@
         </span>
         <v-btn
             icon
+            variant="text"
             size="small"
             tabindex="-1"
             class="command-palette-row__pin"
@@ -45,7 +46,7 @@ import BaseMixin from '@/components/mixins/base'
 import { highlightSegments, PaletteCommand, PaletteResult } from '@/plugins/commandPalette'
 import { mdiPin, mdiPinOutline } from '@mdi/js'
 
-@Component
+@Component({ emits: ['run', 'hover', 'pin'] })
 class CommandPaletteRow extends mixins(BaseMixin) {
     mdiPin = mdiPin
     mdiPinOutline = mdiPinOutline

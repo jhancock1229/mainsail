@@ -28,11 +28,11 @@
                     <h2 class="sh-h2">{{ $t('Shell.Home.Column', { number: index + 1 }) }}</h2>
                     <shell-tabs
                         v-if="column.blocks.length > 1"
-                        :value="column.mode"
+                        :model-value="column.mode"
                         :tabs="modeTabs(index)"
                         :label="$t('Shell.Home.Arrange')"
                         small
-                        @input="setMode(index, $event)" />
+                        @update:model-value="setMode(index, $event)" />
                 </div>
                 <draggable
                     :item-key="(id: string) => id"
