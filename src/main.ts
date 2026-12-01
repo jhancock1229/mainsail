@@ -1,24 +1,27 @@
 import '@/polyfills' // must stay the first import: installs APIs missing on the Safari 13 browser floor
 import 'regenerator-runtime' // async polyfill used by the gcodeviewer
-import Vue from 'vue'
+import { createApp } from 'vue'
 import App from '@/App.vue'
 import vuetify from '@/plugins/vuetify'
+import { installVuetify2Shims } from '@/plugins/vuetify2Shims'
 import i18n, { setAndLoadLocale } from '@/plugins/i18n'
 import store from '@/store'
 import router from '@/plugins/router'
 import { WebSocketPlugin } from '@/plugins/webSocketClient'
+import { getSocket } from '@/plugins/socket'
 import { installKioskGuards } from '@/plugins/kioskGuard'
-import { ObserveVisibility } from '@/directives/observeVisibility'
 import LoadImage from '@/components/ui/LoadImage.vue'
-//vue-toast-notifications
-import VueToast from 'vue-toast-notification'
+// vue-toast-notification: the default import of this UMD package resolves to the whole exports object
+// under Vite, so app.use() would silently install nothing. Use the named export.
+import { ToastPlugin } from 'vue-toast-notification'
 import 'vue-toast-notification/dist/theme-sugar.css'
 //overlayscrollbars
 import OverlayScrollbars from '@/components/ui/OverlayScrollbars.vue'
 import 'overlayscrollbars/styles/overlayscrollbars.css'
 // Directives
-import './directives/longpress'
-import './directives/responsive-class'
+import { Longpress } from '@/directives/longpress'
+import { ResponsiveClass } from '@/directives/responsive-class'
+import { ObserveVisibility } from '@/directives/observeVisibility'
 
 // Echarts
 import ECharts from 'vue-echarts'
@@ -32,20 +35,20 @@ import { DatasetComponent, GridComponent, LegendComponent, TooltipComponent } fr
 import { defaultMode } from './store/variables'
 import { startPrintTimelineRecording } from '@/plugins/printTimeline'
 
-Vue.config.productionTip = false
+const app = createApp(App)
 
-Vue.directive('observe-visibility', ObserveVisibility)
+app.use(vuetify).use(router).use(store).use(i18n).use(ToastPlugin, { duration: 3000 })
+installVuetify2Shims(app)
 
-Vue.component('LoadImage', LoadImage)
+app.directive('longpress', Longpress)
+app.directive('responsive-class', ResponsiveClass)
+app.directive('observe-visibility', ObserveVisibility)
 
-Vue.use(VueToast, {
-    duration: 3000,
-})
-
-Vue.component('OverlayScrollbars', OverlayScrollbars)
+app.component('LoadImage', LoadImage)
+app.component('OverlayScrollbars', OverlayScrollbars)
 
 use([SVGRenderer, LineChart, BarChart, LegendComponent, PieChart, DatasetComponent, GridComponent, TooltipComponent])
-Vue.component('EChart', ECharts)
+app.component('EChart', ECharts)
 
 startPrintTimelineRecording(store)
 
@@ -66,24 +69,17 @@ const initLoad = async () => {
 
         // Handle mode outside store init and before vue mount for consistency in dialog
         const mode = file.defaultMode ?? defaultMode
-        vuetify.framework.theme.dark = mode !== 'light'
+        vuetify.theme.change(mode !== 'light' ? 'dark' : 'light')
     } catch (e) {
         window.console.error('Failed to load config.json')
         window.console.error(e)
+        await setAndLoadLocale('en')
     }
 
     const url = store.getters['socket/getWebsocketUrl']
-    Vue.use(WebSocketPlugin, { url, store })
-    installKioskGuards(store, Vue.$socket)
-    if (store?.state?.instancesDB === 'moonraker') Vue.$socket.connect()
+    app.use(WebSocketPlugin, { url, store })
+    installKioskGuards(store, getSocket())
+    if (store?.state?.instancesDB === 'moonraker') getSocket().connect()
 }
 
-initLoad().then(() =>
-    new Vue({
-        vuetify,
-        router,
-        store,
-        i18n,
-        render: (h) => h(App),
-    }).$mount('#app')
-)
+initLoad().then(() => app.mount('#app'))

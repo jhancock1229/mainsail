@@ -221,9 +221,11 @@ export default class UpdatePanelEntry extends Mixins(BaseMixin) {
         }
 
         if (this.commitsBehind.length) {
-            const tmp = this.$tc('Machine.UpdatePanel.CommitsAvailable', this.commitsBehind.length, {
-                count: this.commitsBehind.length,
-            }).toString()
+            const tmp = this.$t(
+                'Machine.UpdatePanel.CommitsAvailable',
+                { count: this.commitsBehind.length },
+                this.commitsBehind.length
+            )
 
             if (this.localVersion) return `${output}${this.localVersion} > ${tmp}`
 

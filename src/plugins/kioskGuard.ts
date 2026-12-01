@@ -53,12 +53,12 @@ const kioskMacros = (): KioskMacros => {
 }
 
 export const notifyKioskBlocked = (action: KioskAction): void => {
-    const name = i18n.t(`Kiosk.Actions.${action}`).toString()
-    toast.error(i18n.t('Kiosk.Blocked', { action: name }).toString())
+    const name = i18n.global.t(`Kiosk.Actions.${action}`).toString()
+    toast.error(i18n.global.t('Kiosk.Blocked', { action: name }).toString())
 }
 
 const notifyRefused = (why: KioskPinRefusal): void => {
-    toast.error(i18n.t(`Kiosk.Refused.${why}`).toString())
+    toast.error(i18n.global.t(`Kiosk.Refused.${why}`).toString())
 }
 
 export const askKioskPin = (reason: KioskPinReason): Promise<boolean> => requestKioskPin(reason, notifyRefused)

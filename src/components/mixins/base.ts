@@ -1,6 +1,6 @@
 import Vue from 'vue'
 import Component from 'vue-class-component'
-import { DateTimeFormatOptions } from 'vue-i18n'
+type DateTimeFormatOptions = Intl.DateTimeFormatOptions
 import { ServerPowerStateDevice } from '@/store/server/power/types'
 import { klipperRepos } from '@/store/variables'
 import type { LayoutCreateResult, LayoutSaveResult } from '@/store/gui/layoutSync'

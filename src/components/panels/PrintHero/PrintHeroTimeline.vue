@@ -34,7 +34,7 @@
 <script lang="ts">
 import Component from 'vue-class-component'
 import { Mixins, Prop } from 'vue-property-decorator'
-import { DateTimeFormatOptions } from 'vue-i18n'
+type DateTimeFormatOptions = Intl.DateTimeFormatOptions
 import BaseMixin from '@/components/mixins/base'
 import {
     formatPrintTimelineOffset,

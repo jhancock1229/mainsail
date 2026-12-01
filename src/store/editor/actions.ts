@@ -118,7 +118,7 @@ export const actions: ActionTree<EditorState, RootState> = {
             })
             .then((data) => {
                 dispatch('clearLoader')
-                toast.success(i18n.t('Editor.SuccessfullySaved', { filename: data.item.path }).toString())
+                toast.success(i18n.global.t('Editor.SuccessfullySaved', { filename: data.item.path }).toString())
                 if (payload.restartServiceName === 'klipper') {
                     const klipperRestartMethod = getters['getKlipperRestartMethod']
                     getSocket().emit('printer.gcode.script', { script: klipperRestartMethod })
@@ -135,7 +135,7 @@ export const actions: ActionTree<EditorState, RootState> = {
             .catch((error) => {
                 window.console.log(error.response?.data.error)
                 dispatch('clearLoader')
-                toast.error(i18n.t('Editor.FailedSave', { filename: state.filename }).toString())
+                toast.error(i18n.global.t('Editor.FailedSave', { filename: state.filename }).toString())
             })
     },
 

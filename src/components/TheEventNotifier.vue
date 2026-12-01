@@ -1,5 +1,5 @@
 <script lang="ts">
-import { CreateElement, VNode } from 'vue'
+import { Comment, h, VNode } from 'vue'
 import Component from 'vue-class-component'
 import { Mixins, Watch } from 'vue-property-decorator'
 import EventNotificationsMixin from '@/components/mixins/eventNotifications'
@@ -70,8 +70,8 @@ export default class TheEventNotifier extends Mixins(EventNotificationsMixin) {
         this.timers.forEach((timer) => window.clearTimeout(timer))
     }
 
-    render(h: CreateElement): VNode {
-        return h()
+    render(): VNode {
+        return h(Comment)
     }
 
     delayEvent(event: PrinterEvent): void {

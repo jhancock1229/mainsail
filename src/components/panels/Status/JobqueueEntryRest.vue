@@ -51,9 +51,7 @@ export default class StatusPanelJobqueueEntryRest extends Mixins(BaseMixin) {
     }
 
     get headline() {
-        return this.$tc('Panels.StatusPanel.JobqueueMoreFiles', this.count, {
-            count: this.count,
-        })
+        return this.$t('Panels.StatusPanel.JobqueueMoreFiles', { count: this.count }, this.count)
     }
 
     get description() {

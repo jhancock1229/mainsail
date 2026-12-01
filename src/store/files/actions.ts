@@ -158,7 +158,7 @@ export const actions: ActionTree<FileState, RootState> = {
             dispatch('getMetadata', payload)
 
             const filename = payload.filename
-            toast.success(i18n.t('Files.ScanMetaSuccess', { filename }).toString())
+            toast.success(i18n.global.t('Files.ScanMetaSuccess', { filename }).toString())
         }
     },
 
@@ -275,8 +275,8 @@ export const actions: ActionTree<FileState, RootState> = {
             const sourceDir = payload.requestParams.source.substr(0, payload.requestParams.source.lastIndexOf('/'))
             const destDir = payload.requestParams.dest.substr(0, payload.requestParams.dest.lastIndexOf('/'))
 
-            if (sourceDir === destDir) toast.success(<string>i18n.t('Files.SuccessfullyRenamed', { filename }))
-            else toast.success(<string>i18n.t('Files.SuccessfullyMoved', { filename }))
+            if (sourceDir === destDir) toast.success(<string>i18n.global.t('Files.SuccessfullyRenamed', { filename }))
+            else toast.success(<string>i18n.global.t('Files.SuccessfullyMoved', { filename }))
         }
     },
 
@@ -286,7 +286,7 @@ export const actions: ActionTree<FileState, RootState> = {
         } else {
             const newPath = payload.requestParams.path.substr(payload.requestParams.path.lastIndexOf('/') + 1)
 
-            toast.success(<string>i18n.t('Files.SuccessfullyCreated', { filename: newPath }))
+            toast.success(<string>i18n.global.t('Files.SuccessfullyCreated', { filename: newPath }))
         }
     },
 
@@ -296,7 +296,7 @@ export const actions: ActionTree<FileState, RootState> = {
         } else {
             const delPath = payload.requestParams.path.substr(payload.requestParams.path.lastIndexOf('/') + 1)
 
-            toast.success(<string>i18n.t('Files.SuccessfullyDeleted', { filename: delPath }))
+            toast.success(<string>i18n.global.t('Files.SuccessfullyDeleted', { filename: delPath }))
         }
     },
 
@@ -308,7 +308,7 @@ export const actions: ActionTree<FileState, RootState> = {
             const fileExtension = payload.item.path.substr(payload.item.path.lastIndexOf('.') + 1)
 
             if (!(payload.item.root === 'timelapse' && fileExtension === 'jpg'))
-                toast.success(<string>i18n.t('Files.SuccessfullyDeleted', { filename: delPath }))
+                toast.success(<string>i18n.global.t('Files.SuccessfullyDeleted', { filename: delPath }))
         }
     },
 
@@ -346,7 +346,7 @@ export const actions: ActionTree<FileState, RootState> = {
                 })
                 .catch(() => {
                     commit('uploadSetShow', false)
-                    toast.error(i18n.t('FullscreenUpload.CannotUploadFile').toString())
+                    toast.error(i18n.global.t('FullscreenUpload.CannotUploadFile').toString())
                     resolve(false)
                 })
         })
@@ -376,13 +376,13 @@ export const actions: ActionTree<FileState, RootState> = {
 
     rolloverLog(_, payload) {
         payload.rolled_over.forEach((name: string) => {
-            toast.success(<string>i18n.t('Machine.LogfilesPanel.RolloverToastSuccessful', { name }))
+            toast.success(<string>i18n.global.t('Machine.LogfilesPanel.RolloverToastSuccessful', { name }))
         })
 
         Object.keys(payload.failed).forEach((name: string) => {
             const message = payload.failed[name]
 
-            toast.error(<string>i18n.t('Machine.LogfilesPanel.RolloverToastFailed', { name, message }))
+            toast.error(<string>i18n.global.t('Machine.LogfilesPanel.RolloverToastFailed', { name, message }))
         })
 
         setTimeout(() => {

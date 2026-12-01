@@ -9,9 +9,11 @@
                         <settings-row
                             :title="group.name !== '' ? group.name : '<' + $t('Settings.MacrosTab.UnknownGroup') + '>'"
                             :sub-title="
-                                $tc('Settings.MacrosTab.CountMacros', 'macros' in group ? group.macros.length : 0, {
-                                    count: 'macros' in group ? group.macros.length : 0,
-                                })
+                                $t(
+                                    'Settings.MacrosTab.CountMacros',
+                                    { count: 'macros' in group ? group.macros.length : 0 },
+                                    'macros' in group ? group.macros.length : 0
+                                )
                             "
                             :dynamic-slot-width="true">
                             <v-btn small outlined class="ml-3" @click="editMacrogroup(group)">

@@ -24,8 +24,8 @@ export default class HistoryStatsMixin extends Mixins(HistoryMixin) {
     }
 
     private getLocalizedStatusName(status: string) {
-        return i18n.te(`History.StatusValues.${status}`, 'en')
-            ? i18n.t(`History.StatusValues.${status}`).toString()
+        return i18n.global.te(`History.StatusValues.${status}`, 'en')
+            ? i18n.global.t(`History.StatusValues.${status}`).toString()
             : status
     }
 
@@ -41,7 +41,7 @@ export default class HistoryStatsMixin extends Mixins(HistoryMixin) {
 
         const value = others.reduce((acc, cur) => acc + cur.value, 0)
         const remaining = entries.filter((entry) => entry.value >= otherLimit)
-        const displayName = i18n.t(`History.StatusValues.Others`).toString() + ` (${others.length})`
+        const displayName = i18n.global.t(`History.StatusValues.Others`).toString() + ` (${others.length})`
 
         remaining.push({
             name: displayName,
