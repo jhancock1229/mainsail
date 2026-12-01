@@ -71,14 +71,16 @@ class TheScrewsTiltAdjustDialog extends mixins(BaseMixin, ControlMixin) {
         return this.$store.state.printer.screws_tilt_adjust?.results ?? {}
     }
 
-    get showDialog() {
+    get showDialog(): boolean {
         // don't display the dialog, if the user disabled it in the UI settings
         if (!this.boolScrewsTiltAdjustDialog) return false
 
         // don't display the dialog, if the user add the MAX_DEVIATION attribute to the SCREWS_TILT_CALCULATE command
         if (this.max_deviation !== null) return false
 
-        return this.error || Object.keys(this.results).length
+        // a boolean, not the count: Vuetify 3's overlay renders a falsy number model-value as the text "0", which adds a
+        // line below the app and makes the document taller than the viewport
+        return Boolean(this.error) || Object.keys(this.results).length > 0
     }
 
     get boolScrewsTiltAdjustDialog() {
