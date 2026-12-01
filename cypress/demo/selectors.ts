@@ -7,6 +7,7 @@ export const sel = {
     appBar: '.v-app-bar',
     appBarNavIcon: '.v-app-bar-nav-icon',
     main: '.v-main',
+    row: '.v-row',
     navigationDrawer: '.v-navigation-drawer',
 
     // theme class names (no leading dot: they are used with `have.class`)

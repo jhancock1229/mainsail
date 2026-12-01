@@ -28,7 +28,7 @@ export const openShell = (path = '/', seed: string[] = []) => {
 
 export const columnPanels = (column: number, check: (titles: string[]) => void) =>
     cy
-        .get(`${sel.main} .row`)
+        .get(`${sel.main} ${sel.row}`)
         .first()
         .children()
         .eq(column - 1)
