@@ -77,7 +77,7 @@
             <p>{{ $t('Panels.KlippyStatePanel.PrinterSwitchedOffDescription') }}</p>
             <v-row>
                 <v-col class="text-center">
-                    <v-btn size="small" variant="outlined" :class="`${messageType.color}--text my-1`" @click="powerOn">
+                    <v-btn size="small" variant="outlined" :class="powerButtonClasses" @click="powerOn">
                         <v-icon class="mr-sm-2">{{ mdiPower }}</v-icon>
                         {{ $t('Panels.KlippyStatePanel.PowerOn') }}
                     </v-btn>
@@ -166,8 +166,16 @@ class KlippyStatePanel extends mixins(BaseMixin) {
         }
     }
 
+    get textColorClass(): string {
+        return this.messageType.color ? `text-${this.messageType.color}` : ''
+    }
+
     get buttonClasses() {
-        return [this.messageType.color + '--text', 'my-1', 'w-100']
+        return [this.textColorClass, 'my-1', 'w-100']
+    }
+
+    get powerButtonClasses() {
+        return [this.textColorClass, 'my-1']
     }
 
     get serviceReportsKlipper() {

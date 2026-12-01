@@ -1,5 +1,5 @@
 <template>
-    <div class="rounded-lg bg-grey border-1" :class="containerClasses">
+    <div class="rounded-lg border-1" :class="containerClasses">
         <v-row>
             <v-col class="pl-6 py-4 text-no-wrap">
                 <v-tooltip location="top">
@@ -64,8 +64,8 @@ class AfcPanelExtruder extends mixins(BaseMixin, AfcMixin) {
         return {
             'border-primary': this.hasActiveLane,
             'border-error': this.hasActiveLane && this.afcErrorState,
-            'darken-3': this.$vuetify.theme.global.current.dark,
-            'lighten-2': !this.$vuetify.theme.global.current.dark,
+            'bg-grey-darken-3': this.$vuetify.theme.global.current.dark,
+            'bg-grey-lighten-2': !this.$vuetify.theme.global.current.dark,
         }
     }
 
@@ -89,15 +89,15 @@ class AfcPanelExtruder extends mixins(BaseMixin, AfcMixin) {
     get preSensorClasses() {
         if (this.useRamming) {
             return {
-                success: !this.laneLoaded && this.rammingState,
-                error: !this.laneLoaded && !this.rammingState,
-                'grey lighten4': this.laneLoaded,
+                'bg-success': !this.laneLoaded && this.rammingState,
+                'bg-error': !this.laneLoaded && !this.rammingState,
+                'bg-grey': this.laneLoaded,
             }
         }
 
         return {
-            success: this.preSensorStatus,
-            error: !this.preSensorStatus,
+            'bg-success': this.preSensorStatus,
+            'bg-error': !this.preSensorStatus,
         }
     }
 
@@ -124,8 +124,8 @@ class AfcPanelExtruder extends mixins(BaseMixin, AfcMixin) {
 
     get postSensorClasses() {
         return {
-            success: this.postSensorStatus,
-            error: !this.postSensorStatus,
+            'bg-success': this.postSensorStatus,
+            'bg-error': !this.postSensorStatus,
         }
     }
 
