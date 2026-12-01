@@ -47,6 +47,10 @@ const DEMO_FILES = [
 {
     const directoryKey = (dir) => `server.files.get_directory|${JSON.stringify({ path: dir })}`
     const root = fixture.responses[directoryKey('gcodes')]
+    // demo.gcode is stored with a fixed date in fixture.json; keep it the newest file so it stays
+    // among the "recent files" instead of aging out of them.
+    const demoFile = root.files.find((file) => file.filename === DEMO_FILE)
+    if (demoFile) demoFile.modified = Date.now() / 1000 - 3600
     for (const [file, ageHours, size] of DEMO_FILES) {
         const parts = file.split('/')
         const dir = ['gcodes', ...parts.slice(0, -1)].join('/')
