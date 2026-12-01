@@ -11,6 +11,19 @@
 
         <overlay-scrollbars class="nav-scrollbar">
             <v-list class="pr-0 pt-0 ml-0">
+                <!-- the top bar hides its logo below 600px (logoClasses in TheTopbar), so the drawer shows it there -->
+                <v-list-item
+                    v-if="$vuetify.display.xs"
+                    to="/"
+                    :class="mobileLogoClass"
+                    :style="`height: ${topbarHeight}px`"
+                    :ripple="false">
+                    <img v-if="sidebarLogo" :src="sidebarLogo" :style="logoCssVars" class="nav-logo" alt="Logo" />
+                    <mainsail-logo v-else :color="logoColor" :style="logoCssVars" class="nav-logo" :ripple="false" />
+                    <span v-if="navigationStyle !== 'iconsOnly'" class="text-h6 font-weight-regular text-truncate">
+                        {{ printerName }}
+                    </span>
+                </v-list-item>
                 <sidebar-item v-for="(category, index) in visibleNaviPoints" :key="index" :item="category" />
             </v-list>
         </overlay-scrollbars>
@@ -29,9 +42,9 @@
 <script lang="ts">
 import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
-import TheSelectPrinterDialog from '@/components/TheSelectPrinterDialog.vue'
 import AboutDialog from '@/components/dialogs/AboutDialog.vue'
-import { navigationWidth } from '@/store/variables'
+import { navigationWidth, topbarHeight } from '@/store/variables'
+import MainsailLogo from '@/components/ui/MainsailLogo.vue'
 import SidebarItem from '@/components/ui/SidebarItem.vue'
 import NavigationMixin from '@/components/mixins/navigation'
 import ThemeMixin from '@/components/mixins/theme'
@@ -39,12 +52,13 @@ import ThemeMixin from '@/components/mixins/theme'
 @Component({
     components: {
         SidebarItem,
-        TheSelectPrinterDialog,
         AboutDialog,
+        MainsailLogo,
     },
 })
 class TheSidebar extends mixins(NavigationMixin, BaseMixin, ThemeMixin) {
     navigationWidth = navigationWidth
+    topbarHeight = topbarHeight
 
     get naviDrawer(): boolean {
         return this.$store.state.naviDrawer
@@ -65,11 +79,59 @@ class TheSidebar extends mixins(NavigationMixin, BaseMixin, ThemeMixin) {
     get boolNaviTemp(): boolean {
         return !this.isMobile && this.$vuetify.display.mdAndDown
     }
+
+    get sidebarLogo(): string {
+        return this.$store.getters['files/getSidebarLogo']
+    }
+
+    get logoColor(): string {
+        return this.$store.state.gui.uiSettings.logo
+    }
+
+    get printerName(): string {
+        if (this.$store.state.gui.general.printername.length) return this.$store.state.gui.general.printername
+
+        return this.$store.state.printer.hostname
+    }
+
+    get logoCssVars() {
+        if (this.navigationStyle === 'iconsOnly') return {}
+
+        return { 'margin-right': '16px' }
+    }
+
+    get mobileLogoClass() {
+        return {
+            'sidebar-logo': true,
+            'no-text-decoration': true,
+            'no-background': true,
+            'no-border': true,
+            'pa-0': this.navigationStyle === 'iconsOnly',
+            'justify-center': this.navigationStyle === 'iconsOnly',
+        }
+    }
 }
 export default toNative(TheSidebar)
 </script>
 
 <style scoped>
+.no-text-decoration {
+    text-decoration: none;
+    background-color: transparent;
+}
+
+.no-background:before {
+    background-color: rgba(255, 255, 255, 0) !important;
+}
+
+.no-border {
+    border: 0 !important;
+}
+
+.nav-logo {
+    height: 32px;
+}
+
 .menu-item-icon {
     opacity: 0.85;
 }
