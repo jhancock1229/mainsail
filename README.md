@@ -125,7 +125,7 @@ Looking for a first issue to tackle?
 - [Eric Callahan (arksine)](https://github.com/Arksine) for [Moonraker (Klipper API)](https://github.com/Arksine/moonraker). Without Moonraker, Mainsail would not be possible.
 - [lixxbox](https://github.com/lixxbox) for the Mainsail logo & Docs
 - [Vue.js](https://vuejs.org/): The Progressive JavaScript Framework
-- [Vuetify](https://vuetifyjs.com/): Material Design Component Framework for Vue.js
+- [Vuetify 3](https://vuetifyjs.com/en/): Material Design Component Framework for Vue.js
 
 Massive thanks to the whole [Voron Design](http://vorondesign.com/) community. Without them such a project would not be
 possible.

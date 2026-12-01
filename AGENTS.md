@@ -1,9 +1,11 @@
 # Mainsail AI Guidelines
 
-Mainsail is a Vue 2.7 + TypeScript web interface for Klipper 3D printer firmware, using Vuetify 2, Vuex 3, and Vite.
+Mainsail is a Vue 3.5 + TypeScript web interface for Klipper 3D printer firmware, using Vuetify 3, Vuex 4, vue-router 4,
+vue-i18n 11, and Vite.
 
-> **CRITICAL:** Use **Vue Class Components** with decorators (`@Component`, `@Prop`, `@Watch`).
-> Do NOT use Vue 3 `<script setup>` or Options API syntax.
+> **CRITICAL:** Use class components with **vue-facing-decorator** (`@Component`, `@Prop`, `@Watch`, `mixins()`,
+> `export default toNative(...)`).
+> Do NOT use `<script setup>` or plain Options API.
 
 ## Commands
 
@@ -11,8 +13,12 @@ Mainsail is a Vue 2.7 + TypeScript web interface for Klipper 3D printer firmware
 - `npm run build` - Production build
 - `npm run lint:fix` - Fix linting
 - `npm run format` - Format code
+- `npm run typecheck` - Type check with vue-tsc (templates included)
 - `npm run test:unit` - Unit tests (Vitest)
 - `npm run test:ui` - E2E tests (Cypress)
+- `npm run verify` - Lint, format check, typecheck, unit tests and build
+- `npm run check:browser-floor` - Check `dist/` against the Safari 13 / iOS 13 floor (run after a build)
+- `demo/demo.sh test` - Browser tests against the simulated printer
 
 ## Guidelines
 
@@ -24,4 +30,3 @@ Mainsail is a Vue 2.7 + TypeScript web interface for Klipper 3D printer firmware
 | Vuetify, icons, i18n              | [agent_docs/UI_I18N.md](agent_docs/UI_I18N.md)               |
 | Code review checklist             | [agent_docs/CODE_REVIEW.md](agent_docs/CODE_REVIEW.md)       |
 | Git workflow & PRs                | [agent_docs/CONTRIBUTING.md](agent_docs/CONTRIBUTING.md)     |
-| UX design decisions (Laws of UX)  | [agent_docs/UX_LAWS.md](agent_docs/UX_LAWS.md)               |

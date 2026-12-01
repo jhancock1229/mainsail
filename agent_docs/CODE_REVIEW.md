@@ -19,9 +19,10 @@
 
 ### Vue Components ([VUE_TYPESCRIPT.md](VUE_TYPESCRIPT.md))
 
-- [ ] Uses Vue Class Component syntax
-- [ ] Class member order correct (`@Prop` → Data → Getters → `@Watch` → Lifecycle → Methods
-- [ ] `beforeDestroy` cleans up all resources
+- [ ] Class component with vue-facing-decorator (`mixins()`, `export default toNative(...)`), no `<script setup>`
+- [ ] Class member order correct (`@Prop` → Data → Getters → `@Watch` → Lifecycle → Methods)
+- [ ] `beforeUnmount` cleans up all resources
+- [ ] Emitted events are declared in `@Component({ emits })`
 - [ ] Complex template logic extracted to computed properties
 
 ### UI & i18n ([UI_I18N.md](UI_I18N.md))
@@ -29,9 +30,16 @@
 - [ ] All UI text uses `$t()`
 - [ ] New strings in `en.json` alphabetically sorted
 - [ ] Vuetify utility classes preferred over custom CSS
+- [ ] No Vuetify 2 components, props, slots or classes (`eslint-plugin-vuetify` enforces it in templates; check CSS
+      selectors and `:deep()` rules by hand)
 
 ### Performance
 
-- [ ] `@Debounce(ms)` on inputs triggering API calls
+- [ ] `@Debounce(ms)` (`@/plugins/debounce`) on inputs triggering API calls
 - [ ] `throttle()` on resize handlers
 - [ ] No raw `console.log`
+
+### Browser floor (Safari 13 / iOS 13)
+
+- [ ] `npm run check:browser-floor` passes; a new API Safari 13 lacks is polyfilled or guarded (and listed in
+      `scripts/browser-floor/allowed-apis.json` with its guard)
