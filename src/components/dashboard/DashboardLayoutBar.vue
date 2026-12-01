@@ -21,24 +21,24 @@
                         :key="layout.id"
                         class="dashboard-layout-menu__layout"
                         @click="switchDashboardLayout(layout.id)">
-                        <v-list-item-icon class="mr-3">
+                        <template #prepend>
                             <v-icon size="small" :color="layout.active ? 'primary' : ''">
                                 {{ layout.active ? mdiCheck : mdiViewDashboardOutline }}
                             </v-icon>
-                        </v-list-item-icon>
+                        </template>
                         <v-list-item-title>{{ layout.name }}</v-list-item-title>
                     </v-list-item>
                     <v-divider class="my-1" />
                     <v-list-item :disabled="!canAddDashboardLayout" @click="showSaveAs = true">
-                        <v-list-item-icon class="mr-3">
+                        <template #prepend>
                             <v-icon size="small">{{ mdiContentSaveOutline }}</v-icon>
-                        </v-list-item-icon>
+                        </template>
                         <v-list-item-title>{{ $t('Dashboard.Layouts.SaveAs') }}</v-list-item-title>
                     </v-list-item>
                     <v-list-item @click="manageLayouts">
-                        <v-list-item-icon class="mr-3">
+                        <template #prepend>
                             <v-icon size="small">{{ mdiCog }}</v-icon>
-                        </v-list-item-icon>
+                        </template>
                         <v-list-item-title>{{ $t('Dashboard.Layouts.Manage') }}</v-list-item-title>
                     </v-list-item>
                 </v-list>

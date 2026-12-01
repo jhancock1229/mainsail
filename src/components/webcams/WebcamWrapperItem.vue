@@ -66,7 +66,7 @@ class WebcamWrapperItem extends mixins(BaseMixin) {
     @Prop({ default: null }) printerUrl!: string | null
     @Prop({ type: String, default: null }) page!: string | null
 
-    get service() {
+    get service(): string {
         return this.webcam?.service ?? 'unknown'
     }
 }
@@ -74,7 +74,7 @@ export default toNative(WebcamWrapperItem)
 </script>
 
 <style scoped>
-::v-deep .webcamBackground {
+:deep(.webcamBackground) {
     display: flex;
     justify-content: center;
     overflow: hidden;
@@ -84,13 +84,13 @@ export default toNative(WebcamWrapperItem)
     max-height: calc(100vh - 155px);
 }
 
-::v-deep .webcamImage {
+:deep(.webcamImage) {
     width: 100%;
     transform-origin: center center;
     object-fit: contain;
 }
 
-html.theme--light ::v-deep .webcamBackground {
+html.theme--light :deep(.webcamBackground) {
     background: rgba(255, 255, 255, 0.7);
 }
 </style>

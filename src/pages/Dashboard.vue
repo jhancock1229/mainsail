@@ -214,7 +214,7 @@ export default toNative(PageDashboard)
     opacity: 0.7;
 }
 
-.dashboard-column__panels ::v-deep .dashboard-slot--ghost {
+.dashboard-column__panels :deep(.dashboard-slot--ghost) {
     opacity: 0.35;
 }
 
@@ -225,12 +225,12 @@ export default toNative(PageDashboard)
     }
 }
 
-.dashboard-layout-changed ::v-deep .panel {
+.dashboard-layout-changed :deep(.panel) {
     animation: dashboard-panel-settle 0.35s ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .dashboard-layout-changed ::v-deep .panel {
+    .dashboard-layout-changed :deep(.panel) {
         animation: none;
     }
 }

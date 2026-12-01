@@ -12,7 +12,7 @@
 import { Component, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '../mixins/base'
 import type { ECharts } from 'echarts/core'
-import type { ECBasicOption, TopLevelFormatterParams } from 'echarts/types/dist/shared.d'
+import type { ECBasicOption, TopLevelFormatterParams } from 'echarts/types/dist/shared'
 import type { EChartRef } from '@/types/echarts'
 import ThemeMixin from '../mixins/theme'
 import HistoryMixin from '@/components/mixins/history'

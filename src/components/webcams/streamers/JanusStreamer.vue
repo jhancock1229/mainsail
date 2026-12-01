@@ -90,7 +90,7 @@ class JanusStreamer extends mixins(BaseMixin, WebcamMixin) {
         this.janusClient = new JanusJs(this.streamConfig)
         await this.janusClient.init({ debug: false })
         this.session = await this.janusClient.createSession()
-        this.handle = await this.session.attach<JanusStreamingPlugin>(JanusStreamingPlugin, {})
+        this.handle = await this.session.attach<JanusStreamingPlugin>(JanusStreamingPlugin, { opaqueId: undefined })
         this.handle?.onMessage.subscribe(async ({ message, jsep }) => {
             if (message?.result?.status) {
                 this.status = message.result.status

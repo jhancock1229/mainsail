@@ -239,7 +239,7 @@ export default toNative(NamedLayoutList)
     justify-content: flex-start;
 }
 
-.layout-list__select ::v-deep .v-btn__content {
+.layout-list__select :deep(.v-btn__content) {
     min-width: 0;
     max-width: 100%;
 }

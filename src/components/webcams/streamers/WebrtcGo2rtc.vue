@@ -29,7 +29,7 @@ class WebrtcGo2rtc extends mixins(BaseMixin, WebcamMixin) {
     pc: RTCPeerConnection | null = null
     ws: WebSocket | null = null
     restartPause = 2000
-    restartTimeout: ReturnType<typeof setTimeout> | null = null
+    restartTimeout: number | null = null
     status: string = 'connecting'
     aspectRatio: number | null = null
 
