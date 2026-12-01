@@ -1,6 +1,0 @@
-# B6 (other panels and dialogs): temperature, miscellaneous, macros, console, webcam and farm panels and the Macro,
-# Miscellaneous, The* and About dialogs. Errors in these files fail `npm run typecheck`, and the eslint-plugin-vuetify
-# rules apply to them.
-src/components/panels/{Temperature,Miscellaneous}/**
-src/components/panels/{TemperaturePanel,MiscellaneousPanel,LedEffectsPanel,MacrogroupPanel,MacrosPanel,MiniconsolePanel,WebcamPanel,FarmPrinterPanel}.vue
-src/components/dialogs/{Macro,Miscellaneous,The,About}*.vue

@@ -1,6 +1,0 @@
-# B3 (machine and motion panels): errors in these files fail `npm run typecheck`, and the eslint-plugin-vuetify rules
-# apply to them.
-src/components/panels/{Machine,Heightmap,ToolheadControls,Extruder,Spoolman}/**
-src/components/panels/{ExtruderControlPanel,ToolheadControlPanel,MachineSettingsPanel,SpoolmanPanel,KlippyStatePanel,MinSettingsPanel}.vue
-src/components/dialogs/{Devices,Heightmap,Spoolman,Emergency}*.vue
-src/pages/{Machine,Heightmap}.vue

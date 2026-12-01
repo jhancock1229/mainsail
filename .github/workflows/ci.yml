@@ -91,8 +91,8 @@ jobs:
       - name: Run typecheck
         run: npm run typecheck
 
-      - name: Vue 3 migration checks (templates, locale strings, phase ownership)
-        run: npm run check:vue3
+      - name: Compile checks (SFC templates, locale strings)
+        run: npm run check:compile
 
   demo:
     name: Demo Tests

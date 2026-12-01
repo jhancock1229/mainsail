@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Compiles every string in src/locales/*.json with the vue-i18n message compiler and lists the ones that fail.
 // vue-i18n 9+ is strict about the message syntax ({name}, plurals with |, @:links), where vue-i18n 8 was lenient.
-//   node scripts/vue3-ready/compile-locales.mjs
+//   node scripts/checks/compile-locales.mjs
 import fs from 'node:fs'
 import path from 'node:path'
 import { baseCompile } from '@intlify/message-compiler'
