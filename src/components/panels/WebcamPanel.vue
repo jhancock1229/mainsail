@@ -21,16 +21,16 @@
                 </template>
                 <v-list density="compact" class="py-0">
                     <v-list-item link @click="currentCamId = 'all'">
-                        <v-list-item-icon class="mr-2">
+                        <template #prepend>
                             <v-icon size="small" class="mt-1">{{ mdiViewGrid }}</v-icon>
-                        </v-list-item-icon>
+                        </template>
 
                         <v-list-item-title>{{ $t('Panels.WebcamPanel.All') }}</v-list-item-title>
                     </v-list-item>
                     <v-list-item v-for="webcam of webcams" :key="webcam.name" link @click="currentCamId = webcam.name">
-                        <v-list-item-icon class="mr-2">
+                        <template #prepend>
                             <v-icon size="small" class="mt-1">{{ convertWebcamIcon(webcam.icon) }}</v-icon>
-                        </v-list-item-icon>
+                        </template>
 
                         <v-list-item-title v-text="webcam.name" />
                     </v-list-item>

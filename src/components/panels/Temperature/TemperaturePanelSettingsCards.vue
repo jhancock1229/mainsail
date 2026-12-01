@@ -23,7 +23,7 @@
                 :model-value="card.visible"
                 class="mt-0 temperature-settings-cards__checkbox"
                 hide-details
-                @update:model-value="setVisible(card.objectName, $event)">
+                @update:model-value="setVisible(card.objectName, !!$event)">
                 <template #label>
                     <span>{{ card.label }}</span>
                     <span v-if="card.type" class="temperature-settings-cards__type text-caption text-medium-emphasis">

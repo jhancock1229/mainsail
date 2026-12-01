@@ -20,8 +20,8 @@
                 <v-row>
                     <v-col class="col-12 text-center pb-0">
                         <v-color-picker
-                            hide-mode-switch
                             mode="hexa"
+                            :modes="['hexa']"
                             :model-value="color"
                             class="mx-auto"
                             @update:model-value="setChartColor" />
