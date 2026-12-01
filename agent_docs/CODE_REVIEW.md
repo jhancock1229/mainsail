@@ -30,8 +30,9 @@
 - [ ] All UI text uses `$t()`
 - [ ] New strings in `en.json` alphabetically sorted
 - [ ] Vuetify utility classes preferred over custom CSS
-- [ ] No Vuetify 2 components, props, slots or classes (`eslint-plugin-vuetify` enforces it in templates; check CSS
-      selectors and `:deep()` rules by hand)
+- [ ] No Vuetify 2 components, props, slots or classes (`eslint-plugin-vuetify` reports components and props in
+      templates, but classes only in static `class="..."` attributes; check `:class` bindings, class strings in scripts,
+      CSS selectors and `:deep()` rules by hand)
 
 ### Performance
 
@@ -41,5 +42,6 @@
 
 ### Browser floor (Safari 13 / iOS 13)
 
-- [ ] `npm run check:browser-floor` passes; a new API Safari 13 lacks is polyfilled or guarded (and listed in
-      `scripts/browser-floor/allowed-apis.json` with its guard)
+- [ ] `npm run check:browser-floor` passes; a new API Safari 13 lacks is polyfilled (`src/polyfills.ts`) or guarded
+      and listed in `scripts/browser-floor/allowed-apis.json` with its chunk, count and guard. Web workers load no
+      polyfills

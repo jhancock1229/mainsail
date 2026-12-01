@@ -3,8 +3,11 @@
 ## Vuetify
 
 Use Vuetify 3 utility classes instead of custom CSS (`ma-2`, `d-flex`, `text-h6`, `text-medium-emphasis`, ...).
-`eslint-plugin-vuetify` (`recommended`, all of `src`) reports Vuetify 2 components, props and classes such as
-`v-list-item-content`, `v-subheader`, `dense`, `outlined`, `left`/`right` on icons or `subtitle-1`.
+`eslint-plugin-vuetify` (`recommended`, all of `src`) reports Vuetify 2 components and props in templates, such as
+`v-list-item-content`, `v-subheader`, `outlined` or `left`/`right` on icons. It reports Vuetify 2 classes such as
+`subtitle-1` only in a static `class="..."` attribute: classes in `:class` bindings, in strings in scripts, in CSS
+selectors and Vuetify 2 component class names (`v-subheader`) are not reported, so check those by hand or with a class
+check script.
 
 Documentation: [Vuetify 3 Spacing](https://vuetifyjs.com/en/styles/spacing/) | [Flex](https://vuetifyjs.com/en/styles/flex/) | [Typography](https://vuetifyjs.com/en/styles/text-and-typography/) | [Upgrade guide](https://vuetifyjs.com/en/getting-started/upgrade-guide/)
 

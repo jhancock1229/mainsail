@@ -207,15 +207,15 @@ The CLAUDE.md wording changes (section 8). The CRITICAL block names `vue-facing-
 
 Every phase ends with all of these passing. `npm run verify` is added in A0 to run the first five in order.
 
-| Gate          | Command                                                   | Notes                                                                                                                                                     |
-| ------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Lint          | `npx eslint --max-warnings 0 . && npx prettier --check .` | the same commands as `pr-checks.yml`                                                                                                                      |
-| Typecheck     | `npm run typecheck`                                       | A0: `tsc --noEmit -p .`. From B1: `node scripts/vue3-ready/typecheck.mjs` (vue-tsc with a ratchet, see 3.3). From B11: `vue-tsc --noEmit -p .`            |
-| Unit          | `npm run test:unit`                                       | Vitest                                                                                                                                                    |
-| Build         | `npm run build`                                           | needs `zip` on PATH (the `build.zip` step)                                                                                                                |
-| E2E smoke     | `npm test`                                                | `cypress/e2e`, the CI job "Cypress Tests"                                                                                                                 |
-| Demo specs    | `demo/demo.sh test`                                       | the 10 `cypress/demo` specs against `demo/mock-moonraker.mjs`. Run one spec with `demo/demo.sh test --spec cypress/demo/theming.cy.ts`                    |
-| Browser floor | `npm run check:browser-floor`                             | from A9 on (section 11.5): syntax, API and CSS check of `dist/` against the Safari 13 floor. The `browser-floor.cy.ts` demo spec runs inside "Demo specs" |
+| Gate          | Command                                                   | Notes                                                                                                                                                              |
+| ------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Lint          | `npx eslint --max-warnings 0 . && npx prettier --check .` | the same commands as `pr-checks.yml`                                                                                                                               |
+| Typecheck     | `npm run typecheck`                                       | A0: `tsc --noEmit -p .`. From B1: `node scripts/vue3-ready/typecheck.mjs` (vue-tsc with a ratchet, see 3.3). From B11: `vue-tsc --noEmit -p .`                     |
+| Unit          | `npm run test:unit`                                       | Vitest                                                                                                                                                             |
+| Build         | `npm run build`                                           | needs `zip` on PATH (the `build.zip` step)                                                                                                                         |
+| E2E smoke     | `npm test`                                                | `cypress/e2e`, the CI job "Cypress Tests"                                                                                                                          |
+| Demo specs    | `demo/demo.sh test`                                       | the 10 `cypress/demo` specs against `demo/mock-moonraker.mjs`. Run one spec with `demo/demo.sh test --spec cypress/demo/theming.cy.ts`                             |
+| Browser floor | `npm run check:browser-floor`                             | from A9 on (section 11.5): syntax, API and CSS check of `dist/` against the Safari 13 floor. The planned `browser-floor.cy.ts` demo spec is not written yet (12.3) |
 
 CI must run all of them (six until A9 lands, seven after) on `migration/vue3` and on every `migration/vue3-*` PR. B1 adds `migration/**` to the `push`/`pull_request` branch filters in `ci.yml` and `pr-checks.yml`.
 
@@ -912,7 +912,7 @@ Section 0 (baseline note on the browser target), 3.1 (seventh gate "Browser floo
 One "run" is one implementation agent session that produced the phase's PR. Where the agent time is "n/r" (not
 recorded), the run count is inferred from the phase's single PR. Agent time is the agent's own wall-clock (from the run
 records; CI adds roughly 15–20 minutes per cycle). Source:
-`STAGE-B-METRICS.md` on `docs/vue3-migration-plan`, plus this session for B11.
+[`STAGE-B-METRICS.md`](STAGE-B-METRICS.md) (copied from the `docs/vue3-migration-plan` branch), plus this session for B11.
 
 | Phase | Estimate (sessions) | Actual runs | Agent time         | Notes                                                                             |
 | ----- | ------------------- | ----------- | ------------------ | --------------------------------------------------------------------------------- |
@@ -941,7 +941,7 @@ records; CI adds roughly 15–20 minutes per cycle). Source:
 
 Totals: Stage A was estimated at 13 sessions and took 11 runs (10 phases plus the A5 follow-up). Stage B was estimated
 at 25.5 sessions and took 13 runs (B0–B11 plus the B7 follow-up), about 12 hours of recorded agent time without the B7
-follow-up and B11. No phase escalated under `AGENT-POLICY.md`. About 2 hours of wall-clock were lost when B5, B7 and
+follow-up and B11. No phase escalated under [`AGENT-POLICY.md`](AGENT-POLICY.md). About 2 hours of wall-clock were lost when B5, B7 and
 B8 were first launched with an ambiguous prompt and stayed read-only. The contingency (section 6.2) was not needed.
 
 Demo suite: 156 / 298 after B1, 292 / 298 after B8 and the develop merge (#40), 298 / 298 after B11 rebased on the
