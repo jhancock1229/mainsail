@@ -4,9 +4,9 @@
         <shell-tabs
             class="sh-page__tabs"
             :tabs="tabs"
-            :value="tab"
+            :model-value="tab"
             :label="$t('Shell.Pages.print')"
-            @input="goTo('print', $event)" />
+            @update:model-value="goTo('print', $event)" />
         <div class="sh-columns sh-columns--1">
             <div v-if="tab === 'files'" data-section="files" class="sh-host">
                 <gcodefiles-panel />

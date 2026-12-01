@@ -18,7 +18,7 @@ import ConsoleTextarea from '@/components/inputs/ConsoleTextarea.vue'
 
 @Component({ components: { ConsoleTable, ConsoleTextarea } })
 class ShellConsole extends mixins(BaseMixin, ConsoleMixin) {
-    @Ref() readonly gcodeCommandField!: ConsoleTextarea
+    @Ref() readonly gcodeCommandField!: InstanceType<typeof ConsoleTextarea>
 
     get events(): unknown[] {
         return this.$store.getters['server/getConsoleEvents'](true, 250)

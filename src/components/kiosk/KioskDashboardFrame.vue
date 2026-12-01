@@ -1,7 +1,10 @@
 <template>
     <div class="kiosk-dashboard">
+        <!-- not mandatory: Vuetify 3 would otherwise select the first tab, and write it back, while the tab of the
+             panel that just opened (the print progress) is not registered yet -->
         <v-tabs
             v-model="selected"
+            :mandatory="false"
             class="kiosk-dashboard__tabs"
             show-arrows
             center-active
@@ -10,7 +13,7 @@
             <v-tab
                 v-for="name in shownPanels"
                 :key="name"
-                :tab-value="name"
+                :value="name"
                 class="kiosk-dashboard__tab text-none"
                 :data-panel="name">
                 <v-icon start size="small">{{ convertPanelnameToIcon(name) }}</v-icon>
@@ -22,7 +25,7 @@
             class="kiosk-dashboard__panels"
             @touchstart.passive="onTouchStart"
             @touchend.passive="onTouchEnd">
-            <v-window v-model="selected" touchless>
+            <v-window v-model="selected" :touch="false">
                 <v-window-item
                     v-for="name in panels"
                     :key="name"
@@ -108,8 +111,9 @@ class KioskDashboardFrame extends mixins(DashboardMixin, KioskMixin) {
         return resolveOpenPanel(kioskSession.dashboardPanel, this.shownPanels, this.dashboardLayoutState)
     }
 
-    set selected(name: string) {
-        kioskSession.dashboardPanel = name
+    set selected(name: string | null | undefined) {
+        // a click on the open tab deselects it in a group that is not mandatory; the panel stays open
+        if (name) kioskSession.dashboardPanel = name
     }
 
     get selectedIndex(): number {
@@ -184,11 +188,11 @@ export default toNative(KioskDashboardFrame)
     backdrop-filter: blur(10px);
 }
 
-.kiosk-dashboard__tabs.v-theme--dark {
+html.theme--dark .kiosk-dashboard__tabs {
     background-color: rgba(18, 18, 18, 0.88);
 }
 
-.kiosk-dashboard__tabs.v-theme--light {
+html.theme--light .kiosk-dashboard__tabs {
     background-color: rgba(250, 250, 250, 0.88);
 }
 

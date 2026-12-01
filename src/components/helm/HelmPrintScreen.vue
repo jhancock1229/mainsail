@@ -896,9 +896,9 @@ export default toNative(HelmPrintScreen)
     }
 }
 
-.helm-print__icon ::v-deep svg,
-.helm-print__mode-icon ::v-deep svg,
-.helm-print__toggle-icon ::v-deep svg {
+.helm-print__icon :deep(svg),
+.helm-print__mode-icon :deep(svg),
+.helm-print__toggle-icon :deep(svg) {
     width: 100%;
     height: 100%;
 }

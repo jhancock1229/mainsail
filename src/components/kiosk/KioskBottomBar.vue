@@ -1,11 +1,11 @@
 <template>
-    <v-bottom-navigation fixed grow :height="barHeight" class="kiosk-bottom-bar">
+    <v-bottom-navigation grow :height="barHeight" class="kiosk-bottom-bar">
         <v-btn
             v-for="page in kioskBottomPages"
             :key="page.name"
             :to="page.path"
             selected-class=""
-            exact-active-class=""
+            :active="false"
             class="kiosk-bottom-bar__item"
             :class="{ 'kiosk-bottom-bar__item--current': page.name === $route.name }"
             :aria-current="page.name === $route.name ? 'page' : null"
@@ -30,7 +30,7 @@ const BAR_HEIGHT = 64
 const BAR_HEIGHT_LOW_SCREEN = 56
 const LOW_SCREEN_HEIGHT = 520
 
-@Component
+@Component({ emits: ['more'] })
 class KioskBottomBar extends mixins(KioskNavigationMixin) {
     mdiDotsHorizontal = mdiDotsHorizontal
 
@@ -47,7 +47,13 @@ export default toNative(KioskBottomBar)
     box-sizing: content-box;
 }
 
-.kiosk-bottom-bar ::v-deep .v-btn {
+/* only the bar grows by the safe area: Vuetify 3's reset makes every element inherit box-sizing, and content-box
+   buttons with a side padding overflowed the bar by that padding */
+.kiosk-bottom-bar :deep(.v-bottom-navigation__content) {
+    box-sizing: border-box;
+}
+
+.kiosk-bottom-bar :deep(.v-btn) {
     height: 100% !important;
     min-width: 0 !important;
     max-width: none !important;
@@ -64,11 +70,11 @@ export default toNative(KioskBottomBar)
     white-space: nowrap;
 }
 
-.kiosk-bottom-bar ::v-deep .v-btn.kiosk-bottom-bar__item--current {
+.kiosk-bottom-bar :deep(.v-btn.kiosk-bottom-bar__item--current) {
     color: var(--color-primary) !important;
 }
 
-.kiosk-bottom-bar ::v-deep .v-btn.kiosk-bottom-bar__item--current::before {
+.kiosk-bottom-bar :deep(.v-btn.kiosk-bottom-bar__item--current > .v-btn__overlay) {
     opacity: 0.08;
 }
 </style>

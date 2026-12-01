@@ -1,5 +1,5 @@
 <template>
-    <v-snackbar v-if="show" :timeout="-1" :model-value="true" fixed location="bottom right">
+    <v-snackbar v-if="show" :timeout="-1" :model-value="true" location="bottom right">
         <span v-if="maxNumber > 1" class="mr-1">({{ currentNumber }}/{{ maxNumber }})</span>
         <strong>{{ $t('Editor.Uploading') + ' ' + filename }}</strong>
         <br />
@@ -8,7 +8,7 @@
         <v-progress-linear class="mt-2" :model-value="percent"></v-progress-linear>
         <template #actions>
             <v-btn color="red" variant="text" style="min-width: auto" @click="cancelUpload">
-                <v-icon class="0">{{ mdiClose }}</v-icon>
+                <v-icon>{{ mdiClose }}</v-icon>
             </v-btn>
         </template>
     </v-snackbar>

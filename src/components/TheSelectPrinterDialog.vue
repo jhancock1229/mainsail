@@ -9,7 +9,12 @@
             <template #buttons>
                 <template v-if="!isConnecting && !connectingFailed">
                     <template v-if="dialogEditPrinter.bool">
-                        <v-btn icon rounded="0" class="minwidth-0" @click="dialogEditPrinter.bool = false">
+                        <v-btn
+                            icon
+                            variant="text"
+                            rounded="0"
+                            class="minwidth-0"
+                            @click="dialogEditPrinter.bool = false">
                             <v-icon>{{ mdiCloseThick }}</v-icon>
                         </v-btn>
                     </template>
@@ -17,6 +22,7 @@
                         <v-btn
                             v-if="dialogAddPrinter.bool"
                             icon
+                            variant="text"
                             rounded="0"
                             class="minwidth-0"
                             @click="dialogAddPrinter.bool = false">
@@ -24,7 +30,13 @@
                         </v-btn>
                     </template>
                     <template v-else-if="printers.length > 0">
-                        <v-btn icon rounded="0" class="minwidth-0" color="primary" @click="checkPrinters">
+                        <v-btn
+                            icon
+                            variant="text"
+                            rounded="0"
+                            class="minwidth-0"
+                            color="primary"
+                            @click="checkPrinters">
                             <v-icon>{{ mdiSync }}</v-icon>
                         </v-btn>
                     </template>
@@ -58,7 +70,7 @@
                 <v-form v-model="addPrinterValid" @submit.prevent="addPrinter">
                     <v-card-text>
                         <v-row>
-                            <v-col class="col-8">
+                            <v-col cols="8">
                                 <v-text-field
                                     v-model="dialogAddPrinter.hostname"
                                     :rules="[
@@ -72,7 +84,7 @@
                                     hide-details="auto"
                                     density="compact" />
                             </v-col>
-                            <v-col class="col-4">
+                            <v-col cols="4">
                                 <v-text-field
                                     v-model="dialogAddPrinter.port"
                                     :rules="[(v) => !!v || $t('SelectPrinterDialog.PortRequired')]"
@@ -122,7 +134,7 @@
                 <v-form v-model="editPrinterValid" @submit.prevent="updatePrinter">
                     <v-card-text>
                         <v-row>
-                            <v-col class="col-8">
+                            <v-col cols="8">
                                 <v-text-field
                                     v-model="dialogEditPrinter.hostname"
                                     :rules="[
@@ -136,7 +148,7 @@
                                     density="compact"
                                     hide-details="auto" />
                             </v-col>
-                            <v-col class="col-4">
+                            <v-col cols="4">
                                 <v-text-field
                                     v-model="dialogEditPrinter.port"
                                     :rules="[(v) => !!v || $t('SelectPrinterDialog.PortRequired')]"
@@ -168,7 +180,13 @@
                         </v-row>
                     </v-card-text>
                     <v-card-actions>
-                        <v-btn color="red" icon rounded="0" class="minwidth-0 rounded" @click="delPrinter">
+                        <v-btn
+                            color="red"
+                            icon
+                            variant="text"
+                            rounded="0"
+                            class="minwidth-0 rounded"
+                            @click="delPrinter">
                             <v-icon size="small">{{ mdiDelete }}</v-icon>
                         </v-btn>
                         <v-checkbox
@@ -191,11 +209,11 @@
                         <v-col class="px-6">
                             <v-row v-for="(printer, index) in printers" :key="index">
                                 <v-col
-                                    class="rounded transition-swing toolbar py-2 px-2 mb-2 overflow-hidden"
+                                    class="rounded toolbar py-2 px-2 mb-2 overflow-hidden"
                                     style="cursor: pointer"
                                     @click="connect(printer)">
                                     <v-row align="center">
-                                        <v-col class="col-auto pr-0">
+                                        <v-col cols="auto" class="pr-0">
                                             <v-progress-circular
                                                 v-if="printer.socket.isConnecting"
                                                 indeterminate
@@ -209,7 +227,7 @@
                                             </v-icon>
                                         </v-col>
                                         <v-col>{{ getPrinterName(printer.id) }}</v-col>
-                                        <v-col v-if="canAddPrinters" class="col-auto pa-0">
+                                        <v-col v-if="canAddPrinters" cols="auto" class="pa-0">
                                             <v-btn
                                                 rounded="0"
                                                 variant="text"
@@ -497,7 +515,7 @@ class TheSelectPrinterDialog extends mixins(BaseMixin) {
         this.$store.dispatch('gui/remoteprinters/initFromLocalstorage').then(() => {
             if (!('printer' in this.$route.query)) return
 
-            const name = this.$route.query.printer.toString().toLowerCase()
+            const name = String(this.$route.query.printer ?? '').toLowerCase()
             const matching = this.printers.filter(
                 (printer: GuiRemoteprintersStatePrinter) => printer.name?.toLowerCase() === name
             )

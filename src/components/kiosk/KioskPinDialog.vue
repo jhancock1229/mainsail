@@ -65,7 +65,7 @@ const PROMPT_OPEN_CLASS = 'kiosk-pin-open'
     components: { KioskPinPad },
 })
 class KioskPinDialog extends mixins(KioskMixin) {
-    @Ref() readonly pad!: KioskPinPad
+    @Ref() readonly pad!: InstanceType<typeof KioskPinPad>
 
     mdiLockOutline = mdiLockOutline
 

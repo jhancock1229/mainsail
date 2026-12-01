@@ -122,7 +122,7 @@ export default toNative(ShellHomeBlock)
     overflow: hidden;
 }
 
-.shell-block--tabbed ::v-deep .sh-h2 {
+.shell-block--tabbed :deep(.sh-h2) {
     display: none;
 }
 
@@ -130,11 +130,11 @@ export default toNative(ShellHomeBlock)
     overflow-y: auto;
 }
 
-.shell-block ::v-deep .sh-block-host {
+.shell-block :deep(.sh-block-host) {
     display: contents;
 }
 
-.shell-block ::v-deep .sh-block-host > .sh-col {
+.shell-block :deep(.sh-block-host > .sh-col) {
     flex: 1 1 auto;
     padding: 0;
     background: transparent;

@@ -165,7 +165,7 @@ export default toNative(ShellSettingsPage)
     height: auto;
 }
 
-.shell-settings__content ::v-deep .v-card {
+.shell-settings__content :deep(.v-card) {
     background: transparent !important;
     max-width: 860px;
 }

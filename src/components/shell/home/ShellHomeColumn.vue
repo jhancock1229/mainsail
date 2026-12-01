@@ -9,11 +9,11 @@
             <div class="sh-row shell-slot__head">
                 <h2 class="sh-h2">{{ activeHeading }}</h2>
                 <shell-tabs
-                    :value="active"
+                    :model-value="active"
                     :tabs="tabs"
                     :label="$t('Shell.Print.View')"
                     small
-                    @input="selected = $event" />
+                    @update:model-value="selected = $event" />
             </div>
             <shell-home-block :id="active" :key="active" :state="state" tabbed />
         </template>

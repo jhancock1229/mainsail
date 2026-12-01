@@ -4,9 +4,9 @@
         <shell-tabs
             class="sh-page__tabs"
             :tabs="tabs"
-            :value="tab"
+            :model-value="tab"
             :label="$t('Shell.Pages.fix')"
-            @input="goTo('fix', $event)" />
+            @update:model-value="goTo('fix', $event)" />
 
         <div v-if="tab === 'status'" class="sh-columns sh-columns--2">
             <section
@@ -142,7 +142,7 @@ export default toNative(ShellFixPage)
     --app-height: calc(100vh - 70px);
 }
 
-.shell-fix__status ::v-deep .v-alert {
+.shell-fix__status :deep(.v-alert) {
     margin-bottom: 0 !important;
 }
 </style>

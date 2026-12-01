@@ -7,7 +7,7 @@
                 class="kiosk-pin-pad__dot"
                 :class="{ 'kiosk-pin-pad__dot--filled': index <= entered.length }"></span>
         </div>
-        <div class="kiosk-pin-pad__message text-center text-body-2 mb-2" :class="{ 'error--text': !!error }">
+        <div class="kiosk-pin-pad__message text-center text-body-2 mb-2" :class="{ 'text-error': !!error }">
             {{ error || hint }}
         </div>
         <div class="kiosk-pin-pad__keys">
@@ -50,7 +50,7 @@ import { Component, Prop, toNative, Vue } from 'vue-facing-decorator'
 import { mdiBackspaceOutline, mdiCheck } from '@mdi/js'
 import { isValidPinFormat, PIN_MAX_LENGTH, PIN_MIN_LENGTH } from '@/plugins/kiosk'
 
-@Component
+@Component({ emits: ['input', 'submit'] })
 class KioskPinPad extends Vue {
     @Prop({ type: String, required: false, default: '' }) readonly error!: string
     @Prop({ type: String, required: false, default: '' }) readonly hint!: string
