@@ -17,9 +17,9 @@
                 </template>
                 <v-list density="compact" class="py-0">
                     <v-list-item link @click="currentCamName = 'off'">
-                        <v-list-item-icon class="mr-2">
+                        <template #prepend>
                             <v-icon size="small" class="mt-1">{{ mdiWebcamOff }}</v-icon>
-                        </v-list-item-icon>
+                        </template>
 
                         <v-list-item-title>{{ $t('Panels.FarmPrinterPanel.WebcamOff') }}</v-list-item-title>
                     </v-list-item>
@@ -28,9 +28,9 @@
                         :key="webcam.name"
                         link
                         @click="currentCamName = webcam.name">
-                        <v-list-item-icon class="mr-2">
+                        <template #prepend>
                             <v-icon size="small" class="mt-1">{{ convertWebcamIcon(webcam.icon) }}</v-icon>
-                        </v-list-item-icon>
+                        </template>
 
                         <v-list-item-title v-text="webcam.name" />
                     </v-list-item>
@@ -38,7 +38,7 @@
             </v-menu>
         </template>
         <v-hover>
-            <template #default="{ hover }">
+            <template #default="{ isHovering }">
                 <div>
                     <v-img ref="imageDiv" :height="imageHeight" :src="printer_image" class="d-flex align-end">
                         <div
@@ -94,7 +94,7 @@
                         </v-container>
                     </v-card-text>
                     <v-fade-transition>
-                        <v-overlay v-if="hover" contained :z-index="4">
+                        <v-overlay v-if="isHovering" contained :z-index="4">
                             <v-btn color="primary" @click="clickPrinter">
                                 {{
                                     printer.socket.isConnected
@@ -111,7 +111,8 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Ref, mixins, toNative, Vue } from 'vue-facing-decorator'
+import type { ComponentPublicInstance } from 'vue'
+import { Component, Prop, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { FarmPrinterState } from '@/store/farm/printer/types'
 import MainsailLogo from '@/components/ui/MainsailLogo.vue'
@@ -141,8 +142,8 @@ class FarmPrinterPanel extends mixins(BaseMixin, ThemeMixin, WebcamMixin) {
     resizeObserver: ResizeObserver | null = null
 
     @Prop({ type: Object, required: true }) declare printer: FarmPrinterState
-    @Ref() readonly imageDiv!: Vue
-    @Ref() readonly panel!: Vue
+    @Ref() readonly imageDiv!: ComponentPublicInstance
+    @Ref() readonly panel!: ComponentPublicInstance
 
     get printerUrl() {
         const thisUrl = window.location.href.split('/')

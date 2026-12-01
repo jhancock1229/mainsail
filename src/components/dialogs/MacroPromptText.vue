@@ -9,11 +9,11 @@
 <script lang="ts">
 import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
-import { ServerStateEventPromptContent } from '@/store/server/types'
+import { ServerStateEventPrompt } from '@/store/server/types'
 
 @Component({})
 class MacroPromptText extends mixins(BaseMixin) {
-    @Prop({ type: Object, required: true }) readonly event!: ServerStateEventPromptContent
+    @Prop({ type: Object, required: true }) readonly event!: ServerStateEventPrompt
 
     get text() {
         return this.event.message

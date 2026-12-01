@@ -15,7 +15,9 @@
             <v-card-text v-if="error">
                 <v-row>
                     <v-col>
-                        <v-alert border="start" text type="error">{{ $t('ScrewsTiltAdjust.ErrorText') }}</v-alert>
+                        <v-alert border="start" variant="tonal" type="error">
+                            {{ $t('ScrewsTiltAdjust.ErrorText') }}
+                        </v-alert>
                     </v-col>
                 </v-row>
             </v-card-text>

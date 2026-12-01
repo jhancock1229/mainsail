@@ -103,8 +103,8 @@ class MiniconsolePanel extends mixins(BaseMixin, ConsoleMixin, DashboardPanelDen
     mdiConsoleLine = mdiConsoleLine
     mdiCog = mdiCog
 
-    @Ref() readonly miniConsoleScroll?: OverlayScrollbars
-    @Ref() readonly gcodeCommandField!: ConsoleTextarea
+    @Ref() readonly miniConsoleScroll?: InstanceType<typeof OverlayScrollbars>
+    @Ref() readonly gcodeCommandField!: InstanceType<typeof ConsoleTextarea>
 
     autoscrollTimer: number | null = null
 
