@@ -16,7 +16,7 @@ describe('Light and dark mode toggle', () => {
 
         cy.get('.mode-toggle-button').click()
         cy.get(sel.application).should('have.class', sel.themeLight)
-        cy.get('html').should('have.class', sel.themeLight)
+        cy.get('html').should('have.class', sel.htmlThemeLight)
 
         cy.get('.mode-toggle-button').click()
         cy.get(sel.application).should('have.class', sel.themeDark)

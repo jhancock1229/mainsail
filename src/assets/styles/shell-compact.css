@@ -261,11 +261,11 @@ html.shell-compact .v-toast--bottom {
     bottom: var(--shell-compact-bars, 104px);
 }
 
-html.shell-compact .v-menu__content .v-list-item {
+html.shell-compact .v-menu > .v-overlay__content .v-list-item {
     min-height: 48px !important;
 }
 
-html.shell-compact .v-menu__content .v-list-item .v-btn--icon {
+html.shell-compact .v-menu > .v-overlay__content .v-list-item .v-btn--icon {
     min-height: 44px;
     min-width: 44px;
 }

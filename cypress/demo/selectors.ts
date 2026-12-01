@@ -13,6 +13,10 @@ export const sel = {
     // theme class names (no leading dot: they are used with `have.class`)
     themeDark: 'v-theme--dark',
     themeLight: 'v-theme--light',
+    // Mainsail's own mode class on <html> (App.vue sets it; shell.css and page.css key on it). It kept the Vuetify 2
+    // name, so it lives here to keep raw `theme--*` strings out of the specs
+    htmlThemeDark: 'theme--dark',
+    htmlThemeLight: 'theme--light',
 
     // overlays. Vuetify 3 renders an overlay as `.v-overlay.v-dialog|v-menu|v-tooltip` with the content (and the
     // component's content-class) on its `.v-overlay__content` child, so these name that content element. Specs compose
