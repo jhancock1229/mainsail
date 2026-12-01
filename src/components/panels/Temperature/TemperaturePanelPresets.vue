@@ -36,7 +36,7 @@
         <v-btn
             v-else
             :icon="$vuetify.display.smAndDown"
-            :text="$vuetify.display.mdAndUp"
+            :variant="$vuetify.display.mdAndUp ? 'text' : undefined"
             rounded="0"
             color="primary"
             @click="btnCoolDown">

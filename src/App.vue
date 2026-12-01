@@ -363,7 +363,7 @@ class App extends mixins(BaseMixin, ThemeMixin, KioskMixin) {
 
     @Watch('darkMode')
     darkModeChanged(dark: boolean): void {
-        this.$vuetify.theme.dark = dark
+        this.$vuetify.theme.change(dark ? 'dark' : 'light')
 
         const classes = document.documentElement.classList
         classes.toggle('theme--dark', dark)

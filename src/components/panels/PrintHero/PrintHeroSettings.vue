@@ -1,5 +1,5 @@
 <template>
-    <v-menu :location="true ? 'left' : undefined" :close-on-content-click="false" content-class="print-hero-settings">
+    <v-menu location="bottom end" :close-on-content-click="false" content-class="print-hero-settings">
         <template #activator="{ props }">
             <v-btn
                 icon

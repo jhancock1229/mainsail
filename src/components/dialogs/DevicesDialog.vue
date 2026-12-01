@@ -9,7 +9,7 @@
             style="overflow: hidden"
             :height="isMobile ? 0 : 548">
             <template #buttons>
-                <v-menu :location="true ? 'left' : undefined" :close-on-content-click="false" attach="#devices-dialog">
+                <v-menu location="bottom end" :close-on-content-click="false" attach="#devices-dialog">
                     <template #activator="{ props }">
                         <v-btn icon rounded="0" v-bind="props">
                             <v-icon size="small">{{ mdiCog }}</v-icon>

@@ -6,6 +6,7 @@ import Files from '../pages/Files.vue'
 import History from '../pages/History.vue'
 import Timelapse from '../pages/Timelapse.vue'
 import Machine from '../pages/Machine.vue'
+import { defineComponent } from 'vue'
 import type { RouteComponent } from 'vue-router'
 
 import {
@@ -137,9 +138,12 @@ const routes: AppRoute[] = [
     },
 ]
 
+// The shell renders these pages itself, so their route renders nothing. vue-router 4 drops a record whose
+// component is null (vue-router 3 kept it), so these get an empty component instead.
+const ShellOnlyPage = defineComponent({ name: 'ShellOnlyPage', render: () => null })
 const shellOnlyPaths = ['/print/:tab?', '/tune/:tab?', '/fix/:tab?', '/machine/:tab?', '/settings/:tab?']
 shellOnlyPaths.forEach((path) => {
-    routes.push({ title: null, component: null, alwaysShow: false, showInNavi: false, path })
+    routes.push({ title: null, component: ShellOnlyPage, alwaysShow: false, showInNavi: false, path })
 })
 
 export default routes

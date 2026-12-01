@@ -25,6 +25,20 @@ for (const file of files) {
             if (typeof e === 'string') found.push({ message: e })
             else found.push({ message: e.message, line: e.loc ? e.loc.start.line + offset : undefined })
         }
+        // `foo="a" :foo="b"` on one element compiles, but the bound value silently wins (class/style excepted)
+        const walkNodes = (node) => {
+            if (node.type === 1) {
+                const statics = new Set(node.props.filter((p) => p.type === 6).map((p) => p.name))
+                for (const p of node.props) {
+                    const arg = p.type === 7 && p.name === 'bind' && p.arg?.type === 4 && p.arg.isStatic ? p.arg.content : null
+                    if (arg && statics.has(arg) && arg !== 'class' && arg !== 'style')
+                        found.push({ message: `"${arg}" is set both static and bound on <${node.tag}>`, line: p.loc.start.line })
+                }
+            }
+            for (const child of node.children ?? []) walkNodes(child)
+            for (const branch of node.branches ?? []) walkNodes(branch)
+        }
+        if (descriptor.template.ast) walkNodes(descriptor.template.ast)
     }
     if (found.length) bad++
     for (const e of found) console.log(`${rel}:${e.line ?? '?'}  ${e.message.split('\n')[0]}`)

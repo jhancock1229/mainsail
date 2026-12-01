@@ -97,7 +97,7 @@ import {
     mdiTrendingNeutral,
     mdiTrendingUp,
 } from '@mdi/js'
-import TemperaturePanelListItem from '@/components/panels/Temperature/TemperaturePanelListItem.vue'
+import { TemperaturePanelListItemClass } from '@/components/panels/Temperature/TemperaturePanelListItem.vue'
 import {
     TREND_SECONDS,
     TemperatureCardKind,
@@ -115,7 +115,7 @@ const PERCENT = 100
 const MIN_TARGET_DIGITS = 3
 
 @Component
-class TemperaturePanelCard extends mixins(TemperaturePanelListItem) {
+class TemperaturePanelCard extends mixins(TemperaturePanelListItemClass) {
     @Prop({ type: Number, required: true }) readonly windowSeconds!: number
 
     get kind(): TemperatureCardKind {

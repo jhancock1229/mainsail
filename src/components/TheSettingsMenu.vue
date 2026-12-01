@@ -37,7 +37,7 @@
                 <v-row class="flex-row flex-nowrap">
                     <v-col v-if="!isMobile" class="col-auto pr-0">
                         <overlay-scrollbars ref="settingsTabsScroll" class="settings-tabs-bar height500">
-                            <v-tabs v-model="activeTab" :direction="true ? 'vertical' : undefined">
+                            <v-tabs v-model="activeTab" direction="vertical">
                                 <v-tab
                                     v-for="(tab, index) of tabTitles"
                                     :key="index"

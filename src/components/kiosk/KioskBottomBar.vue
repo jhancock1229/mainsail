@@ -13,7 +13,7 @@
             <span class="kiosk-bottom-bar__label">{{ page.title }}</span>
             <v-icon>{{ page.icon }}</v-icon>
         </v-btn>
-        <v-btn class="kiosk-bottom-bar__more" :input-value="false" @click="$emit('more')">
+        <v-btn class="kiosk-bottom-bar__more" :active="false" @click="$emit('more')">
             <span class="kiosk-bottom-bar__label">{{ $t('Kiosk.More') }}</span>
             <v-icon>{{ mdiDotsHorizontal }}</v-icon>
         </v-btn>

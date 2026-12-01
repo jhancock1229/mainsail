@@ -5,7 +5,7 @@
                 <v-btn
                     v-show="reloadRequired"
                     :icon="$vuetify.display.xs"
-                    :text="$vuetify.display.smAndUp"
+                    :variant="$vuetify.display.smAndUp ? 'text' : undefined"
                     rounded="0"
                     color="info"
                     class="ml-3"

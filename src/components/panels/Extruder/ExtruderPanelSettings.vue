@@ -1,5 +1,5 @@
 <template>
-    <v-menu :location="true ? 'left' : undefined" :close-on-content-click="false">
+    <v-menu location="bottom end" :close-on-content-click="false">
         <template #activator="{ props }">
             <v-btn icon rounded="0" v-bind="props">
                 <v-icon size="small">{{ mdiCog }}</v-icon>
