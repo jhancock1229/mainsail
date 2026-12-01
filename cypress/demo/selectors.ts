@@ -1,31 +1,33 @@
-// Every Vuetify-owned class the demo specs depend on lives here, so that the Vuetify 2 to 3 migration
-// only has to change this file. Specs must not contain raw `.v-*`, `menuable__*` or `theme--*` strings.
+// Every Vuetify-owned class the demo specs depend on lives here (Vuetify 3 values since B1), so that a Vuetify
+// change only has to touch this file. Specs must not contain raw `.v-*`, `menuable__*` or `theme--*` strings.
 // Mainsail-owned classes and `data-*` attributes stay in the specs.
 export const sel = {
     // application root and layout
     application: '.v-application',
     appBar: '.v-app-bar',
-    appBarNavIcon: '.v-app-bar__nav-icon',
+    appBarNavIcon: '.v-app-bar-nav-icon',
     main: '.v-main',
     navigationDrawer: '.v-navigation-drawer',
 
     // theme class names (no leading dot: they are used with `have.class`)
-    themeDark: 'theme--dark',
-    themeLight: 'theme--light',
+    themeDark: 'v-theme--dark',
+    themeLight: 'v-theme--light',
 
-    // overlays
-    activeDialog: '.v-dialog--active',
+    // overlays. Vuetify 3 renders an overlay as `.v-overlay.v-dialog|v-menu|v-tooltip` with the content (and the
+    // component's content-class) on its `.v-overlay__content` child, so these name that content element. Specs compose
+    // `${sel.activeDialog}.command-palette` and `${sel.tooltipContent}${sel.activeMenu}`, which still read right.
+    activeDialog: '.v-dialog.v-overlay--active > .v-overlay__content',
     activeOverlay: '.v-overlay--active',
-    activeMenu: '.menuable__content__active',
-    menuContent: '.v-menu__content',
-    tooltipContent: '.v-tooltip__content',
+    activeMenu: '.v-overlay--active > .v-overlay__content',
+    menuContent: '.v-menu > .v-overlay__content',
+    tooltipContent: '.v-tooltip',
     toast: '.v-toast',
     toastItem: '.v-toast__item',
     alert: '.v-alert',
 
     // tabs and lists
     tab: '.v-tab',
-    activeTab: '.v-tab--active',
+    activeTab: '.v-tab--selected',
     activeWindowItem: '.v-window-item--active',
     listItem: '.v-list-item',
     dataTable: '.v-data-table',
@@ -42,12 +44,12 @@ export const sel = {
 
     // inputs
     input: '.v-input',
-    switchInput: '.v-input--switch',
-    checkboxInput: '.v-input--checkbox',
-    selectionRipple: '.v-input--selection-controls__ripple',
-    selectSlot: '.v-select__slot',
+    switchInput: '.v-switch',
+    checkboxInput: '.v-checkbox',
+    selectionRipple: '.v-selection-control__input',
+    selectSlot: '.v-field',
     label: '.v-label',
     slider: '.v-slider',
-    sliderThumbContainer: '.v-slider__thumb-container',
-    colorPickerInput: '.v-color-picker__input',
+    sliderThumbContainer: '.v-slider-thumb',
+    colorPickerInput: '.v-color-picker-edit__input',
 } as const
