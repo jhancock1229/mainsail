@@ -44,7 +44,7 @@
                             min="0"
                             persistent-hint />
                     </v-col>
-                    <v-col class="col-auto pt-0 text-center">
+                    <v-col cols="auto" class="pt-0 text-center">
                         <v-btn class="px-2 minwidth-0" color="primary" @click="scrubPlaying = !scrubPlaying">
                             <v-icon v-if="scrubPlaying">{{ mdiPause }}</v-icon>
                             <v-icon v-else>{{ mdiPlay }}</v-icon>
@@ -65,8 +65,10 @@
                     <v-col>
                         <v-row>
                             <v-col
+                                cols="12"
+                                md="4"
                                 order-md="2"
-                                class="d-flex align-content-space-around justify-center flex-wrap flex-md-nowrap col-12 col-md-4">
+                                class="d-flex align-content-space-around justify-center flex-wrap flex-md-nowrap">
                                 <template v-if="loadedFile === null">
                                     <v-btn
                                         v-if="sdCardFilePath !== '' && sdCardFilePath !== loadedFile"
@@ -89,7 +91,7 @@
                                     </v-btn>
                                 </template>
                             </v-col>
-                            <v-col class="col-12 col-sm-6 col-md-4">
+                            <v-col cols="12" sm="6" md="4">
                                 <v-select
                                     v-model="colorMode"
                                     :items="colorModes"
@@ -99,7 +101,7 @@
                                     hide-details
                                     variant="outlined"></v-select>
                             </v-col>
-                            <v-col order-md="3" class="col-12 col-sm-6 col-md-4 d-flex">
+                            <v-col cols="12" sm="6" md="4" order-md="3" class="d-flex">
                                 <v-select
                                     v-model="renderQuality"
                                     :items="renderQualities"

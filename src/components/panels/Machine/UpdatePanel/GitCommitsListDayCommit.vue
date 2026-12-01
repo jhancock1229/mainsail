@@ -2,7 +2,7 @@
     <li class="commit px-3 py-2">
         <v-row class="flex-column flex-sm-row">
             <v-col>
-                <h4 class="text-subtitle-2 text--white mb-0">
+                <h4 class="text-subtitle-2 mb-0">
                     {{ title }}
                     <v-chip
                         variant="outlined"

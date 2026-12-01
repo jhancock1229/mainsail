@@ -26,6 +26,9 @@ jobs:
       - name: Run Prettier
         run: npx prettier --check .
 
+      - name: Vuetify 2 classes and selectors
+        run: npm run check:vue2-classes
+
   check-translations:
     name: Check translations
     runs-on: ubuntu-latest

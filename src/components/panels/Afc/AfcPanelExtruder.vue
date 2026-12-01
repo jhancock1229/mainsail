@@ -162,8 +162,9 @@ class AfcPanelExtruder extends mixins(BaseMixin, AfcMixin) {
 
     get stateLaneClasses() {
         return {
-            'primary--text': this.hasActiveLane,
-            'error--text': this.hasActiveLane && this.afcErrorState,
+            // Vuetify 2 let error--text win over primary--text; make the precedence explicit
+            'text-primary': this.hasActiveLane && !this.afcErrorState,
+            'text-error': this.hasActiveLane && this.afcErrorState,
         }
     }
 }

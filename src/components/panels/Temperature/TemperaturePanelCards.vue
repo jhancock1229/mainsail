@@ -70,13 +70,13 @@ export default toNative(TemperaturePanelCards)
     text-align: center;
 }
 
-.temperature-cards__table ::v-deep td {
+.temperature-cards__table :deep(td) {
     height: auto !important;
     padding-top: 5px !important;
     padding-bottom: 5px !important;
 }
 
-.temperature-cards__table ::v-deep .icon {
+.temperature-cards__table :deep(.icon) {
     width: 24px;
     padding-right: 0 !important;
     text-align: center;

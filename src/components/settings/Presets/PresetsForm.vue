@@ -22,7 +22,7 @@
                 <div v-for="(value, key) of preset.values" :key="key">
                     <v-divider class="my-2" />
                     <settings-row :title="converNameObject(key)">
-                        <v-checkbox v-model="value.bool" hide-details class="shrink mt-0" />
+                        <v-checkbox v-model="value.bool" hide-details class="flex-grow-0 flex-shrink-1 mt-0" />
                         <v-text-field
                             v-model.number="value.value"
                             hide-details="auto"

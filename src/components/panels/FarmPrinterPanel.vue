@@ -55,7 +55,7 @@
                             class="text-white py-2"
                             style="background-color: rgba(0, 0, 0, 0.3); backdrop-filter: blur(3px)">
                             <v-row>
-                                <v-col class="col-auto pr-0 d-flex align-center" style="width: 58px">
+                                <v-col cols="auto" class="pr-0 d-flex align-center" style="width: 58px">
                                     <img
                                         v-if="printer_logo"
                                         :src="printer_logo"
@@ -68,7 +68,7 @@
                                         style="width: 100%"
                                         class="my-auto" />
                                 </v-col>
-                                <v-col class="col" style="width: 100px">
+                                <v-col style="width: 100px">
                                     <h3 class="font-weight-regular">{{ printer_status }}</h3>
                                     <span
                                         v-if="printer_current_filename !== ''"
@@ -86,7 +86,8 @@
                                 <v-col
                                     v-for="object in printer_preview"
                                     :key="object.name"
-                                    :class="object.name === 'ETA' ? 'col-auto' : 'col' + ' px-2'">
+                                    :cols="object.name === 'ETA' ? 'auto' : undefined"
+                                    :class="object.name === 'ETA' ? '' : 'px-2'">
                                     <strong class="d-block text-center">{{ object.name }}</strong>
                                     <span class="d-block text-center">{{ object.value }}</span>
                                 </v-col>
@@ -298,7 +299,7 @@ export default toNative(FarmPrinterPanel)
     top: 48px;
 }
 
-::v-deep .farmprinter-panel {
+:deep(.farmprinter-panel) {
     position: relative;
 }
 </style>

@@ -36,8 +36,8 @@ body {
 .gutter-2 {
     margin: -2px !important;
 }
-.gutter-2 > .col,
-.gutter-2 > [class*='col-'] {
+.gutter-2 > .v-col,
+.gutter-2 > [class*='v-col-'] {
     padding: 1px !important;
 }
 

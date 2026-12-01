@@ -18,7 +18,7 @@
                     :object-name="objectName"
                     :additional-sensor="additionalSensor" />
                 <v-row>
-                    <v-col class="col-12 text-center pb-0">
+                    <v-col cols="12" class="text-center pb-0">
                         <v-color-picker
                             mode="hexa"
                             :modes="['hexa']"

@@ -1,6 +1,6 @@
 <template>
     <v-row :class="{ 'bt-1': borderTop }" class="px-6">
-        <v-col class="d-flex align-center shrink pr-0">
+        <v-col class="d-flex align-center flex-grow-0 flex-shrink-1 pr-0">
             <v-tooltip v-if="warnings.length" location="top">
                 <template #activator="{ props }">
                     <v-icon color="warning" v-bind="props">{{ mdiAlert }}</v-icon>

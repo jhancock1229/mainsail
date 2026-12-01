@@ -103,7 +103,7 @@ export const mutations: MutationTree<ServerState> = {
             let formatMessage = formatConsoleMessage(message.message)
 
             let type = message.type
-            if (type === 'command') formatMessage = '<a class="command text--blue">' + formatMessage + '</a>'
+            if (type === 'command') formatMessage = '<a class="command text-primary">' + formatMessage + '</a>'
             if (type === 'response') {
                 if (message.message.startsWith('// action:')) type = 'action'
                 else if (message.message.startsWith('// debug:')) type = 'debug'

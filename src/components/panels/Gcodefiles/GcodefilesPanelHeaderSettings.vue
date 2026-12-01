@@ -35,7 +35,6 @@
                 v-model="configurableHeaders"
                 item-key="value"
                 handle=".handle"
-                class="v-list-item-group"
                 ghost-class="ghost"
                 group="gcodeFilesColumnOrder"
                 :force-fallback="true">

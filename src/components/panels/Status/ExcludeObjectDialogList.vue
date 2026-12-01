@@ -10,8 +10,8 @@
                 @mouseleave="mouseOverObject('')">
                 <v-col
                     :class="
-                        'py-2 subtitle-2 text-truncate ' +
-                        (hoverName === object.name ? 'text--white' : 'text--disabled')
+                        'py-2 text-subtitle-2 text-truncate ' +
+                        (hoverName === object.name ? 'text-high-emphasis' : 'text-disabled')
                     ">
                     {{ object.name }}
                 </v-col>
