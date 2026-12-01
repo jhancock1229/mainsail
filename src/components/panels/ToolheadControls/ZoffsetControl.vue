@@ -7,13 +7,13 @@
         <template #default="{ el }">
             <v-container class="pa-0">
                 <v-row>
-                    <v-col class="v-subheader text-medium-emphasis pr-0">
+                    <v-col class="subheader text-medium-emphasis pr-0">
                         <v-icon size="small" class="mr-2">
                             {{ mdiLayersOutline }}
                         </v-icon>
                         <span>{{ $t('Panels.ZoffsetPanel.Headline') }}: {{ zOffset }}</span>
                     </v-col>
-                    <v-col class="v-subheader justify-end pl-0">
+                    <v-col class="subheader justify-end pl-0">
                         <div class="d-flex align-center">
                             <v-btn
                                 v-if="z_gcode_offset !== 0"
@@ -202,6 +202,14 @@ export default toNative(ZoffsetControl)
 </script>
 
 <style scoped>
+.subheader {
+    align-items: center;
+    display: flex;
+    font-size: 0.875rem;
+    font-weight: 400;
+    height: 48px;
+}
+
 .v-btn-toggle {
     width: 100%;
 }

@@ -15,7 +15,7 @@
                             'v-col-4': el.is.xsmall || el.is.medium,
                             'v-col-3': el.is.large,
                         }"
-                        class="v-subheader text-medium-emphasis mr-2">
+                        class="subheader text-medium-emphasis mr-2">
                         <v-icon size="small" class="mr-1">{{ mdiCrosshairsGps }}</v-icon>
                         <span v-if="!el.is.xsmall" class="text-no-wrap">
                             {{ $t('Panels.ToolheadControlPanel.Position') }}:&nbsp;
@@ -24,7 +24,7 @@
                     </v-col>
                     <v-col
                         v-if="currentProfileName"
-                        class="v-subheader text-medium-emphasis pl-2 justify-end text-no-wrap text-truncate">
+                        class="subheader text-medium-emphasis pl-2 justify-end text-no-wrap text-truncate">
                         <v-icon size="small" class="mr-1">{{ mdiGrid }}</v-icon>
                         <span class="text-no-wrap text-truncate">{{ currentProfileName }}</span>
                     </v-col>
@@ -220,3 +220,13 @@ class MoveToControl extends mixins(BaseMixin, ControlMixin) {
 }
 export default toNative(MoveToControl)
 </script>
+
+<style scoped>
+.subheader {
+    align-items: center;
+    display: flex;
+    font-size: 0.875rem;
+    font-weight: 400;
+    height: 48px;
+}
+</style>
