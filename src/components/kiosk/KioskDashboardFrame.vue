@@ -184,11 +184,11 @@ export default toNative(KioskDashboardFrame)
     backdrop-filter: blur(10px);
 }
 
-.kiosk-dashboard__tabs.theme--dark {
+.kiosk-dashboard__tabs.v-theme--dark {
     background-color: rgba(18, 18, 18, 0.88);
 }
 
-.kiosk-dashboard__tabs.theme--light {
+.kiosk-dashboard__tabs.v-theme--light {
     background-color: rgba(250, 250, 250, 0.88);
 }
 

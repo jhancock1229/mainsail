@@ -25,7 +25,7 @@ const klipperDocsBaseTheme = EditorView.baseTheme({
         color: '#e6e6e6',
     },
     '.cm-tooltip-klipper-docs a': {
-        color: 'var(--v-primary-base, #1976d2)',
+        color: 'rgb(var(--v-theme-primary))',
         textDecoration: 'none',
         fontWeight: 'bold',
         cursor: 'pointer',

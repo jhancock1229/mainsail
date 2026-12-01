@@ -182,10 +182,10 @@ export default toNative(AfcPanelExtruder)
 }
 
 .v-application .border-primary {
-    border-color: var(--v-primary-base) !important;
+    border-color: rgb(var(--v-theme-primary)) !important;
 }
 
 .v-application .border-error {
-    border-color: var(--v-error-base) !important;
+    border-color: rgb(var(--v-theme-error)) !important;
 }
 </style>

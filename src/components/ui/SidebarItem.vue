@@ -83,7 +83,7 @@ export default toNative(SidebarItem)
 }
 
 .active-nav-item {
-    border-right: 4px solid var(--v-primary-base);
+    border-right: 4px solid rgb(var(--v-theme-primary));
 }
 
 .menu-item-icon {

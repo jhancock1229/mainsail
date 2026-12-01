@@ -181,7 +181,7 @@ export default toNative(PrintHeroTimeline)
     position: absolute;
     top: 0;
     bottom: 0;
-    background: var(--v-primary-base);
+    background: rgb(var(--v-theme-primary));
     transition: width 0.5s linear;
 }
 
@@ -205,7 +205,7 @@ export default toNative(PrintHeroTimeline)
     height: 10px;
     margin: -5px 0 0 -5px;
     border-radius: 50%;
-    border: 2px solid var(--v-primary-base);
+    border: 2px solid rgb(var(--v-theme-primary));
     background: #fff;
     box-sizing: border-box;
 }
@@ -255,7 +255,7 @@ export default toNative(PrintHeroTimeline)
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: var(--v-primary-base);
+    background: rgb(var(--v-theme-primary));
     flex: none;
 }
 
@@ -271,14 +271,14 @@ export default toNative(PrintHeroTimeline)
 
 .print-hero-timeline__dot--complete,
 .print-hero-timeline__marker--complete {
-    background: var(--v-success-base);
-    border-color: var(--v-success-base);
+    background: rgb(var(--v-theme-success));
+    border-color: rgb(var(--v-theme-success));
 }
 
 .print-hero-timeline__dot--error,
 .print-hero-timeline__marker--error {
-    background: var(--v-error-base);
-    border-color: var(--v-error-base);
+    background: rgb(var(--v-theme-error));
+    border-color: rgb(var(--v-theme-error));
 }
 
 .print-hero-timeline__dot--cancelled,

@@ -12,7 +12,7 @@
 .kiosk-mode .topbar .emergency-button {
     min-width: 72px !important;
     width: auto !important;
-    background-color: var(--v-error-base);
+    background-color: rgb(var(--v-theme-error));
     color: #fff !important;
 }
 

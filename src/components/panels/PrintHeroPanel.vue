@@ -406,7 +406,7 @@ export default toNative(PrintHeroPanel)
 
 <style scoped>
 .print-hero-panel {
-    --print-hero-accent: var(--v-primary-base);
+    --print-hero-accent: rgb(var(--v-theme-primary));
     container-type: inline-size;
     overflow: hidden;
 }
@@ -417,11 +417,11 @@ export default toNative(PrintHeroPanel)
 }
 
 .print-hero-panel--complete {
-    --print-hero-accent: var(--v-success-base);
+    --print-hero-accent: rgb(var(--v-theme-success));
 }
 
 .print-hero-panel--error {
-    --print-hero-accent: var(--v-error-base);
+    --print-hero-accent: rgb(var(--v-theme-error));
 }
 
 .print-hero-panel--cancelled {

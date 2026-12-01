@@ -251,7 +251,7 @@ export default toNative(DashboardLayoutBar)
 .dashboard-layout-editor {
     width: 100%;
     padding: 4px 12px;
-    border: 1px solid var(--v-primary-base);
+    border: 1px solid rgb(var(--v-theme-primary));
 }
 
 .dashboard-layout-editor__row {

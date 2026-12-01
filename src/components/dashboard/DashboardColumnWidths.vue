@@ -131,7 +131,7 @@ export default toNative(DashboardColumnWidths)
     font-variant-numeric: tabular-nums;
     border-radius: 4px;
     background: rgba(128, 128, 128, 0.2);
-    background: color-mix(in srgb, var(--v-primary-base) 18%, transparent);
+    background: color-mix(in srgb, rgb(var(--v-theme-primary)) 18%, transparent);
 }
 
 .column-widths__divider {

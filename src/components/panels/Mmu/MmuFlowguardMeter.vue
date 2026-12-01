@@ -277,15 +277,15 @@ export default toNative(MmuFlowguardMeter)
     cursor: not-allowed;
 }
 .primary-color {
-    stroke: var(--v-primary-lighten1, #2ca9bc);
+    stroke: rgb(var(--v-theme-primary-lighten-1));
 }
 .warning-color {
-    stroke: var(--v-error-base, #ff0000);
+    stroke: rgb(var(--v-theme-error));
 }
 .small-text-color {
-    fill: var(--v-primary-lighten1, #2ca9bc);
+    fill: rgb(var(--v-theme-primary-lighten-1));
 }
 .small-text-warning {
-    fill: var(--v-error-base, #ff0000);
+    fill: rgb(var(--v-theme-error));
 }
 </style>

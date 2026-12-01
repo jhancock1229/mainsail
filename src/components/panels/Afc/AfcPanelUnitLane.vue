@@ -53,10 +53,10 @@ export default toNative(AfcPanelUnitLane)
 }
 
 .v-application .border-error {
-    border-color: var(--v-error-base) !important;
+    border-color: rgb(var(--v-theme-error)) !important;
 }
 
 .v-application .border-success {
-    border-color: var(--v-primary-base) !important;
+    border-color: rgb(var(--v-theme-primary)) !important;
 }
 </style>

@@ -304,15 +304,15 @@ export default toNative(TemperaturePanelCard)
 }
 
 .temperature-card--heating::before {
-    background: var(--v-warning-base);
+    background: rgb(var(--v-theme-warning));
 }
 
 .temperature-card--atTarget::before {
-    background: var(--v-success-base);
+    background: rgb(var(--v-theme-success));
 }
 
 .temperature-card--cooling::before {
-    background: var(--v-info-base);
+    background: rgb(var(--v-theme-info));
 }
 
 .temperature-card__header,

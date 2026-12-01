@@ -32,7 +32,7 @@ class MmuTtgMapTool extends mixins(BaseMixin, MmuMixin) {
     }
 
     get fill() {
-        return this.tool === this.selectedTool ? 'var(--v-primary-lighten1, #2CA9BC)' : 'currentColor'
+        return this.tool === this.selectedTool ? 'rgb(var(--v-theme-primary-lighten-1))' : 'currentColor'
     }
 
     get fontWeight() {

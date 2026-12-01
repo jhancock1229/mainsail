@@ -130,7 +130,7 @@ export default toNative(HeightmapCurrentProfilePanel)
 
 <style scoped lang="scss">
 .currentMeshName {
-    color: var(--v-primary-base);
+    color: rgb(var(--v-theme-primary));
 
     .v-icon {
         opacity: 0;

@@ -520,7 +520,7 @@ export default toNative(StatusPanel)
     border-bottom-right-radius: inherit;
 }
 
-.theme--dark.v-tabs > .v-tabs-bar .v-tab:not(.v-tab--active) > .v-badge > .v-icon {
+.v-theme--dark.v-tabs > .v-tabs-bar .v-tab:not(.v-tab--active) > .v-badge > .v-icon {
     color: rgba(255, 255, 255, 0.6);
 }
 </style>

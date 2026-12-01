@@ -142,7 +142,7 @@ export default toNative(CommandPaletteRow)
 }
 
 .command-palette-row__icon--danger .v-icon {
-    color: var(--v-error-base);
+    color: rgb(var(--v-theme-error));
 }
 
 .command-palette-row__text {

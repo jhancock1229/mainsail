@@ -85,7 +85,7 @@ export default toNative(MmuGateDialogRow)
     width: 24px;
     height: 24px;
     border-radius: 25%;
-    border: 1px solid var(--v-secondary-lighten3);
+    border: 1px solid rgb(var(--v-theme-secondary-lighten-3));
     vertical-align: middle;
     cursor: context-menu;
 }

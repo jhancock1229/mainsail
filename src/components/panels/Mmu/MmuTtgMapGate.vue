@@ -24,7 +24,7 @@ class MmuTtgMapGate extends mixins(BaseMixin, MmuMixin) {
     }
 
     get fill() {
-        return this.gate === this.selectedGate ? 'var(--v-primary-lighten1, #2CA9BC)' : 'currentColor'
+        return this.gate === this.selectedGate ? 'rgb(var(--v-theme-primary-lighten-1))' : 'currentColor'
     }
 
     get fontWeight() {

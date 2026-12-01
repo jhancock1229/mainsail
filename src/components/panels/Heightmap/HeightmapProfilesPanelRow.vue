@@ -159,6 +159,6 @@ export default toNative(HeightmapProfilesPanelRow)
 
 <style scoped>
 .currentMeshName {
-    color: var(--v-primary-base);
+    color: rgb(var(--v-theme-primary));
 }
 </style>

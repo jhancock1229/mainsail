@@ -65,13 +65,13 @@ export default toNative(MmuTtgMapLine)
 
 <style scoped>
 .regular {
-    stroke: var(--v-secondary-lighten2, #808080);
-    fill: var(--v-secondary-lighten2, #808080);
+    stroke: rgb(var(--v-theme-secondary-lighten-2));
+    fill: rgb(var(--v-theme-secondary-lighten-2));
     font-weight: normal;
 }
 .selected {
-    stroke: var(--v-primary-lighten1, #2ca9bc);
-    fill: var(--v-primary-lighten1, #2ca9bc);
+    stroke: rgb(var(--v-theme-primary-lighten-1));
+    fill: rgb(var(--v-theme-primary-lighten-1));
     font-weight: bold;
 }
 </style>

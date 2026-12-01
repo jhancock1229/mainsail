@@ -67,9 +67,9 @@ export default toNative(MmuTtgMapLine)
 
 <style scoped>
 .stroke-regular-color {
-    stroke: var(--v-secondary-lighten2, #808080);
+    stroke: rgb(var(--v-theme-secondary-lighten-2));
 }
 .stroke-selected-color {
-    stroke: var(--v-primary-lighten1, #2ca9bc);
+    stroke: rgb(var(--v-theme-primary-lighten-1));
 }
 </style>

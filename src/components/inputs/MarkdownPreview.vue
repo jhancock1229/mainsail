@@ -87,7 +87,7 @@ export default toNative(MarkdownPreview)
         }
 
         blockquote {
-            border-left: 4px solid var(--v-primary-base);
+            border-left: 4px solid rgb(var(--v-theme-primary));
             padding-left: 16px;
         }
 
@@ -100,7 +100,7 @@ export default toNative(MarkdownPreview)
 
         th,
         td {
-            border: 1px solid var(--v-secondary-base);
+            border: 1px solid rgb(var(--v-theme-secondary));
             padding: 8px 16px;
         }
     }
