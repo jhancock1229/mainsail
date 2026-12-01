@@ -1,8 +1,14 @@
 <template>
-    <v-alert v-if="message" :icon="mdiAlert" :type="type" class="mt-3 align-content-center" density="compact" text>
+    <v-alert
+        v-if="message"
+        :icon="mdiAlert"
+        :type="type"
+        class="mt-3 align-content-center"
+        density="compact"
+        variant="tonal">
         <v-row>
-            <v-col class="grow text-format">{{ message }}</v-col>
-            <v-col class="shrink py-0 align-content-center">
+            <v-col class="flex-grow-1 text-format">{{ message }}</v-col>
+            <v-col class="flex-grow-0 py-0 align-content-center">
                 <v-btn icon @click="clearMessage">
                     <v-icon size="small">{{ mdiClose }}</v-icon>
                 </v-btn>

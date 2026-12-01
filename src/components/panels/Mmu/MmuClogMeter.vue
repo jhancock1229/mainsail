@@ -68,7 +68,7 @@
         </text>
         <text x="70" y="90" text-anchor="middle" class="small-text-color" font-size="20px">{{ encoderFlowRate }}%</text>
         <text
-            v-if="encoderDetectionMode === 2"
+            v-if="(encoderDetectionMode as number) === 2"
             x="70"
             y="122"
             text-anchor="middle"

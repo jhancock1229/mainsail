@@ -1,5 +1,5 @@
 <template>
-    <v-alert v-if="bypassState" type="warning" class="mt-3" density="compact" text>
+    <v-alert v-if="bypassState" type="warning" class="mt-3" density="compact" variant="tonal">
         {{ $t('Panels.AfcPanel.BypassActive') }}
     </v-alert>
 </template>

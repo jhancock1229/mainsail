@@ -2,10 +2,8 @@
     <v-menu
         v-model="showContextMenu"
         transition="slide-y-transition"
-        :position-x="menuX"
-        :position-y="menuY"
-        :close-on-content-click="false"
-        absolute>
+        :target="[menuX, menuY]"
+        :close-on-content-click="false">
         <v-list density="compact" @mouseleave="closeContextMenu">
             <v-list-subheader class="d-block text-subtitle-2 text-center mb-0 h-auto pb-2">
                 {{ contextMenuHeader }}

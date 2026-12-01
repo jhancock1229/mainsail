@@ -1,0 +1,5 @@
+# B4 (MMU and AFC): the MMU and AFC panels and dialogs. Errors in these files fail `npm run typecheck`, and the
+# eslint-plugin-vuetify rules apply to them.
+src/components/panels/{Mmu,Afc}/**
+src/components/panels/{MmuPanel,AfcPanel}.vue
+src/components/dialogs/{Mmu,Afc}*.vue

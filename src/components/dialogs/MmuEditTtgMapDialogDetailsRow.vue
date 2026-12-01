@@ -76,7 +76,7 @@ export default toNative(MmuGateDialogRow)
     opacity: 0.7;
 }
 
-::v-deep .w-36 {
+:deep(.w-36) {
     width: 36px;
 }
 

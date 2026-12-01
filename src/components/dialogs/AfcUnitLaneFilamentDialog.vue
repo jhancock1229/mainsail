@@ -35,7 +35,7 @@
                 </settings-row>
                 <v-divider class="my-3" />
                 <v-color-picker
-                    hide-mode-switch
+                    :modes="['hexa']"
                     mode="hexa"
                     :model-value="color"
                     class="mx-auto"
