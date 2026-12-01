@@ -1,0 +1,3 @@
+# B7 (settings): the tab contents of the settings dialog and page. Errors in these files fail `npm run typecheck`, and
+# the eslint-plugin-vuetify rules apply to them.
+src/components/settings/**

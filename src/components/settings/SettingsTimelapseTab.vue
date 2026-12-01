@@ -31,7 +31,7 @@
                     <v-alert
                         v-if="blockedsettings.includes('snapshoturl')"
                         density="compact"
-                        text
+                        variant="tonal"
                         type="warning"
                         class="mb-0">
                         {{ $t('Settings.TimelapseTab.CameraWarningAlreadySet') }}
@@ -41,6 +41,7 @@
                         v-else
                         v-model="camera"
                         :items="cameraOptions"
+                        item-title="text"
                         hide-details
                         variant="outlined"
                         density="compact"
@@ -53,6 +54,7 @@
                     <v-select
                         v-model="mode"
                         :items="modeOptions"
+                        item-title="text"
                         hide-details
                         variant="outlined"
                         density="compact"
@@ -145,6 +147,7 @@
                         <v-select
                             v-model="parkpos"
                             :items="parkposOptions"
+                            item-title="text"
                             hide-details
                             variant="outlined"
                             density="compact"
@@ -718,7 +721,7 @@ class SettingsTimelapseTab extends mixins(BaseMixin) {
     }
 
     set park_custom_pos_dz(newVal: number | string) {
-        if (newVal === '' || newVal < 0) return
+        if (newVal === '' || Number(newVal) < 0) return
 
         this.$store.dispatch('server/timelapse/saveSetting', { park_custom_pos_dz: newVal })
     }
@@ -728,7 +731,7 @@ class SettingsTimelapseTab extends mixins(BaseMixin) {
     }
 
     set park_travel_speed(newVal: number | string) {
-        if (newVal === '' || newVal < 0) return
+        if (newVal === '' || Number(newVal) < 0) return
 
         this.$store.dispatch('server/timelapse/saveSetting', { park_travel_speed: newVal })
     }
@@ -738,7 +741,7 @@ class SettingsTimelapseTab extends mixins(BaseMixin) {
     }
 
     set park_retract_speed(newVal: number | string) {
-        if (newVal === '' || newVal <= 0) return
+        if (newVal === '' || Number(newVal) <= 0) return
 
         this.$store.dispatch('server/timelapse/saveSetting', { park_retract_speed: newVal })
     }
@@ -748,7 +751,7 @@ class SettingsTimelapseTab extends mixins(BaseMixin) {
     }
 
     set park_extrude_speed(newVal: number | string) {
-        if (newVal === '' || newVal <= 0) return
+        if (newVal === '' || Number(newVal) <= 0) return
 
         this.$store.dispatch('server/timelapse/saveSetting', { park_extrude_speed: newVal })
     }
@@ -758,7 +761,7 @@ class SettingsTimelapseTab extends mixins(BaseMixin) {
     }
 
     set park_retract_distance(newVal: number | string) {
-        if (newVal === '' || newVal < 0) return
+        if (newVal === '' || Number(newVal) < 0) return
 
         this.$store.dispatch('server/timelapse/saveSetting', { park_retract_distance: newVal })
     }
@@ -768,7 +771,7 @@ class SettingsTimelapseTab extends mixins(BaseMixin) {
     }
 
     set park_extrude_distance(newVal: number | string) {
-        if (newVal === '' || newVal < 0) return
+        if (newVal === '' || Number(newVal) < 0) return
 
         this.$store.dispatch('server/timelapse/saveSetting', { park_extrude_distance: newVal })
     }
@@ -778,7 +781,7 @@ class SettingsTimelapseTab extends mixins(BaseMixin) {
     }
 
     set park_time(newVal: number | string) {
-        if (newVal === '' || newVal < 0) return
+        if (newVal === '' || Number(newVal) < 0) return
 
         this.$store.dispatch('server/timelapse/saveSetting', { park_time: newVal })
     }
@@ -796,7 +799,7 @@ class SettingsTimelapseTab extends mixins(BaseMixin) {
     }
 
     set constant_rate_factor(newVal: number | string) {
-        if (newVal === '' || newVal <= 0) return
+        if (newVal === '' || Number(newVal) <= 0) return
 
         this.$store.dispatch('server/timelapse/saveSetting', { constant_rate_factor: newVal })
     }
@@ -806,7 +809,7 @@ class SettingsTimelapseTab extends mixins(BaseMixin) {
     }
 
     set output_framerate(newVal: number | string) {
-        if (newVal === '' || newVal <= 0) return
+        if (newVal === '' || Number(newVal) <= 0) return
 
         this.$store.dispatch('server/timelapse/saveSetting', { output_framerate: newVal })
     }
@@ -840,7 +843,7 @@ class SettingsTimelapseTab extends mixins(BaseMixin) {
     }
 
     set targetlength(newVal: number | string) {
-        if (newVal === '' || newVal <= 0) return
+        if (newVal === '' || Number(newVal) <= 0) return
 
         this.$store.dispatch('server/timelapse/saveSetting', { targetlength: newVal })
     }
@@ -850,7 +853,7 @@ class SettingsTimelapseTab extends mixins(BaseMixin) {
     }
 
     set variable_fps_min(newVal: number | string) {
-        if (newVal === '' || newVal <= 0) return
+        if (newVal === '' || Number(newVal) <= 0) return
 
         this.$store.dispatch('server/timelapse/saveSetting', { variable_fps_min: newVal })
     }
@@ -870,7 +873,7 @@ class SettingsTimelapseTab extends mixins(BaseMixin) {
     }
 
     set duplicatelastframe(newVal: number | string) {
-        if (newVal === '' || newVal < 0) return
+        if (newVal === '' || Number(newVal) < 0) return
 
         this.$store.dispatch('server/timelapse/saveSetting', { duplicatelastframe: newVal })
     }

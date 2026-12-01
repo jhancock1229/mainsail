@@ -33,6 +33,7 @@
                         class="home-settings__action"
                         :model-value="action"
                         :items="actionItems"
+                        item-title="text"
                         :data-position="position + 1"
                         density="compact"
                         variant="outlined"

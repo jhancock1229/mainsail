@@ -7,7 +7,7 @@
             <v-col class="py-0">
                 <v-text-field
                     v-model="searchMacros"
-                    :append-icon="mdiMagnify"
+                    :append-inner-icon="mdiMagnify"
                     :label="$t('Settings.MacrosTab.Search')"
                     single-line
                     variant="outlined"

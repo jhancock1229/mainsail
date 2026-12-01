@@ -14,10 +14,11 @@
                     <v-select
                         v-model="controlStyle"
                         :items="controlStyles"
+                        item-title="text"
                         variant="outlined"
                         density="compact"
                         hide-details
-                        attach />
+                        :menu-props="{ attach: true }" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <template v-if="['circle', 'cross'].includes(controlStyle) && actionOptions.length > 1">
@@ -25,10 +26,11 @@
                         <v-select
                             v-model="actionButton"
                             :items="actionOptions"
+                            item-title="text"
                             variant="outlined"
                             density="compact"
                             hide-details
-                            attach />
+                            :menu-props="{ attach: true }" />
                     </settings-row>
                     <v-divider class="my-2" />
                 </template>
@@ -88,9 +90,9 @@
                             hide-selected
                             hide-details="auto"
                             multiple
-                            small-chips
+                            chips
                             :closable-chips="true"
-                            append-icon=""
+                            menu-icon=""
                             type="number"
                             :rules="[
                                 (v) => v.length > 0 || $t('Settings.ControlTab.MinimumValues', { minimum: '1' }),
@@ -112,9 +114,9 @@
                             hide-selected
                             hide-details="auto"
                             multiple
-                            small-chips
+                            chips
                             :closable-chips="true"
-                            append-icon=""
+                            menu-icon=""
                             type="number"
                             :rules="[
                                 (v) => v.length > 0 || $t('Settings.ControlTab.MinimumValues', { minimum: '1' }),
@@ -131,9 +133,9 @@
                             hide-selected
                             hide-details="auto"
                             multiple
-                            small-chips
+                            chips
                             :closable-chips="true"
-                            append-icon=""
+                            menu-icon=""
                             type="number"
                             :rules="[
                                 (v) => v.length > 0 || $t('Settings.ControlTab.MinimumValues', { minimum: '1' }),
@@ -153,9 +155,9 @@
                             hide-selected
                             hide-details="auto"
                             multiple
-                            small-chips
+                            chips
                             :closable-chips="true"
-                            append-icon=""
+                            menu-icon=""
                             type="number"
                             :rules="[
                                 (v) => v.length > 0 || $t('Settings.ControlTab.MinimumValues', { minimum: '1' }),
@@ -174,9 +176,9 @@
                             hide-selected
                             hide-details="auto"
                             multiple
-                            small-chips
+                            chips
                             :closable-chips="true"
-                            append-icon=""
+                            menu-icon=""
                             type="number"
                             :rules="[
                                 (v) => v.length > 0 || $t('Settings.ControlTab.MinimumValues', { minimum: '1' }),
@@ -197,6 +199,7 @@
                         <v-select
                             v-model="offsetZSaveOption"
                             :items="offsetZSaveOptions"
+                            item-title="text"
                             class="mt-0"
                             hide-details
                             variant="outlined"
@@ -210,9 +213,9 @@
                         hide-selected
                         hide-details="auto"
                         multiple
-                        small-chips
+                        chips
                         :closable-chips="true"
-                        append-icon=""
+                        menu-icon=""
                         type="number"
                         :rules="[
                             (v) => v.length > 0 || $t('Settings.ControlTab.MinimumValues', { minimum: '1' }),
@@ -236,9 +239,9 @@
                         hide-selected
                         hide-details="auto"
                         multiple
-                        small-chips
+                        chips
                         :closable-chips="true"
-                        append-icon=""
+                        menu-icon=""
                         type="number"
                         :rules="[
                             (v) => v.length > 0 || $t('Settings.ControlTab.MinimumValues', { minimum: '1' }),
@@ -255,9 +258,9 @@
                         hide-selected
                         hide-details="auto"
                         multiple
-                        small-chips
+                        chips
                         :closable-chips="true"
-                        append-icon=""
+                        menu-icon=""
                         type="number"
                         :rules="[
                             (v) => v.length > 0 || $t('Settings.ControlTab.MinimumValues', { minimum: '1' }),

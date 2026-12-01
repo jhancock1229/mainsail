@@ -15,20 +15,22 @@
                     <v-select
                         v-model="consoleDirection"
                         :items="availableDirections"
+                        item-title="text"
                         hide-details
                         variant="outlined"
                         density="compact"
-                        attach></v-select>
+                        :menu-props="{ attach: true }"></v-select>
                 </settings-row>
                 <v-divider class="my-2"></v-divider>
                 <settings-row :title="$t('Settings.ConsoleTab.EntryStyle').toString()">
                     <v-select
                         v-model="entryStyle"
                         :items="availableEntryStyles"
+                        item-title="text"
                         hide-details
                         variant="outlined"
                         density="compact"
-                        attach></v-select>
+                        :menu-props="{ attach: true }"></v-select>
                 </settings-row>
                 <v-divider class="my-2"></v-divider>
                 <settings-row :title="$t('Settings.ConsoleTab.Height').toString()">

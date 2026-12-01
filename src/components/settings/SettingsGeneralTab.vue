@@ -14,6 +14,7 @@
                     <v-select
                         v-model="currentLanguage"
                         :items="availableLanguages"
+                        item-title="text"
                         hide-details
                         variant="outlined"
                         density="compact" />
@@ -23,6 +24,7 @@
                     <v-select
                         v-model="dateFormat"
                         :items="dateFormatItems"
+                        item-title="text"
                         hide-details
                         variant="outlined"
                         density="compact" />
@@ -32,6 +34,7 @@
                     <v-select
                         v-model="timeFormat"
                         :items="timeFormatItems"
+                        item-title="text"
                         hide-details
                         variant="outlined"
                         density="compact" />
@@ -43,6 +46,7 @@
                     <v-select
                         v-model="calcPrintProgress"
                         :items="calcPrintProgressItems"
+                        item-title="text"
                         hide-details
                         density="compact"
                         variant="outlined" />
@@ -54,6 +58,7 @@
                     <v-select
                         v-model="calcEstimateTime"
                         :items="calcEstimateItems"
+                        item-title="text"
                         multiple
                         hide-details
                         density="compact"
@@ -66,6 +71,7 @@
                     <v-select
                         v-model="calcEtaTime"
                         :items="calcEtaTimeItems"
+                        item-title="text"
                         multiple
                         hide-details
                         density="compact"

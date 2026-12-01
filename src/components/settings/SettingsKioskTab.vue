@@ -27,16 +27,17 @@
                     <v-select
                         v-model="smallScreens"
                         :items="smallScreenItems"
+                        item-title="text"
                         hide-details
                         variant="outlined"
                         density="compact"
-                        attach
+                        :menu-props="{ attach: true }"
                         class="kiosk-small-screens" />
                 </settings-row>
                 <v-alert
                     v-if="lockoutRisk"
                     density="compact"
-                    text
+                    variant="tonal"
                     type="warning"
                     class="mt-3 mb-0 kiosk-lockout-warning">
                     {{ $t('Settings.KioskTab.LockoutWarning') }}
@@ -80,11 +81,11 @@
                             item-title="title"
                             item-value="name"
                             multiple
-                            small-chips
+                            chips
                             hide-details
                             variant="outlined"
                             density="compact"
-                            attach
+                            :menu-props="{ attach: true }"
                             class="kiosk-bottom-bar-select" />
                     </settings-row>
                     <v-divider class="my-2" />
@@ -134,10 +135,11 @@
                         v-else
                         :model-value="action.rule"
                         :items="ruleItems"
+                        item-title="text"
                         hide-details
                         variant="outlined"
                         density="compact"
-                        attach
+                        :menu-props="{ attach: true }"
                         :class="'kiosk-action-select kiosk-action-' + action.name"
                         @update:model-value="setRule(action.name, $event)" />
                 </settings-row>
@@ -147,7 +149,7 @@
                 <v-alert
                     v-if="pinRuleWithoutPin"
                     density="compact"
-                    text
+                    variant="tonal"
                     type="warning"
                     class="mt-3 mb-0 kiosk-pin-missing">
                     {{ $t('Settings.KioskTab.PinMissing') }}
@@ -170,7 +172,7 @@
                         {{ kioskHasPin ? $t('Settings.KioskTab.ChangePin') : $t('Settings.KioskTab.SetPin') }}
                     </v-btn>
                 </settings-row>
-                <v-alert density="compact" text type="info" class="mt-3 mb-0 kiosk-pin-honesty">
+                <v-alert density="compact" variant="tonal" type="info" class="mt-3 mb-0 kiosk-pin-honesty">
                     {{ $t('Kiosk.Pin.Honesty') }}
                     {{ $t('Settings.KioskTab.PinRecovery') }}
                 </v-alert>
@@ -374,14 +376,15 @@ class SettingsKioskTab extends mixins(KioskNavigationMixin, DashboardMixin) {
         else withLocalKioskChange(() => setKioskDeviceMode('on'))
     }
 
-    setExposed(list: 'hiddenPages' | 'hiddenPanels', name: string, exposed: boolean): void {
+    // a Vuetify 3 checkbox sends null when it is cleared
+    setExposed(list: 'hiddenPages' | 'hiddenPanels', name: string, exposed: boolean | null): void {
         const hidden = this.kioskSettings[list].filter((entry) => entry !== name)
         if (!exposed) hidden.push(name)
 
         this.save(list, hidden)
     }
 
-    setShellExposed(id: string, exposed: boolean): void {
+    setShellExposed(id: string, exposed: boolean | null): void {
         const hidden = this.kioskSettings.hiddenShell.filter((entry) => entry !== id)
         if (!exposed) hidden.push(id)
 

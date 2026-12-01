@@ -57,7 +57,6 @@ import { Component, Prop, Watch, Ref, mixins, toNative } from 'vue-facing-decora
 import BaseMixin from '@/components/mixins/base'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
 import { caseInsensitiveSort } from '@/plugins/helpers'
-import { GuiMacrosStateMacrogroup } from '@/store/gui/macros/types'
 import { GuiMiscellaneousStateEntry, GuiMiscellaneousStateEntryLightgroup } from '@/store/gui/miscellaneous/types'
 
 @Component({
@@ -195,7 +194,7 @@ class SettingsMiscellaneousTabLightGroupsForm extends mixins(BaseMixin) {
     existsGroupName(name: string) {
         return (
             this.groups.findIndex(
-                (group: GuiMacrosStateMacrogroup) => group.name === name && group.id !== this.groupId
+                (group: GuiMiscellaneousStateEntryLightgroup) => group.name === name && group.id !== this.groupId
             ) >= 0
         )
     }

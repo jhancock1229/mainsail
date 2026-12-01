@@ -15,6 +15,7 @@
                     <v-select
                         v-model="defaultOrientation"
                         :items="availableOrientations"
+                        item-title="text"
                         hide-details
                         variant="outlined"
                         density="compact" />
@@ -24,6 +25,7 @@
                     <v-select
                         v-model="colorScheme"
                         :items="availableColorSchemes"
+                        item-title="text"
                         hide-details
                         variant="outlined"
                         density="compact" />

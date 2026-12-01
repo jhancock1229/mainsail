@@ -30,6 +30,7 @@
                     <v-select
                         v-model="tabSize"
                         :items="tabSizes"
+                        item-title="text"
                         hide-details
                         variant="outlined"
                         density="compact"
@@ -42,6 +43,7 @@
                     <v-select
                         v-model="klipperRestartMethod"
                         :items="klipperRestartMethods"
+                        item-title="text"
                         hide-details
                         variant="outlined"
                         density="compact"

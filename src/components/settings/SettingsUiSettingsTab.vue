@@ -8,6 +8,7 @@
                     <v-select
                         v-model="interfaceShell"
                         :items="interfaceShells"
+                        item-title="text"
                         class="mt-0 interface-shell-select"
                         hide-details
                         variant="outlined"
@@ -27,6 +28,7 @@
                     <v-select
                         v-model="mode"
                         :items="modes"
+                        item-title="text"
                         class="mt-0"
                         hide-details
                         variant="outlined"
@@ -46,6 +48,7 @@
                     <v-select
                         v-model="themeName"
                         :items="themes"
+                        item-title="text"
                         class="mt-0"
                         hide-details
                         variant="outlined"
@@ -65,11 +68,7 @@
                         <template #activator="{ props }">
                             <v-btn v-bind="props" :color="logoColor" class="minwidth-0 px-5" size="small" />
                         </template>
-                        <v-color-picker
-                            :model-value="logoColor"
-                            hide-mode-switch
-                            mode="rgba"
-                            @update:model-value="updateLogoColor" />
+                        <settings-color-picker :color="logoColor" @change="updateLogoColor" />
                     </v-menu>
                 </settings-row>
                 <v-divider class="my-2" />
@@ -86,11 +85,7 @@
                         <template #activator="{ props }">
                             <v-btn v-bind="props" :color="primaryColor" class="minwidth-0 px-5" size="small" />
                         </template>
-                        <v-color-picker
-                            :model-value="primaryColor"
-                            hide-mode-switch
-                            mode="rgba"
-                            @update:model-value="updatePrimaryColor" />
+                        <settings-color-picker :color="primaryColor" @change="updatePrimaryColor" />
                     </v-menu>
                 </settings-row>
                 <v-divider class="my-2" />
@@ -140,11 +135,9 @@
                                     class="minwidth-0 px-5"
                                     size="small" />
                             </template>
-                            <v-color-picker
-                                :model-value="bigThumbnailBackground"
-                                hide-mode-switch
-                                mode="rgba"
-                                @update:model-value="updateBigThumbnailBackground" />
+                            <settings-color-picker
+                                :color="bigThumbnailBackground"
+                                @change="updateBigThumbnailBackground" />
                         </v-menu>
                     </settings-row>
                 </template>
@@ -228,6 +221,7 @@
                     <v-select
                         v-model="navigationStyleSetting"
                         :items="navigationStyles"
+                        item-title="text"
                         class="mt-0"
                         hide-details
                         variant="outlined"
@@ -240,6 +234,7 @@
                     <v-select
                         v-model="defaultNavigationStateSetting"
                         :items="defaultNavigationStateSettings"
+                        item-title="text"
                         class="mt-0"
                         hide-details
                         variant="outlined"
@@ -260,6 +255,7 @@
                     <v-select
                         v-model="powerDeviceName"
                         :items="powerDeviceOptions"
+                        item-title="text"
                         class="mt-0"
                         hide-details
                         variant="outlined"
@@ -305,12 +301,13 @@
                     :title="$t('Settings.UiSettingsTab.TempchartHeight')"
                     :sub-title="$t('Settings.UiSettingsTab.TempchartHeightDescription')">
                     <v-slider
-                        v-model.lazy="tempchartHeight"
+                        :model-value="sliderValue('tempchartHeight')"
                         hide-details
                         :min="100"
                         :max="500"
                         :step="1"
-                        :label="tempchartHeight + 'px'" />
+                        :label="sliderValue('tempchartHeight') + 'px'"
+                        @update:model-value="moveSlider('tempchartHeight', $event)" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row
@@ -324,14 +321,17 @@
                     :title="$t('Settings.UiSettingsTab.DashboardFilesLimit')"
                     :sub-title="$t('Settings.UiSettingsTab.DashboardFilesLimitDescription')">
                     <v-slider
-                        v-model.lazy="dashboardFilesLimit"
+                        :model-value="sliderValue('dashboardFilesLimit')"
                         hide-details
                         :min="0"
                         :max="10"
                         :step="1"
                         :label="
-                            $t('Settings.UiSettingsTab.DashboardFilesLimitLabel', { count: dashboardFilesLimit })
-                        " />
+                            $t('Settings.UiSettingsTab.DashboardFilesLimitLabel', {
+                                count: sliderValue('dashboardFilesLimit'),
+                            })
+                        "
+                        @update:model-value="moveSlider('dashboardFilesLimit', $event)" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row
@@ -340,6 +340,7 @@
                     <v-select
                         v-model="dashboardFilesFilter"
                         :items="dashboardFilesFilters"
+                        item-title="text"
                         multiple
                         hide-details
                         density="compact"
@@ -350,14 +351,17 @@
                     :title="$t('Settings.UiSettingsTab.DashboardHistoryLimit')"
                     :sub-title="$t('Settings.UiSettingsTab.DashboardHistoryLimitDescription')">
                     <v-slider
-                        v-model.lazy="dashboardHistoryLimit"
+                        :model-value="sliderValue('dashboardHistoryLimit')"
                         hide-details
                         :min="0"
                         :max="10"
                         :step="1"
                         :label="
-                            $t('Settings.UiSettingsTab.DashboardHistoryLimitLabel', { count: dashboardHistoryLimit })
-                        " />
+                            $t('Settings.UiSettingsTab.DashboardHistoryLimitLabel', {
+                                count: sliderValue('dashboardHistoryLimit'),
+                            })
+                        "
+                        @update:model-value="moveSlider('dashboardHistoryLimit', $event)" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row
@@ -377,21 +381,28 @@ import { resolveSpoolTrackerSettings } from '@/plugins/spoolTracker'
 import { Component, Watch, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
+import SettingsColorPicker from '@/components/settings/SettingsColorPicker.vue'
 import { defaultLogoColor, defaultPrimaryColor, defaultBigThumbnailBackground, themes } from '@/store/variables'
 import { Debounce } from '@/plugins/debounce'
 import { mdiRestart, mdiTimerOutline } from '@mdi/js'
 import { ServerPowerStateDevice } from '@/store/server/power/types'
 import ThemeMixin from '@/components/mixins/theme'
-import { clearColorObject, ColorPickerValue } from '@/plugins/helpers'
+import { clearColorObject } from '@/plugins/helpers'
+
+type SliderSetting = 'tempchartHeight' | 'dashboardFilesLimit' | 'dashboardHistoryLimit'
 
 @Component({
-    components: { SettingsRow },
+    components: { SettingsRow, SettingsColorPicker },
 })
 class SettingsUiSettingsTab extends mixins(BaseMixin, ThemeMixin) {
     mdiRestart = mdiRestart
     mdiTimerOutline = mdiTimerOutline
 
     defaultBigThumbnailBackground = defaultBigThumbnailBackground
+
+    // Slider values that are not saved yet. Vue 2's v-model.lazy saved a slider on change; a draft keeps the thumb
+    // moving and saves the value once the slider rests, from the pointer and from the keyboard alike.
+    sliderDrafts: Partial<Record<SliderSetting, number>> = {}
 
     get interfaceShells(): { text: string; value: InterfaceShell }[] {
         return [
@@ -789,18 +800,34 @@ class SettingsUiSettingsTab extends mixins(BaseMixin, ThemeMixin) {
         this.$store.dispatch('gui/saveSetting', { name: 'uiSettings.hideOtherInstances', value: newVal })
     }
 
+    sliderValue(name: SliderSetting): number {
+        return this.sliderDrafts[name] ?? this[name]
+    }
+
+    moveSlider(name: SliderSetting, value: number): void {
+        this.sliderDrafts = { ...this.sliderDrafts, [name]: value }
+        this.saveSliders()
+    }
+
     @Debounce(500)
-    updateLogoColor(newVal: ColorPickerValue) {
+    saveSliders(): void {
+        const drafts = this.sliderDrafts
+        this.sliderDrafts = {}
+        for (const name of Object.keys(drafts) as SliderSetting[]) this[name] = drafts[name] ?? this[name]
+    }
+
+    @Debounce(500)
+    updateLogoColor(newVal: string) {
         this.logoColor = clearColorObject(newVal)
     }
 
     @Debounce(500)
-    updatePrimaryColor(newVal: ColorPickerValue) {
+    updatePrimaryColor(newVal: string) {
         this.primaryColor = clearColorObject(newVal)
     }
 
     @Debounce(500)
-    updateBigThumbnailBackground(newVal: ColorPickerValue) {
+    updateBigThumbnailBackground(newVal: string) {
         this.bigThumbnailBackground = clearColorObject(newVal)
     }
 

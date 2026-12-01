@@ -5,7 +5,7 @@
             <v-card-text>
                 <v-row v-if="boolInvalidMin" class="mt-3">
                     <v-col class="py-0">
-                        <v-alert density="compact" text type="error">
+                        <v-alert density="compact" variant="tonal" type="error">
                             {{ $t('Settings.PresetsTab.PresetInfo') }}
                         </v-alert>
                     </v-col>
