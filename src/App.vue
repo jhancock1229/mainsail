@@ -372,7 +372,9 @@ class App extends mixins(BaseMixin, ThemeMixin, KioskMixin) {
         })
     }
 
-    @Watch('darkMode')
+    // immediate: without it <html> got no theme--dark class when the page loaded in the default dark mode, and the rules
+    // keyed on it (kiosk, user custom.css) only applied after a mode switch
+    @Watch('darkMode', { immediate: true })
     darkModeChanged(dark: boolean): void {
         this.$vuetify.theme.change(dark ? 'dark' : 'light')
 
