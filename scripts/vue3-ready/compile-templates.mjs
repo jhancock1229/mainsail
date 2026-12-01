@@ -30,9 +30,13 @@ for (const file of files) {
             if (node.type === 1) {
                 const statics = new Set(node.props.filter((p) => p.type === 6).map((p) => p.name))
                 for (const p of node.props) {
-                    const arg = p.type === 7 && p.name === 'bind' && p.arg?.type === 4 && p.arg.isStatic ? p.arg.content : null
+                    const arg =
+                        p.type === 7 && p.name === 'bind' && p.arg?.type === 4 && p.arg.isStatic ? p.arg.content : null
                     if (arg && statics.has(arg) && arg !== 'class' && arg !== 'style')
-                        found.push({ message: `"${arg}" is set both static and bound on <${node.tag}>`, line: p.loc.start.line })
+                        found.push({
+                            message: `"${arg}" is set both static and bound on <${node.tag}>`,
+                            line: p.loc.start.line,
+                        })
                 }
             }
             for (const child of node.children ?? []) walkNodes(child)

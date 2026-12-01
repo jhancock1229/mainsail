@@ -96,7 +96,9 @@
                     <v-row class="flex-nowrap">
                         <v-col class="py-2" style="min-width: 0">
                             <span class="text-subtitle-2 px-0 text-disabled">
-                                <v-icon class="mr-2 mt-1 float-left" size="small">{{ mdiMessageProcessingOutline }}</v-icon>
+                                <v-icon class="mr-2 mt-1 float-left" size="small">
+                                    {{ mdiMessageProcessingOutline }}
+                                </v-icon>
                                 {{ display_message }}
                             </span>
                         </v-col>

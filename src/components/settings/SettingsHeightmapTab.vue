@@ -12,11 +12,21 @@
                 <settings-row
                     :title="$t('Settings.HeightmapTab.DefaultOrientation')"
                     :sub-title="$t('Settings.HeightmapTab.DefaultOrientationDescription')">
-                    <v-select v-model="defaultOrientation" :items="availableOrientations" hide-details variant="outlined" density="compact" />
+                    <v-select
+                        v-model="defaultOrientation"
+                        :items="availableOrientations"
+                        hide-details
+                        variant="outlined"
+                        density="compact" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row :title="$t('Settings.HeightmapTab.ColorSchemes')">
-                    <v-select v-model="colorScheme" :items="availableColorSchemes" hide-details variant="outlined" density="compact" />
+                    <v-select
+                        v-model="colorScheme"
+                        :items="availableColorSchemes"
+                        hide-details
+                        variant="outlined"
+                        density="compact" />
                 </settings-row>
             </v-card-text>
         </v-card>

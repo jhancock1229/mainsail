@@ -43,12 +43,7 @@
                 :column="col.value" />
             <gcodefiles-panel-table-row-file-metadata v-else :key="col.value" :col="col" :item="item" />
         </template>
-        <v-menu
-            v-model="showContextMenu"
-            :position-x="showContextMenuX"
-            :position-y="showContextMenuY"
-            absolute
->
+        <v-menu v-model="showContextMenu" :position-x="showContextMenuX" :position-y="showContextMenuY" absolute>
             <v-list>
                 <v-list-item
                     v-if="isGcodeFile"

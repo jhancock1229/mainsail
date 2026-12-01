@@ -46,7 +46,10 @@ export function mountComponent<T extends Component>(
 /**
  * Mounts a decorated mixin class on its own, as a renderless component, and returns its instance.
  */
-export function mountMixin<T>(mixin: unknown, options: ComponentMountingOptions<Component> & { plugins?: Plugin[] } = {}) {
+export function mountMixin<T>(
+    mixin: unknown,
+    options: ComponentMountingOptions<Component> & { plugins?: Plugin[] } = {}
+) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const native = toNative(mixin as any)
     const host = defineComponent({ extends: native, render: () => h('div') })

@@ -102,7 +102,7 @@
                 mobile-breakpoint="0"
                 show-select
                 @update:sort-by="
-                    sortBy = $event[0]?.key ?? '';
+                    sortBy = $event[0]?.key ?? ''
                     sortDesc = $event[0]?.order === 'desc'
                 "
                 @update:items-per-page="countPerPage = $event">
@@ -156,8 +156,7 @@
                                                     :src="getThumbnail(item)"
                                                     :alt="item.filename"
                                                     width="32"
-                                                    v-bind="props"
- />
+                                                    v-bind="props" />
                                             </template>
                                             <template #preloader>
                                                 <div>
@@ -249,7 +248,9 @@
                 </v-card-text>
                 <v-card-actions>
                     <v-spacer></v-spacer>
-                    <v-btn color="" variant="text" @click="dialogRenameFile.show = false">{{ $t('Buttons.Cancel') }}</v-btn>
+                    <v-btn color="" variant="text" @click="dialogRenameFile.show = false">
+                        {{ $t('Buttons.Cancel') }}
+                    </v-btn>
                     <v-btn :disabled="isInvalidName" color="primary" variant="text" @click="renameFileAction">
                         {{ $t('Timelapse.Rename') }}
                     </v-btn>

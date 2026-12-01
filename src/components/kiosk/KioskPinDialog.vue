@@ -27,7 +27,12 @@
                         </template>
                         <template v-else>
                             <p class="mb-2">{{ $t('Kiosk.Pin.RecoveryReset') }}</p>
-                            <v-btn block variant="outlined" color="warning" class="kiosk-pin-dialog__reset mb-2" @click="reset">
+                            <v-btn
+                                block
+                                variant="outlined"
+                                color="warning"
+                                class="kiosk-pin-dialog__reset mb-2"
+                                @click="reset">
                                 {{ $t('Kiosk.Pin.ResetPin') }}
                             </v-btn>
                         </template>

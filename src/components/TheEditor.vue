@@ -14,11 +14,20 @@
             @keydown.meta.s.prevent="save(null)">
             <panel card-class="editor-dialog" :icon="editorIcon" :title="title">
                 <template #buttons>
-                    <v-btn v-if="!markdownPreview" variant="text" rounded="0" class="d-none d-md-flex" @click="dialogDevices = true">
+                    <v-btn
+                        v-if="!markdownPreview"
+                        variant="text"
+                        rounded="0"
+                        class="d-none d-md-flex"
+                        @click="dialogDevices = true">
                         <v-icon size="small" class="mr-1">{{ mdiUsb }}</v-icon>
                         {{ $t('Editor.DeviceDialog') }}
                     </v-btn>
-                    <v-btn v-if="isMarkdown && isWriteable" variant="text" rounded="0" @click="markdownEditing = !markdownEditing">
+                    <v-btn
+                        v-if="isMarkdown && isWriteable"
+                        variant="text"
+                        rounded="0"
+                        @click="markdownEditing = !markdownEditing">
                         <v-icon size="small" class="mr-1">
                             {{ markdownToggleIcon }}
                         </v-icon>
@@ -34,7 +43,12 @@
                         <v-icon size="small" class="mr-1">{{ mdiHelp }}</v-icon>
                         {{ $t('Editor.ConfigReference') }}
                     </v-btn>
-                    <v-btn v-if="existsFileStructure" variant="text" rounded="0" class="d-none d-md-flex" @click="toggleFileStructure">
+                    <v-btn
+                        v-if="existsFileStructure"
+                        variant="text"
+                        rounded="0"
+                        class="d-none d-md-flex"
+                        @click="toggleFileStructure">
                         <v-icon size="small" class="mr-1">{{ mdiFormatListCheckbox }}</v-icon>
                         {{ $t('Editor.FileStructure') }}
                     </v-btn>
@@ -145,7 +159,9 @@
                 <v-card-text class="pt-3">
                     <v-row>
                         <v-col>
-                            <p class="text-body-1 mb-2">{{ $t('Editor.UnsavedChangesMessage', { filename: filename }) }}</p>
+                            <p class="text-body-1 mb-2">
+                                {{ $t('Editor.UnsavedChangesMessage', { filename: filename }) }}
+                            </p>
                             <p class="text-body-2">{{ $t('Editor.UnsavedChangesSubMessage') }}</p>
                         </v-col>
                     </v-row>

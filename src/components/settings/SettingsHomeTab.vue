@@ -17,7 +17,9 @@
                 :title="$t('Shell.Home.Edit')"
                 :sub-title="$t('Shell.Home.EditDescription')"
                 :dynamic-slot-width="true">
-                <v-btn class="home-settings__edit" size="small" variant="outlined" @click="editHome">{{ $t('Shell.Home.Edit') }}</v-btn>
+                <v-btn class="home-settings__edit" size="small" variant="outlined" @click="editHome">
+                    {{ $t('Shell.Home.Edit') }}
+                </v-btn>
             </settings-row>
             <v-divider class="my-2" />
             <settings-row

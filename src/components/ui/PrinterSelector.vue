@@ -14,10 +14,8 @@
                 :disabled="!printer.socket.isConnected"
                 link
                 @click="changePrinter(printer)">
-                
-                    <v-list-item-title>{{ getPrinterName(printer._namespace) }}</v-list-item-title>
-                    <v-list-item-subtitle>{{ getPrinterDescription(printer) }}</v-list-item-subtitle>
-                
+                <v-list-item-title>{{ getPrinterName(printer._namespace) }}</v-list-item-title>
+                <v-list-item-subtitle>{{ getPrinterDescription(printer) }}</v-list-item-subtitle>
             </v-list-item>
         </v-list>
     </v-menu>

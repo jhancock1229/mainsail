@@ -11,7 +11,12 @@
             <v-btn variant="text" size="large" class="kiosk-suggestion__decline text-none" @click="decide('off')">
                 {{ $t('Kiosk.Suggestion.Decline') }}
             </v-btn>
-            <v-btn variant="flat" size="large" color="primary" class="kiosk-suggestion__accept text-none" @click="decide('on')">
+            <v-btn
+                variant="flat"
+                size="large"
+                color="primary"
+                class="kiosk-suggestion__accept text-none"
+                @click="decide('on')">
                 {{ $t('Kiosk.Suggestion.Accept') }}
             </v-btn>
         </div>

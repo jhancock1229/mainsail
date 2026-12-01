@@ -26,7 +26,13 @@
                                 <v-btn class="mt-n3" icon variant="plain" size="small" @click="input++">
                                     <v-icon>{{ mdiChevronUp }}</v-icon>
                                 </v-btn>
-                                <v-btn :disabled="input <= 1" class="mb-n3" icon variant="plain" size="small" @click="input--">
+                                <v-btn
+                                    :disabled="input <= 1"
+                                    class="mb-n3"
+                                    icon
+                                    variant="plain"
+                                    size="small"
+                                    @click="input--">
                                     <v-icon>{{ mdiChevronDown }}</v-icon>
                                 </v-btn>
                             </div>

@@ -11,7 +11,12 @@
             <v-col class="px-6 pb-6">
                 <v-tooltip location="top">
                     <template #activator="{ props }">
-                        <v-btn density="compact" size="small" class="w-100 elevation-0" v-bind="props" @click="ejectLane">
+                        <v-btn
+                            density="compact"
+                            size="small"
+                            class="w-100 elevation-0"
+                            v-bind="props"
+                            @click="ejectLane">
                             <v-icon size="small">{{ mdiEject }}</v-icon>
                         </v-btn>
                     </template>

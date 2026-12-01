@@ -11,7 +11,6 @@ import { writeTogether } from '@/store/gui/layoutSync'
 import type { GuiState } from '@/store/gui/types'
 import { layoutSocket, type LayoutSocket, type LayoutWrite } from './layoutSocket'
 
-
 type GuiStore = Store<{ gui: GuiState }>
 type Answer = (method: string, params: LayoutWrite, options?: { timeout?: number }) => Promise<unknown>
 

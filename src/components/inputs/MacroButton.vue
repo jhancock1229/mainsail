@@ -25,8 +25,7 @@
                         :color="color"
                         v-bind="props"
                         class="minwidth-0 px-1 btnMacroMenu"
-                        size="small"
->
+                        size="small">
                         <v-icon>{{ mdiMenuDown }}</v-icon>
                     </v-btn>
                 </template>

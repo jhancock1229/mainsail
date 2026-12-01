@@ -104,14 +104,18 @@
                         </v-card-text>
                         <v-card-actions v-if="printerIsPrinting">
                             <v-spacer></v-spacer>
-                            <v-btn variant="text" @click="saveOffsetDialog = false">{{ $t('Panels.ZoffsetPanel.Ok') }}</v-btn>
+                            <v-btn variant="text" @click="saveOffsetDialog = false">
+                                {{ $t('Panels.ZoffsetPanel.Ok') }}
+                            </v-btn>
                         </v-card-actions>
                         <v-card-actions v-else>
                             <v-spacer></v-spacer>
                             <v-btn color="primary" variant="text" @click="saveConfig">
                                 {{ $t('Panels.ZoffsetPanel.SaveConfig') }}
                             </v-btn>
-                            <v-btn variant="text" @click="saveOffsetDialog = false">{{ $t('Panels.ZoffsetPanel.Later') }}</v-btn>
+                            <v-btn variant="text" @click="saveOffsetDialog = false">
+                                {{ $t('Panels.ZoffsetPanel.Later') }}
+                            </v-btn>
                         </v-card-actions>
                     </panel>
                 </v-dialog>

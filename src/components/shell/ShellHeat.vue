@@ -8,9 +8,7 @@
             <template v-for="row in rows" :key="row.name + '-label'">
                 <div class="shell-heat__label text-truncate">{{ row.label }}</div>
                 <div class="shell-heat__value">{{ row.value }}</div>
-                <div
-                    class="shell-heat__status"
-                    :class="'shell-heat__status--' + row.status">
+                <div class="shell-heat__status" :class="'shell-heat__status--' + row.status">
                     {{ row.statusText }}
                 </div>
             </template>

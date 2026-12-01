@@ -7,8 +7,7 @@
                 preserveAspectRatio="xMidYMid meet"
                 :width="spoolWidth"
                 v-bind="props"
-                :class="svgClasses"
->
+                :class="svgClasses">
                 <defs>
                     <path
                         id="oval"

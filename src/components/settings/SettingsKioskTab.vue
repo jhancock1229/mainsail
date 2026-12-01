@@ -17,7 +17,9 @@
                 </div>
                 <v-divider class="my-4" />
                 <div class="text-overline text-medium-emphasis">{{ $t('Settings.KioskTab.AllScreens') }}</div>
-                <div class="text-caption text-medium-emphasis mb-2">{{ $t('Settings.KioskTab.AllScreensDescription') }}</div>
+                <div class="text-caption text-medium-emphasis mb-2">
+                    {{ $t('Settings.KioskTab.AllScreensDescription') }}
+                </div>
                 <settings-row
                     :title="$t('Settings.KioskTab.SmallScreens')"
                     :sub-title="smallScreensDescription"
@@ -31,7 +33,12 @@
                         attach
                         class="kiosk-small-screens" />
                 </settings-row>
-                <v-alert v-if="lockoutRisk" density="compact" text type="warning" class="mt-3 mb-0 kiosk-lockout-warning">
+                <v-alert
+                    v-if="lockoutRisk"
+                    density="compact"
+                    text
+                    type="warning"
+                    class="mt-3 mb-0 kiosk-lockout-warning">
                     {{ $t('Settings.KioskTab.LockoutWarning') }}
                 </v-alert>
                 <template v-if="newShell">
@@ -137,7 +144,12 @@
                 <div class="text-caption text-medium-emphasis mt-3 kiosk-coverage">
                     {{ $t('Settings.KioskTab.Coverage') }}
                 </div>
-                <v-alert v-if="pinRuleWithoutPin" density="compact" text type="warning" class="mt-3 mb-0 kiosk-pin-missing">
+                <v-alert
+                    v-if="pinRuleWithoutPin"
+                    density="compact"
+                    text
+                    type="warning"
+                    class="mt-3 mb-0 kiosk-pin-missing">
                     {{ $t('Settings.KioskTab.PinMissing') }}
                 </v-alert>
                 <v-divider class="my-4" />
@@ -145,7 +157,13 @@
                     :title="$t('Settings.KioskTab.Pin')"
                     :sub-title="kioskHasPin ? $t('Settings.KioskTab.PinIsSet') : $t('Settings.KioskTab.PinNotSet')"
                     :mobile-second-row="true">
-                    <v-btn v-if="kioskHasPin" size="small" variant="text" color="error" class="mr-2 kiosk-pin-remove" @click="removePin">
+                    <v-btn
+                        v-if="kioskHasPin"
+                        size="small"
+                        variant="text"
+                        color="error"
+                        class="mr-2 kiosk-pin-remove"
+                        @click="removePin">
                         {{ $t('Settings.KioskTab.RemovePin') }}
                     </v-btn>
                     <v-btn size="small" variant="outlined" class="kiosk-pin-set" @click="startSetPin">
@@ -172,7 +190,9 @@
                         @submit="onPinEntered" />
                 </v-card-text>
                 <v-card-actions class="pt-0">
-                    <v-btn block variant="text" size="large" @click="showSetPin = false">{{ $t('Buttons.Cancel') }}</v-btn>
+                    <v-btn block variant="text" size="large" @click="showSetPin = false">
+                        {{ $t('Buttons.Cancel') }}
+                    </v-btn>
                 </v-card-actions>
             </v-card>
         </v-dialog>

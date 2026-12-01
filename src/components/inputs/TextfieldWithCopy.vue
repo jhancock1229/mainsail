@@ -1,5 +1,12 @@
 <template>
-    <v-text-field :class="cssClassName" readonly density="compact" variant="outlined" hide-details :label="label" :model-value="value">
+    <v-text-field
+        :class="cssClassName"
+        readonly
+        density="compact"
+        variant="outlined"
+        hide-details
+        :label="label"
+        :model-value="value">
         <template #append>
             <v-icon @click="copy">{{ mdiContentCopy }}</v-icon>
             <v-tooltip

@@ -3,27 +3,25 @@
         <v-col cols="4" class="d-flex align-center pr-0">
             <v-list v-if="fileNeedsTool" class="max-width-100">
                 <v-list-item class="pr-0">
-                    
-                        <div class="text-overline">{{ $t('Panels.MmuPanel.TtgMapDialog.SlicerExpects') }}</div>
-                        <v-divider />
-                        <div class="mb-2 mt-2">
-                            <span class="tool-swatch mr-1" :style="'background-color: ' + fileFilamentColor" />
-                            {{ toolName }}
-                        </div>
-                        <v-list-item-title class="wrap-tool-name">{{ fileFilamentName }}</v-list-item-title>
-                        <v-list-item-subtitle>{{ fileFilamentDetails }}</v-list-item-subtitle>
-                        <v-alert
-                            v-if="selectedGateWarnings.length > 0"
-                            color="warning"
-                            density="compact"
-                            text
-                            class="mt-2 max-width-100">
-                            <p class="mb-2">{{ $t('Panels.MmuPanel.TtgMapDialog.Mismatch') }}</p>
-                            <ul class="mb-0">
-                                <li v-for="(warning, index) in selectedGateWarnings" :key="index">{{ warning }}</li>
-                            </ul>
-                        </v-alert>
-                    
+                    <div class="text-overline">{{ $t('Panels.MmuPanel.TtgMapDialog.SlicerExpects') }}</div>
+                    <v-divider />
+                    <div class="mb-2 mt-2">
+                        <span class="tool-swatch mr-1" :style="'background-color: ' + fileFilamentColor" />
+                        {{ toolName }}
+                    </div>
+                    <v-list-item-title class="wrap-tool-name">{{ fileFilamentName }}</v-list-item-title>
+                    <v-list-item-subtitle>{{ fileFilamentDetails }}</v-list-item-subtitle>
+                    <v-alert
+                        v-if="selectedGateWarnings.length > 0"
+                        color="warning"
+                        density="compact"
+                        text
+                        class="mt-2 max-width-100">
+                        <p class="mb-2">{{ $t('Panels.MmuPanel.TtgMapDialog.Mismatch') }}</p>
+                        <ul class="mb-0">
+                            <li v-for="(warning, index) in selectedGateWarnings" :key="index">{{ warning }}</li>
+                        </ul>
+                    </v-alert>
                 </v-list-item>
             </v-list>
             <div v-else class="text-body-2 text-medium-emphasis">{{ toolRowText }}</div>

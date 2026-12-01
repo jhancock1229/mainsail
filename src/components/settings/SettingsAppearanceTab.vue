@@ -7,9 +7,13 @@
                         {{ $t('Settings.AppearanceTab.PresetsTitle') }}
                     </span>
                     <v-spacer />
-                    <v-chip size="small" variant="outlined" class="appearance-current-theme">{{ currentThemeName }}</v-chip>
+                    <v-chip size="small" variant="outlined" class="appearance-current-theme">
+                        {{ currentThemeName }}
+                    </v-chip>
                 </div>
-                <p class="text-body-2 text-medium-emphasis mb-3">{{ $t('Settings.AppearanceTab.PresetsDescription') }}</p>
+                <p class="text-body-2 text-medium-emphasis mb-3">
+                    {{ $t('Settings.AppearanceTab.PresetsDescription') }}
+                </p>
                 <div class="appearance-presets">
                     <theme-preset-card
                         v-for="preset in presetCards"
@@ -29,7 +33,9 @@
                 <div class="text-subtitle-1 font-weight-medium mt-5">
                     {{ $t('Settings.AppearanceTab.CustomizeTitle') }}
                 </div>
-                <p class="text-body-2 text-medium-emphasis mb-1">{{ $t('Settings.AppearanceTab.CustomizeDescription') }}</p>
+                <p class="text-body-2 text-medium-emphasis mb-1">
+                    {{ $t('Settings.AppearanceTab.CustomizeDescription') }}
+                </p>
 
                 <div class="appearance-tokens">
                     <div class="appearance-token">
@@ -54,8 +60,7 @@
                                         :color="accentColor"
                                         class="minwidth-0 px-5 appearance-accent"
                                         :aria-label="$t('Settings.AppearanceTab.Accent')"
-                                        size="small"
- />
+                                        size="small" />
                                 </template>
                                 <v-color-picker
                                     :model-value="accentColor"
@@ -121,7 +126,11 @@
                                 density="compact"
                                 class="appearance-density"
                                 @update:model-value="setToken('density', $event)">
-                                <v-btn v-for="option in densityOptions" :key="option.value" size="small" :value="option.value">
+                                <v-btn
+                                    v-for="option in densityOptions"
+                                    :key="option.value"
+                                    size="small"
+                                    :value="option.value">
                                     {{ option.text }}
                                 </v-btn>
                             </v-btn-toggle>

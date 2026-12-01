@@ -43,8 +43,7 @@
                                                 width="32"
                                                 height="32"
                                                 :alt="current_filename"
-                                                v-bind="props"
- />
+                                                v-bind="props" />
                                         </template>
                                         <template #preloader>
                                             <div>

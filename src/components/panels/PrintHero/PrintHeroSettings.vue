@@ -6,13 +6,14 @@
                 dark
                 class="print-hero-settings__button"
                 :aria-label="$t('Panels.PrintHeroPanel.Settings')"
-                v-bind="props"
->
+                v-bind="props">
                 <v-icon size="small">{{ mdiCog }}</v-icon>
             </v-btn>
         </template>
         <v-list density="compact">
-            <v-list-subheader class="print-hero-settings__subheader">{{ $t('Panels.PrintHeroPanel.Backdrop') }}</v-list-subheader>
+            <v-list-subheader class="print-hero-settings__subheader">
+                {{ $t('Panels.PrintHeroPanel.Backdrop') }}
+            </v-list-subheader>
             <v-list-item class="minHeight36">
                 <v-btn-toggle v-model="backdrop" mandatory density="compact" class="print-hero-settings__backdrop">
                     <v-btn v-for="option in backdropOptions" :key="option.value" size="small" :value="option.value">

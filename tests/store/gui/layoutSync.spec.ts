@@ -13,7 +13,6 @@ import type { HomeEditIntent } from '@/store/gui/shellHomeActions'
 import type { GuiState, GuiStateLayoutoption } from '@/store/gui/types'
 import { layoutSocket, type LayoutSocket } from './layoutSocket'
 
-
 type GuiStore = Store<{ gui: GuiState }>
 
 const panel = (name: string, visible = true): GuiStateLayoutoption => ({ name, visible })

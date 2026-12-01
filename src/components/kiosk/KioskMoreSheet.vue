@@ -1,5 +1,9 @@
 <template>
-    <v-bottom-sheet :model-value="value" max-width="560" content-class="kiosk-more-sheet" @update:model-value="$emit('input', $event)">
+    <v-bottom-sheet
+        :model-value="value"
+        max-width="560"
+        content-class="kiosk-more-sheet"
+        @update:model-value="$emit('input', $event)">
         <v-sheet class="kiosk-more-sheet__content">
             <overlay-scrollbars class="kiosk-more-sheet__scroll">
                 <v-list class="py-2">
@@ -18,7 +22,9 @@
                     <v-divider v-if="kioskMorePages.length" class="my-2" />
                     <v-list-item class="kiosk-more-sheet__item kiosk-more-sheet__theme" @click="toggleTheme">
                         <v-list-item-icon>
-                            <v-icon>{{ $vuetify.theme.global.current.dark ? mdiWeatherSunny : mdiWeatherNight }}</v-icon>
+                            <v-icon>
+                                {{ $vuetify.theme.global.current.dark ? mdiWeatherSunny : mdiWeatherNight }}
+                            </v-icon>
                         </v-list-item-icon>
                         <v-list-item-title>{{ themeLabel }}</v-list-item-title>
                     </v-list-item>
@@ -38,10 +44,10 @@
                         <v-list-item-icon>
                             <v-icon>{{ mdiExitToApp }}</v-icon>
                         </v-list-item-icon>
-                        
-                            <v-list-item-title>{{ $t('Kiosk.Exit') }}</v-list-item-title>
-                            <v-list-item-subtitle>{{ $t('Kiosk.ExitDescription') }}</v-list-item-subtitle>
-                        
+
+                        <v-list-item-title>{{ $t('Kiosk.Exit') }}</v-list-item-title>
+                        <v-list-item-subtitle>{{ $t('Kiosk.ExitDescription') }}</v-list-item-subtitle>
+
                         <v-list-item-action v-if="kioskHasPin">
                             <v-icon size="small">{{ mdiLockOutline }}</v-icon>
                         </v-list-item-action>

@@ -7,8 +7,7 @@
                         <span
                             v-bind="props"
                             class="sensor-status rounded-circle d-inline-block mr-2"
-                            :class="preSensorClasses"
- />
+                            :class="preSensorClasses" />
                     </template>
                     <span>{{ preSensorOutput }}</span>
                 </v-tooltip>
@@ -18,8 +17,7 @@
                         <span
                             v-bind="props"
                             class="sensor-status rounded-circle d-inline-block ml-2"
-                            :class="postSensorClasses"
- />
+                            :class="postSensorClasses" />
                     </template>
                     <span>{{ postSensorOutput }}</span>
                 </v-tooltip>

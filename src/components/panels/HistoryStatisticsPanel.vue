@@ -42,7 +42,11 @@
                     </div>
                     <div class="text-center mb-3">
                         <v-btn-toggle v-model="toggleValue" small mandatory>
-                            <v-btn v-for="option in toggleValueOptions" :key="option.value" size="small" :value="option.value">
+                            <v-btn
+                                v-for="option in toggleValueOptions"
+                                :key="option.value"
+                                size="small"
+                                :value="option.value">
                                 {{ option.text }}
                             </v-btn>
                         </v-btn-toggle>

@@ -3,25 +3,49 @@
         <v-card flat>
             <v-card-text>
                 <settings-row :title="$t('Settings.GeneralTab.PrinterName')">
-                    <v-text-field v-model="printerName" hide-details variant="outlined" density="compact"></v-text-field>
+                    <v-text-field
+                        v-model="printerName"
+                        hide-details
+                        variant="outlined"
+                        density="compact"></v-text-field>
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row :title="$t('Settings.GeneralTab.Language')">
-                    <v-select v-model="currentLanguage" :items="availableLanguages" hide-details variant="outlined" density="compact" />
+                    <v-select
+                        v-model="currentLanguage"
+                        :items="availableLanguages"
+                        hide-details
+                        variant="outlined"
+                        density="compact" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row :title="$t('Settings.GeneralTab.DateFormat')">
-                    <v-select v-model="dateFormat" :items="dateFormatItems" hide-details variant="outlined" density="compact" />
+                    <v-select
+                        v-model="dateFormat"
+                        :items="dateFormatItems"
+                        hide-details
+                        variant="outlined"
+                        density="compact" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row :title="$t('Settings.GeneralTab.TimeFormat')">
-                    <v-select v-model="timeFormat" :items="timeFormatItems" hide-details variant="outlined" density="compact" />
+                    <v-select
+                        v-model="timeFormat"
+                        :items="timeFormatItems"
+                        hide-details
+                        variant="outlined"
+                        density="compact" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row
                     :title="$t('Settings.GeneralTab.CalcPrintProgress')"
                     :sub-title="$t('Settings.GeneralTab.CalcPrintProgressDescription')">
-                    <v-select v-model="calcPrintProgress" :items="calcPrintProgressItems" hide-details density="compact" variant="outlined" />
+                    <v-select
+                        v-model="calcPrintProgress"
+                        :items="calcPrintProgressItems"
+                        hide-details
+                        density="compact"
+                        variant="outlined" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row
@@ -39,7 +63,13 @@
                 <settings-row
                     :title="$t('Settings.GeneralTab.CalcEtaTime')"
                     :sub-title="$t('Settings.GeneralTab.CalcEtaTimeDescription')">
-                    <v-select v-model="calcEtaTime" :items="calcEtaTimeItems" multiple hide-details density="compact" variant="outlined" />
+                    <v-select
+                        v-model="calcEtaTime"
+                        :items="calcEtaTimeItems"
+                        multiple
+                        hide-details
+                        density="compact"
+                        variant="outlined" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row :title="$t('Settings.GeneralTab.MainsailSettingsMoonrakerDb')" :dynamic-slot-width="true">

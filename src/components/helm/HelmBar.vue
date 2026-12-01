@@ -184,7 +184,9 @@ class HelmBar extends mixins(ShellPrintMixin, CommandPaletteMixin) {
     }
 
     get modeToggleLabel(): string {
-        const key = this.$vuetify.theme.global.current.dark ? 'App.TopBar.SwitchToLightMode' : 'App.TopBar.SwitchToDarkMode'
+        const key = this.$vuetify.theme.global.current.dark
+            ? 'App.TopBar.SwitchToLightMode'
+            : 'App.TopBar.SwitchToDarkMode'
 
         return this.$t(key).toString()
     }

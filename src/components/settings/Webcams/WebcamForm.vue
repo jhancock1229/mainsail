@@ -14,8 +14,7 @@
                                             color="transparent"
                                             v-bind="props"
                                             elevation="0"
-                                            :ripple="false"
->
+                                            :ripple="false">
                                             <v-icon>{{ convertWebcamIcon(webcam.icon) }}</v-icon>
                                             <v-icon :class="classIconButtonArrow" class="pl-1 mr-n2">
                                                 {{ mdiMenuDown }}
@@ -33,9 +32,8 @@
                                                     {{ convertWebcamIcon(icon.value) }}
                                                 </v-icon>
                                             </v-list-item-icon>
-                                            
-                                                <v-list-item-title v-text="icon.text" />
-                                            
+
+                                            <v-list-item-title v-text="icon.text" />
                                         </v-list-item>
                                     </v-list>
                                 </v-menu>
@@ -175,8 +173,7 @@
                                             v-bind="props"
                                             :color="nozzleCrosshairColor"
                                             class="minwidth-0 px-5"
-                                            size="small"
- />
+                                            size="small" />
                                     </template>
                                     <v-color-picker
                                         :model-value="nozzleCrosshairColor"
@@ -248,7 +245,8 @@ class WebcamForm extends mixins(BaseMixin, WebcamMixin) {
     get rules() {
         return {
             required: (value: string) => value !== '' || this.$t('Settings.WebcamsTab.Required'),
-            unique: (value: string) => !this.existsWebcamName(value) || this.$t('Settings.WebcamsTab.NameAlreadyExists'),
+            unique: (value: string) =>
+                !this.existsWebcamName(value) || this.$t('Settings.WebcamsTab.NameAlreadyExists'),
             aspect: (value: string) => {
                 const match = value.toString().match(/^(\d+)\s*[:/]\s*(\d+)$/)
                 if (!match) return this.$t('Settings.WebcamsTab.InvalidAspectRatio')

@@ -2,11 +2,7 @@
     <div class="ml-3">
         <v-tooltip location="top">
             <template #activator="{ props }">
-                <span
-                    v-bind="props"
-                    class="sensor-status rounded-circle d-inline-block mr-2"
-                    :class="sensorClass"
- />
+                <span v-bind="props" class="sensor-status rounded-circle d-inline-block mr-2" :class="sensorClass" />
             </template>
             <span>{{ sensorOutput }}</span>
         </v-tooltip>

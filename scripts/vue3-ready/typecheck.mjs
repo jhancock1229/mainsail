@@ -7,7 +7,10 @@ import { spawnSync } from 'node:child_process'
 import { matcher } from './globs.mjs'
 
 const list = process.argv.includes('--list')
-const result = spawnSync('npx', ['vue-tsc', '--noEmit', '-p', '.'], { encoding: 'utf8', shell: process.platform === 'win32' })
+const result = spawnSync('npx', ['vue-tsc', '--noEmit', '-p', '.'], {
+    encoding: 'utf8',
+    shell: process.platform === 'win32',
+})
 const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
 
 const isReady = matcher()
@@ -27,7 +30,9 @@ for (const line of output.split('\n')) {
 
 if (list) for (const line of counted) console.log(line)
 for (const line of enforced) console.error(line)
-console.log(`vue-tsc: ${counted.length} error(s) in ${perFile.size} .vue file(s) that are not on the ready list (counted)`)
+console.log(
+    `vue-tsc: ${counted.length} error(s) in ${perFile.size} .vue file(s) that are not on the ready list (counted)`
+)
 if (enforced.length) {
     console.error(`vue-tsc: ${enforced.length} error(s) in .ts files or ready files (see scripts/vue3-ready/*.txt)`)
     process.exit(1)

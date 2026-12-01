@@ -22,9 +22,7 @@
             <v-card-text v-if="Object.keys(results).length">
                 <template v-for="(result, name, index) of results" :key="`result-${name}-${name}`">
                     <v-divider v-if="index" :key="`result-divider-${name}`" class="my-1" />
-                    <the-screws-tilt-adjust-dialog-entry
-                        :name="name.toString()"
-                        :result="result" />
+                    <the-screws-tilt-adjust-dialog-entry :name="name.toString()" :result="result" />
                 </template>
             </v-card-text>
             <v-card-actions>

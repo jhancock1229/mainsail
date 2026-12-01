@@ -16,7 +16,9 @@
                 <presets-entry-cooldown @edit="boolFormCooldown = true" />
             </v-card-text>
             <v-card-actions class="d-flex justify-end">
-                <v-btn variant="text" color="primary" @click="createPreset">{{ $t('Settings.PresetsTab.AddPreset') }}</v-btn>
+                <v-btn variant="text" color="primary" @click="createPreset">
+                    {{ $t('Settings.PresetsTab.AddPreset') }}
+                </v-btn>
             </v-card-actions>
         </v-card>
     </div>

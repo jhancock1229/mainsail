@@ -17,8 +17,7 @@
                             :loading="loadings.includes('loadingBtnSyncUpdateManager')"
                             :disabled="['printing', 'paused'].includes(printer_state)"
                             v-bind="props"
-                            @click="btnSync"
->
+                            @click="btnSync">
                             <v-icon>{{ mdiRefresh }}</v-icon>
                         </v-btn>
                     </template>

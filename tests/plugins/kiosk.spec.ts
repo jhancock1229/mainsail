@@ -1532,15 +1532,18 @@ describe('the pin prompt above the top bar and the stop', () => {
 
     // B1: known Vuetify 3 regression, owned by B10 (kiosk.css). Vuetify 3 has no .v-dialog max-height rule; the card is
     // .v-overlay__content. Turn this back into it() once kiosk.css targets the Vuetify 3 structure.
-    it.fails('sets the max-height of the pin card to the viewport less the strip and the margins, at a higher specificity', () => {
-        expect(ruleBody('.kiosk-pin-open .v-dialog.kiosk-pin-dialog')).toMatch(
-            /max-height:\s*calc\(100%\s*-\s*var\(--kiosk-pin-top-strip\)\s*-\s*8px\)/
-        )
-        expect(ruleBody('.kiosk-pin-open .v-dialog.kiosk-pin-dialog')).toMatch(/margin:\s*4px;/)
-        // Vuetify's rule is .v-dialog:not(.v-dialog--fullscreen), two classes. The card rule has three, so it wins a tie
-        expect(vuetifyCss).toContain('.v-dialog:not(.v-dialog--fullscreen) {\n  max-height: 90%;')
-        expect('.kiosk-pin-open .v-dialog.kiosk-pin-dialog'.match(/\.[\w-]+/g)).toHaveLength(3)
-    })
+    it.fails(
+        'sets the max-height of the pin card to the viewport less the strip and the margins, at a higher specificity',
+        () => {
+            expect(ruleBody('.kiosk-pin-open .v-dialog.kiosk-pin-dialog')).toMatch(
+                /max-height:\s*calc\(100%\s*-\s*var\(--kiosk-pin-top-strip\)\s*-\s*8px\)/
+            )
+            expect(ruleBody('.kiosk-pin-open .v-dialog.kiosk-pin-dialog')).toMatch(/margin:\s*4px;/)
+            // Vuetify's rule is .v-dialog:not(.v-dialog--fullscreen), two classes. The card rule has three, so it wins a tie
+            expect(vuetifyCss).toContain('.v-dialog:not(.v-dialog--fullscreen) {\n  max-height: 90%;')
+            expect('.kiosk-pin-open .v-dialog.kiosk-pin-dialog'.match(/\.[\w-]+/g)).toHaveLength(3)
+        }
+    )
 
     it('keeps the pin card inside the strip and above the bottom at 800x480 and 480x320', () => {
         // The card at its max-height is H - 56 tall, which the test computes from the strip and the margins

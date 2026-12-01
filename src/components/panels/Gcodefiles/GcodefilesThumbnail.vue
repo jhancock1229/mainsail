@@ -9,13 +9,7 @@
         <template #activator="{ props }">
             <load-image>
                 <template #image>
-                    <img
-                        :src="smallThumbnailUrl"
-                        width="32"
-                        height="32"
-                        :alt="item.filename"
-                        v-bind="props"
- />
+                    <img :src="smallThumbnailUrl" width="32" height="32" :alt="item.filename" v-bind="props" />
                 </template>
                 <template #preloader>
                     <div>

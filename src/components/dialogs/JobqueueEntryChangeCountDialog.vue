@@ -26,7 +26,13 @@
                             <v-btn class="mt-n3" icon variant="plain" size="small" @click="count++">
                                 <v-icon>{{ mdiChevronUp }}</v-icon>
                             </v-btn>
-                            <v-btn :disabled="count <= 1" class="mb-n3" icon variant="plain" size="small" @click="count--">
+                            <v-btn
+                                :disabled="count <= 1"
+                                class="mb-n3"
+                                icon
+                                variant="plain"
+                                size="small"
+                                @click="count--">
                                 <v-icon>{{ mdiChevronDown }}</v-icon>
                             </v-btn>
                         </div>

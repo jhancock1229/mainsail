@@ -15,7 +15,9 @@
                     {{ $t('Settings.WebcamsTab.EditCrowsnestConf') }}
                 </v-btn>
                 <v-spacer />
-                <v-btn variant="text" color="primary" @click="createWebcam">{{ $t('Settings.WebcamsTab.AddWebcam') }}</v-btn>
+                <v-btn variant="text" color="primary" @click="createWebcam">
+                    {{ $t('Settings.WebcamsTab.AddWebcam') }}
+                </v-btn>
             </v-card-actions>
         </v-card>
         <v-card v-else flat>

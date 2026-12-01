@@ -28,10 +28,7 @@
                     </v-tooltip>
                     <v-tooltip location="top">
                         <template #activator="{ props }">
-                            <v-btn
-                                class="px-2 minwidth-0 ml-3"
-                                v-bind="props"
-                                @click="addMaintenanceDialog = true">
+                            <v-btn class="px-2 minwidth-0 ml-3" v-bind="props" @click="addMaintenanceDialog = true">
                                 <v-icon>{{ mdiNotebookPlus }}</v-icon>
                             </v-btn>
                         </template>
@@ -133,7 +130,7 @@
             mobile-breakpoint="0"
             show-select
             @update:sort-by="
-                sortBy = $event[0]?.key ?? '';
+                sortBy = $event[0]?.key ?? ''
                 sortDesc = $event[0]?.order === 'desc'
             "
             @update:items-per-page="countPerPage = $event">

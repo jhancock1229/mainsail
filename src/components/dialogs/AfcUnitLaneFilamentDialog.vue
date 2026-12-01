@@ -14,7 +14,12 @@
                 <settings-row
                     :title="$t('Panels.AfcPanel.Material')"
                     :sub-title="$t('Panels.AfcPanel.MaterialSubtitle')">
-                    <v-text-field v-model="material" placeholder="ABS" density="compact" variant="outlined" hide-details />
+                    <v-text-field
+                        v-model="material"
+                        placeholder="ABS"
+                        density="compact"
+                        variant="outlined"
+                        hide-details />
                 </settings-row>
                 <v-divider class="my-3" />
                 <settings-row :title="$t('Panels.AfcPanel.Weight')" :sub-title="$t('Panels.AfcPanel.WeightSubtitle')">
@@ -29,7 +34,12 @@
                         hide-details />
                 </settings-row>
                 <v-divider class="my-3" />
-                <v-color-picker hide-mode-switch mode="hexa" :model-value="color" class="mx-auto" @update:model-value="setColor" />
+                <v-color-picker
+                    hide-mode-switch
+                    mode="hexa"
+                    :model-value="color"
+                    class="mx-auto"
+                    @update:model-value="setColor" />
             </v-card-text>
             <v-card-actions>
                 <v-spacer />

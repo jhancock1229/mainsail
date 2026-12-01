@@ -28,7 +28,12 @@
                 <settings-row
                     :title="$t('Settings.TimelapseTab.Camera')"
                     :sub-title="$t('Settings.TimelapseTab.CameraDescriptionWithSnapshotUrl')">
-                    <v-alert v-if="blockedsettings.includes('snapshoturl')" density="compact" text type="warning" class="mb-0">
+                    <v-alert
+                        v-if="blockedsettings.includes('snapshoturl')"
+                        density="compact"
+                        text
+                        type="warning"
+                        class="mb-0">
                         {{ $t('Settings.TimelapseTab.CameraWarningAlreadySet') }}
                         <small>({{ $t('Settings.TimelapseTab.CameraWarningAlreadySetSmall') }})</small>
                     </v-alert>

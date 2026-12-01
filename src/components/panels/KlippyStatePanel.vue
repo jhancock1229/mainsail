@@ -1,6 +1,12 @@
 <template>
     <div v-if="klipperState !== 'ready' && socketIsConnected">
-        <v-alert v-if="klippyIsConnected" :color="messageType.color" density="compact" text border="start" class="mb-0 mb-6">
+        <v-alert
+            v-if="klippyIsConnected"
+            :color="messageType.color"
+            density="compact"
+            text
+            border="start"
+            class="mb-0 mb-6">
             <!-- KLIPPER MESSAGE TITLE -->
             <p class="font-weight-medium d-flex align-center">
                 <v-icon :color="messageType.color" class="pr-2">{{ messageType.icon }}</v-icon>

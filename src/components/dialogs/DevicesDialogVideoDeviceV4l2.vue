@@ -1,11 +1,9 @@
 <template>
     <v-card variant="outlined" class="mt-3 w-100">
         <v-list-item lines="three">
-            
-                <div class="text-overline mb-2 d-flex flex-row">V4L2</div>
-                <v-list-item-title class="text-h5 mb-0">{{ device.camera_name }}</v-list-item-title>
-                <v-list-item-subtitle v-if="show_alt_name">{{ device.alt_name }}</v-list-item-subtitle>
-            
+            <div class="text-overline mb-2 d-flex flex-row">V4L2</div>
+            <v-list-item-title class="text-h5 mb-0">{{ device.camera_name }}</v-list-item-title>
+            <v-list-item-subtitle v-if="show_alt_name">{{ device.alt_name }}</v-list-item-subtitle>
         </v-list-item>
         <v-card-text>
             <v-row>

@@ -16,7 +16,6 @@ import {
 import type { GuiState } from '@/store/gui/types'
 import { layoutSocket, type LayoutSocket } from './layoutSocket'
 
-
 type GuiStore = Store<{ gui: GuiState }>
 
 let emit: ReturnType<typeof vi.fn>

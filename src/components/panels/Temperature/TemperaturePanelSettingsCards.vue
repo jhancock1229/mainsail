@@ -4,7 +4,11 @@
         <v-list-item class="minHeight36 temperature-settings-cards__row">
             <span class="text-body-2 mr-4">{{ $t('Panels.TemperaturePanel.Cards.SparklineWindow') }}</span>
             <v-spacer />
-            <v-btn-toggle v-model="windowSeconds" class="temperature-settings-cards__window" density="compact" mandatory>
+            <v-btn-toggle
+                v-model="windowSeconds"
+                class="temperature-settings-cards__window"
+                density="compact"
+                mandatory>
                 <v-btn v-for="option in windowOptions" :key="option.seconds" :value="option.seconds" size="small">
                     {{ option.label }}
                 </v-btn>

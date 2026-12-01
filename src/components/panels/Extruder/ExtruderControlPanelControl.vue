@@ -123,7 +123,10 @@
                         <div class="d-flex justify-space-around">
                             <div class="d-flex align-center">
                                 <!-- RETRACT -->
-                                <v-tooltip location="top" :disabled="extrudePossible && !tooLargeExtrusion" color="secondary">
+                                <v-tooltip
+                                    location="top"
+                                    :disabled="extrudePossible && !tooLargeExtrusion"
+                                    color="secondary">
                                     <template #activator="{ props }">
                                         <div class="pt-1 pb-2 px-3" v-bind="props">
                                             <v-btn
@@ -153,7 +156,10 @@
                                     </span>
                                 </v-tooltip>
                                 <!-- EXTRUDE  -->
-                                <v-tooltip location="top" :disabled="extrudePossible && !tooLargeExtrusion" color="secondary">
+                                <v-tooltip
+                                    location="top"
+                                    :disabled="extrudePossible && !tooLargeExtrusion"
+                                    color="secondary">
                                     <template #activator="{ props }">
                                         <div class="pt-1 pb-2 px-3" v-bind="props">
                                             <v-btn

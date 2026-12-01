@@ -9,12 +9,7 @@
                 <settings-row :title="$t('Settings.GCodeViewerTab.BackgroundColor')">
                     <v-menu :close-on-content-click="false" location="bottom left">
                         <template #activator="{ props }">
-                            <v-btn
-                                :color="backgroundColor"
-                                class="minwidth-0 px-5"
-                                size="small"
-                                v-bind="props"
-></v-btn>
+                            <v-btn :color="backgroundColor" class="minwidth-0 px-5" size="small" v-bind="props"></v-btn>
                         </template>
                         <v-color-picker
                             :model-value="backgroundColor"
@@ -40,12 +35,7 @@
                 <settings-row :title="$t('Settings.GCodeViewerTab.ProgressColor')">
                     <v-menu :close-on-content-click="false" location="bottom left">
                         <template #activator="{ props }">
-                            <v-btn
-                                :color="progressColor"
-                                class="minwidth-0 px-5"
-                                size="small"
-                                v-bind="props"
-></v-btn>
+                            <v-btn :color="progressColor" class="minwidth-0 px-5" size="small" v-bind="props"></v-btn>
                         </template>
                         <v-color-picker
                             :model-value="progressColor"
@@ -61,8 +51,7 @@
                             v-for="(extruderColor, index) in extruderColors"
                             :key="index"
                             :close-on-content-click="false"
-                            location="bottom left"
->
+                            location="bottom left">
                             <template #activator="{ props }">
                                 <v-col align="right" class="mt-1" cols="12">
                                     <span class="mr-2">{{ index }}</span>
@@ -70,8 +59,7 @@
                                         :color="extruderColors[index]"
                                         class="minwidth-0 px-5"
                                         size="small"
-                                        v-bind="props"
-></v-btn>
+                                        v-bind="props"></v-btn>
                                 </v-col>
                             </template>
                             <v-color-picker
@@ -90,8 +78,7 @@
                                 :color="minFeedColor"
                                 class="minwidth-0 px-5 mr-3"
                                 size="small"
-                                v-bind="props"
-></v-btn>
+                                v-bind="props"></v-btn>
                         </template>
                         <v-color-picker
                             :model-value="minFeedColor"
@@ -118,8 +105,7 @@
                                 :color="maxFeedColor"
                                 class="minwidth-0 px-5 mr-3"
                                 size="small"
-                                v-bind="props"
-></v-btn>
+                                v-bind="props"></v-btn>
                         </template>
                         <v-color-picker
                             :model-value="maxFeedColor"

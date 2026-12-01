@@ -53,7 +53,9 @@ class HeightmapRenameProfileDialog extends mixins(BaseMixin) {
             (value: string) => !!value || this.$t('Heightmap.InvalidNameEmpty'),
             (value: string) => value !== 'default' || this.$t('Heightmap.InvalidNameReserved'),
             (value: string) =>
-                !this.profileNames.includes(value) || value === this.name || this.$t('Heightmap.InvalidNameAlreadyExists'),
+                !this.profileNames.includes(value) ||
+                value === this.name ||
+                this.$t('Heightmap.InvalidNameAlreadyExists'),
 
             // eslint-disable-next-line no-control-regex
             (value: string) => value === value.replace(/[^\x00-\x7F]/g, '') || this.$t('Heightmap.InvalidNameAscii'),

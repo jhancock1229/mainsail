@@ -19,7 +19,11 @@
             <v-card-actions>
                 <v-spacer />
                 <v-btn variant="text" @click="closePrompt">{{ $t('Buttons.Cancel') }}</v-btn>
-                <v-btn :disabled="isInvalidName || name.length === 0" color="primary" variant="text" @click="duplicateFileAction">
+                <v-btn
+                    :disabled="isInvalidName || name.length === 0"
+                    color="primary"
+                    variant="text"
+                    @click="duplicateFileAction">
                     {{ $t('Files.Duplicate') }}
                 </v-btn>
             </v-card-actions>

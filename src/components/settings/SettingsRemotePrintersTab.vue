@@ -12,7 +12,11 @@
                         :title="formatPrinterName(printer)"
                         :loading="printer.socket.isConnecting"
                         :icon="printer.socket.isConnected ? mdiCheckboxMarkedCircle : mdiCancel">
-                        <v-btn size="small" variant="outlined" :disabled="!canAddPrinters" @click="editPrinter(printer)">
+                        <v-btn
+                            size="small"
+                            variant="outlined"
+                            :disabled="!canAddPrinters"
+                            @click="editPrinter(printer)">
                             <v-icon start size="small">{{ mdiPencil }}</v-icon>
                             {{ $t('Settings.Edit') }}
                         </v-btn>

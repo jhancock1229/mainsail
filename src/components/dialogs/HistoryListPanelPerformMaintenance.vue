@@ -13,14 +13,20 @@
             <v-card-text class="pb-0">
                 <v-row>
                     <v-col>
-                        <v-textarea v-model="note" variant="outlined" hide-details="auto" :label="$t('History.AddANote')" />
+                        <v-textarea
+                            v-model="note"
+                            variant="outlined"
+                            hide-details="auto"
+                            :label="$t('History.AddANote')" />
                     </v-col>
                 </v-row>
             </v-card-text>
             <v-card-actions>
                 <v-spacer />
                 <v-btn variant="text" @click="closeDialog">{{ $t('Buttons.Cancel') }}</v-btn>
-                <v-btn v-if="showPerformButton" variant="text" color="primary" @click="perform">{{ performButtonText }}</v-btn>
+                <v-btn v-if="showPerformButton" variant="text" color="primary" @click="perform">
+                    {{ performButtonText }}
+                </v-btn>
             </v-card-actions>
         </panel>
     </v-dialog>

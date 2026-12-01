@@ -10,7 +10,6 @@ import { resolveNamedLayouts } from '@/plugins/dashboardNamedLayouts'
 import type { GuiState, GuiStateLayoutoption } from '@/store/gui/types'
 import { layoutSocket, type LayoutSocket } from './layoutSocket'
 
-
 type AnyFn = (...args: unknown[]) => unknown
 
 const panel = (name: string, visible = true): GuiStateLayoutoption => ({ name, visible })

@@ -91,8 +91,7 @@
                             class="command-palette__results py-2"
                             role="listbox">
                             <template v-for="section in indexedSections" :key="'section-' + section.key">
-                                <div
-                                    class="command-palette__section d-flex align-center px-5">
+                                <div class="command-palette__section d-flex align-center px-5">
                                     <span>{{ $t('CommandPalette.Sections.' + section.key) }}</span>
                                     <v-spacer />
                                     <span v-if="section.total > section.rows.length" class="command-palette__more">

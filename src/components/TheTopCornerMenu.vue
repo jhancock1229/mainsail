@@ -64,7 +64,9 @@
                     </v-list-item>
                 </template>
                 <v-divider class="mt-0"></v-divider>
-                <v-list-subheader class="pt-2" style="height: auto">{{ $t('App.TopCornerMenu.HostControl') }}</v-list-subheader>
+                <v-list-subheader class="pt-2" style="height: auto">
+                    {{ $t('App.TopCornerMenu.HostControl') }}
+                </v-list-subheader>
                 <v-list-item class="minHeight30 pr-2" link @click="checkDialog(hostReboot, 'host', 'reboot')">
                     <v-list-item-title>{{ $t('App.TopCornerMenu.Reboot') }}</v-list-item-title>
                     <v-list-item-action class="my-0 d-flex flex-row" style="min-width: auto">

@@ -45,8 +45,7 @@
                                 :color="btnColor"
                                 :disabled="btnDisabled"
                                 class="minwidth-0 px-2 text-uppercase"
-                                v-bind="props"
->
+                                v-bind="props">
                                 <v-icon size="small" class="mr-1">{{ btnIcon }}</v-icon>
                                 {{ btnText }}
                                 <v-icon size="small">{{ mdiMenuDown }}</v-icon>
@@ -57,17 +56,15 @@
                                 <v-list-item-icon class="mr-0 pt-1">
                                     <v-icon size="small">{{ mdiReload }}</v-icon>
                                 </v-list-item-icon>
-                                
-                                    <v-list-item-title>{{ $t('Machine.UpdatePanel.SoftRecovery') }}</v-list-item-title>
-                                
+
+                                <v-list-item-title>{{ $t('Machine.UpdatePanel.SoftRecovery') }}</v-list-item-title>
                             </v-list-item>
                             <v-list-item :disabled="!existsRecoveryUrl" @click="doRecovery(true)">
                                 <v-list-item-icon class="mr-0 pt-1">
                                     <v-icon size="small">{{ mdiReload }}</v-icon>
                                 </v-list-item-icon>
-                                
-                                    <v-list-item-title>{{ $t('Machine.UpdatePanel.HardRecovery') }}</v-list-item-title>
-                                
+
+                                <v-list-item-title>{{ $t('Machine.UpdatePanel.HardRecovery') }}</v-list-item-title>
                             </v-list-item>
                         </v-list>
                     </v-menu>

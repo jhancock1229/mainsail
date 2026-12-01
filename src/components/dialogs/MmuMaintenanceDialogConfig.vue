@@ -6,7 +6,12 @@
             :title="$t('Panels.MmuPanel.MmuMaintenanceDialog.TxMacroColor')"
             :sub-title="$t('Panels.MmuPanel.MmuMaintenanceDialog.TxMacroColorDescription')"
             dense>
-            <v-select v-model="configTMacroColor" :items="tMacroColorOptions" hide-details variant="outlined" density="compact" />
+            <v-select
+                v-model="configTMacroColor"
+                :items="tMacroColorOptions"
+                hide-details
+                variant="outlined"
+                density="compact" />
         </settings-row>
     </div>
 </template>

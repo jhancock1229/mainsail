@@ -11,7 +11,12 @@
                         @click="ledOff">
                         {{ mdiLightbulbOnOutline }}
                     </v-icon>
-                    <v-icon v-else-if="type === 'led'" class="mr-2" size="small" :retain-focus-on-click="true" @click="ledOn">
+                    <v-icon
+                        v-else-if="type === 'led'"
+                        class="mr-2"
+                        size="small"
+                        :retain-focus-on-click="true"
+                        @click="ledOn">
                         {{ mdiLightbulbOutline }}
                     </v-icon>
                     <v-icon v-else-if="type.includes('fan')" size="small" :class="fanClasses">{{ mdiFan }}</v-icon>

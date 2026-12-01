@@ -87,7 +87,9 @@
                 </div>
             </v-card-text>
             <v-card-actions class="d-flex justify-end">
-                <v-btn variant="text" color="primary" @click="createFilter">{{ $t('Settings.ConsoleTab.AddFilter') }}</v-btn>
+                <v-btn variant="text" color="primary" @click="createFilter">
+                    {{ $t('Settings.ConsoleTab.AddFilter') }}
+                </v-btn>
             </v-card-actions>
         </v-card>
         <v-card v-else flat>

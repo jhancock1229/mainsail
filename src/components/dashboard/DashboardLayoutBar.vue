@@ -8,8 +8,7 @@
                         variant="text"
                         size="small"
                         v-bind="props"
-                        :title="$t('Dashboard.Layouts.Switch')"
->
+                        :title="$t('Dashboard.Layouts.Switch')">
                         <v-icon size="small" start>{{ mdiViewDashboardOutline }}</v-icon>
                         <span class="dashboard-layout-bar__name text-truncate">{{ activeDashboardLayout.name }}</span>
                         <v-icon size="small" end>{{ mdiMenuDown }}</v-icon>
@@ -70,7 +69,12 @@
                     </v-btn>
                 </v-btn-toggle>
                 <v-spacer />
-                <v-btn class="dashboard-layout-editor__done" color="primary" size="small" variant="flat" @click="stopEdit">
+                <v-btn
+                    class="dashboard-layout-editor__done"
+                    color="primary"
+                    size="small"
+                    variant="flat"
+                    @click="stopEdit">
                     <v-icon size="small" start>{{ mdiCheck }}</v-icon>
                     {{ $t('Dashboard.Layouts.Done') }}
                 </v-btn>

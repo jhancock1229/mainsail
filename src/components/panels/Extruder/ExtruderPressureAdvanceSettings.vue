@@ -11,7 +11,11 @@
                         v-if="extruders.length > 1"
                         :class="{ 'col-12': el.is.small || el.is.medium, 'col-4': !el.is.small && !el.is.medium }">
                         <div class="d-flex align-center">
-                            <v-btn v-if="selectedExtruder !== activeExtruder" icon variant="plain" @click="resetToActiveExtruder">
+                            <v-btn
+                                v-if="selectedExtruder !== activeExtruder"
+                                icon
+                                variant="plain"
+                                @click="resetToActiveExtruder">
                                 <v-icon>{{ mdiRestart }}</v-icon>
                             </v-btn>
                             <v-select

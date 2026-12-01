@@ -23,8 +23,7 @@
                     variant="plain"
                     v-bind="props"
                     class="pa-0"
-                    style="min-width: 24px"
->
+                    style="min-width: 24px">
                     <v-icon>{{ mdiMenuDown }}</v-icon>
                 </v-btn>
             </template>

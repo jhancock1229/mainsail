@@ -11,9 +11,7 @@
                 <v-icon size="small">{{ mdiTrashCan }}</v-icon>
             </v-btn>
             <command-help-modal :in-toolbar="true" @on-command="commandClick($event)" />
-            <v-menu
-                :close-on-content-click="false"
-                :title="$t('Panels.MiniconsolePanel.SetupConsole')">
+            <v-menu :close-on-content-click="false" :title="$t('Panels.MiniconsolePanel.SetupConsole')">
                 <template #activator="{ props }">
                     <v-btn icon rounded="0" v-bind="props">
                         <v-icon size="small">{{ mdiCog }}</v-icon>

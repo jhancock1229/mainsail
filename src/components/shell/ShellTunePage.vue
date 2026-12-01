@@ -210,7 +210,9 @@ interface PidHeater {
     components: {
         AfcPanel,
         ExtruderControlPanel,
-        HeightmapChartPanel: defineAsyncComponent(() => import('@/components/panels/Heightmap/HeightmapChartPanel.vue')),
+        HeightmapChartPanel: defineAsyncComponent(
+            () => import('@/components/panels/Heightmap/HeightmapChartPanel.vue')
+        ),
         HeightmapCurrentProfilePanel,
         HeightmapProfilesPanel,
         MachineSettingsPanel,

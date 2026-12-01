@@ -60,7 +60,9 @@ export default class ThemeMixin extends Vue {
             return `/img/themes/sidebarBackground-${this.themeName}.png`
         }
 
-        return this.$vuetify.theme.global.current.dark ? '/img/sidebar-background.svg' : '/img/sidebar-background-light.svg'
+        return this.$vuetify.theme.global.current.dark
+            ? '/img/sidebar-background.svg'
+            : '/img/sidebar-background-light.svg'
     }
 
     get sidebarLogo(): string {

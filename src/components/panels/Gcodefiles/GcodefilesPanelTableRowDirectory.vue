@@ -18,12 +18,7 @@
             <v-icon>{{ mdiFolder }}</v-icon>
         </td>
         <td class=" " :colspan="tableColumns.length + 2">{{ item.filename }}</td>
-        <v-menu
-            v-model="showContextMenu"
-            :position-x="showContextMenuX"
-            :position-y="showContextMenuY"
-            absolute
->
+        <v-menu v-model="showContextMenu" :position-x="showContextMenuX" :position-y="showContextMenuY" absolute>
             <v-list>
                 <v-list-item @click="showRenameDirectoryDialog = true">
                     <v-icon class="mr-1">{{ mdiRenameBox }}</v-icon>

@@ -1,5 +1,10 @@
 <template>
-    <v-btn :disabled="printerIsPrintingOnly" density="compact" class="flex-grow-1 px-0" :style="buttonStyle" @click="changeTool">
+    <v-btn
+        :disabled="printerIsPrintingOnly"
+        density="compact"
+        class="flex-grow-1 px-0"
+        :style="buttonStyle"
+        @click="changeTool">
         <span v-if="color != null" class="_extruderColorState mr-1" :style="dotStyle" />
         {{ name.toUpperCase() }}
     </v-btn>

@@ -24,17 +24,15 @@
                         <v-list-item-icon class="mr-2">
                             <v-icon size="small" class="mt-1">{{ mdiViewGrid }}</v-icon>
                         </v-list-item-icon>
-                        
-                            <v-list-item-title>{{ $t('Panels.WebcamPanel.All') }}</v-list-item-title>
-                        
+
+                        <v-list-item-title>{{ $t('Panels.WebcamPanel.All') }}</v-list-item-title>
                     </v-list-item>
                     <v-list-item v-for="webcam of webcams" :key="webcam.name" link @click="currentCamId = webcam.name">
                         <v-list-item-icon class="mr-2">
                             <v-icon size="small" class="mt-1">{{ convertWebcamIcon(webcam.icon) }}</v-icon>
                         </v-list-item-icon>
-                        
-                            <v-list-item-title v-text="webcam.name" />
-                        
+
+                        <v-list-item-title v-text="webcam.name" />
                     </v-list-item>
                 </v-list>
             </v-menu>

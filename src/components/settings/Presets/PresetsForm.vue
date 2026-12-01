@@ -5,7 +5,9 @@
             <v-card-text>
                 <v-row v-if="boolInvalidMin" class="mt-3">
                     <v-col class="py-0">
-                        <v-alert density="compact" text type="error">{{ $t('Settings.PresetsTab.PresetInfo') }}</v-alert>
+                        <v-alert density="compact" text type="error">
+                            {{ $t('Settings.PresetsTab.PresetInfo') }}
+                        </v-alert>
                     </v-col>
                 </v-row>
                 <settings-row :title="$t('Settings.PresetsTab.Name')">
@@ -73,7 +75,8 @@ class PresetsForm extends mixins(BaseMixin) {
     get rules() {
         return {
             required: (value: string) => value !== '' || this.$t('Settings.PresetsTab.ErrorNameRequired'),
-            unique: (value: string) => !this.existsPresetName(value) || this.$t('Settings.PresetsTab.ErrorNameNotUnique'),
+            unique: (value: string) =>
+                !this.existsPresetName(value) || this.$t('Settings.PresetsTab.ErrorNameNotUnique'),
             invalid: (value: string) => parseFloat(value) >= 0 || this.$t('Settings.PresetsTab.ErrorInvalidValue'),
         }
     }

@@ -5,8 +5,7 @@
         :position-x="menuX"
         :position-y="menuY"
         :close-on-content-click="false"
-        absolute
->
+        absolute>
         <v-list density="compact" @mouseleave="closeContextMenu">
             <v-list-subheader class="d-block text-subtitle-2 text-center mb-0 h-auto pb-2">
                 {{ contextMenuHeader }}

@@ -48,7 +48,9 @@
                         <v-btn variant="text" color="white" class="mr-3" @click="switchToChangePrinter">
                             {{ $t('SelectPrinterDialog.ChangePrinter') }}
                         </v-btn>
-                        <v-btn variant="text" color="primary" @click="reconnect">{{ $t('SelectPrinterDialog.TryAgain') }}</v-btn>
+                        <v-btn variant="text" color="primary" @click="reconnect">
+                            {{ $t('SelectPrinterDialog.TryAgain') }}
+                        </v-btn>
                     </div>
                 </v-card-text>
             </template>

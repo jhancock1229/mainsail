@@ -24,7 +24,13 @@
                 <settings-row
                     :title="$t('Settings.UiSettingsTab.Mode')"
                     :sub-title="$t('Settings.UiSettingsTab.ModeDescription')">
-                    <v-select v-model="mode" :items="modes" class="mt-0" hide-details variant="outlined" density="compact" />
+                    <v-select
+                        v-model="mode"
+                        :items="modes"
+                        class="mt-0"
+                        hide-details
+                        variant="outlined"
+                        density="compact" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row
@@ -37,7 +43,13 @@
                 <settings-row
                     :title="$t('Settings.UiSettingsTab.Theme')"
                     :sub-title="$t('Settings.UiSettingsTab.ThemeDescription')">
-                    <v-select v-model="themeName" :items="themes" class="mt-0" hide-details variant="outlined" density="compact" />
+                    <v-select
+                        v-model="themeName"
+                        :items="themes"
+                        class="mt-0"
+                        hide-details
+                        variant="outlined"
+                        density="compact" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row :title="$t('Settings.UiSettingsTab.Logo')">
@@ -126,8 +138,7 @@
                                     v-bind="props"
                                     :color="bigThumbnailBackground"
                                     class="minwidth-0 px-5"
-                                    size="small"
- />
+                                    size="small" />
                             </template>
                             <v-color-picker
                                 :model-value="bigThumbnailBackground"

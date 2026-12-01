@@ -29,9 +29,7 @@
                         </v-btn>
                     </div>
                 </v-alert>
-                <v-table
-                    class="notification-rules mt-2"
-                    :class="{ 'notification-rules--disabled': !notifyEnabled }">
+                <v-table class="notification-rules mt-2" :class="{ 'notification-rules--disabled': !notifyEnabled }">
                     <thead>
                         <tr>
                             <th class="pl-0">{{ $t('Settings.NotificationsTab.Event') }}</th>
@@ -56,8 +54,15 @@
                                     <div>
                                         <div class="notification-rules__title d-flex flex-wrap align-center">
                                             <span class="font-weight-bold mr-2">{{ event.title }}</span>
-                                            <v-chip v-if="event.silent" size="x-small" label variant="outlined" class="px-1">
-                                                <v-icon size="x-small" start class="mr-1">{{ mdiBellOffOutline }}</v-icon>
+                                            <v-chip
+                                                v-if="event.silent"
+                                                size="x-small"
+                                                label
+                                                variant="outlined"
+                                                class="px-1">
+                                                <v-icon size="x-small" start class="mr-1">
+                                                    {{ mdiBellOffOutline }}
+                                                </v-icon>
                                                 {{ $t('Settings.NotificationsTab.Silent') }}
                                             </v-chip>
                                         </div>
