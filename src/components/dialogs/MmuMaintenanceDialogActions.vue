@@ -2,7 +2,7 @@
     <div>
         <settings-row :title="$t('Panels.MmuPanel.MmuMaintenanceDialog.MotorSync')" dense>
             <v-row dense>
-                <v-col class="col-6">
+                <v-col cols="6">
                     <v-btn
                         block
                         size="small"
@@ -13,7 +13,7 @@
                         {{ $t('Panels.MmuPanel.MmuMaintenanceDialog.Sync') }}
                     </v-btn>
                 </v-col>
-                <v-col class="col-6">
+                <v-col cols="6">
                     <v-btn
                         block
                         size="small"
@@ -28,7 +28,7 @@
         </settings-row>
         <settings-row :title="$t('Panels.MmuPanel.MmuMaintenanceDialog.ExtruderOnly')" dense>
             <v-row dense>
-                <v-col class="col-6">
+                <v-col cols="6">
                     <v-btn
                         block
                         size="small"
@@ -39,7 +39,7 @@
                         {{ $t('Panels.MmuPanel.MmuMaintenanceDialog.Load') }}
                     </v-btn>
                 </v-col>
-                <v-col class="col-6">
+                <v-col cols="6">
                     <v-btn
                         block
                         size="small"
@@ -54,13 +54,13 @@
         </settings-row>
         <settings-row :title="$t('Panels.MmuPanel.MmuMaintenanceDialog.MmuMotors')" dense>
             <v-row dense>
-                <v-col class="col-6">
+                <v-col cols="6">
                     <v-btn block size="small" :disabled="!canSend" color="secondary" @click="doSend('MMU_MOTORS_ON')">
                         <v-icon start>{{ mdiEngineOutline }}</v-icon>
                         {{ $t('Panels.MmuPanel.MmuMaintenanceDialog.On') }}
                     </v-btn>
                 </v-col>
-                <v-col class="col-6">
+                <v-col cols="6">
                     <v-btn block size="small" :disabled="!canSend" color="secondary" @click="doSend('MMU_MOTORS_OFF')">
                         <v-icon start>{{ mdiEngineOffOutline }}</v-icon>
                         {{ $t('Panels.MmuPanel.MmuMaintenanceDialog.Off') }}

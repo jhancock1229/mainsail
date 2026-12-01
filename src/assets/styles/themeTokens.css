@@ -170,18 +170,6 @@ html[data-theme-font] .v-application .text-body-1,
 html[data-theme-font] .v-application .text-body-2,
 html[data-theme-font] .v-application .text-button,
 html[data-theme-font] .v-application .text-caption,
-html[data-theme-font] .v-application .text-overline,
-html[data-theme-font] .v-application .display-4,
-html[data-theme-font] .v-application .display-3,
-html[data-theme-font] .v-application .display-2,
-html[data-theme-font] .v-application .display-1,
-html[data-theme-font] .v-application .headline,
-html[data-theme-font] .v-application .title,
-html[data-theme-font] .v-application .subtitle-1,
-html[data-theme-font] .v-application .subtitle-2,
-html[data-theme-font] .v-application .body-1,
-html[data-theme-font] .v-application .body-2,
-html[data-theme-font] .v-application .caption,
-html[data-theme-font] .v-application .overline {
+html[data-theme-font] .v-application .text-overline {
     font-family: var(--theme-font) !important;
 }

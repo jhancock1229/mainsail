@@ -1,6 +1,6 @@
 <template>
     <v-row :class="entryStyle">
-        <v-col class="col-auto pr-0 text-disabled console-time">{{ entryFormatTime }}</v-col>
+        <v-col cols="auto" class="pr-0 text-disabled console-cell console-time">{{ entryFormatTime }}</v-col>
         <v-col
             v-if="!rawOutput"
             :class="messageClass"
@@ -23,7 +23,7 @@ class ConsoleTableEntry extends mixins(BaseMixin) {
     get entryStyle() {
         const classes = ['ma-0', 'flex-nowrap']
         classes.push(this.$store.state.gui.console.entryStyle ?? 'default')
-        if (['action', 'debug'].includes(this.event.type)) classes.push('text--disabled')
+        if (['action', 'debug'].includes(this.event.type)) classes.push('text-disabled')
 
         return classes
     }
@@ -33,11 +33,11 @@ class ConsoleTableEntry extends mixins(BaseMixin) {
     }
 
     get messageClass() {
-        const classes = ['console-message']
+        const classes = ['console-cell', 'console-message']
 
-        if (['action', 'debug'].includes(this.event.type)) classes.push('text--disabled')
-        else if (this.event.message.startsWith('!! ')) classes.push('error--text')
-        else classes.push('text--primary')
+        if (['action', 'debug'].includes(this.event.type)) classes.push('text-disabled')
+        else if (this.event.message.startsWith('!! ')) classes.push('text-error')
+        else classes.push('text-high-emphasis')
 
         return classes
     }
@@ -67,25 +67,25 @@ export default toNative(ConsoleTableEntry)
     contain-intrinsic-size: auto 36px;
 
     &.default {
-        .col {
+        .console-cell {
             padding-top: 8px !important;
             padding-bottom: 8px !important;
         }
 
-        & + .consoleTableRow .col {
+        & + .consoleTableRow .console-cell {
             border-top: 1px solid rgba(255, 255, 255, 0.12);
         }
     }
 
     &.compact {
-        .col {
+        .console-cell {
             padding-top: 2px !important;
             padding-bottom: 2px !important;
         }
     }
 }
 
-html.theme--light .consoleTableRow.default + .consoleTableRow .col {
+html.theme--light .consoleTableRow.default + .consoleTableRow .console-cell {
     border-top: 1px solid rgba(0, 0, 0, 0.12);
 }
 </style>

@@ -31,8 +31,9 @@
 - [ ] New strings in `en.json` alphabetically sorted
 - [ ] Vuetify utility classes preferred over custom CSS
 - [ ] No Vuetify 2 components, props, slots or classes (`eslint-plugin-vuetify` reports components and props in
-      templates, but classes only in static `class="..."` attributes; check `:class` bindings, class strings in scripts,
-      CSS selectors and `:deep()` rules by hand)
+      templates, but classes only in static `class="..."` attributes; `npm run check:vue2-classes` covers `:class`
+      bindings, class strings in scripts, HTML strings and CSS selectors such as `.col`, `red--text`, `text--disabled`,
+      `subtitle-2` and `::v-deep`; check `:deep()` rules by hand)
 
 ### Performance
 

@@ -184,11 +184,11 @@ class TemperaturePanelCard extends mixins(TemperaturePanelListItemClass) {
 
     get stateClass(): string {
         const classes = {
-            heating: 'warning--text',
-            atTarget: 'success--text',
-            cooling: 'info--text',
-            off: 'text--disabled',
-            sensor: 'text--secondary',
+            heating: 'text-warning',
+            atTarget: 'text-success',
+            cooling: 'text-info',
+            off: 'text-disabled',
+            sensor: 'text-medium-emphasis',
         }
 
         return classes[this.cardState]
@@ -478,7 +478,7 @@ export default toNative(TemperaturePanelCard)
     transition: width 0.5s ease;
 }
 
-::v-deep .v-icon._no-focus-style:focus::after {
+:deep(.v-icon._no-focus-style:focus::after) {
     opacity: 0 !important;
 }
 

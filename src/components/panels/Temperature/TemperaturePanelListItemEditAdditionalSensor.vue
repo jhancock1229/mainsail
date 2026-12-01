@@ -1,6 +1,6 @@
 <template>
     <v-row>
-        <v-col class="col-12 py-1">
+        <v-col cols="12" class="py-1">
             <v-checkbox v-model="value" :label="label" hide-details class="mt-0" />
         </v-col>
     </v-row>

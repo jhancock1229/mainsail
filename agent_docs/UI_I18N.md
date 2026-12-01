@@ -6,8 +6,11 @@ Use Vuetify 3 utility classes instead of custom CSS (`ma-2`, `d-flex`, `text-h6`
 `eslint-plugin-vuetify` (`recommended`, all of `src`) reports Vuetify 2 components and props in templates, such as
 `v-list-item-content`, `v-subheader`, `outlined` or `left`/`right` on icons. It reports Vuetify 2 classes such as
 `subtitle-1` only in a static `class="..."` attribute: classes in `:class` bindings, in strings in scripts, in CSS
-selectors and Vuetify 2 component class names (`v-subheader`) are not reported, so check those by hand or with a class
-check script.
+selectors and Vuetify 2 component class names (`v-subheader`) are not reported. `npm run check:vue2-classes` (part of
+`npm run verify`) checks those: use `text-error`, `text-disabled`, `text-medium-emphasis`/`text-high-emphasis`,
+`text-subtitle-2`, `<v-col cols="12" md="4">` (Vuetify 3 has no `.col-*` or `.row` classes) and `:deep()` instead of
+`error--text`, `text--disabled`, `text--secondary`/`text--primary`, `subtitle-2`, `class="col-12 col-md-4"` and
+`::v-deep`.
 
 Documentation: [Vuetify 3 Spacing](https://vuetifyjs.com/en/styles/spacing/) | [Flex](https://vuetifyjs.com/en/styles/flex/) | [Typography](https://vuetifyjs.com/en/styles/text-and-typography/) | [Upgrade guide](https://vuetifyjs.com/en/getting-started/upgrade-guide/)
 

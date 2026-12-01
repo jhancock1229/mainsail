@@ -2,7 +2,7 @@
     <v-card flat>
         <v-card-text>
             <v-row>
-                <v-col v-for="column in columnNumbers" :key="column" :class="columnClass">
+                <v-col v-for="column in columnNumbers" :key="column" cols="12" :md="columnMd">
                     <settings-dashboard-sortable
                         viewport-name="widescreen"
                         :column="column"
@@ -35,8 +35,8 @@ class SettingsDashboardTabWidescreen extends mixins(DashboardLayoutsMixin) {
         return this.getSettingsColumnNumbers('widescreen')
     }
 
-    get columnClass(): string {
-        return this.getSettingsColumnClass('widescreen')
+    get columnMd(): number {
+        return this.getSettingsColumnMd('widescreen')
     }
 
     resetLayout() {

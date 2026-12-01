@@ -144,20 +144,13 @@ html.shell-new.theme--light ::-webkit-scrollbar-thumb {
 .shell-new .v-application .text-h4,
 .shell-new .v-application .text-h5,
 .shell-new .v-application .text-h6,
-.shell-new .v-application .headline,
-.shell-new .v-application .title,
 .shell-new .v-application .text-subtitle-1,
 .shell-new .v-application .text-subtitle-2,
 .shell-new .v-application .text-body-1,
 .shell-new .v-application .text-body-2,
 .shell-new .v-application .text-button,
 .shell-new .v-application .text-caption,
-.shell-new .v-application .text-overline,
-.shell-new .v-application .body-1,
-.shell-new .v-application .body-2,
-.shell-new .v-application .caption,
-.shell-new .v-application .subtitle-1,
-.shell-new .v-application .subtitle-2 {
+.shell-new .v-application .text-overline {
     font-family: var(--shell-font) !important;
     font-variant-numeric: tabular-nums;
 }

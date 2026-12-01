@@ -2,7 +2,7 @@
     <v-card flat>
         <v-card-text>
             <v-row>
-                <v-col v-for="column in columnNumbers" :key="column" :class="columnClass">
+                <v-col v-for="column in columnNumbers" :key="column" cols="12" :md="columnMd">
                     <settings-dashboard-sortable viewport-name="desktop" :column="column" :layout-state="layoutState" />
                 </v-col>
             </v-row>
@@ -33,8 +33,8 @@ class SettingsDashboardTabDesktop extends mixins(DashboardLayoutsMixin) {
         return this.getSettingsColumnNumbers('desktop')
     }
 
-    get columnClass(): string {
-        return this.getSettingsColumnClass('desktop')
+    get columnMd(): number {
+        return this.getSettingsColumnMd('desktop')
     }
 
     resetLayout() {
