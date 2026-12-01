@@ -1,5 +1,5 @@
 {
-    "note": "Built-ins that Safari 13.0 / iOS 13.0 lacks: plan section 11.3 and the removal list in 11.5, plus later ES additions. `remove` deletes the API in the check's VM and `test` says whether it exists there. `since` is the first Safari version that has it.",
+    "note": "Built-ins and web APIs that Safari 13.0 / iOS 13.0 lacks: plan section 11.3 and the removal list in 11.5, later ES additions, and web APIs newer than Safari 13. `since` is the first Safari (macOS) version that has it, checked against @mdn/browser-compat-data 8.1.11 (`bcd` names the entry where one is given). `kind`: global (identifier or window/self/globalThis property), static (Object.member), member (any property of that name; with `call` only calls), constructor (new X / extends X) or required (uses cannot be found by name, so a polyfill must install it). `remove` deletes the API in the check's jsdom window and `test` says whether it exists there. Members with common names that are only used behind feature tests are not listed: Element.prototype.animate (13.1; Vuetify and OverlayScrollbars check for it, echarts and Sortable have their own animate methods).",
     "apis": [
         {
             "name": "ResizeObserver",
@@ -17,7 +17,7 @@
         },
         {
             "name": "String.prototype.replaceAll",
-            "kind": "method",
+            "kind": "member",
             "member": "replaceAll",
             "since": "13.1",
             "remove": "delete String.prototype.replaceAll",
@@ -62,7 +62,7 @@
         },
         {
             "name": "Array.prototype.at",
-            "kind": "method",
+            "kind": "member",
             "member": "at",
             "since": "15.4",
             "remove": "delete Array.prototype.at",
@@ -70,7 +70,7 @@
         },
         {
             "name": "Array.prototype.findLast",
-            "kind": "method",
+            "kind": "member",
             "member": "findLast",
             "since": "15.4",
             "remove": "delete Array.prototype.findLast",
@@ -78,7 +78,7 @@
         },
         {
             "name": "Array.prototype.findLastIndex",
-            "kind": "method",
+            "kind": "member",
             "member": "findLastIndex",
             "since": "15.4",
             "remove": "delete Array.prototype.findLastIndex",
@@ -102,7 +102,7 @@
         },
         {
             "name": "Array.prototype.toSorted",
-            "kind": "method",
+            "kind": "member",
             "member": "toSorted",
             "since": "16",
             "remove": "delete Array.prototype.toSorted",
@@ -110,7 +110,7 @@
         },
         {
             "name": "Array.prototype.toReversed",
-            "kind": "method",
+            "kind": "member",
             "member": "toReversed",
             "since": "16",
             "remove": "delete Array.prototype.toReversed",
@@ -118,7 +118,7 @@
         },
         {
             "name": "Array.prototype.toSpliced",
-            "kind": "method",
+            "kind": "member",
             "member": "toSpliced",
             "since": "16",
             "remove": "delete Array.prototype.toSpliced",
@@ -126,7 +126,7 @@
         },
         {
             "name": "Array.prototype.with",
-            "kind": "method",
+            "kind": "member",
             "member": "with",
             "since": "16",
             "remove": "delete Array.prototype.with",
@@ -181,6 +181,310 @@
             "since": "17.4",
             "remove": "delete Promise.withResolvers",
             "test": "typeof Promise.withResolvers === 'function'"
+        },
+        {
+            "name": "String.prototype.at",
+            "kind": "member",
+            "member": "at",
+            "since": "15.4",
+            "bcd": "javascript.builtins.String.at",
+            "remove": "if (typeof String !== 'undefined') delete String.prototype.at",
+            "test": "typeof String.prototype.at === 'function'"
+        },
+        {
+            "name": "Blob.prototype.text",
+            "kind": "member",
+            "member": "text",
+            "call": true,
+            "since": "14",
+            "bcd": "api.Blob.text",
+            "remove": "if (typeof Blob !== 'undefined') delete Blob.prototype.text",
+            "test": "typeof Blob !== 'undefined' && 'text' in Blob.prototype"
+        },
+        {
+            "name": "Blob.prototype.arrayBuffer",
+            "kind": "member",
+            "member": "arrayBuffer",
+            "call": true,
+            "since": "14",
+            "bcd": "api.Blob.arrayBuffer",
+            "remove": "if (typeof Blob !== 'undefined') delete Blob.prototype.arrayBuffer",
+            "test": "typeof Blob !== 'undefined' && 'arrayBuffer' in Blob.prototype"
+        },
+        {
+            "name": "Blob.prototype.stream",
+            "kind": "member",
+            "member": "stream",
+            "call": true,
+            "since": "14.1",
+            "bcd": "api.Blob.stream",
+            "remove": "if (typeof Blob !== 'undefined') delete Blob.prototype.stream",
+            "test": "typeof Blob !== 'undefined' && 'stream' in Blob.prototype"
+        },
+        {
+            "name": "AbortSignal.timeout",
+            "kind": "static",
+            "object": "AbortSignal",
+            "member": "timeout",
+            "since": "16",
+            "bcd": "api.AbortSignal.timeout_static",
+            "remove": "if (typeof AbortSignal !== 'undefined') delete AbortSignal.timeout",
+            "test": "typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout !== 'undefined'"
+        },
+        {
+            "name": "AbortSignal.abort",
+            "kind": "static",
+            "object": "AbortSignal",
+            "member": "abort",
+            "since": "15",
+            "bcd": "api.AbortSignal.abort_static",
+            "remove": "if (typeof AbortSignal !== 'undefined') delete AbortSignal.abort",
+            "test": "typeof AbortSignal !== 'undefined' && typeof AbortSignal.abort !== 'undefined'"
+        },
+        {
+            "name": "AbortSignal.any",
+            "kind": "static",
+            "object": "AbortSignal",
+            "member": "any",
+            "since": "17.4",
+            "bcd": "api.AbortSignal.any_static",
+            "remove": "if (typeof AbortSignal !== 'undefined') delete AbortSignal.any",
+            "test": "typeof AbortSignal !== 'undefined' && typeof AbortSignal.any !== 'undefined'"
+        },
+        {
+            "name": "AbortSignal.prototype.throwIfAborted",
+            "kind": "member",
+            "member": "throwIfAborted",
+            "call": true,
+            "since": "15.4",
+            "bcd": "api.AbortSignal.throwIfAborted",
+            "remove": "if (typeof AbortSignal !== 'undefined') delete AbortSignal.prototype.throwIfAborted",
+            "test": "typeof AbortSignal !== 'undefined' && 'throwIfAborted' in AbortSignal.prototype"
+        },
+        {
+            "name": "Crypto.prototype.randomUUID",
+            "kind": "member",
+            "member": "randomUUID",
+            "call": true,
+            "since": "15.4",
+            "bcd": "api.Crypto.randomUUID",
+            "remove": "if (typeof Crypto !== 'undefined') delete Crypto.prototype.randomUUID",
+            "test": "typeof Crypto !== 'undefined' && 'randomUUID' in Crypto.prototype"
+        },
+        {
+            "name": "Element.prototype.replaceChildren",
+            "kind": "member",
+            "member": "replaceChildren",
+            "call": true,
+            "since": "14",
+            "bcd": "api.Element.replaceChildren",
+            "remove": "if (typeof Element !== 'undefined') delete Element.prototype.replaceChildren; if (typeof Document !== 'undefined') delete Document.prototype.replaceChildren; if (typeof DocumentFragment !== 'undefined') delete DocumentFragment.prototype.replaceChildren",
+            "test": "typeof Element !== 'undefined' && 'replaceChildren' in Element.prototype"
+        },
+        {
+            "name": "Element.prototype.checkVisibility",
+            "kind": "member",
+            "member": "checkVisibility",
+            "call": true,
+            "since": "17.4",
+            "bcd": "api.Element.checkVisibility",
+            "remove": "if (typeof Element !== 'undefined') delete Element.prototype.checkVisibility",
+            "test": "typeof Element !== 'undefined' && 'checkVisibility' in Element.prototype"
+        },
+        {
+            "name": "Element.prototype.computedStyleMap",
+            "kind": "member",
+            "member": "computedStyleMap",
+            "call": true,
+            "since": "16.4",
+            "bcd": "api.Element.computedStyleMap",
+            "remove": "if (typeof Element !== 'undefined') delete Element.prototype.computedStyleMap",
+            "test": "typeof Element !== 'undefined' && 'computedStyleMap' in Element.prototype"
+        },
+        {
+            "name": "Document.prototype.adoptedStyleSheets",
+            "kind": "member",
+            "member": "adoptedStyleSheets",
+            "since": "16.4",
+            "bcd": "api.Document.adoptedStyleSheets",
+            "remove": "if (typeof Document !== 'undefined') delete Document.prototype.adoptedStyleSheets; if (typeof ShadowRoot !== 'undefined') delete ShadowRoot.prototype.adoptedStyleSheets",
+            "test": "typeof Document !== 'undefined' && 'adoptedStyleSheets' in Document.prototype"
+        },
+        {
+            "name": "HTMLDialogElement.prototype.showModal",
+            "kind": "member",
+            "member": "showModal",
+            "call": true,
+            "since": "15.4",
+            "bcd": "api.HTMLDialogElement.showModal",
+            "remove": "if (typeof HTMLDialogElement !== 'undefined') delete HTMLDialogElement.prototype.showModal",
+            "test": "typeof HTMLDialogElement !== 'undefined' && 'showModal' in HTMLDialogElement.prototype"
+        },
+        {
+            "name": "HTMLVideoElement.prototype.requestVideoFrameCallback",
+            "kind": "member",
+            "member": "requestVideoFrameCallback",
+            "call": true,
+            "since": "15.4",
+            "bcd": "api.HTMLVideoElement.requestVideoFrameCallback",
+            "remove": "if (typeof HTMLVideoElement !== 'undefined') delete HTMLVideoElement.prototype.requestVideoFrameCallback",
+            "test": "typeof HTMLVideoElement !== 'undefined' && 'requestVideoFrameCallback' in HTMLVideoElement.prototype"
+        },
+        {
+            "name": "EventTarget constructor",
+            "kind": "constructor",
+            "class": "EventTarget",
+            "since": "14",
+            "bcd": "api.EventTarget.EventTarget",
+            "remove": "delete globalThis.EventTarget",
+            "test": "typeof EventTarget === 'function' && (() => { try { new EventTarget(); return true } catch (e) { return false } })()"
+        },
+        {
+            "name": "MediaQueryList.prototype.addEventListener",
+            "kind": "required",
+            "since": "14",
+            "bcd": "api.MediaQueryList.change_event",
+            "why": "cannot be told apart from other addEventListener calls in the bundle; Vuetify's theme (createVuetify) calls matchMedia(...).addEventListener('change') unguarded",
+            "remove": "globalThis.MediaQueryList = function MediaQueryList() {}; MediaQueryList.prototype.addListener = function () {}; MediaQueryList.prototype.removeListener = function () {}",
+            "test": "typeof MediaQueryList.prototype.addEventListener === 'function' && typeof MediaQueryList.prototype.removeEventListener === 'function'"
+        },
+        {
+            "name": "BroadcastChannel",
+            "kind": "global",
+            "since": "15.4",
+            "bcd": "api.BroadcastChannel",
+            "remove": "delete globalThis.BroadcastChannel",
+            "test": "typeof BroadcastChannel !== 'undefined'"
+        },
+        {
+            "name": "OffscreenCanvas",
+            "kind": "global",
+            "since": "16.4",
+            "bcd": "api.OffscreenCanvas",
+            "remove": "delete globalThis.OffscreenCanvas",
+            "test": "typeof OffscreenCanvas !== 'undefined'"
+        },
+        {
+            "name": "createImageBitmap",
+            "kind": "global",
+            "since": "15",
+            "bcd": "api.createImageBitmap",
+            "remove": "delete globalThis.createImageBitmap",
+            "test": "typeof createImageBitmap !== 'undefined'"
+        },
+        {
+            "name": "CompressionStream",
+            "kind": "global",
+            "since": "16.4",
+            "bcd": "api.CompressionStream",
+            "remove": "delete globalThis.CompressionStream",
+            "test": "typeof CompressionStream !== 'undefined'"
+        },
+        {
+            "name": "DecompressionStream",
+            "kind": "global",
+            "since": "16.4",
+            "bcd": "api.DecompressionStream",
+            "remove": "delete globalThis.DecompressionStream",
+            "test": "typeof DecompressionStream !== 'undefined'"
+        },
+        {
+            "name": "reportError",
+            "kind": "global",
+            "since": "15.4",
+            "bcd": "api.reportError",
+            "remove": "delete globalThis.reportError",
+            "test": "typeof reportError !== 'undefined'"
+        },
+        {
+            "name": "Intl.RelativeTimeFormat",
+            "kind": "static",
+            "object": "Intl",
+            "member": "RelativeTimeFormat",
+            "since": "14",
+            "bcd": "javascript.builtins.Intl.RelativeTimeFormat",
+            "remove": "if (typeof Intl !== 'undefined') delete Intl.RelativeTimeFormat",
+            "test": "typeof Intl !== 'undefined' && typeof Intl.RelativeTimeFormat !== 'undefined'"
+        },
+        {
+            "name": "Intl.Locale",
+            "kind": "static",
+            "object": "Intl",
+            "member": "Locale",
+            "since": "14",
+            "bcd": "javascript.builtins.Intl.Locale",
+            "remove": "if (typeof Intl !== 'undefined') delete Intl.Locale",
+            "test": "typeof Intl !== 'undefined' && typeof Intl.Locale !== 'undefined'"
+        },
+        {
+            "name": "Intl.ListFormat",
+            "kind": "static",
+            "object": "Intl",
+            "member": "ListFormat",
+            "since": "14.1",
+            "bcd": "javascript.builtins.Intl.ListFormat",
+            "remove": "if (typeof Intl !== 'undefined') delete Intl.ListFormat",
+            "test": "typeof Intl !== 'undefined' && typeof Intl.ListFormat !== 'undefined'"
+        },
+        {
+            "name": "Intl.DisplayNames",
+            "kind": "static",
+            "object": "Intl",
+            "member": "DisplayNames",
+            "since": "14.1",
+            "bcd": "javascript.builtins.Intl.DisplayNames",
+            "remove": "if (typeof Intl !== 'undefined') delete Intl.DisplayNames",
+            "test": "typeof Intl !== 'undefined' && typeof Intl.DisplayNames !== 'undefined'"
+        },
+        {
+            "name": "Intl.Segmenter",
+            "kind": "static",
+            "object": "Intl",
+            "member": "Segmenter",
+            "since": "14.1",
+            "bcd": "javascript.builtins.Intl.Segmenter",
+            "remove": "if (typeof Intl !== 'undefined') delete Intl.Segmenter",
+            "test": "typeof Intl !== 'undefined' && typeof Intl.Segmenter !== 'undefined'"
+        },
+        {
+            "name": "Response.json",
+            "kind": "static",
+            "object": "Response",
+            "member": "json",
+            "since": "17",
+            "bcd": "api.Response.json_static",
+            "remove": "if (typeof Response !== 'undefined') delete Response.json",
+            "test": "typeof Response !== 'undefined' && typeof Response.json !== 'undefined'"
+        },
+        {
+            "name": "navigator.clipboard",
+            "kind": "static",
+            "object": "navigator",
+            "member": "clipboard",
+            "since": "13.1",
+            "bcd": "api.Navigator.clipboard",
+            "remove": "delete Navigator.prototype.clipboard; delete navigator.clipboard",
+            "test": "typeof navigator.clipboard !== 'undefined'"
+        },
+        {
+            "name": "navigator.locks",
+            "kind": "static",
+            "object": "navigator",
+            "member": "locks",
+            "since": "15.4",
+            "bcd": "api.Navigator.locks",
+            "remove": "delete Navigator.prototype.locks; delete navigator.locks",
+            "test": "typeof navigator.locks !== 'undefined'"
+        },
+        {
+            "name": "navigator.wakeLock",
+            "kind": "static",
+            "object": "navigator",
+            "member": "wakeLock",
+            "since": "16.4",
+            "bcd": "api.Navigator.wakeLock",
+            "remove": "delete Navigator.prototype.wakeLock; delete navigator.wakeLock",
+            "test": "typeof navigator.wakeLock !== 'undefined'"
         }
     ]
 }
