@@ -64,10 +64,6 @@ export default toNative(MmuGateDialogRow)
 </script>
 
 <style scoped>
-.v-data-table__table {
-    table-layout: fixed;
-}
-
 .selected-row {
     background: #595959;
 }

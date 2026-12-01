@@ -12,7 +12,7 @@ export type ResponsiveElement = {
 @Component
 export default class ResponsiveMixin extends BaseMixin {
     @Prop() declare protected breakpoints: {
-        [key: string]: (el: DOMRect) => boolean
+        [key: string]: (el: { width: number; height: number }) => boolean
     }
 
     observer?: ResizeObserver

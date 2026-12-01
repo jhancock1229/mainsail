@@ -1,11 +1,5 @@
 import { PrinterTempHistoryState } from '@/store/printer/tempHistory/types'
 
-export interface VTextareaType extends HTMLInputElement {
-    $refs: {
-        input: HTMLTextAreaElement
-    }
-}
-
 export interface PrinterState {
     [key: string]: any // eslint-disable-line @typescript-eslint/no-explicit-any
     tempHistory?: PrinterTempHistoryState
@@ -170,6 +164,7 @@ export interface PrinterStateMacro {
     name: string
     description: string | null
     prop: {
+        gcode?: string
         [key: string]: unknown
     }
     variables: {

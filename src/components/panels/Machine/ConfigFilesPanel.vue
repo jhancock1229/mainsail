@@ -168,7 +168,7 @@
                         <td class="text-no-wrap text-right">
                             {{ item.isDirectory ? '--' : formatFilesize(item.size ?? 0) }}
                         </td>
-                        <td class="text-right">{{ formatModified(item.modified) }}</td>
+                        <td class="text-right">{{ formatDateTime(item.modified) }}</td>
                     </tr>
                 </template>
             </v-data-table>
@@ -1280,11 +1280,6 @@ class ConfigFilesPanel extends mixins(BaseMixin, ThemeMixin) {
             permissions: '',
             modified: new Date(),
         }
-    }
-
-    // The file store types `modified` as a Date, but the value is handed to the date formatters as it is
-    formatModified(modified: Date | number) {
-        return this.formatDateTime(modified as number)
     }
 
     dragOverFilelist(e: DragEvent, row: Pick<FileStateFile, 'isDirectory' | 'filename'>) {

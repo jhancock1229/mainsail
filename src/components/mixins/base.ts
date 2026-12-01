@@ -291,7 +291,7 @@ export default class BaseMixin extends Vue {
         return tmp.toLocaleTimeString(this.browserLocale, this.formatTimeOptions)
     }
 
-    formatDateTime(value: number, boolSeconds = false): string {
+    formatDateTime(value: number | Date, boolSeconds = false): string {
         const date = this.formatDate(value)
         const time = this.formatTime(value, boolSeconds)
 
