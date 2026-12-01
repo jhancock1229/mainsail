@@ -37,8 +37,7 @@
                                 disable-pagination
                                 class="updaterLog"
                                 :custom-sort="customSort"
-                                sort-by="date"
-                                :sort-desc="true"
+                                :sort-by="[{ key: 'date', order: 'desc' }]"
                                 color="primary">
                                 <template #no-data>
                                     <div class="py-2">{{ $t('App.UpdateDialog.Empty') }}</div>

@@ -36,7 +36,7 @@
                 :headers="gateTableHeaders"
                 :items="gateItems"
                 item-key="index"
-                sort-by="index"
+                :sort-by="[{ key: 'index', order: 'asc' }]"
                 class="drop-down-table"
                 :items-per-page="-1"
                 hide-default-footer>

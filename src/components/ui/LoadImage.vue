@@ -7,6 +7,7 @@
 </template>
 
 <script lang="ts">
+import type { VNode } from 'vue'
 import { Component, Watch, toNative, Vue } from 'vue-facing-decorator'
 
 type Status = 'pending' | 'loading' | 'loaded' | 'failed'
@@ -23,8 +24,19 @@ class LoadImage extends Vue {
     private loader: HTMLImageElement | null = null
 
     getImageAttrs(): Record<string, string> {
-        const vnode = this.$slots.image?.find((node) => node.data?.attrs)
-        return (vnode?.data?.attrs ?? {}) as Record<string, string>
+        // Vue 3: a slot is a function returning vnodes, and element attributes live in `props`
+        const find = (nodes: VNode[]): VNode | undefined => {
+            for (const node of nodes) {
+                if (node.props?.src || node.props?.['data-src']) return node
+                if (Array.isArray(node.children)) {
+                    const found = find(node.children as VNode[])
+                    if (found) return found
+                }
+            }
+            return undefined
+        }
+        const vnode = find(this.$slots.image?.() ?? [])
+        return (vnode?.props ?? {}) as Record<string, string>
     }
 
     created() {

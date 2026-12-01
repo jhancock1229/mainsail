@@ -102,8 +102,7 @@
                 :headers="headers"
                 :page="currentPage"
                 :custom-sort="sortFiles"
-                :sort-by="sortBy"
-                :sort-desc="sortDesc"
+                :sort-by="sortBy ? [{ key: sortBy, order: sortDesc ? 'desc' : 'asc' }] : []"
                 :items-per-page="countPerPage"
                 :footer-props="{
                     itemsPerPageText: $t('Machine.ConfigFilesPanel.Files'),
@@ -114,8 +113,10 @@
                 item-key="filename"
                 show-select
                 @update:page="currentPage = $event"
-                @update:sort-by="sortBy = $event"
-                @update:sort-desc="sortDesc = $event"
+                @update:sort-by="
+                    sortBy = $event[0]?.key ?? '';
+                    sortDesc = $event[0]?.order === 'desc'
+                "
                 @update:items-per-page="countPerPage = $event">
                 <template #no-data>
                     <div class="text-center">{{ $t('Machine.ConfigFilesPanel.Empty') }}</div>

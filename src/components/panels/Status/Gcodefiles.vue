@@ -4,7 +4,7 @@
             :items="gcodeFiles"
             hide-default-footer
             class="dashboard-gcodes-table"
-            sort-by="time_added"
+            :sort-by="[{ key: 'time_added', order: 'asc' }]"
             mobile-breakpoint="0">
             <template #no-data>
                 <div class="text-center">{{ $t('Panels.StatusPanel.EmptyGcodes') }}</div>

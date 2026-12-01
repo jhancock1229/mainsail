@@ -362,14 +362,14 @@ class HeightmapChart extends mixins(BaseMixin, BedmeshMixin, ThemeMixin) {
         const axis_minimum = this.$store.state.printer.toolhead?.axis_minimum
         const axis_maximum = this.$store.state.printer.toolhead?.axis_maximum
 
-        return [axis_minimum[0] ?? 0, axis_maximum[0] ?? 0]
+        return [axis_minimum?.[0] ?? 0, axis_maximum?.[0] ?? 0]
     }
 
     get rangeY(): number[] {
         const axis_minimum = this.$store.state.printer.toolhead?.axis_minimum ?? [0, 0]
         const axis_maximum = this.$store.state.printer.toolhead?.axis_maximum ?? [0, 0]
 
-        return [axis_minimum[1] ?? 0, axis_maximum[1] ?? 0]
+        return [axis_minimum?.[1] ?? 0, axis_maximum?.[1] ?? 0]
     }
 
     get absRangeX(): number {

@@ -25,6 +25,7 @@
 </template>
 
 <script lang="ts">
+import { defineAsyncComponent } from 'vue'
 import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import ShellMixin from '@/components/mixins/shell'
 import ShellHeader from '@/components/shell/ShellHeader.vue'
@@ -38,7 +39,7 @@ import JobqueuePanel from '@/components/panels/JobqueuePanel.vue'
         JobqueuePanel,
         ShellHeader,
         ShellTabs,
-        ViewerPage: () => import('@/pages/Viewer.vue'),
+        ViewerPage: defineAsyncComponent(() => import('@/pages/Viewer.vue')),
     },
 })
 class ShellPrintPage extends mixins(ShellMixin) {

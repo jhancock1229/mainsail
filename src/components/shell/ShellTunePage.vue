@@ -169,6 +169,7 @@
 </template>
 
 <script lang="ts">
+import { defineAsyncComponent } from 'vue'
 import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import { mdiSpeedometer } from '@mdi/js'
 import ShellMixin from '@/components/mixins/shell'
@@ -209,7 +210,7 @@ interface PidHeater {
     components: {
         AfcPanel,
         ExtruderControlPanel,
-        HeightmapChartPanel: () => import('@/components/panels/Heightmap/HeightmapChartPanel.vue'),
+        HeightmapChartPanel: defineAsyncComponent(() => import('@/components/panels/Heightmap/HeightmapChartPanel.vue')),
         HeightmapCurrentProfilePanel,
         HeightmapProfilesPanel,
         MachineSettingsPanel,

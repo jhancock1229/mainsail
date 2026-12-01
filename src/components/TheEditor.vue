@@ -171,6 +171,7 @@
 </template>
 
 <script lang="ts">
+import { defineAsyncComponent } from 'vue'
 import { Component, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { capitalize, escapePath, formatFilesize, windowBeforeUnloadFunction } from '@/plugins/helpers'
@@ -201,7 +202,7 @@ const editorPositions = new EditorPositionMemory()
         DevicesDialog,
         Panel,
         CodemirrorAsync,
-        MarkdownPreviewAsync: () => import('@/components/inputs/MarkdownPreview.vue'),
+        MarkdownPreviewAsync: defineAsyncComponent(() => import('@/components/inputs/MarkdownPreview.vue')),
     },
 })
 class TheEditor extends mixins(BaseMixin) {

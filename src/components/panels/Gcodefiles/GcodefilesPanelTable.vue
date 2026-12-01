@@ -5,8 +5,7 @@
         class="files-table"
         :headers="filteredHeaders"
         :custom-sort="sortFiles"
-        :sort-by="sortBy"
-        :sort-desc="sortDesc"
+        :sort-by="sortBy ? [{ key: sortBy, order: sortDesc ? 'desc' : 'asc' }] : []"
         :items-per-page="countPerPage"
         :footer-props="{
             itemsPerPageText: $t('Files.Files'),
@@ -18,8 +17,10 @@
         :custom-filter="advancedSearch"
         mobile-breakpoint="0"
         show-select
-        @update:sort-by="sortBy = $event"
-        @update:sort-desc="sortDesc = $event"
+        @update:sort-by="
+            sortBy = $event[0]?.key ?? '';
+            sortDesc = $event[0]?.order === 'desc'
+        "
         @update:items-per-page="countPerPage = $event"
         @current-items="refreshMetadata">
         <template #no-data>

@@ -49,8 +49,7 @@
                     :items="spools"
                     item-key="id"
                     :search="search"
-                    sort-by="last_used"
-                    :sort-desc="true"
+                    :sort-by="[{ key: 'last_used', order: 'desc' }]"
                     :custom-filter="customFilter">
                     <template #no-data>
                         <div class="text-center">{{ $t('Panels.SpoolmanPanel.NoSpools') }}</div>
