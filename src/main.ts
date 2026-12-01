@@ -82,4 +82,9 @@ const initLoad = async () => {
     if (store?.state?.instancesDB === 'moonraker') getSocket().connect()
 }
 
-initLoad().then(() => app.mount('#app'))
+initLoad().then(() => {
+    const root = app.mount('#app')
+    // Vue 2 exposed the root instance as `#app.__vue__`; the demo specs (and browser devtools snippets) read
+    // `$store` through it. Keep that hook, so the specs do not depend on the Vue version.
+    ;(document.getElementById('app') as HTMLElement & { __vue__?: unknown }).__vue__ = root
+})

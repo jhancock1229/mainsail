@@ -13,7 +13,8 @@
             <v-toolbar-title class="d-flex align-center">
                 <slot v-if="hasIconSlot" name="icon" />
                 <v-icon v-if="icon !== null && !hasIconSlot" start>{{ icon }}</v-icon>
-                <span v-if="title" class="text-subtitle-1">{{ title }}</span>
+                <!-- `subheading` is a Mainsail hook (shell.css, demo specs); text-subtitle-1 is the Vuetify 3 type style -->
+                <span v-if="title" class="subheading text-subtitle-1">{{ title }}</span>
             </v-toolbar-title>
             <slot name="buttons-title" />
             <v-spacer />
