@@ -151,7 +151,7 @@ describe('Redesigned shell: navigation', () => {
         cy.document().should((doc) => expect(doc.fonts.check('500 16px Manrope')).to.equal(true))
 
         cy.get('.shell-rail .mode-toggle-button').click()
-        cy.get('html').should('have.class', sel.themeLight)
+        cy.get('html').should('have.class', sel.htmlThemeLight)
         cy.get('.shell').should('have.css', 'background-color', 'rgb(246, 247, 249)')
         rail('home').should('have.css', 'background-color', 'rgb(28, 36, 48)')
     })
