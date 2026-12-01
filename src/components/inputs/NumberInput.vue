@@ -25,7 +25,7 @@
             <template v-if="hasSpinner" #append>
                 <div class="_spin_button_group">
                     <v-btn
-                        :disabled="(value >= max && max !== null) || error || disabled"
+                        :disabled="(max !== null && inputValue >= max) || error || disabled"
                         class="mt-n3"
                         icon
                         variant="plain"
@@ -34,7 +34,7 @@
                         <v-icon>{{ mdiChevronUp }}</v-icon>
                     </v-btn>
                     <v-btn
-                        :disabled="value <= min || error || disabled"
+                        :disabled="inputValue <= min || error || disabled"
                         class="mb-n3"
                         icon
                         variant="plain"
@@ -169,7 +169,8 @@ export default toNative(NumberInput)
     margin-bottom: -6px;
 }
 
-.v-input--has-state {
+/* Vuetify 2 `.v-input--has-state` */
+.v-input--error {
     margin-bottom: -18px !important;
 }
 </style>

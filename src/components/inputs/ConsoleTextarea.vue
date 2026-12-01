@@ -2,7 +2,6 @@
     <v-textarea
         ref="gcodeCommandField"
         v-model="gcode"
-        :items="items"
         :label="$t('Panels.MiniconsolePanel.SendCode')"
         class="gcode-command-field"
         autocomplete="off"
@@ -13,20 +12,20 @@
         variant="outlined"
         density="compact"
         :prepend-icon="isTouchDevice ? mdiChevronDoubleRight : ''"
-        :append-icon="mdiSend"
+        :append-inner-icon="mdiSend"
         @keydown.enter.prevent.stop="doSend"
         @keydown.up="onKeyUp"
         @keydown.down="onKeyDown"
         @keydown.tab="onAutocomplete"
         @click:prepend="onAutocomplete"
-        @click:append="doSend" />
+        @click:append-inner="doSend" />
 </template>
 <script lang="ts">
 import { Component, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import ConsoleMixin from '@/components/mixins/console'
 import { mdiSend, mdiChevronDoubleRight } from '@mdi/js'
-import { VTextareaType } from '@/store/printer/types'
+import type { VTextarea } from 'vuetify/components/VTextarea'
 import { strLongestEqual } from '@/plugins/helpers'
 
 @Component
@@ -34,18 +33,22 @@ class ConsoleTextarea extends mixins(BaseMixin, ConsoleMixin) {
     mdiSend = mdiSend
     mdiChevronDoubleRight = mdiChevronDoubleRight
 
-    @Ref() readonly gcodeCommandField!: VTextareaType
+    @Ref() readonly gcodeCommandField!: InstanceType<typeof VTextarea>
 
     gcode = ''
     lastCommandNumber: number | null = null
-    items = []
 
     get rows(): number {
         return this.gcode?.split('\n').length ?? 1
     }
 
+    // Vuetify 3 keeps the native element in a setup ref, so `$refs.input` (Vuetify 2) no longer exists
+    getTextarea(): HTMLTextAreaElement {
+        return (this.gcodeCommandField.$el as HTMLElement).querySelector('textarea') as HTMLTextAreaElement
+    }
+
     getCurrentLine(): number {
-        const textarea = this.gcodeCommandField.$refs.input
+        const textarea = this.getTextarea()
         const textBeforeCursor = textarea.value.substring(0, textarea.selectionStart)
         return textBeforeCursor.split('\n').length
     }
@@ -89,7 +92,8 @@ class ConsoleTextarea extends mixins(BaseMixin, ConsoleMixin) {
         }
     }
 
-    doSend(cmd: KeyboardEvent) {
+    // Enter in the field, or a click on the send icon (`click:append-inner`)
+    doSend(cmd: KeyboardEvent | MouseEvent) {
         if (cmd.shiftKey) {
             this.gcode += '\n'
             return
@@ -108,7 +112,7 @@ class ConsoleTextarea extends mixins(BaseMixin, ConsoleMixin) {
 
         if (!this.gcode.length) return
 
-        const textarea = this.gcodeCommandField.$refs.input
+        const textarea = this.getTextarea()
         const currentPosition = textarea.selectionStart
         const beforeCursor = this.gcode.substring(0, currentPosition)
         const lastNewlineIndex = beforeCursor.lastIndexOf('\n')

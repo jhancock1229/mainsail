@@ -6,7 +6,7 @@
                     <v-icon size="small" class="mr-2">{{ mdiPrinter3dNozzleAlert }}</v-icon>
                     <span>{{ convertName(name) }}</span>
                     <v-spacer />
-                    <small :class="'mr-3 ' + statusColor + '--text'">{{ statusText }}</small>
+                    <small :class="'mr-3 text-' + statusColor">{{ statusText }}</small>
                     <v-icon @click="changeSensor">
                         {{ enabled ? mdiToggleSwitch : mdiToggleSwitchOffOutline }}
                     </v-icon>
@@ -73,5 +73,14 @@ export default toNative(FilamentSensor)
 <style scoped>
 ._filamentRunout-subheader {
     height: auto;
+    padding-inline-start: 16px;
+}
+
+/* Vuetify 3 wraps the content in a nowrap text box; Vuetify 2 laid the children out in the flex row itself */
+._filamentRunout-subheader :deep(.v-list-subheader__text) {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    min-width: 0;
 }
 </style>
