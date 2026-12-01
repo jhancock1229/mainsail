@@ -59,8 +59,8 @@ import Panel from '@/components/ui/Panel.vue'
 import { mdiCloseThick } from '@mdi/js'
 import AfcMixin from '@/components/mixins/afc'
 import { afcIconLogo } from '@/plugins/afcIcons'
-import { VColorPickerColor } from '@/types/vuetify'
 import { Debounce } from '@/plugins/debounce'
+import { clearColorObject } from '@/plugins/helpers'
 
 @Component({
     components: { Panel },
@@ -96,9 +96,10 @@ class AfcUnitLaneFilamentDialog extends mixins(BaseMixin, AfcMixin) {
         return !this.material || !this.weight || !this.color
     }
 
+    // the picker emits a hex string in the bound format, with the alpha part only when it is below 1
     @Debounce(500)
-    setColor(newColor: VColorPickerColor) {
-        this.color = newColor.hex
+    setColor(newColor: string) {
+        this.color = clearColorObject(newColor)
     }
 
     setSpool() {

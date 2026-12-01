@@ -1,0 +1,186 @@
+{
+    "note": "Built-ins that Safari 13.0 / iOS 13.0 lacks: plan section 11.3 and the removal list in 11.5, plus later ES additions. `remove` deletes the API in the check's VM and `test` says whether it exists there. `since` is the first Safari version that has it.",
+    "apis": [
+        {
+            "name": "ResizeObserver",
+            "kind": "global",
+            "since": "13.1",
+            "remove": "delete globalThis.ResizeObserver",
+            "test": "typeof ResizeObserver !== 'undefined'"
+        },
+        {
+            "name": "ResizeObserverEntry",
+            "kind": "global",
+            "since": "13.1",
+            "remove": "delete globalThis.ResizeObserverEntry",
+            "test": "typeof ResizeObserverEntry !== 'undefined'"
+        },
+        {
+            "name": "String.prototype.replaceAll",
+            "kind": "method",
+            "member": "replaceAll",
+            "since": "13.1",
+            "remove": "delete String.prototype.replaceAll",
+            "test": "typeof String.prototype.replaceAll === 'function'"
+        },
+        {
+            "name": "Promise.any",
+            "kind": "static",
+            "object": "Promise",
+            "member": "any",
+            "since": "14",
+            "remove": "delete Promise.any",
+            "test": "typeof Promise.any === 'function'"
+        },
+        {
+            "name": "AggregateError",
+            "kind": "global",
+            "since": "14",
+            "remove": "delete globalThis.AggregateError",
+            "test": "typeof AggregateError !== 'undefined'"
+        },
+        {
+            "name": "BigInt",
+            "kind": "global",
+            "since": "14",
+            "remove": "delete globalThis.BigInt",
+            "test": "typeof BigInt !== 'undefined'"
+        },
+        {
+            "name": "WeakRef",
+            "kind": "global",
+            "since": "14.1",
+            "remove": "delete globalThis.WeakRef",
+            "test": "typeof WeakRef !== 'undefined'"
+        },
+        {
+            "name": "FinalizationRegistry",
+            "kind": "global",
+            "since": "14.1",
+            "remove": "delete globalThis.FinalizationRegistry",
+            "test": "typeof FinalizationRegistry !== 'undefined'"
+        },
+        {
+            "name": "Array.prototype.at",
+            "kind": "method",
+            "member": "at",
+            "since": "15.4",
+            "remove": "delete Array.prototype.at",
+            "test": "typeof Array.prototype.at === 'function'"
+        },
+        {
+            "name": "Array.prototype.findLast",
+            "kind": "method",
+            "member": "findLast",
+            "since": "15.4",
+            "remove": "delete Array.prototype.findLast",
+            "test": "typeof Array.prototype.findLast === 'function'"
+        },
+        {
+            "name": "Array.prototype.findLastIndex",
+            "kind": "method",
+            "member": "findLastIndex",
+            "since": "15.4",
+            "remove": "delete Array.prototype.findLastIndex",
+            "test": "typeof Array.prototype.findLastIndex === 'function'"
+        },
+        {
+            "name": "Object.hasOwn",
+            "kind": "static",
+            "object": "Object",
+            "member": "hasOwn",
+            "since": "15.4",
+            "remove": "delete Object.hasOwn",
+            "test": "typeof Object.hasOwn === 'function'"
+        },
+        {
+            "name": "structuredClone",
+            "kind": "global",
+            "since": "15.4",
+            "remove": "delete globalThis.structuredClone",
+            "test": "typeof structuredClone !== 'undefined'"
+        },
+        {
+            "name": "Array.prototype.toSorted",
+            "kind": "method",
+            "member": "toSorted",
+            "since": "16",
+            "remove": "delete Array.prototype.toSorted",
+            "test": "typeof Array.prototype.toSorted === 'function'"
+        },
+        {
+            "name": "Array.prototype.toReversed",
+            "kind": "method",
+            "member": "toReversed",
+            "since": "16",
+            "remove": "delete Array.prototype.toReversed",
+            "test": "typeof Array.prototype.toReversed === 'function'"
+        },
+        {
+            "name": "Array.prototype.toSpliced",
+            "kind": "method",
+            "member": "toSpliced",
+            "since": "16",
+            "remove": "delete Array.prototype.toSpliced",
+            "test": "typeof Array.prototype.toSpliced === 'function'"
+        },
+        {
+            "name": "Array.prototype.with",
+            "kind": "method",
+            "member": "with",
+            "since": "16",
+            "remove": "delete Array.prototype.with",
+            "test": "typeof Array.prototype.with === 'function'"
+        },
+        {
+            "name": "requestIdleCallback",
+            "kind": "global",
+            "since": "none",
+            "remove": "delete globalThis.requestIdleCallback",
+            "test": "typeof requestIdleCallback !== 'undefined'"
+        },
+        {
+            "name": "cancelIdleCallback",
+            "kind": "global",
+            "since": "none",
+            "remove": "delete globalThis.cancelIdleCallback",
+            "test": "typeof cancelIdleCallback !== 'undefined'"
+        },
+        {
+            "name": "Array.fromAsync",
+            "kind": "static",
+            "object": "Array",
+            "member": "fromAsync",
+            "since": "16.4",
+            "remove": "delete Array.fromAsync",
+            "test": "typeof Array.fromAsync === 'function'"
+        },
+        {
+            "name": "Object.groupBy",
+            "kind": "static",
+            "object": "Object",
+            "member": "groupBy",
+            "since": "17.4",
+            "remove": "delete Object.groupBy",
+            "test": "typeof Object.groupBy === 'function'"
+        },
+        {
+            "name": "Map.groupBy",
+            "kind": "static",
+            "object": "Map",
+            "member": "groupBy",
+            "since": "17.4",
+            "remove": "delete Map.groupBy",
+            "test": "typeof Map.groupBy === 'function'"
+        },
+        {
+            "name": "Promise.withResolvers",
+            "kind": "static",
+            "object": "Promise",
+            "member": "withResolvers",
+            "since": "17.4",
+            "remove": "delete Promise.withResolvers",
+            "test": "typeof Promise.withResolvers === 'function'"
+        }
+    ]
+}

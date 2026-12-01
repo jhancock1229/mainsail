@@ -1,7 +1,8 @@
 <template>
     <v-row dense>
         <v-col class="pa-0">
-            <v-list-subheader class="_tool-slider-subheader px-1">
+            <!-- a plain row with the subheader styles: VListSubheader wraps its content in a nowrap, overflow-hidden box -->
+            <div class="v-list-subheader _tool-slider-subheader px-1">
                 <v-icon size="small" class="mr-2">
                     {{ icon }}
                 </v-icon>
@@ -37,7 +38,7 @@
                         </template>
                     </v-text-field>
                 </form>
-            </v-list-subheader>
+            </div>
             <transition name="fade">
                 <!-- display errors-->
                 <div v-show="errors().length > 0" class="_error-msg d-flex justify-end">
@@ -259,15 +260,6 @@ export default toNative(ToolSlider)
     height: auto;
 }
 
-/* Vuetify 3 wraps the content in a nowrap text box; Vuetify 2 laid the children out in the flex row itself */
-._tool-slider-subheader :deep(.v-list-subheader__text) {
-    display: flex;
-    flex: 1 1 auto;
-    align-items: center;
-    min-width: 0;
-    overflow: visible;
-}
-
 ._lock-button {
     margin-left: -6px;
 }
@@ -311,6 +303,6 @@ export default toNative(ToolSlider)
 ._slider-input :deep(.v-field__append-inner) {
     align-items: center;
     padding-top: 0;
-    margin-inline-end: -5px;
+    margin-right: -5px;
 }
 </style>

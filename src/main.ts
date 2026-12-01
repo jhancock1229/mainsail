@@ -3,7 +3,6 @@ import 'regenerator-runtime' // async polyfill used by the gcodeviewer
 import { createApp } from 'vue'
 import App from '@/App.vue'
 import vuetify from '@/plugins/vuetify'
-import { installVuetify2Shims } from '@/plugins/vuetify2Shims'
 import i18n, { setAndLoadLocale } from '@/plugins/i18n'
 import store from '@/store'
 import router from '@/plugins/router'
@@ -38,7 +37,6 @@ import { startPrintTimelineRecording } from '@/plugins/printTimeline'
 const app = createApp(App)
 
 app.use(vuetify).use(router).use(store).use(i18n).use(ToastPlugin, { duration: 3000 })
-installVuetify2Shims(app)
 
 app.directive('longpress', Longpress)
 app.directive('responsive-class', ResponsiveClass)

@@ -630,11 +630,13 @@ export default toNative(HelmBar)
 
 @media (max-width: 959px) and (max-height: 400px) {
     .helm-bar {
-        padding-block: 0;
+        padding-top: 0;
+        padding-bottom: 0;
     }
 
     .helm-bar__dock {
-        padding-block: 2px;
+        padding-top: 2px;
+        padding-bottom: 2px;
     }
 
     .helm-bar__link {

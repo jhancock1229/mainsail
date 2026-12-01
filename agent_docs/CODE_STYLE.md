@@ -57,7 +57,7 @@ if (status === STATUS_PRINTING) { ... }
 
 ## Performance
 
-Use `@Debounce(ms)` for inputs triggering API calls.
+Use `@Debounce(ms)` from `@/plugins/debounce` for inputs triggering API calls.
 Use `throttle()` for resize handlers.
 
 ## Console Logging

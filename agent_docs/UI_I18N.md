@@ -2,14 +2,20 @@
 
 ## Vuetify
 
-Use Vuetify 2 utility classes instead of custom CSS.
+Use Vuetify 3 utility classes instead of custom CSS (`ma-2`, `d-flex`, `text-h6`, `text-medium-emphasis`, ...).
+`eslint-plugin-vuetify` (`recommended`, all of `src`) reports Vuetify 2 components, props and classes such as
+`v-list-item-content`, `v-subheader`, `dense`, `outlined`, `left`/`right` on icons or `subtitle-1`.
 
-Documentation: [Vuetify 2 Spacing](https://v2.vuetifyjs.com/en/styles/spacing/) | [Flex](https://v2.vuetifyjs.com/en/styles/flex/) | [Typography](https://v2.vuetifyjs.com/en/styles/text-and-typography/)
+Documentation: [Vuetify 3 Spacing](https://vuetifyjs.com/en/styles/spacing/) | [Flex](https://vuetifyjs.com/en/styles/flex/) | [Typography](https://vuetifyjs.com/en/styles/text-and-typography/) | [Upgrade guide](https://vuetifyjs.com/en/getting-started/upgrade-guide/)
+
+Theme colours are CSS variables in the `rgb(var(--v-theme-primary))` form. Mainsail's own CSS variables must not
+start with `--v-` (Vuetify's prefix); use `--ms-` or a feature prefix such as `--theme-` or `--shell-`.
 
 ## Icons
 
-Import icons from `@mdi/js`.
-Assign to class property and use in template.
+Import icons from `@mdi/js`, assign them to a class property and use them in the template, either as the slot text
+(`<v-icon>{{ mdiCheck }}</v-icon>`) or through an icon prop (`:icon="mdiCheck"`, `:prepend-icon="mdiCheck"`).
+Vuetify uses the `mdi-svg` icon set (`src/plugins/vuetify.ts`), so the path strings render as SVG.
 
 Icon search: [Material Design Icons](https://pictogrammers.com/library/mdi/)
 
@@ -18,7 +24,13 @@ Icon search: [Material Design Icons](https://pictogrammers.com/library/mdi/)
 All UI text must use `$t()` for localization.
 No hardcoded user-facing strings.
 
-Documentation: [vue-i18n](https://kazupon.github.io/vue-i18n/)
+- In templates and components: `$t('Key')`. Plurals use `$t('Key', n)` (there is no `$tc`), named values
+  `$t('Key', { name })`, both together `$t('Key', n, { named: { name } })`.
+- In plain `.ts` files: `import i18n from '@/plugins/i18n'` and `i18n.global.t('Key')`.
+- vue-i18n 11 compiles every message strictly: `{name}`, `|` for plurals and `@:` for links. `npm run check:compile`
+  compiles all locale strings.
+
+Documentation: [vue-i18n](https://vue-i18n.intlify.dev/)
 
 ### Locale Files
 

@@ -73,7 +73,7 @@ export default toNative(FilamentSensor)
 <style scoped>
 ._filamentRunout-subheader {
     height: auto;
-    padding-inline-start: 16px;
+    padding-left: 16px;
 }
 
 /* Vuetify 3 wraps the content in a nowrap text box; Vuetify 2 laid the children out in the flex row itself */

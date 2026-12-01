@@ -5,11 +5,6 @@ import eslintConfigPrettier from 'eslint-config-prettier'
 import pluginJsonc from 'eslint-plugin-jsonc'
 import pluginVuetify from 'eslint-plugin-vuetify'
 import globals from 'globals'
-import { readyGlobs } from './scripts/vue3-ready/globs.mjs'
-
-// Vue 3 migration ratchet (plan 3.3): the eslint-plugin-vuetify v2 -> v3 rules run as errors on the files that a phase
-// has finished, listed in scripts/vue3-ready/*.txt. B11 turns them on for all of src.
-const vue3ReadyFiles = readyGlobs().filter((glob) => glob.endsWith('.vue') || glob.endsWith('/**'))
 
 export default defineConfigWithVueTs(
     {
@@ -61,9 +56,10 @@ export default defineConfigWithVueTs(
         },
     },
 
+    // Vuetify 3: report Vuetify 2 components, props, events, slots and classes anywhere in src
     ...pluginVuetify.configs['flat/recommended'].map((config) => ({
         ...config,
-        files: vue3ReadyFiles.map((glob) => (glob.endsWith('/**') ? `${glob}/*.vue` : glob)),
+        files: ['src/**/*.vue'],
     })),
 
     ...pluginJsonc.configs['flat/base'],
