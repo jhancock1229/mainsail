@@ -6,13 +6,13 @@
             card-class="timelapse-rendersettings-dialog-panel"
             :margin-bottom="false">
             <template #buttons>
-                <v-btn icon @click="close">
+                <v-btn icon variant="text" @click="close">
                     <v-icon>{{ mdiCloseThick }}</v-icon>
                 </v-btn>
             </template>
             <v-card-text class="">
                 <v-row>
-                    <v-col class="col-4">
+                    <v-col cols="4">
                         <v-select
                             v-model="variable_fps"
                             :label="$t('Timelapse.Type')"
@@ -21,7 +21,7 @@
                             density="compact"
                             hide-details />
                     </v-col>
-                    <v-col class="col-4">
+                    <v-col cols="4">
                         <template v-if="variable_fps">
                             <v-text-field
                                 v-model="variable_fps_min"
@@ -69,7 +69,7 @@
                             hide-spin-buttons
                             class="mt-3" />
                     </v-col>
-                    <v-col class="col-4">
+                    <v-col cols="4">
                         <v-text-field
                             v-if="variable_fps"
                             v-model="variableTargetFps"
@@ -117,8 +117,8 @@ class TimelapseRenderingsettingsDialog extends mixins(BaseMixin, TimelapseMixin)
 
     get framerateTypeOptions() {
         return [
-            { value: false, text: this.$t('Timelapse.Fixed') },
-            { value: true, text: this.$t('Timelapse.Variable') },
+            { value: false, title: this.$t('Timelapse.Fixed') },
+            { value: true, title: this.$t('Timelapse.Variable') },
         ]
     }
 

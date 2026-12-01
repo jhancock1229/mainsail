@@ -9,9 +9,9 @@
             <v-list-item class="minHeight36">
                 <v-row>
                     <v-col class="pr-0">{{ $t('Files.HiddenFiles') }}</v-col>
-                    <v-col class="col-auto pl-0">
+                    <v-col cols="auto" class="pl-0">
                         <v-icon
-                            :color="showHiddenFiles ? 'primary' : 'grey lighten-1'"
+                            :color="showHiddenFiles ? 'primary' : 'grey-lighten-1'"
                             @click.stop="showHiddenFiles = !showHiddenFiles">
                             {{ showHiddenFiles ? mdiCheckboxMarked : mdiCheckboxBlankOutline }}
                         </v-icon>
@@ -21,9 +21,9 @@
             <v-list-item class="minHeight36">
                 <v-row>
                     <v-col class="pr-0">{{ $t('Files.PrintedFiles') }}</v-col>
-                    <v-col class="col-auto pl-0">
+                    <v-col cols="auto" class="pl-0">
                         <v-icon
-                            :color="showPrintedFiles ? 'primary' : 'grey lighten-1'"
+                            :color="showPrintedFiles ? 'primary' : 'grey-lighten-1'"
                             @click.stop="showPrintedFiles = !showPrintedFiles">
                             {{ showPrintedFiles ? mdiCheckboxMarked : mdiCheckboxBlankOutline }}
                         </v-icon>
@@ -42,13 +42,13 @@
                 <template #item="{ element: header }">
                     <v-list-item class="minHeight36">
                         <v-row>
-                            <v-col class="col-auto pr-0">
+                            <v-col cols="auto" class="pr-0">
                                 <v-icon class="handle">{{ mdiDragVertical }}</v-icon>
                             </v-col>
                             <v-col>{{ header.text }}</v-col>
-                            <v-col class="col-auto pl-0">
+                            <v-col cols="auto" class="pl-0">
                                 <v-icon
-                                    :color="header.visible ? 'primary' : 'grey lighten-1'"
+                                    :color="header.visible ? 'primary' : 'grey-lighten-1'"
                                     @click.stop="changeMetadataVisible(header.value, !header.visible)">
                                     {{ header.visible ? mdiCheckboxMarked : mdiCheckboxBlankOutline }}
                                 </v-icon>

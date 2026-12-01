@@ -2,7 +2,7 @@
     <v-dialog v-model="showDialog" :max-width="600" persistent @keydown.esc="closeDialog">
         <panel :title="panelTitle" :icon="icon" card-class="history-note-dialog" :margin-bottom="false">
             <template #buttons>
-                <v-btn icon rounded="0" @click="closeDialog">
+                <v-btn icon variant="text" rounded="0" @click="closeDialog">
                     <v-icon>{{ mdiCloseThick }}</v-icon>
                 </v-btn>
             </template>
@@ -81,11 +81,11 @@ export default toNative(HistoryListPanelNoteDialog)
 </script>
 
 <style scoped>
-::v-deep [data-overlayscrollbars-viewport] .row:first-child {
+:deep([data-overlayscrollbars-viewport] .v-row:first-child) {
     margin-top: 1em !important;
 }
 
-::v-deep [data-overlayscrollbars-viewport] .row:last-child {
+:deep([data-overlayscrollbars-viewport] .v-row:last-child) {
     margin-bottom: 1em !important;
 }
 </style>

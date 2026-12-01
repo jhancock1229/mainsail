@@ -15,7 +15,7 @@
                     ">
                     {{ object.name }}
                 </v-col>
-                <v-col class="col-auto py-2">
+                <v-col cols="auto" class="py-2">
                     <v-chip v-if="excluded_objects.includes(object.name)" pill size="small" class="text-disabled">
                         {{ $t('Panels.StatusPanel.ExcludeObject.Excluded') }}
                     </v-chip>

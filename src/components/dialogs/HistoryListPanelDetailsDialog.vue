@@ -6,7 +6,7 @@
             card-class="history-detail-dialog"
             :margin-bottom="false">
             <template #buttons>
-                <v-btn icon rounded="0" @click="closeDialog">
+                <v-btn icon variant="text" rounded="0" @click="closeDialog">
                     <v-icon>{{ mdiCloseThick }}</v-icon>
                 </v-btn>
             </template>
@@ -111,7 +111,7 @@ class HistoryListPanelDetailsDialog extends mixins(BaseMixin) {
             },
             {
                 name: this.$t('History.FilamentUsed').toString(),
-                value: `${Math.round(this.job.metadata?.filament_used ?? 0)} mm`,
+                value: `${Math.round(Number(this.job.metadata?.filament_used ?? 0))} mm`,
                 exists: this.job.metadata && 'filament_used' in this.job.metadata,
             },
             {
@@ -178,11 +178,11 @@ export default toNative(HistoryListPanelDetailsDialog)
 </script>
 
 <style scoped>
-::v-deep [data-overlayscrollbars-viewport] .row:first-child {
+:deep([data-overlayscrollbars-viewport] .v-row:first-child) {
     margin-top: 1em !important;
 }
 
-::v-deep [data-overlayscrollbars-viewport] .row:last-child {
+:deep([data-overlayscrollbars-viewport] .v-row:last-child) {
     margin-bottom: 1em !important;
 }
 </style>

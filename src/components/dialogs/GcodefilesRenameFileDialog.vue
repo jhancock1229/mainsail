@@ -2,7 +2,7 @@
     <v-dialog v-model="showDialog" width="400">
         <panel :title="$t('Files.RenameFile')" card-class="gcodefiles-rename-file-dialog" :margin-bottom="false">
             <template #buttons>
-                <v-btn icon rounded="0" @click="showDialog = false">
+                <v-btn icon variant="text" rounded="0" @click="showDialog = false">
                     <v-icon>{{ mdiCloseThick }}</v-icon>
                 </v-btn>
             </template>
@@ -13,7 +13,6 @@
                     :label="$t('Files.Name')"
                     required
                     :rules="nameInputRules"
-                    @update:error="updateIsInvalidName"
                     @keydown.enter="renameFileAction" />
             </v-card-text>
             <v-card-actions>
@@ -47,7 +46,6 @@ class GcodefilesRenameFileDialog extends mixins(BaseMixin, GcodefilesMixin) {
     mdiCloseThick = mdiCloseThick
 
     name = ''
-    isInvalidName = true
 
     @VModel({ type: Boolean }) showDialog!: boolean
     @Prop({ type: Object, required: true }) item!: FileStateGcodefile
@@ -60,8 +58,8 @@ class GcodefilesRenameFileDialog extends mixins(BaseMixin, GcodefilesMixin) {
         ]
     }
 
-    updateIsInvalidName(value: boolean) {
-        this.isInvalidName = value
+    get isInvalidName() {
+        return this.nameInputRules.some((rule) => rule(this.name) !== true)
     }
 
     renameFileAction() {
@@ -82,7 +80,6 @@ class GcodefilesRenameFileDialog extends mixins(BaseMixin, GcodefilesMixin) {
         if (!newVal) return
 
         this.name = this.item.filename
-        this.isInvalidName = true
 
         setTimeout(() => {
             this.inputFieldRenameFile.focus()

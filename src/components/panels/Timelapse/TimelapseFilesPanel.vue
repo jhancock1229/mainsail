@@ -6,7 +6,7 @@
             card-class="timelapse-files-panel">
             <v-card-text>
                 <v-row>
-                    <v-col class="col-12 d-flex align-center">
+                    <v-col cols="12" class="d-flex align-center">
                         <v-text-field
                             v-model="search"
                             :append-icon="mdiMagnify"
@@ -53,7 +53,7 @@
             </v-card-text>
             <v-card-text>
                 <v-row>
-                    <v-col class="col-12 py-2 d-flex align-center">
+                    <v-col cols="12" class="py-2 d-flex align-center">
                         <span>
                             <b class="mr-1">{{ $t('Timelapse.CurrentPath') }}:</b>
                             <path-navigation
@@ -83,35 +83,24 @@
                 </v-row>
             </v-card-text>
             <v-divider class="mb-3"></v-divider>
-            <v-data-table
+            <!-- a server table: the panel filters, sorts (directories first) and pages the files itself -->
+            <v-data-table-server
                 v-model="selectedFiles"
-                :items="displayFiles"
+                v-model:page="page"
+                :items="pageFiles"
+                :items-length="sortedFiles.length"
                 class="files-table"
                 :headers="headers"
-                :custom-sort="sortFiles"
-                :sort-by="sortBy ? [{ key: sortBy, order: sortDesc ? 'desc' : 'asc' }] : []"
+                :sort-by="tableSortBy"
                 :items-per-page="countPerPage"
-                :footer-props="{
-                    itemsPerPageText: $t('Timelapse.Files'),
-                    itemsPerPageAllText: $t('Timelapse.AllFiles'),
-                    itemsPerPageOptions: [10, 25, 50, 100, -1],
-                }"
-                item-key="filename"
-                :search="search"
-                :custom-filter="advancedSearch"
-                mobile-breakpoint="0"
+                :items-per-page-text="$t('Timelapse.Files')"
+                :items-per-page-options="itemsPerPageOptions"
+                item-value="filename"
+                return-object
+                :value-comparator="sameFile"
                 show-select
-                @update:sort-by="
-                    (event) => {
-                        sortBy = event[0]?.key ?? ''
-                        sortDesc = event[0]?.order === 'desc'
-                    }
-                "
+                @update:sort-by="updateSortBy"
                 @update:items-per-page="countPerPage = $event">
-                <template #items>
-                    <td v-for="header in headers" :key="header.value">{{ header.text }}</td>
-                </template>
-
                 <template #no-data>
                     <div class="text-center font-italic">{{ $t('Timelapse.Empty') }}</div>
                 </template>
@@ -125,7 +114,7 @@
                     </tr>
                 </template>
 
-                <template #item="{ index, item, isSelected, select }">
+                <template #item="{ index, item, internalItem, isSelected, toggleSelect }">
                     <tr
                         :key="`${index} ${item.filename}`"
                         v-longpress:600="{ handler: showContextMenu, args: [item] }"
@@ -134,10 +123,9 @@
                         @click="clickRow(item)">
                         <td class="file-list__select-td pr-0">
                             <v-checkbox-btn
-                                v-ripple
-                                :value="isSelected"
+                                :model-value="isSelected(internalItem)"
                                 class="pa-0 mr-0"
-                                @click.stop="select(!isSelected)"></v-checkbox-btn>
+                                @click.stop="toggleSelect(internalItem, index, $event)"></v-checkbox-btn>
                         </td>
                         <td class="px-0 text-center" style="width: 32px">
                             <template v-if="item.isDirectory">
@@ -182,19 +170,17 @@
                             </template>
                         </td>
                         <td class=" ">{{ item.filename }}</td>
-                        <td
-                            v-if="headers.find((header) => header.value === 'size').visible"
-                            class="text-no-wrap text-right">
-                            {{ item.isDirectory ? '--' : formatFilesize(item.size) }}
+                        <td class="text-no-wrap text-right">
+                            {{ item.isDirectory ? '--' : formatFilesize(item.size ?? 0) }}
                         </td>
-                        <td v-if="headers.find((header) => header.value === 'modified').visible" class="text-right">
-                            {{ formatDateTime(item.modified) }}
+                        <td class="text-right">
+                            {{ formatDateTime(item.modified.getTime()) }}
                         </td>
                     </tr>
                 </template>
-            </v-data-table>
+            </v-data-table-server>
         </panel>
-        <v-menu v-model="contextMenu.shown" :position-x="contextMenu.x" :position-y="contextMenu.y" absolute>
+        <v-menu v-model="contextMenu.shown" :target="[contextMenu.x, contextMenu.y]">
             <v-list>
                 <v-list-item v-if="!contextMenu.item.isDirectory" @click="downloadFile(contextMenu.item.filename)">
                     <v-icon class="mr-1">{{ mdiCloudDownload }}</v-icon>
@@ -234,7 +220,7 @@
                 card-class="gcode-files-rename-file-dialog"
                 :margin-bottom="false">
                 <template #buttons>
-                    <v-btn icon rounded="0" @click="dialogRenameFile.show = false">
+                    <v-btn icon variant="text" rounded="0" @click="dialogRenameFile.show = false">
                         <v-icon>{{ mdiCloseThick }}</v-icon>
                     </v-btn>
                 </template>
@@ -245,7 +231,6 @@
                         :label="$t('Timelapse.Name')"
                         required
                         :rules="nameInputRules"
-                        @update:error="(bool) => (isInvalidName = bool)"
                         @keypress.enter="renameFileAction"></v-text-field>
                 </v-card-text>
                 <v-card-actions>
@@ -253,7 +238,11 @@
                     <v-btn color="" variant="text" @click="dialogRenameFile.show = false">
                         {{ $t('Buttons.Cancel') }}
                     </v-btn>
-                    <v-btn :disabled="isInvalidName" color="primary" variant="text" @click="renameFileAction">
+                    <v-btn
+                        :disabled="!isValidName(dialogRenameFile.newName)"
+                        color="primary"
+                        variant="text"
+                        @click="renameFileAction">
                         {{ $t('Timelapse.Rename') }}
                     </v-btn>
                 </v-card-actions>
@@ -265,7 +254,7 @@
                 card-class="gcode-files-new-directory-dialog"
                 :margin-bottom="false">
                 <template #buttons>
-                    <v-btn icon rounded="0" @click="dialogCreateDirectory.show = false">
+                    <v-btn icon variant="text" rounded="0" @click="dialogCreateDirectory.show = false">
                         <v-icon>{{ mdiCloseThick }}</v-icon>
                     </v-btn>
                 </template>
@@ -276,7 +265,6 @@
                         :label="$t('Timelapse.Name')"
                         required
                         :rules="nameInputRules"
-                        @update:error="(bool) => (isInvalidName = bool)"
                         @keypress.enter="createDirectoryAction"></v-text-field>
                 </v-card-text>
                 <v-card-actions>
@@ -284,7 +272,11 @@
                     <v-btn color="" variant="text" @click="dialogCreateDirectory.show = false">
                         {{ $t('Buttons.Cancel') }}
                     </v-btn>
-                    <v-btn :disabled="isInvalidName" color="primary" variant="text" @click="createDirectoryAction">
+                    <v-btn
+                        :disabled="!isValidName(dialogCreateDirectory.name)"
+                        color="primary"
+                        variant="text"
+                        @click="createDirectoryAction">
                         {{ $t('Timelapse.Create') }}
                     </v-btn>
                 </v-card-actions>
@@ -296,7 +288,7 @@
                 card-class="gcode-files-rename-directory-dialog"
                 :margin-bottom="false">
                 <template #buttons>
-                    <v-btn icon rounded="0" @click="dialogRenameDirectory.show = false">
+                    <v-btn icon variant="text" rounded="0" @click="dialogRenameDirectory.show = false">
                         <v-icon>{{ mdiCloseThick }}</v-icon>
                     </v-btn>
                 </template>
@@ -307,7 +299,6 @@
                         :label="$t('Timelapse.Name')"
                         required
                         :rules="nameInputRules"
-                        @update:error="(bool) => (isInvalidName = bool)"
                         @keyup.enter="renameDirectoryAction"></v-text-field>
                 </v-card-text>
                 <v-card-actions>
@@ -315,7 +306,11 @@
                     <v-btn color="" variant="text" @click="dialogRenameDirectory.show = false">
                         {{ $t('Buttons.Cancel') }}
                     </v-btn>
-                    <v-btn :disabled="isInvalidName" color="primary" variant="text" @click="renameDirectoryAction">
+                    <v-btn
+                        :disabled="!isValidName(dialogRenameDirectory.newName)"
+                        color="primary"
+                        variant="text"
+                        @click="renameDirectoryAction">
                         {{ $t('Timelapse.Rename') }}
                     </v-btn>
                 </v-card-actions>
@@ -334,7 +329,7 @@
                 card-class="timelapse-video-dialog"
                 :margin-bottom="false">
                 <template #buttons>
-                    <v-btn icon rounded="0" @click="boolVideoDialog = false">
+                    <v-btn icon variant="text" rounded="0" @click="boolVideoDialog = false">
                         <v-icon>{{ mdiCloseThick }}</v-icon>
                     </v-btn>
                 </template>
@@ -381,7 +376,7 @@
     </div>
 </template>
 <script lang="ts">
-import { Component, Ref, mixins, toNative } from 'vue-facing-decorator'
+import { Component, Ref, Watch, mixins, toNative } from 'vue-facing-decorator'
 import type { LongpressEvent } from '@/directives/longpress'
 import BaseMixin from '@/components/mixins/base'
 import { escapePath, formatFilesize, sortFiles } from '@/plugins/helpers'
@@ -417,7 +412,6 @@ interface dialogRenameObject {
 })
 class TimelapseFilesPanel extends mixins(BaseMixin) {
     formatFilesize = formatFilesize
-    sortFiles = sortFiles
 
     mdiFileVideo = mdiFileVideo
     mdiCloseThick = mdiCloseThick
@@ -496,7 +490,8 @@ class TimelapseFilesPanel extends mixins(BaseMixin) {
     deleteDialog = false
     deleteSelectedDialog = false
 
-    isInvalidName = true
+    page = 1
+
     get nameInputRules() {
         return [
             (value: string) => !!value || this.$t('Files.InvalidNameEmpty'),
@@ -510,18 +505,29 @@ class TimelapseFilesPanel extends mixins(BaseMixin) {
         return this.files.findIndex((file) => file.filename === name) >= 0
     }
 
+    isValidName(name: string) {
+        return this.nameInputRules.every((rule) => rule(name) === true)
+    }
+
     get headers() {
         return [
-            { text: '', value: '', align: 'left', configable: false, visible: true, sortable: false },
-            { text: this.$t('Timelapse.Name'), value: 'filename', align: 'left', configable: false, visible: true },
-            { text: this.$t('Timelapse.Filesize'), value: 'size', align: 'right', configable: true, visible: true },
-            {
-                text: this.$t('Timelapse.LastModified'),
-                value: 'modified',
-                align: 'right',
-                configable: true,
-                visible: true,
-            },
+            { title: '', key: 'thumbnail', align: 'start' as const, sortable: false },
+            { title: this.$t('Timelapse.Name'), key: 'filename', align: 'start' as const },
+            { title: this.$t('Timelapse.Filesize'), key: 'size', align: 'end' as const },
+            { title: this.$t('Timelapse.LastModified'), key: 'modified', align: 'end' as const },
+        ]
+    }
+
+    get tableSortBy() {
+        if (!this.sortBy) return []
+
+        return [{ key: this.sortBy, order: this.sortDesc ? ('desc' as const) : ('asc' as const) }]
+    }
+
+    get itemsPerPageOptions() {
+        return [
+            ...[10, 25, 50, 100].map((value) => ({ value, title: value.toString() })),
+            { value: -1, title: this.$t('Timelapse.AllFiles') },
         ]
     }
 
@@ -537,7 +543,7 @@ class TimelapseFilesPanel extends mixins(BaseMixin) {
         return this.directory?.permissions ?? 'r'
     }
 
-    get files() {
+    get files(): FileStateFile[] {
         return [...(this.directory?.childrens ?? [])]
     }
 
@@ -577,6 +583,58 @@ class TimelapseFilesPanel extends mixins(BaseMixin) {
                 return file.filename.endsWith('mp4') || file.filename.endsWith('zip')
             }) ?? []
         )
+    }
+
+    // the search matches a file when one of the text columns contains it (Vuetify 2 custom-filter)
+    get filteredFiles(): FileStateFile[] {
+        const search = this.search?.trim()
+        if (!search) return this.displayFiles
+
+        const keys = this.headers.map((header) => header.key)
+
+        return this.displayFiles.filter((file) => keys.some((key) => this.advancedSearch(file[key], search)))
+    }
+
+    get sortedFiles(): FileStateFile[] {
+        return sortFiles([...this.filteredFiles], [this.sortBy], [this.sortDesc])
+    }
+
+    get pageCount() {
+        if (this.countPerPage <= 0) return 1
+
+        return Math.max(1, Math.ceil(this.sortedFiles.length / this.countPerPage))
+    }
+
+    get pageFiles(): FileStateFile[] {
+        if (this.countPerPage <= 0) return this.sortedFiles
+
+        const start = (this.page - 1) * this.countPerPage
+
+        return this.sortedFiles.slice(start, start + this.countPerPage)
+    }
+
+    @Watch('search')
+    searchChanged() {
+        this.page = 1
+    }
+
+    @Watch('currentPath')
+    currentPathChanged() {
+        this.page = 1
+    }
+
+    @Watch('pageCount')
+    pageCountChanged(newVal: number) {
+        if (this.page > newVal) this.page = newVal
+    }
+
+    updateSortBy(sortBy: { key: string; order?: boolean | 'asc' | 'desc' }[]) {
+        this.sortBy = sortBy[0]?.key
+        this.sortDesc = sortBy[0]?.order === 'desc'
+    }
+
+    sameFile(a: FileStateFile | null, b: FileStateFile | null) {
+        return a?.filename === b?.filename
     }
 
     get currentPath() {
@@ -642,13 +700,8 @@ class TimelapseFilesPanel extends mixins(BaseMixin) {
         this.$socket.emit('server.files.get_directory', { path: this.currentPath }, { action: 'files/getDirectory' })
     }
 
-    advancedSearch(value: string | number, search: string) {
-        return (
-            value != null &&
-            search != null &&
-            typeof value === 'string' &&
-            value.toString().toLowerCase().indexOf(search.toLowerCase()) !== -1
-        )
+    advancedSearch(value: unknown, search: string) {
+        return typeof value === 'string' && value.toLowerCase().includes(search.toLowerCase())
     }
 
     getThumbnail(item: FileStateFile) {
@@ -905,11 +958,11 @@ export default toNative(TimelapseFilesPanel)
 </script>
 
 <style scoped>
-.v-data-table .v-data-table-header__icon {
+.v-data-table :deep(.v-data-table-header__sort-icon) {
     margin-left: 7px;
 }
 
-.v-data-table th {
+.v-data-table :deep(th) {
     white-space: nowrap;
 }
 

@@ -25,6 +25,7 @@
                     :color="button.color"
                     :loading="loadings.includes(button.loadingName)"
                     icon
+                    variant="text"
                     rounded="0"
                     @click="button.click">
                     <v-tooltip location="top">
@@ -36,7 +37,7 @@
                 </v-btn>
                 <v-menu v-if="multiFunctionButton" location="left" :close-on-content-click="false" class="pa-0">
                     <template #activator="{ props }">
-                        <v-btn icon rounded="0" v-bind="props">
+                        <v-btn icon variant="text" rounded="0" v-bind="props">
                             <v-icon>{{ mdiDotsVertical }}</v-icon>
                         </v-btn>
                     </template>
@@ -102,7 +103,7 @@
                                 {{ display_message }}
                             </span>
                         </v-col>
-                        <v-col class="col-auto py-2">
+                        <v-col cols="auto" class="py-2">
                             <v-icon class="text-disabled cursor-pointer" size="small" @click="clearDisplayMessage">
                                 {{ mdiCloseCircle }}
                             </v-icon>
@@ -238,7 +239,7 @@ class StatusPanel extends mixins(BaseMixin, PrintHeroStatusMixin) {
     }
 
     get jobQueueBadgeColor() {
-        return this.jobsCount > 0 ? 'primary darken-2' : 'grey darken-2'
+        return this.jobsCount > 0 ? 'primary-darken-2' : 'grey-darken-2'
     }
 
     get current_filename() {
@@ -520,7 +521,7 @@ export default toNative(StatusPanel)
     border-bottom-right-radius: inherit;
 }
 
-.v-theme--dark.v-tabs > .v-tabs-bar .v-tab:not(.v-tab--active) > .v-badge > .v-icon {
+.v-theme--dark .v-tabs .v-tab:not(.v-tab--selected) .v-badge .v-icon {
     color: rgba(255, 255, 255, 0.6);
 }
 </style>

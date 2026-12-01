@@ -6,7 +6,7 @@
         :collapsible="true">
         <v-card-text class="pa-0">
             <v-row align="center">
-                <v-col class="col-12 col-sm-6 col-md-4">
+                <v-col cols="12" sm="6" md="4">
                     <v-table>
                         <tbody>
                             <tr v-for="total in totals" :key="total.title">
@@ -16,11 +16,11 @@
                         </tbody>
                     </v-table>
                 </v-col>
-                <v-col class="col-12 col-sm-6 col-md-4">
+                <v-col cols="12" sm="6" md="4">
                     <history-all-print-status-chart v-if="togglePrintStatus === 'chart'" :value-name="toggleValue" />
                     <history-all-print-status-table v-else :value-name="toggleValue" />
                     <div class="text-center mb-3">
-                        <v-btn-toggle v-model="togglePrintStatus" small mandatory>
+                        <v-btn-toggle v-model="togglePrintStatus" density="compact" mandatory>
                             <v-btn size="small" value="chart">{{ $t('History.Chart') }}</v-btn>
                             <v-btn size="small" value="table">{{ $t('History.Table') }}</v-btn>
                         </v-btn-toggle>
@@ -41,7 +41,7 @@
                         </v-tooltip>
                     </div>
                     <div class="text-center mb-3">
-                        <v-btn-toggle v-model="toggleValue" small mandatory>
+                        <v-btn-toggle v-model="toggleValue" density="compact" mandatory>
                             <v-btn
                                 v-for="option in toggleValueOptions"
                                 :key="option.value"
@@ -52,7 +52,7 @@
                         </v-btn-toggle>
                     </div>
                 </v-col>
-                <v-col class="col-12 col-sm-12 col-md-4">
+                <v-col cols="12" sm="12" md="4">
                     <history-filament-usage v-if="toggleChart === 'filament_usage'" />
                     <history-printtime-avg v-else-if="toggleChart === 'printtime_avg'" />
                     <div class="text-center mt-3">

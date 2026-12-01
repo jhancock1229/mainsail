@@ -8,7 +8,7 @@
         @dragstart="onDragStart"
         @drag="onDrag">
         <td class="file-list__select-td pr-0">
-            <v-checkbox-btn v-ripple :value="isSelected" class="pa-0 mr-0" @click.stop="select(!isSelected)" />
+            <v-checkbox-btn :model-value="isSelected" class="pa-0 mr-0" @click.stop="toggleSelect" />
         </td>
         <td class="px-0 text-center" style="width: 32px">
             <gcodefiles-thumbnail :item="item" />
@@ -43,7 +43,7 @@
                 :column="col.value" />
             <gcodefiles-panel-table-row-file-metadata v-else :key="col.value" :col="col" :item="item" />
         </template>
-        <v-menu v-model="showContextMenu" :position-x="showContextMenuX" :position-y="showContextMenuY" absolute>
+        <v-menu v-model="showContextMenu" :target="[showContextMenuX, showContextMenuY]">
             <v-list>
                 <v-list-item
                     v-if="isGcodeFile"
@@ -182,7 +182,7 @@ class GcodefilesPanelTableRowFile extends mixins(BaseMixin, ControlMixin, Gcodef
 
     @Prop({ type: Object, required: true }) readonly item!: FileStateGcodefile
     @Prop({ type: Boolean, required: true }) readonly isSelected!: boolean
-    @Prop({ type: Function, required: true }) readonly select!: (value: boolean) => void
+    @Prop({ type: Function, required: true }) readonly toggleSelect!: (event: MouseEvent) => void
 
     get isGcodeFile() {
         const format = this.item.filename.slice(this.item.filename.lastIndexOf('.'))
@@ -193,14 +193,14 @@ class GcodefilesPanelTableRowFile extends mixins(BaseMixin, ControlMixin, Gcodef
     get printStatusTextColor() {
         switch (this.item.last_status) {
             case 'in_progress':
-                return 'blue--text' //'blue-grey darken-1'
+                return 'text-blue' //'blue-grey darken-1'
             case 'completed':
-                return 'green--text' //'green'
+                return 'text-green' //'green'
             case 'cancelled':
-                return 'red--text'
+                return 'text-red'
 
             default:
-                return 'orange--text'
+                return 'text-orange'
         }
     }
 

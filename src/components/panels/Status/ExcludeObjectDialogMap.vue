@@ -53,7 +53,9 @@
 
             <g v-for="(object, index) in printing_objects_with_polygons" :key="index">
                 <polygon
-                    :points="object.polygon.map((point) => convertX(point[0]) + ',' + convertY(point[1])).join(' ')"
+                    :points="
+                        (object.polygon ?? []).map((point) => convertX(point[0]) + ',' + convertY(point[1])).join(' ')
+                    "
                     style="cursor: pointer"
                     :stroke="current_object === object.name ? primaryColor : '#666'"
                     stroke-width="2"

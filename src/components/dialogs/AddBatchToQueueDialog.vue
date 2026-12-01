@@ -6,7 +6,7 @@
             :icon="mdiPlaylistPlus"
             :margin-bottom="false">
             <template #buttons>
-                <v-btn icon rounded="0" @click="closeDialog">
+                <v-btn icon variant="text" rounded="0" @click="closeDialog">
                     <v-icon>{{ mdiCloseThick }}</v-icon>
                 </v-btn>
             </template>
@@ -15,7 +15,7 @@
                 <v-card-text>
                     <v-text-field
                         ref="inputField"
-                        v-model="input"
+                        v-model.number="input"
                         :label="$t('Files.Count')"
                         required
                         hide-spin-buttons
@@ -70,8 +70,8 @@ class AddBatchToQueueDialog extends mixins(BaseMixin) {
     @Ref() readonly inputField!: FocusableRef
 
     isValid = false
-    // because of the text field, the input is always a string
-    input: string = '1'
+    // v-model.number turns the text of the field into a number
+    input = 1
 
     get rules() {
         return {
@@ -85,7 +85,7 @@ class AddBatchToQueueDialog extends mixins(BaseMixin) {
     async addBatchToQueueAction() {
         let filename = this.filename
         if (filename.startsWith('/')) filename = filename.slice(1)
-        const array = Array(parseInt(this.input)).fill(filename)
+        const array = Array(this.input).fill(filename)
 
         await this.$store.dispatch('server/jobQueue/addToQueue', array)
 
@@ -99,7 +99,7 @@ class AddBatchToQueueDialog extends mixins(BaseMixin) {
     }
 
     resetFormState() {
-        this.input = '1'
+        this.input = 1
     }
 
     @Watch('showDialog')

@@ -6,7 +6,7 @@
             card-class="jobqueue-change-count-dialog"
             :margin-bottom="false">
             <template #buttons>
-                <v-btn icon rounded="0" @click="closeDialog">
+                <v-btn icon variant="text" rounded="0" @click="closeDialog">
                     <v-icon>{{ mdiCloseThick }}</v-icon>
                 </v-btn>
             </template>
