@@ -102,6 +102,7 @@
                             class="px-0 pt-2 pb-0"
                             :min="FILAMENT_SPEED_OVERRIDE_MIN"
                             :max="FILAMENT_SPEED_OVERRIDE_MAX"
+                            :step="1"
                             hide-details>
                             <template #prepend>
                                 <v-icon

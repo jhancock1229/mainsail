@@ -41,7 +41,9 @@
                         :max="900"
                         :step="10"
                         :label="consoleHeightTmp + 'px'"
-                        @end="updateConsoleHeight"></v-slider>
+                        @update:model-value="sliderCommit.update"
+                        @start="sliderCommit.start"
+                        @end="sliderCommit.end"></v-slider>
                 </settings-row>
                 <div class="d-flex align-center">
                     <v-icon style="opacity: 0.7">{{ mdiFilter }}</v-icon>
@@ -139,6 +141,7 @@ import { Component, Watch, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '../mixins/base'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
 import { Debounce } from '@/plugins/debounce'
+import { SliderCommit } from '@/plugins/sliderCommit'
 import { mdiFilter, mdiPencil, mdiFilterOff, mdiDelete, mdiConsoleLine } from '@mdi/js'
 import { GuiConsoleStateFilter } from '@/store/gui/console/types'
 
@@ -178,9 +181,19 @@ class SettingsConsoleTab extends mixins(BaseMixin) {
     }
 
     consoleHeightTmp = 300
+    // created() sets it: not reactive, and one per instance
+    declare sliderCommit: SliderCommit
+
+    created() {
+        this.sliderCommit = new SliderCommit((value) => this.updateConsoleHeight(value))
+    }
 
     mounted() {
         this.consoleHeightTmp = this.consoleHeight
+    }
+
+    beforeUnmount() {
+        this.sliderCommit.cancel()
     }
 
     get consoleFilters() {
