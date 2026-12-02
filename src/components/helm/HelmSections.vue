@@ -14,6 +14,7 @@
 </template>
 
 <script lang="ts">
+import { markRaw } from 'vue'
 import { Component, Watch, toNative, Vue } from 'vue-facing-decorator'
 
 const COLUMN_SELECTOR = '.sh-columns > *'
@@ -43,7 +44,7 @@ class HelmSections extends Vue {
         const main = this.main
         if (main === null) return
 
-        this.observer = new MutationObserver(this.scheduleScan)
+        this.observer = markRaw(new MutationObserver(this.scheduleScan))
         this.observer.observe(main, {
             childList: true,
             subtree: true,

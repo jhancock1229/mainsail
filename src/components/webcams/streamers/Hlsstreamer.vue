@@ -12,6 +12,7 @@
 </template>
 
 <script lang="ts">
+import { markRaw } from 'vue'
 import { Component, Prop, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import Hls from 'hls.js'
@@ -67,14 +68,16 @@ class Hlsstreamer extends mixins(BaseMixin, WebcamMixin) {
         if (Hls.isSupported()) {
             this.hls?.destroy()
 
-            this.hls = new Hls({
-                enableWorker: true,
-                lowLatencyMode: true,
-                maxLiveSyncPlaybackRate: 2,
-                liveSyncDuration: 0.5,
-                liveMaxLatencyDuration: 2,
-                backBufferLength: 5,
-            })
+            this.hls = markRaw(
+                new Hls({
+                    enableWorker: true,
+                    lowLatencyMode: true,
+                    maxLiveSyncPlaybackRate: 2,
+                    liveSyncDuration: 0.5,
+                    liveMaxLatencyDuration: 2,
+                    backBufferLength: 5,
+                })
+            )
             this.hls.loadSource(this.url)
             this.hls.attachMedia(this.video)
             this.hls.on(Hls.Events.MANIFEST_PARSED, () => {

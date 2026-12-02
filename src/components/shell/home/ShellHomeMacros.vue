@@ -23,6 +23,7 @@
 </template>
 
 <script lang="ts">
+import { markRaw } from 'vue'
 import { Component, Ref, mixins, toNative } from 'vue-facing-decorator'
 import ShellMixin from '@/components/mixins/shell'
 import { PrinterStateMacro } from '@/store/printer/types'
@@ -52,7 +53,7 @@ class ShellHomeMacros extends mixins(ShellMixin) {
     }
 
     mounted(): void {
-        this.observer = new ResizeObserver(() => this.measure())
+        this.observer = markRaw(new ResizeObserver(() => this.measure()))
         this.observer.observe(this.grid)
         this.measure()
     }

@@ -11,6 +11,7 @@
 </template>
 
 <script lang="ts">
+import { markRaw } from 'vue'
 import JMuxer from 'jmuxer'
 import { Component, Prop, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
@@ -63,21 +64,23 @@ class JMuxerStreamer extends mixins(BaseMixin, WebcamMixin) {
 
         const targetFps = this.camSettings.target_fps || 10
 
-        this.jmuxer = new JMuxer({
-            node: this.video,
-            mode: 'video',
-            flushingTime: 0,
-            fps: targetFps,
-            // debug: true,
-            onReady: () => {
-                this.status = 'connected'
-                console.log('jmuxer ready')
-            },
-            onError: (data: unknown) => {
-                this.status = 'error'
-                console.log('jmuxer error:', data)
-            },
-        })
+        this.jmuxer = markRaw(
+            new JMuxer({
+                node: this.video,
+                mode: 'video',
+                flushingTime: 0,
+                fps: targetFps,
+                // debug: true,
+                onReady: () => {
+                    this.status = 'connected'
+                    console.log('jmuxer ready')
+                },
+                onError: (data: unknown) => {
+                    this.status = 'error'
+                    console.log('jmuxer error:', data)
+                },
+            })
+        )
 
         const ws = new WebSocket(this.url)
         ws.binaryType = 'arraybuffer'

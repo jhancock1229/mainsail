@@ -85,6 +85,7 @@
 </template>
 
 <script lang="ts">
+import { markRaw } from 'vue'
 import { Component, Prop, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { defaultBigThumbnailBackground, thumbnailBigMin, thumbnailSmallMax, thumbnailSmallMin } from '@/store/variables'
@@ -267,7 +268,7 @@ class StatusPanelPrintstatusThumbnail extends mixins(BaseMixin) {
 
         if (!this.wrapper) return
 
-        this.resizeObserver = new ResizeObserver(() => this.handleResize())
+        this.resizeObserver = markRaw(new ResizeObserver(() => this.handleResize()))
         this.resizeObserver.observe(this.wrapper)
     }
 

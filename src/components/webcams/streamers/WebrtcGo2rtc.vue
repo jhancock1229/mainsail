@@ -19,6 +19,7 @@
 </template>
 
 <script lang="ts">
+import { markRaw } from 'vue'
 import { Component, Prop, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { GuiWebcamStateWebcam } from '@/store/gui/webcams/types'
@@ -156,9 +157,11 @@ class WebrtcGo2rtc extends mixins(BaseMixin, WebcamMixin) {
         this.log('connecting to ' + this.url)
         this.status = 'connecting'
 
-        this.pc = new RTCPeerConnection({
-            iceServers: [{ urls: 'stun:stun.l.google.com:19302' }],
-        })
+        this.pc = markRaw(
+            new RTCPeerConnection({
+                iceServers: [{ urls: 'stun:stun.l.google.com:19302' }],
+            })
+        )
 
         const localTracks: MediaStreamTrack[] = []
         const kinds = ['video', 'audio']
@@ -168,7 +171,7 @@ class WebrtcGo2rtc extends mixins(BaseMixin, WebcamMixin) {
         })
         this.video.srcObject = new MediaStream(localTracks)
 
-        this.ws = new WebSocket(this.url)
+        this.ws = markRaw(new WebSocket(this.url))
         this.ws.addEventListener('open', () => this.onWebSocketOpen())
         this.ws.addEventListener('message', (ev) => this.onWebSocketMessage(ev))
         this.ws.addEventListener('close', (ev) => this.onWebSocketClose(ev))

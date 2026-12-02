@@ -20,6 +20,7 @@
 </template>
 
 <script lang="ts">
+import { markRaw } from 'vue'
 import { Component, Prop, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { GuiWebcamStateWebcam } from '@/store/gui/webcams/types'
@@ -122,7 +123,7 @@ class Mjpegstreamer extends mixins(BaseMixin, WebcamMixin) {
     setupWorker() {
         if (this.worker) return
 
-        this.worker = new MjpegWorker()
+        this.worker = markRaw(new MjpegWorker())
         this.worker.onmessage = this.onWorkerMessage
 
         // transferControlToOffscreen can only be called once per canvas element
