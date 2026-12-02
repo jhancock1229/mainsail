@@ -1,4 +1,4 @@
-import { columnPanels, demo, openDashboard, openDashboardSettings } from './support'
+import { columnPanels, demo, menusClosed, noneVisible, openDashboard, openDashboardSettings } from './support'
 import { sel } from './selectors'
 
 const mod = Cypress.platform === 'darwin' ? '{meta}' : '{ctrl}'
@@ -14,21 +14,27 @@ const noRawKeys = (selector: string) =>
         .invoke('text')
         .should('not.match', /Dashboard\.Layouts|Settings\.DashboardTab|Buttons\./)
 const switchTo = (name: string) => {
+    menusClosed()
     switcher().click()
     cy.contains(`${sel.activeMenu} .dashboard-layout-menu__layout`, name).click()
     switcher().should('contain', name)
+    menusClosed()
 }
 const saveAs = (name: string) => {
+    menusClosed()
     switcher().click()
     cy.contains(`${sel.activeMenu} ${sel.listItem}`, 'Save as new layout').click()
     cy.get('.layout-name-dialog input').type(`${name}{enter}`)
     switcher().should('contain', name)
+    noneVisible('.layout-name-dialog')
 }
-const openSeeded = (seed: string) => {
+// the stored layouts arrive with the settings, after the printer state: wait for the active one before using the menu
+const openSeeded = (seed: string, active: string) => {
     demo('reset')
     demo(`layouts/${seed}`)
     cy.visit('/')
     cy.contains('.panel-toolbar', 'Standby', { timeout: 15000 })
+    switcher().should('contain', active)
 }
 const layoutRow = (name: string) => cy.contains(`${sel.activeDialog} .layout-list__item`, name)
 const layoutNames = (check: (names: string[]) => void) =>
@@ -246,6 +252,7 @@ describe('Dashboard layouts', () => {
             cy.contains('.layout-list__delete-dialog button', 'Delete').click()
             layoutNames((names) => expect(names).to.deep.equal(['Everyday']))
             layoutRow('Everyday').should('have.class', 'layout-list__item--active')
+            noneVisible('.layout-list__delete-dialog')
             cy.get('body').type('{esc}')
             switcher().should('contain', 'Everyday')
         })
@@ -334,7 +341,7 @@ describe('Dashboard layouts', () => {
 
     describe('with stored settings', () => {
         it('loads an arrangement from before named layouts unchanged', () => {
-            openSeeded('legacy')
+            openSeeded('legacy', 'Default')
 
             switcher().should('contain', 'Default')
             columnPanels(1, (titles) => expect(titles.slice(1)).to.deep.equal(['Temperatures', 'Macros']))
@@ -347,7 +354,7 @@ describe('Dashboard layouts', () => {
         })
 
         it('switches between stored layouts, from the dashboard and from the command palette', () => {
-            openSeeded('named')
+            openSeeded('named', 'Everyday')
 
             switcher().should('contain', 'Everyday')
             columns().should('have.length', 2)
@@ -373,7 +380,7 @@ describe('Dashboard layouts', () => {
         })
 
         it('reloads instead of saving when another window switched the layout', () => {
-            openSeeded('named')
+            openSeeded('named', 'Everyday')
             switchTo('Calibration')
             columns().should('have.length', 3)
             demo('layouts/named')
@@ -388,7 +395,7 @@ describe('Dashboard layouts', () => {
         })
 
         it('survives corrupt layout settings', () => {
-            openSeeded('corrupt')
+            openSeeded('corrupt', 'Kept')
 
             switcher().should('contain', 'Kept')
             columns().should('have.length', 3)

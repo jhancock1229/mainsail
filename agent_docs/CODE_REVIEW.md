@@ -33,7 +33,9 @@
 - [ ] No Vuetify 2 components, props, slots or classes (`eslint-plugin-vuetify` reports components and props in
       templates, but classes only in static `class="..."` attributes; `npm run check:vue2-classes` covers `:class`
       bindings, class strings in scripts, HTML strings and CSS selectors such as `.col`, `red--text`, `text--disabled`,
-      `subtitle-2` and `::v-deep`; check `:deep()` rules by hand)
+      `subtitle-2` and `::v-deep`, plus `${color}--text`, colour names with a space modifier such as `'grey darken-3'`
+      and bare colour classes such as `{ success: on }` in `:class` bindings and `*Class`/`*Classes` getters; check
+      `:deep()` rules and colours passed through other names by hand)
 
 ### Performance
 

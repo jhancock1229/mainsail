@@ -67,6 +67,103 @@ describe('check-vue2-classes', () => {
         expect(found(source, 'actions.ts')).toEqual(['1:color:text--blue', '2:color:primary--text'])
     })
 
+    it('flags colour classes built at run time from a variable', () => {
+        const source = [
+            '<template>',
+            '    <v-btn :class="`${messageType.color}--text my-1`" />',
+            '    <span :class="`text--${tone}`" />',
+            '</template>',
+            '<script lang="ts">',
+            'export default {',
+            '    computed: {',
+            "        buttonClasses() { return [this.color + '--text', 'my-1'] },",
+            '    },',
+            '}',
+            '</script>',
+            '',
+        ].join('\n')
+        expect(found(source)).toEqual(['2:color:${messageType.color}--text', '3:color:text--${', "8:color:+ '--text"])
+    })
+
+    it('flags Vuetify 2 colour names with a space modifier, in colour props and in script', () => {
+        const source = [
+            '<template>',
+            '    <panel toolbar-color="orange darken-2" />',
+            "    <v-btn :color=\"dark ? 'grey darken-3' : 'grey lighten-1'\" />",
+            '</template>',
+            '<script lang="ts">',
+            "export const statusColor = (s: string) => (s === 'run' ? 'blue accent-3' : 'green')",
+            "const typo = { 'grey lighten4': loaded }",
+            '</script>',
+            '',
+        ].join('\n')
+        expect(found(source)).toEqual([
+            '2:color-modifier:darken-2',
+            '3:color-modifier:darken-3',
+            '3:color-modifier:lighten-1',
+            '6:color-modifier:accent-3',
+            '7:color-modifier:lighten4',
+        ])
+    })
+
+    it('flags bare colour names used as classes in :class bindings and class getters', () => {
+        const source = [
+            '<template>',
+            '    <span class="sensor primary" :class="{ success: on, error: !on }" />',
+            '    <div class="bg-grey" :class="{ \'darken-3\': dark }" />',
+            '</template>',
+            '<script lang="ts">',
+            'export default class A {',
+            '    get sensorClasses() {',
+            '        return {',
+            '            success: this.on,',
+            '            error: !this.on,',
+            "            'grey lighten4': this.loaded,",
+            '        }',
+            '    }',
+            '    get motorsOffClass() {',
+            "        return [this.homed ? 'primary' : 'warning']",
+            '    }',
+            '    get options() {',
+            "        return { error: this.failed, color: 'success' }",
+            '    }',
+            '}',
+            '</script>',
+            '',
+        ].join('\n')
+        expect(found(source)).toEqual([
+            '2:color:primary',
+            '2:color:success',
+            '2:color:error',
+            '3:color-modifier:darken-3',
+            '9:color:success',
+            '10:color:error',
+            '11:color:grey',
+            '11:color-modifier:lighten4',
+            '15:color:primary',
+            '15:color:warning',
+        ])
+    })
+
+    it('accepts a colour-named class that the same file styles itself', () => {
+        const source = [
+            '<template><svg><a :class="motorsOffClass" /></svg></template>',
+            '<script lang="ts">',
+            'export default class A {',
+            '    get motorsOffClass() {',
+            "        return [this.homed ? 'primary' : 'warning']",
+            '    }',
+            '}',
+            '</script>',
+            '<style scoped>',
+            'svg a.primary { fill: blue; }',
+            'svg a.warning { fill: orange; }',
+            '</style>',
+            '',
+        ].join('\n')
+        expect(found(source)).toEqual([])
+    })
+
     it('accepts the Vuetify 3 equivalents and ordinary words', () => {
         const good = [
             '<template>',
@@ -76,12 +173,16 @@ describe('check-vue2-classes', () => {
             '        <span :class="{ \'text-error\': warn }" class="text-medium-emphasis text-disabled">c</span>',
             '        <v-text-field :label="title" :hint="caption" />',
             '        <div class="v-row"><div class="v-col-auto">d</div></div>',
+            '        <v-btn :class="`text-${color} my-1`" color="grey-darken-3" toolbar-color="orange-darken-2" />',
+            "        <span :class=\"{ 'bg-success': on, 'bg-grey-darken-3': dark, active: on }\" />",
             '    </v-row>',
             '</template>',
             '<script lang="ts">',
             "const direction = 'row'",
             "const title = 'caption'",
             "const flex = { flexDirection: 'row', grow: 1 }",
+            "const result = { success: true, error: '', color: 'blue-accent-3' }",
+            "const bg = 'rgb(var(--v-theme-primary-lighten-1))'",
             '</script>',
             '<style scoped>',
             '.list :deep(td) { padding: 0; }',

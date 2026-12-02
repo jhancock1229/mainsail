@@ -1,5 +1,5 @@
 <template>
-    <div class="bg-grey flex-grow-1 afc-unit-lane d-flex flex-column" :class="laneStatusClass">
+    <div class="flex-grow-1 afc-unit-lane d-flex flex-column" :class="laneStatusClass">
         <afc-panel-unit-lane-header :name="name" />
         <template v-if="laneReady">
             <afc-panel-unit-lane-body :name="name" />
@@ -29,8 +29,8 @@ class AfcPanelUnitLane extends mixins(BaseMixin, AfcMixin) {
 
     get laneStatusClass() {
         return {
-            'darken-3': this.$vuetify.theme.global.current.dark,
-            'lighten-2': !this.$vuetify.theme.global.current.dark,
+            'bg-grey-darken-3': this.$vuetify.theme.global.current.dark,
+            'bg-grey-lighten-2': !this.$vuetify.theme.global.current.dark,
             'border-error': this.laneActive && this.afcErrorState,
             'border-success': this.laneActive && !this.afcErrorState,
         }

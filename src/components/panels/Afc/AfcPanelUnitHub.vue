@@ -34,8 +34,8 @@ class AfcPanelUnitHub extends mixins(BaseMixin, AfcMixin) {
 
     get sensorClass() {
         return {
-            success: this.sensorStatus,
-            error: !this.sensorStatus,
+            'bg-success': this.sensorStatus,
+            'bg-error': !this.sensorStatus,
         }
     }
 }

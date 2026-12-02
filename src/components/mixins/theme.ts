@@ -40,7 +40,7 @@ export default class ThemeMixin extends Vue {
     }
 
     get machineButtonCol() {
-        return this.$vuetify.theme.global.current.dark ? 'grey darken-3' : 'grey lighten-1'
+        return this.$vuetify.theme.global.current.dark ? 'grey-darken-3' : 'grey-lighten-1'
     }
 
     get draggableBgStyle() {
