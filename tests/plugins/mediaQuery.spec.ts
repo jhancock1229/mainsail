@@ -18,21 +18,6 @@ const modern = (matches: boolean) => {
     }
 }
 
-const legacy = (matches: boolean) => {
-    const listeners = new Set<Listener>()
-    const list = {
-        matches,
-        addListener: (listener: Listener) => listeners.add(listener),
-        removeListener: (listener: Listener) => listeners.delete(listener),
-    }
-
-    return {
-        list,
-        listeners,
-        fire: (value: boolean) => listeners.forEach((listener) => listener({ matches: value } as MediaQueryListEvent)),
-    }
-}
-
 const stubWindow = (list: unknown) => vi.stubGlobal('window', { matchMedia: () => list })
 
 afterEach(() => vi.unstubAllGlobals())
@@ -57,19 +42,6 @@ describe('listenToMedia', () => {
         expect(media.listeners.size).toBe(1)
         stop()
 
-        expect(media.listeners.size).toBe(0)
-    })
-
-    it('works on older Safari, which only has addListener', () => {
-        const media = legacy(true)
-        stubWindow(media.list)
-        const seen: boolean[] = []
-
-        const stop = listenToMedia('(max-width: 959px)', (matches) => seen.push(matches))
-        media.fire(false)
-        stop()
-
-        expect(seen).toEqual([true, false])
         expect(media.listeners.size).toBe(0)
     })
 

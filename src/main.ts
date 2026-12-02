@@ -1,5 +1,4 @@
-import '@/polyfills' // must stay the first import: installs APIs missing on the Safari 13 browser floor
-import 'regenerator-runtime' // async polyfill used by the gcodeviewer
+import '@/polyfills' // must stay the first import: installs APIs missing on the Safari 15.4 browser floor
 import { createApp } from 'vue'
 import App from '@/App.vue'
 import vuetify from '@/plugins/vuetify'

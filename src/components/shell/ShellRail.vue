@@ -191,12 +191,6 @@ export default toNative(ShellRail)
     min-width: 0;
 }
 
-@supports not (inset: 0) {
-    .shell-rail > * + * {
-        margin-top: 4px;
-    }
-}
-
 .shell-rail__name {
     display: flex;
     align-items: center;
@@ -206,12 +200,6 @@ export default toNative(ShellRail)
     line-height: 1.5;
     min-height: 43px;
     padding: 4px 12px 16px;
-}
-
-@supports not (inset: 0) {
-    .shell-rail__name > * + * {
-        margin-left: 4px;
-    }
 }
 
 .shell-rail__name-text {
@@ -224,13 +212,6 @@ export default toNative(ShellRail)
     display: flex;
     flex-direction: column;
     gap: 4px;
-}
-
-@supports not (inset: 0) {
-    .shell-rail__links > * + * {
-        margin-top: 4px;
-        margin-left: 0;
-    }
 }
 
 .shell-rail__link {
@@ -314,12 +295,6 @@ export default toNative(ShellRail)
     align-items: center;
     gap: 8px;
     cursor: pointer;
-}
-
-@supports not (inset: 0) {
-    .shell-rail__search > * + * {
-        margin-left: 8px;
-    }
 }
 
 .shell-rail__search:hover {

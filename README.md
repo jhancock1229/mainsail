@@ -47,9 +47,9 @@ out [more](https://docs.mainsail.xyz/setup#mymainsailxyz).
 
 ## Browser Support
 
-Mainsail builds for current evergreen browsers and, at minimum, Safari 13 / iOS 13. Missing APIs on older browsers are
-polyfilled (core-js and ResizeObserver). Safari older than 16.5.2 still shows the "Outdated Browser" warning, because
-some features, such as the G-code viewer, are only tested on newer versions.
+Mainsail builds for current evergreen browsers and, at minimum, Safari 15.4 / iOS 15.4, the oldest version that
+Vuetify 3 supports. Safari older than 16.5.2 still shows the "Outdated Browser" warning, because some features, such as
+the G-code viewer, are only tested on newer versions.
 
 ## Documentation
 

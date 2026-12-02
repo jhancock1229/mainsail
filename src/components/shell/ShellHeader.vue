@@ -54,12 +54,6 @@ export default toNative(ShellHeader)
     min-width: 0;
 }
 
-@supports not (inset: 0) {
-    .shell-header > * + * {
-        margin-left: 24px;
-    }
-}
-
 .shell-header--tabs {
     padding-bottom: 14px;
 }
@@ -81,12 +75,6 @@ export default toNative(ShellHeader)
     align-items: baseline;
     gap: 16px;
     min-width: 0;
-}
-
-@supports not (inset: 0) {
-    .shell-header__side > * + * {
-        margin-left: 16px;
-    }
 }
 
 .shell-header__status {

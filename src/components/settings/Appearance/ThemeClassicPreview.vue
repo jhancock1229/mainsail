@@ -127,12 +127,6 @@ export default toNative(ThemeClassicPreview)
     box-sizing: content-box;
 }
 
-@supports not (inset: 0) {
-    .theme-classic-preview__toolbar > * + * {
-        margin-left: 5px;
-    }
-}
-
 .theme-classic-preview__dot {
     width: 6px;
     height: 6px;
@@ -149,12 +143,6 @@ export default toNative(ThemeClassicPreview)
     display: flex;
     align-items: flex-end;
     gap: 8px;
-}
-
-@supports not (inset: 0) {
-    .theme-classic-preview__body > * + * {
-        margin-left: 8px;
-    }
 }
 
 .theme-classic-preview__chart {

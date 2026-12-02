@@ -254,14 +254,7 @@ class SettingsNotificationsTab extends mixins(EventNotificationsMixin) {
     async requestBrowserPermission(): Promise<void> {
         if (this.readBrowserNotificationStatus() === 'default') {
             try {
-                // old Safari versions only know the callback
-                await new Promise<void>((resolve) => {
-                    const result = Notification.requestPermission(() => resolve()) as Promise<unknown> | undefined
-                    result?.then(
-                        () => resolve(),
-                        () => resolve()
-                    )
-                })
+                await Notification.requestPermission()
             } catch {
                 // the status read below reports a failure
             }
@@ -294,17 +287,6 @@ export default toNative(SettingsNotificationsTab)
 
 .notification-rules__title {
     row-gap: 2px;
-}
-
-@supports not (inset: 0) {
-    .notification-rules__title > * {
-        margin-right: 0;
-        margin-bottom: 2px;
-    }
-
-    .notification-rules__title {
-        margin-bottom: -2px;
-    }
 }
 
 .notification-rules__description {
