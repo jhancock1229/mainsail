@@ -33,6 +33,7 @@ import { mdiDelete, mdiPencil } from '@mdi/js'
 import PresetsEntry from '@/components/settings/Presets/PresetsEntry.vue'
 import PresetsEntryCooldown from '@/components/settings/Presets/PresetsEntryCooldown.vue'
 import PresetsForm from '@/components/settings/Presets/PresetsForm.vue'
+import { cloneState } from '@/plugins/reactivity'
 
 @Component({
     components: { PresetsForm, PresetsEntryCooldown, PresetsEntry, SettingsRow },
@@ -64,7 +65,7 @@ class SettingsPresetsTab extends mixins(BaseMixin) {
     }
 
     edit(preset: GuiPresetsStatePreset) {
-        this.formPreset = structuredClone(preset)
+        this.formPreset = cloneState(preset)
         this.boolForm = true
     }
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { reactive, watch as vueWatch } from 'vue'
-import { del, set } from '@/plugins/reactivity'
+import { isProxy, reactive, readonly, shallowReactive, watch as vueWatch } from 'vue'
+import { cloneState, del, set } from '@/plugins/reactivity'
 
 // Watches an expression and records how often it fires (sync, so no ticks needed).
 const watch = (expression: () => unknown) => {
@@ -51,5 +51,32 @@ describe('reactivity seam', () => {
         del(state.list, 0)
 
         expect(state.list).toEqual([2, 3])
+    })
+})
+
+describe('cloneState', () => {
+    // structuredClone() throws a DataCloneError on a Vue proxy: editing a temperature preset failed with it
+    it('copies reactive state, which structuredClone() refuses', () => {
+        const preset = reactive({ id: 'a', name: 'PLA', values: { extruder: { bool: true, value: 210 } }, list: [1] })
+        expect(() => structuredClone(preset)).toThrow()
+
+        const copy = cloneState(preset)
+
+        expect(copy).toEqual({ id: 'a', name: 'PLA', values: { extruder: { bool: true, value: 210 } }, list: [1] })
+        expect(isProxy(copy)).toBe(false)
+        copy.values.extruder.value = 0
+        copy.list.push(2)
+        expect(preset.values.extruder.value).toBe(210)
+        expect(preset.list).toEqual([1])
+    })
+
+    it('unwraps proxies nested in raw objects', () => {
+        const state = shallowReactive({ inner: readonly(reactive({ a: [1, { b: 2 }] })) })
+
+        expect(cloneState(state)).toEqual({ inner: { a: [1, { b: 2 }] } })
+    })
+
+    it('keeps null and primitive values', () => {
+        expect(cloneState(reactive({ id: null, n: 1, s: 'x', b: false }))).toEqual({ id: null, n: 1, s: 'x', b: false })
     })
 })
