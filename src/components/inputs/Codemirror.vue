@@ -13,6 +13,7 @@ import ThemeMixin from '@/components/mixins/theme'
 import { basicSetup } from 'codemirror'
 import { EditorView, keymap } from '@codemirror/view'
 import { EditorState, Prec } from '@codemirror/state'
+import { markRaw } from 'vue'
 import { vscodeDark, vscodeLight } from '@uiw/codemirror-theme-vscode'
 import { indentUnit, syntaxHighlighting } from '@codemirror/language'
 import { klipperConfig, gcode } from '@/plugins/codemirror/lezer'
@@ -72,9 +73,13 @@ class Codemirror extends mixins(BaseMixin, ThemeMixin) {
     }
 
     initialize() {
-        this.codemirror = new EditorView({
-            parent: this.editor,
-        })
+        // markRaw: a reactive proxy around the view breaks CodeMirror's identity checks (no syntax highlighting) and
+        // slows every access down
+        this.codemirror = markRaw(
+            new EditorView({
+                parent: this.editor,
+            })
+        )
         this.cminstance = this.codemirror
 
         this.$nextTick(() => {

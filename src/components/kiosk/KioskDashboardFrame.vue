@@ -44,6 +44,7 @@
 </template>
 
 <script lang="ts">
+import { markRaw } from 'vue'
 import { Component, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import DashboardMixin from '@/components/mixins/dashboard'
 import KioskMixin from '@/components/mixins/kiosk'
@@ -126,7 +127,7 @@ class KioskDashboardFrame extends mixins(DashboardMixin, KioskMixin) {
     }
 
     mounted(): void {
-        this.contentObserver = new MutationObserver(this.findEmptyPanels)
+        this.contentObserver = markRaw(new MutationObserver(this.findEmptyPanels))
         this.contentObserver.observe(this.panelContainer, { childList: true, subtree: true })
         this.findEmptyPanels()
     }

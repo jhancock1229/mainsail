@@ -20,6 +20,7 @@
 </template>
 
 <script lang="ts">
+import { markRaw } from 'vue'
 import { Component, Prop, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { GuiWebcamStateWebcam } from '@/store/gui/webcams/types'
@@ -142,7 +143,7 @@ class WebrtcCameraStreamer extends mixins(BaseMixin, WebcamMixin) {
             iceServers: iceResponse.iceServers ?? [],
             sdpSemantics: 'unified-plan',
         }
-        this.pc = new RTCPeerConnection(peerConnectionConfig)
+        this.pc = markRaw(new RTCPeerConnection(peerConnectionConfig))
 
         this.pc.addTransceiver('video', { direction: 'recvonly' })
 

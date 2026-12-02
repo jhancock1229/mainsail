@@ -15,6 +15,7 @@
 </template>
 
 <script lang="ts">
+import { markRaw } from 'vue'
 import { Component, Watch, mixins, toNative } from 'vue-facing-decorator'
 import ShellMixin from '@/components/mixins/shell'
 import { buildShellSettingsTabs } from '@/components/shell/settingsTabs'
@@ -77,7 +78,7 @@ class ShellSections extends mixins(ShellMixin) {
         this.main = document.querySelector<HTMLElement>('.shell__main')
         if (this.main === null) return
 
-        this.observer = new MutationObserver(this.schedule)
+        this.observer = markRaw(new MutationObserver(this.schedule))
         this.observer.observe(this.main, { childList: true, subtree: true })
         this.main.addEventListener('touchstart', this.onTouchStart, { passive: true })
         this.main.addEventListener('touchend', this.onTouchEnd, { passive: true })

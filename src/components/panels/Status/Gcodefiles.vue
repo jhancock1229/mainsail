@@ -20,6 +20,7 @@
 </template>
 
 <script lang="ts">
+import { markRaw } from 'vue'
 import { Component, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import ControlMixin from '@/components/mixins/control'
@@ -87,7 +88,7 @@ class StatusPanelGcodefiles extends mixins(BaseMixin, ControlMixin) {
     }
 
     mounted() {
-        this.resizeObserver = new ResizeObserver(() => this.handleResize())
+        this.resizeObserver = markRaw(new ResizeObserver(() => this.handleResize()))
         this.resizeObserver.observe(this.filesGcodeCard.$el)
 
         this.calcContentTdWidth()

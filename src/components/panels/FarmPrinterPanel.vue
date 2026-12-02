@@ -112,6 +112,7 @@
 </template>
 
 <script lang="ts">
+import { markRaw } from 'vue'
 import type { ComponentPublicInstance } from 'vue'
 import { Component, Prop, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
@@ -243,7 +244,7 @@ class FarmPrinterPanel extends mixins(BaseMixin, ThemeMixin, WebcamMixin) {
     mounted() {
         this.calcImageHeight()
 
-        this.resizeObserver = new ResizeObserver(() => this.handleResize())
+        this.resizeObserver = markRaw(new ResizeObserver(() => this.handleResize()))
         this.resizeObserver.observe(this.panel.$el)
     }
 
