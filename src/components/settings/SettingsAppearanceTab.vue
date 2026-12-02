@@ -100,8 +100,14 @@
                                 :max="maxRadius"
                                 :step="1"
                                 :label="tokens.radius + 'px'"
-                                @update:model-value="previewRadius"
-                                @end="saveRadius" />
+                                @update:model-value="
+                                    (value: number) => {
+                                        previewRadius(value)
+                                        radiusCommit.update(value)
+                                    }
+                                "
+                                @start="radiusCommit.start"
+                                @end="radiusCommit.end" />
                         </settings-row>
                     </div>
                     <div class="appearance-token">
@@ -369,6 +375,7 @@ import ThemePresetCard from '@/components/settings/Appearance/ThemePresetCard.vu
 import ThemeClassicPreview from '@/components/settings/Appearance/ThemeClassicPreview.vue'
 import ThemeShellPreview from '@/components/settings/Appearance/ThemeShellPreview.vue'
 import { clearColorObject } from '@/plugins/helpers'
+import { SliderCommit } from '@/plugins/sliderCommit'
 import { InterfaceShell } from '@/plugins/shellNavigation'
 import { defaultPrimaryColor } from '@/store/variables'
 import {
@@ -452,6 +459,8 @@ class SettingsAppearanceTab extends mixins(BaseMixin, ThemeMixin) {
 
     importMessage = ''
     importFailed = false
+    // created() sets it: not reactive, and one per instance
+    declare radiusCommit: SliderCommit
 
     get isShell(): boolean {
         return this.settingsInterface === 'new'
@@ -637,6 +646,14 @@ class SettingsAppearanceTab extends mixins(BaseMixin, ThemeMixin) {
             )
 
         return warnings
+    }
+
+    created() {
+        this.radiusCommit = new SliderCommit((value) => this.saveRadius(value))
+    }
+
+    beforeUnmount() {
+        this.radiusCommit.cancel()
     }
 
     presetAccent(preset: ThemePreset | ShellThemePreset): string {

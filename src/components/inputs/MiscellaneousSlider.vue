@@ -72,7 +72,9 @@
                         :step="0.01"
                         :color="sliderValue < off_below && sliderValue > 0 ? 'red' : undefined"
                         hide-details
-                        @end="changeSliderValue">
+                        @update:model-value="sliderCommit.update"
+                        @start="sliderCommit.start"
+                        @end="sliderCommit.end">
                         <template #prepend>
                             <v-icon :disabled="isLocked || sliderValue <= min" @click="decrement">
                                 {{ mdiMinus }}
@@ -93,6 +95,7 @@
 import { convertName } from '@/plugins/helpers'
 import { Component, Prop, Watch, mixins, toNative } from 'vue-facing-decorator'
 import { Debounce } from '@/plugins/debounce'
+import { SliderCommit } from '@/plugins/sliderCommit'
 import BaseMixin from '@/components/mixins/base'
 import {
     mdiFan,
@@ -120,6 +123,8 @@ class MiscellaneousSlider extends mixins(BaseMixin) {
 
     convertName = convertName
     declare private timeout: ReturnType<typeof setTimeout>
+    // created() sets it: not reactive, and one per instance
+    declare sliderCommit: SliderCommit
     isLocked: boolean = false
     private invalidChars: string[] = ['e', 'E', '+']
 
@@ -247,8 +252,16 @@ class MiscellaneousSlider extends mixins(BaseMixin) {
         this.sendCmd(newVal)
     }
 
+    created() {
+        this.sliderCommit = new SliderCommit(() => this.changeSliderValue())
+    }
+
     mounted() {
         this.sliderValue = this.value
+    }
+
+    beforeUnmount() {
+        this.sliderCommit.cancel()
     }
 
     @Watch('value')
