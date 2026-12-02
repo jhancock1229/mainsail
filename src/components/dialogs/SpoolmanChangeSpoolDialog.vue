@@ -78,6 +78,7 @@ import { mdiCloseThick, mdiAdjust, mdiDatabase, mdiMagnify, mdiRefresh, mdiEject
 import { ServerSpoolmanStateSpool } from '@/store/server/spoolman/types'
 import SpoolmanChangeSpoolDialogRow from '@/components/dialogs/SpoolmanChangeSpoolDialogRow.vue'
 @Component({
+    emits: ['select-spool'],
     components: { SpoolmanChangeSpoolDialogRow, Panel },
 })
 class SpoolmanChangeSpoolDialog extends mixins(BaseMixin) {

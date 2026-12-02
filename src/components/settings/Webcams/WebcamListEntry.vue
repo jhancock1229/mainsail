@@ -32,6 +32,7 @@ import { mdiDelete, mdiPencil, mdiLightbulbOutline } from '@mdi/js'
 import WebcamMixin from '@/components/mixins/webcam'
 
 @Component({
+    emits: ['edit-webcam'],
     components: {
         SettingsRow,
     },

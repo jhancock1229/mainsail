@@ -32,6 +32,7 @@ import { caseInsensitiveSort } from '@/plugins/helpers'
 import { GuiMiscellaneousStateEntryPreset } from '@/store/gui/miscellaneous/types'
 
 @Component({
+    emits: ['edit-preset', 'close', 'create-preset'],
     components: { SettingsRow },
 })
 class SettingsMiscellaneousTabLightPresetsList extends mixins(BaseMixin) {

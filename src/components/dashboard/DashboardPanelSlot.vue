@@ -40,6 +40,7 @@ import { TranslateResult } from 'vue-i18n'
 const selfSizedPanels = ['miniconsole', 'temperature', 'print-hero', 'webcam']
 
 @Component({
+    emits: ['cycle-density', 'toggle-visible'],
     provide() {
         return { dashboardPanelSlot: this }
     },

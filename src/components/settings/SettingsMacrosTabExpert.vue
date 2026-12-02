@@ -324,6 +324,7 @@ import type { LayoutSaveResult } from '@/store/gui/layoutSync'
 import { DraggableChangeEvent } from '@/types/vuedraggable'
 
 @Component({
+    emits: ['update:showGeneral', 'scrollToTop'],
     components: { SettingsRow, SettingsColorPicker, draggable },
 })
 class SettingsMacrosTabExpert extends mixins(BaseMixin, ThemeMixin) {

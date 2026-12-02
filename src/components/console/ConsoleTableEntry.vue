@@ -16,7 +16,7 @@ import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import { ServerStateEvent } from '@/store/server/types'
 import BaseMixin from '@/components/mixins/base'
 
-@Component
+@Component({ emits: ['command-click'] })
 class ConsoleTableEntry extends mixins(BaseMixin) {
     @Prop({ required: true }) readonly event!: ServerStateEvent
 

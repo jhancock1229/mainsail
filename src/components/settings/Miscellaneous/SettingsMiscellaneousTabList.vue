@@ -18,6 +18,7 @@ import MiscellaneousMixin from '@/components/mixins/miscellaneous'
 import SettingsMiscellaneousTabListLight from '@/components/settings/Miscellaneous/SettingsMiscellaneousTabListLight.vue'
 
 @Component({
+    emits: ['open-page'],
     components: { SettingsMiscellaneousTabListLight },
 })
 class SettingsMiscellaneousTabList extends mixins(BaseMixin, MiscellaneousMixin) {

@@ -22,6 +22,7 @@ import BaseMixin from '@/components/mixins/base'
 import { mdiAlert, mdiCloseThick } from '@mdi/js'
 
 @Component({
+    emits: ['action'],
     components: { Panel },
 })
 class ConfirmationDialog extends mixins(BaseMixin) {

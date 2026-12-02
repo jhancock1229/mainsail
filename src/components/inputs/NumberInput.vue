@@ -54,7 +54,7 @@ import BaseMixin from '@/components/mixins/base'
 import { mdiChevronDown, mdiChevronUp, mdiRestart } from '@mdi/js'
 import { TranslateResult } from 'vue-i18n'
 
-@Component
+@Component({ emits: ['submit'] })
 class NumberInput extends mixins(BaseMixin) {
     mdiRestart = mdiRestart
     mdiChevronUp = mdiChevronUp

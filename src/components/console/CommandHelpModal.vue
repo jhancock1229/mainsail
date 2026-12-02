@@ -62,6 +62,7 @@ import { mdiHelp, mdiCloseThick } from '@mdi/js'
 import CommandHelpModalEntry from '@/components/console/CommandHelpModalEntry.vue'
 
 @Component({
+    emits: ['onCommand'],
     components: { CommandHelpModalEntry, Panel },
 })
 class CommandHelpModal extends mixins(BaseMixin) {

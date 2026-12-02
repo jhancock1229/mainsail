@@ -18,7 +18,9 @@ import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin, { GATE_EMPTY } from '@/components/mixins/mmu'
 
-@Component({})
+@Component({
+    emits: ['select-gate', 'select-endless-spool-group'],
+})
 class MmuGateDialogRow extends mixins(BaseMixin, MmuMixin) {
     @Prop({ required: true }) readonly gate!: number
     @Prop({ required: true }) readonly selectedGate!: number
