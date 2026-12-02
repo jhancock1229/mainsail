@@ -65,6 +65,7 @@ import MmuTtgMapGate from '@/components/panels/Mmu/MmuTtgMapGate.vue'
 import MmuTtgMapGroup from '@/components/panels/Mmu/MmuTtgMapGroup.vue'
 
 @Component({
+    emits: ['click'],
     components: { MmuTtgMapGroup, MmuTtgMapGate },
 })
 class MmuTtgMap extends mixins(BaseMixin, MmuMixin) {

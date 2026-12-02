@@ -36,6 +36,7 @@ import MmuMixin, { MmuMachineUnit, TOOL_GATE_BYPASS } from '@/components/mixins/
 import MmuUnitGateMenu from '@/components/panels/Mmu/MmuUnitGateMenu.vue'
 
 @Component({
+    emits: ['edit-filament', 'select-gate'],
     components: { MmuUnitGateMenu },
 })
 class MmuUnitGate extends mixins(BaseMixin, MmuMixin) {

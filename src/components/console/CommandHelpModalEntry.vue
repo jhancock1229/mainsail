@@ -11,7 +11,7 @@
 import BaseMixin from '@/components/mixins/base'
 import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 
-@Component
+@Component({ emits: ['click-on-command'] })
 class CommandHelpModalEntry extends mixins(BaseMixin) {
     @Prop({ required: true, type: String }) readonly command!: string
 

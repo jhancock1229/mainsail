@@ -26,6 +26,7 @@ import SettingsRow from '@/components/settings/SettingsRow.vue'
 import { mdiDelete, mdiPencil } from '@mdi/js'
 
 @Component({
+    emits: ['close'],
     components: { SettingsRow },
 })
 class PresetsFormCooldown extends mixins(BaseMixin) {

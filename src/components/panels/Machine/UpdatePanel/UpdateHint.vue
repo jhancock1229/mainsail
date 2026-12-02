@@ -45,6 +45,7 @@ import GitCommitsListDay from '@/components/panels/Machine/UpdatePanel/GitCommit
 import UpdateHintAlert from '@/components/panels/Machine/UpdatePanel/UpdateHintAlert.vue'
 
 @Component({
+    emits: ['do-update', 'open-commit-history'],
     components: { GitCommitsListDay, Panel, UpdateHintAlert },
 })
 class UpdateHint extends mixins(BaseMixin) {

@@ -46,6 +46,7 @@ import StatusPanelExcludeObjectDialog from '@/components/panels/Status/ExcludeOb
 import { mdiPrinter3dNozzle, mdiSelectionRemove } from '@mdi/js'
 import ConfirmationDialog from '@/components/dialogs/ConfirmationDialog.vue'
 @Component({
+    emits: ['update:showDialog'],
     components: { ConfirmationDialog, StatusPanelExcludeObjectDialog },
 })
 class StatusPanelExcludeObject extends mixins(BaseMixin) {

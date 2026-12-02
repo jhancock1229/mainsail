@@ -31,7 +31,7 @@ import BaseMixin from '@/components/mixins/base'
 import { MAX_LAYOUT_NAME_LENGTH, sanitizeLayoutName } from '@/plugins/layoutNames'
 import { TranslateResult } from 'vue-i18n'
 
-@Component
+@Component({ emits: ['confirm', 'close'] })
 class LayoutNameDialog extends mixins(BaseMixin) {
     @Prop({ type: Boolean, required: true }) declare readonly show: boolean
     @Prop({ type: String, required: true }) declare readonly title: string | TranslateResult

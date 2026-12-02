@@ -18,6 +18,7 @@ import { mdiDelete, mdiPencil } from '@mdi/js'
 import { GuiMiscellaneousStateEntryLightgroup } from '@/store/gui/miscellaneous/types'
 
 @Component({
+    emits: ['edit-group'],
     components: { SettingsRow },
 })
 class SettingsMiscellaneousTabLightGroupsListEntry extends mixins(BaseMixin) {

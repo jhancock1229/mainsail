@@ -20,6 +20,7 @@ import { convertName } from '@/plugins/helpers'
 import MiscellaneousMixin from '@/components/mixins/miscellaneous'
 
 @Component({
+    emits: ['open-page'],
     components: { SettingsRow },
 })
 class SettingsMiscellaneousTabListLight extends mixins(BaseMixin, MiscellaneousMixin) {

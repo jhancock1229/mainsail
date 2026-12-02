@@ -19,6 +19,7 @@ import { convertName } from '@/plugins/helpers'
 import { mdiDelete, mdiPencil } from '@mdi/js'
 
 @Component({
+    emits: ['edit'],
     components: { SettingsRow },
 })
 class PresetsEntry extends mixins(BaseMixin) {

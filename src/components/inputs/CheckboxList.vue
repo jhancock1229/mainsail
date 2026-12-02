@@ -27,7 +27,7 @@ import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '../mixins/base'
 import { TranslateResult } from 'vue-i18n'
 
-@Component
+@Component({ emits: ['update:selectedCheckboxes'] })
 class CheckboxList extends mixins(BaseMixin) {
     @Prop({ required: true })
     declare readonly options: { label: string | TranslateResult; value: string }[]

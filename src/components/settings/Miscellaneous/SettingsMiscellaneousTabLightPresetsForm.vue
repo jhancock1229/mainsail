@@ -118,6 +118,7 @@ interface ColorData {
 }
 
 @Component({
+    emits: ['close'],
     components: { SettingsRow },
 })
 class SettingsMiscellaneousTabLightPresetsForm extends mixins(BaseMixin) {

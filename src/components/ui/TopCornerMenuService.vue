@@ -43,7 +43,9 @@ import { mdiPlay, mdiRestart, mdiStop } from '@mdi/js'
 import { capitalize } from '@/plugins/helpers'
 import ServiceMixins from '@/components/mixins/services'
 
-@Component({})
+@Component({
+    emits: ['close-menu'],
+})
 class TopCornerMenuService extends mixins(BaseMixin, ServiceMixins) {
     mdiPlay = mdiPlay
     mdiRestart = mdiRestart

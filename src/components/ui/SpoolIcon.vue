@@ -63,7 +63,9 @@ const SPOOL_CX = 243.52
 const SPOOL_CY = 243.52
 const SPOOL_OUTER_R = 232.97
 
-@Component({})
+@Component({
+    emits: ['click-spool'],
+})
 class SpoolIcon extends mixins(BaseMixin) {
     @Prop({ required: false, default: '#ff0' })
     declare readonly color: string
