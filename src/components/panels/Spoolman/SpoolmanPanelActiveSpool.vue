@@ -28,6 +28,7 @@ import SpoolmanChangeSpoolDialog from '@/components/dialogs/SpoolmanChangeSpoolD
 import { ServerSpoolmanStateSpool } from '@/store/server/spoolman/types'
 
 @Component({
+    emits: ['change-spool'],
     components: { Panel, SpoolmanChangeSpoolDialog },
 })
 class SpoolmanPanelActiveSpool extends mixins(BaseMixin) {

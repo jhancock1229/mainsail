@@ -47,7 +47,9 @@ import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { ServerSpoolmanStateSpool } from '@/store/server/spoolman/types'
 import AfcMixin from '@/components/mixins/afc'
-@Component({})
+@Component({
+    emits: ['set-spool'],
+})
 class SpoolmanChangeSpoolDialogRow extends mixins(BaseMixin, AfcMixin) {
     @Prop({ required: true }) declare readonly spool: ServerSpoolmanStateSpool
     @Prop({ required: false }) declare readonly max_id_digits: number

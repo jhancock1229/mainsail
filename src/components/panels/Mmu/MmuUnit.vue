@@ -35,7 +35,7 @@ import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin, { TOOL_GATE_BYPASS } from '@/components/mixins/mmu'
 
-@Component
+@Component({ emits: ['edit-filament', 'select-gate'] })
 class MmuUnit extends mixins(BaseMixin, MmuMixin) {
     TOOL_GATE_BYPASS = TOOL_GATE_BYPASS
 

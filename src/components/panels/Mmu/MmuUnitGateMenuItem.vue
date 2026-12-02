@@ -12,7 +12,7 @@ import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin, { MmuUnitGateContextMenuItem } from '@/components/mixins/mmu'
 
-@Component
+@Component({ emits: ['close-context-menu'] })
 class MmuUnitGateMenuItem extends mixins(BaseMixin, MmuMixin) {
     @Prop({ type: Object, required: true }) readonly item!: MmuUnitGateContextMenuItem
     @Prop({ required: true }) readonly gateIndex!: number

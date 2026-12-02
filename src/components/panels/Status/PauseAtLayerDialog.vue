@@ -86,6 +86,7 @@ import Panel from '@/components/ui/Panel.vue'
 import { mdiCloseThick, mdiLayersPlus } from '@mdi/js'
 import { PrinterStateMacro } from '@/store/printer/types'
 @Component({
+    emits: ['update:showDialog'],
     components: { Panel, StatusPanelExcludeObjectDialogList, StatusPanelExcludeObjectDialogMap },
 })
 class StatusPanelPauseAtLayerDialog extends mixins(BaseMixin) {

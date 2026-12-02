@@ -20,6 +20,7 @@ import { ServerStateEvent } from '@/store/server/types'
 import ConsoleTableEntry from '@/components/console/ConsoleTableEntry.vue'
 
 @Component({
+    emits: ['command-click'],
     components: { ConsoleTableEntry },
 })
 class ConsoleTable extends Vue {

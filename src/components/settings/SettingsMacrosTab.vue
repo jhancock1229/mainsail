@@ -32,6 +32,7 @@ import SettingsRow from '@/components/settings/SettingsRow.vue'
 import SettingsMacrosTabSimple from '@/components/settings/SettingsMacrosTabSimple.vue'
 import SettingsMacrosTabExpert from '@/components/settings/SettingsMacrosTabExpert.vue'
 @Component({
+    emits: ['scrollToTop'],
     components: { SettingsMacrosTabExpert, SettingsMacrosTabSimple, SettingsRow },
 })
 class SettingsMacrosTab extends mixins(BaseMixin) {

@@ -18,6 +18,7 @@ import { mdiDelete, mdiPencil } from '@mdi/js'
 import { GuiMiscellaneousStateEntryPreset } from '@/store/gui/miscellaneous/types'
 
 @Component({
+    emits: ['edit-preset'],
     components: { SettingsRow },
 })
 class SettingsMiscellaneousTabLightPresetsListEntry extends mixins(BaseMixin) {

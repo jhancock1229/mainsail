@@ -12,7 +12,7 @@ const cache = new Map<string, Promise<string>>()
  * Fetches an SVG file, sanitises it and renders it inline, so it can be styled with CSS.
  * The class binding of the parent ends up on the <svg> element.
  */
-@Component
+@Component({ emits: ['error'] })
 class InlineSvg extends Vue {
     @Prop({ type: String, required: true }) readonly src!: string
 

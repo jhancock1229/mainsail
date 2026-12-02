@@ -60,6 +60,7 @@ import { caseInsensitiveSort } from '@/plugins/helpers'
 import { GuiMiscellaneousStateEntry, GuiMiscellaneousStateEntryLightgroup } from '@/store/gui/miscellaneous/types'
 
 @Component({
+    emits: ['close'],
     components: { SettingsRow },
 })
 class SettingsMiscellaneousTabLightGroupsForm extends mixins(BaseMixin) {

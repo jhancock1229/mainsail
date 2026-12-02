@@ -221,6 +221,7 @@ import WebcamMixin from '@/components/mixins/webcam'
 import { GuiWebcamStateWebcam } from '@/store/gui/webcams/types'
 
 @Component({
+    emits: ['close'],
     components: {
         SettingsRow,
         SettingsColorPicker,

@@ -84,40 +84,12 @@
                         <markdown-preview-async v-else :source="sourcecode" :source-url="sourceUrl" />
                     </keep-alive>
                     <div v-if="existsFileStructure && fileStructureSidebar" class="d-none d-md-flex structure-sidebar">
-                        <v-treeview
-                            activatable
-                            density="compact"
-                            :activated="structureActive"
-                            :opened="structureOpen"
-                            :item-value="treeviewItemKeyProp"
-                            item-title="name"
+                        <editor-file-structure
+                            v-model:opened="structureOpen"
                             :items="configFileStructure"
-                            class="w-100"
-                            @update:activated="activeChanges"
-                            @update:opened="structureOpenChanged">
-                            <template #title="{ item }">
-                                <div
-                                    class="cursor-pointer _structure-sidebar-item"
-                                    :class="
-                                        item.type == 'item' ? '_structure-sidebar-key' : '_structure-sidebar-section'
-                                    "
-                                    @click="activeChangesItemClick">
-                                    {{ item.name }}
-                                </div>
-                            </template>
-                            <template v-if="restartServiceName === 'klipper'" #append="{ item }">
-                                <v-btn
-                                    v-if="item.type == 'section'"
-                                    icon
-                                    size="small"
-                                    variant="plain"
-                                    color="grey-darken-2"
-                                    :href="klipperConfigReference + '#' + item.name.split(' ')[0]"
-                                    target="_blank">
-                                    <v-icon size="small" class="mr-1">{{ mdiHelpCircle }}</v-icon>
-                                </v-btn>
-                            </template>
-                        </v-treeview>
+                            :activated="structureActive"
+                            :docs-links="restartServiceName === 'klipper'"
+                            @select-line="gotoLine" />
                     </div>
                 </v-card-text>
             </panel>
@@ -189,7 +161,7 @@
 </template>
 
 <script lang="ts">
-import { defineAsyncComponent } from 'vue'
+import { defineAsyncComponent, markRaw } from 'vue'
 import { Component, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { capitalize, escapePath, formatFilesize, windowBeforeUnloadFunction } from '@/plugins/helpers'
@@ -209,9 +181,12 @@ import {
     mdiFormatListCheckbox,
 } from '@mdi/js'
 import DevicesDialog from '@/components/dialogs/DevicesDialog.vue'
+import EditorFileStructure from '@/components/inputs/EditorFileStructure.vue'
 import { ConfigFileSection } from '@/store/files/types'
 import type { EditorView } from '@codemirror/view'
 import { EditorPositionMemory } from '@/plugins/codemirror/EditorPositionMemory'
+import { configFileStructureKey, parseConfigFileStructure } from '@/plugins/configFileStructure'
+import { Debounce } from '@/plugins/debounce'
 
 const editorPositions = new EditorPositionMemory()
 
@@ -220,6 +195,7 @@ const editorPositions = new EditorPositionMemory()
         DevicesDialog,
         Panel,
         CodemirrorAsync,
+        EditorFileStructure,
         MarkdownPreviewAsync: defineAsyncComponent(() => import('@/components/inputs/MarkdownPreview.vue')),
     },
 })
@@ -227,10 +203,12 @@ class TheEditor extends mixins(BaseMixin) {
     dialogConfirmChange = false
     dialogDevices = false
     markdownEditing = false
-    treeviewItemKeyProp = 'line' as const
     structureActive: number[] = []
     structureOpen: number[] = []
-    structureActiveChangedBySidebar: boolean = false
+    // kept in data and replaced only when the structure changes: rebuilding it on every keystroke made the tree view
+    // re-render and typing slow
+    configFileStructure: ConfigFileSection[] = []
+    structureKey = ''
 
     formatFilesize = formatFilesize
 
@@ -409,46 +387,22 @@ class TheEditor extends mixins(BaseMixin) {
         this.$store.dispatch('gui/saveSetting', { name: 'editor.fileStructureSidebar', value: newVal })
     }
 
-    get configFileStructure(): ConfigFileSection[] {
-        if (!['conf', 'cfg'].includes(this.fileExtension)) return []
-
-        const lines = this.sourcecode.split(/\n/gi)
-        const regex = /^[^#\S]*?(\[(?<section>.*?)]|(?<name>\w+)\s*?[:=])/gim
-        const structure: ConfigFileSection[] = []
-
-        for (let i = 0; i < lines.length; i++) {
-            const line = lines[i]
-            const matches = [...line.matchAll(regex)]
-
-            // break if no matches were found
-            if (matches.length === 0) continue
-
-            const match = matches[0]
-            if (match['groups']['section']) {
-                structure.push({
-                    name: match['groups']['section'],
-                    type: 'section',
-                    line: i + 1,
-                    children: [],
-                })
-
-                continue
-            }
-
-            if (structure.length && match['groups']['name']) {
-                structure[structure.length - 1]['children'].push({
-                    name: match['groups']['name'],
-                    type: 'item',
-                    line: i + 1,
-                })
-            }
-        }
-
-        return structure
-    }
-
     get existsFileStructure() {
         return this.configFileStructure.length > 0
+    }
+
+    updateFileStructure() {
+        const structure = ['conf', 'cfg'].includes(this.fileExtension) ? parseConfigFileStructure(this.sourcecode) : []
+        const key = configFileStructureKey(structure)
+        if (key === this.structureKey) return
+
+        this.structureKey = key
+        this.configFileStructure = markRaw(structure)
+    }
+
+    @Debounce(300)
+    updateFileStructureDebounced() {
+        this.updateFileStructure()
     }
 
     toggleFileStructure() {
@@ -496,43 +450,31 @@ class TheEditor extends mixins(BaseMixin) {
         })
     }
 
-    // Relies on event bubbling to flip the flag before treeview active change is handled
-    activeChangesItemClick() {
-        this.structureActiveChangedBySidebar = true
-    }
-
-    activeChanges(activated: unknown) {
-        if (!this.structureActiveChangedBySidebar) {
-            return
-        }
-
-        this.structureActiveChangedBySidebar = false
-
-        const activeItems = (activated ?? []) as Array<ConfigFileSection[typeof this.treeviewItemKeyProp]>
-        if (!activeItems.length) {
-            return
-        }
-
-        this.editor?.gotoLine(activeItems[0])
-    }
-
-    structureOpenChanged(opened: unknown) {
-        this.structureOpen = (opened ?? []) as number[]
+    gotoLine(line: number) {
+        this.editor?.gotoLine(line)
     }
 
     lineChanges(line: number) {
-        this.configFileStructure?.map((item) => {
-            if (item.line == line) {
-                this.structureActive = [line]
-            } else {
-                item.children?.map((child) => {
-                    if (child.line == line) {
-                        this.structureActive = [line]
-                        if (!this.structureOpen.includes(item.line)) this.structureOpen.push(item.line)
-                    }
-                })
-            }
-        })
+        // called for every selection change (each keystroke): only touch the tree view when its state changes
+        const section = this.configFileStructure.find(
+            (item) => item.line === line || item.children.some((child) => child.line === line)
+        )
+        if (!section) return
+
+        if (this.structureActive.length !== 1 || this.structureActive[0] !== line) this.structureActive = [line]
+        if (section.line !== line && !this.structureOpen.includes(section.line)) this.structureOpen.push(section.line)
+    }
+
+    @Watch('filename', { immediate: true })
+    filenameChanged() {
+        this.updateFileStructure()
+    }
+
+    @Watch('sourcecode')
+    sourcecodeChanged() {
+        // a file that was just opened gets its structure at once, edits after a pause in typing
+        if (this.configFileStructure.length === 0) this.updateFileStructure()
+        else this.updateFileStructureDebounced()
     }
 
     @Watch('changed')
@@ -626,28 +568,6 @@ export default toNative(TheEditor)
 html.theme--light .structure-sidebar {
     border-left-color: rgba(0, 0, 0, 0.12);
     box-shadow: -4px 0 8px rgba(0, 0, 0, 0.12);
-}
-
-._structure-sidebar-item {
-    text-overflow: ellipsis;
-    overflow: hidden;
-    white-space: nowrap;
-}
-
-._structure-sidebar-section {
-    color: #4ec9b0;
-}
-
-._structure-sidebar-key {
-    color: #569cd6;
-}
-
-html.theme--light ._structure-sidebar-section {
-    color: #267f99;
-}
-
-html.theme--light ._structure-sidebar-key {
-    color: #0000ff;
 }
 
 .structure-sidebar :deep(.v-list-group) {

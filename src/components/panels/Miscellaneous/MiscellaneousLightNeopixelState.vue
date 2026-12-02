@@ -6,7 +6,7 @@
 import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 
-@Component
+@Component({ emits: ['click-button'] })
 class MiscellaneousLightNeopixelState extends mixins(BaseMixin) {
     @Prop({ type: String, required: true }) declare readonly type: string
     @Prop({ type: String, required: true }) declare readonly name: string

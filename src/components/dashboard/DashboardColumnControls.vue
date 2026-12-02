@@ -38,6 +38,7 @@ import { DashboardColumns, columnLimits, isDashboardViewport } from '@/plugins/d
 import { mdiMinus, mdiPlus } from '@mdi/js'
 
 @Component({
+    emits: ['preview'],
     components: { DashboardColumnWidths },
 })
 class DashboardColumnControls extends mixins(DashboardLayoutsMixin) {

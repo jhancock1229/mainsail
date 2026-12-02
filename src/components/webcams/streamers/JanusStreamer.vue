@@ -19,6 +19,7 @@
 </template>
 
 <script lang="ts">
+import { markRaw } from 'vue'
 import { Component, Prop, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import { JanusJs, JanusSession, JanusStreamingPlugin } from 'typed_janus_js'
 import BaseMixin from '@/components/mixins/base'
@@ -87,10 +88,12 @@ class JanusStreamer extends mixins(BaseMixin, WebcamMixin) {
     }
 
     async startStream() {
-        this.janusClient = new JanusJs(this.streamConfig)
+        this.janusClient = markRaw(new JanusJs(this.streamConfig))
         await this.janusClient.init({ debug: false })
-        this.session = await this.janusClient.createSession()
-        this.handle = await this.session.attach<JanusStreamingPlugin>(JanusStreamingPlugin, { opaqueId: undefined })
+        this.session = markRaw(await this.janusClient.createSession())
+        this.handle = markRaw(
+            await this.session.attach<JanusStreamingPlugin>(JanusStreamingPlugin, { opaqueId: undefined })
+        )
         this.handle?.onMessage.subscribe(async ({ message, jsep }) => {
             if (message?.result?.status) {
                 this.status = message.result.status

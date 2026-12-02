@@ -5,6 +5,7 @@
 </template>
 
 <script lang="ts">
+import { markRaw } from 'vue'
 import { Component, Prop, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import iro from '@jaames/iro'
@@ -51,7 +52,7 @@ class ColorPicker extends mixins(BaseMixin) {
     }
 
     mounted() {
-        this.colorPicker = iro.ColorPicker(this.picker, this.internalOptions)
+        this.colorPicker = markRaw(iro.ColorPicker(this.picker, this.internalOptions))
         this.colorPicker.on('color:change', this.onColorChange)
     }
 

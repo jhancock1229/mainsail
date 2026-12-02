@@ -29,7 +29,7 @@ import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin, { TOOL_GATE_BYPASS, TOOL_GATE_UNKNOWN } from '@/components/mixins/mmu'
 
-@Component
+@Component({ emits: ['select-tool'] })
 class MmuEditTtgMapDialogTool extends mixins(BaseMixin, MmuMixin) {
     @Prop({ required: true }) readonly gate!: number
     @Prop({ required: true }) readonly tool!: number

@@ -59,8 +59,10 @@ import SettingsRow from '@/components/settings/SettingsRow.vue'
 import { GuiPresetsStatePreset } from '@/store/gui/presets/types'
 import { convertName } from '@/plugins/helpers'
 import { mdiDelete, mdiPencil } from '@mdi/js'
+import { cloneState } from '@/plugins/reactivity'
 
 @Component({
+    emits: ['close'],
     components: { SettingsRow },
 })
 class PresetsForm extends mixins(BaseMixin) {
@@ -170,7 +172,7 @@ class PresetsForm extends mixins(BaseMixin) {
             return
         }
 
-        const values = structuredClone(this.preset)
+        const values = cloneState(this.preset)
 
         // create new preset, if id === null
         if (this.preset.id === null) {

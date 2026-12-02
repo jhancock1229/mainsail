@@ -32,6 +32,7 @@ import GitCommitsListDay from '@/components/panels/Machine/UpdatePanel/GitCommit
 import { capitalize } from '@/plugins/helpers'
 
 @Component({
+    emits: ['open-commit-history'],
     components: { GitCommitsListDay, Panel },
 })
 class UpdateHintAlert extends mixins(BaseMixin) {

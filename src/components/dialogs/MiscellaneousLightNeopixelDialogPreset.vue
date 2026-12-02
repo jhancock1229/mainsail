@@ -11,7 +11,7 @@ import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { GuiMiscellaneousStateEntryPreset } from '@/store/gui/miscellaneous/types'
 
-@Component
+@Component({ emits: ['update-color'] })
 class MiscellaneousLightNeopixelDialogPreset extends mixins(BaseMixin) {
     @Prop({ type: Object, required: true }) preset!: GuiMiscellaneousStateEntryPreset
 
