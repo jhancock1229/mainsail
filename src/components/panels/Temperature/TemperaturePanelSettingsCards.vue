@@ -148,17 +148,6 @@ export default toNative(TemperaturePanelSettingsCards)
     padding-bottom: 4px;
 }
 
-@supports not (inset: 0) {
-    .temperature-settings-cards__row > * {
-        margin-right: 0;
-        margin-bottom: 4px;
-    }
-
-    .temperature-settings-cards__row {
-        margin-bottom: -4px;
-    }
-}
-
 .temperature-settings-cards__checkbox {
     min-width: 0;
 }

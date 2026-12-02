@@ -146,12 +146,6 @@ export default toNative(HelmSections)
     scrollbar-width: none;
 }
 
-@supports not (inset: 0) {
-    .helm-sections > * + * {
-        margin-left: 4px;
-    }
-}
-
 .helm-sections::-webkit-scrollbar {
     display: none;
 }

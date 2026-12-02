@@ -566,16 +566,11 @@ class App extends mixins(BaseMixin, ThemeMixin, KioskMixin) {
         window.addEventListener('resize', this.appHeight)
         window.addEventListener('orientationchange', this.appHeight)
 
-        // older Safari only has the deprecated addListener
-        if (this.systemDarkQuery?.addEventListener)
-            this.systemDarkQuery.addEventListener('change', this.systemPrefersDarkChanged)
-        else this.systemDarkQuery?.addListener?.(this.systemPrefersDarkChanged)
+        this.systemDarkQuery?.addEventListener('change', this.systemPrefersDarkChanged)
     }
 
     beforeUnmount(): void {
-        if (this.systemDarkQuery?.removeEventListener)
-            this.systemDarkQuery.removeEventListener('change', this.systemPrefersDarkChanged)
-        else this.systemDarkQuery?.removeListener?.(this.systemPrefersDarkChanged)
+        this.systemDarkQuery?.removeEventListener('change', this.systemPrefersDarkChanged)
     }
 
     systemPrefersDarkChanged(event: MediaQueryListEvent): void {
@@ -594,7 +589,6 @@ export default toNative(App)
 @import './assets/styles/themeTokens.css';
 @import './assets/styles/shell.css';
 @import './assets/styles/shell-compact.css';
-@import './assets/styles/vuetify-floor.css';
 
 :root {
     --app-height: 100%;

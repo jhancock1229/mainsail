@@ -40,8 +40,8 @@
 - [ ] `throttle()` on resize handlers
 - [ ] No raw `console.log`
 
-### Browser floor (Safari 13 / iOS 13)
+### Browser floor (Safari 15.4 / iOS 15.4)
 
-- [ ] `npm run check:browser-floor` passes; a new API Safari 13 lacks is polyfilled (`src/polyfills.ts`) or guarded
+- [ ] `npm run check:browser-floor` passes; a new API Safari 15.4 lacks is polyfilled (`src/polyfills.ts`) or guarded
       and listed in `scripts/browser-floor/allowed-apis.json` with its chunk, count and guard. Web workers load no
       polyfills

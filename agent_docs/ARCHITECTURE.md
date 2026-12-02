@@ -2,8 +2,9 @@
 
 **Stack:** Vue 3.5, Vuetify 3, Vuex 4, vue-router 4, vue-i18n 11, vue-facing-decorator 4, TypeScript (strict), Vite
 
-**Browser floor:** Safari 13 / iOS 13. `src/polyfills.ts` (imported first in `src/main.ts`) and the core-js chunk of
-`@vitejs/plugin-legacy` supply the missing APIs; `npm run check:browser-floor` checks the build.
+**Browser floor:** Safari 15.4 / iOS 15.4 (`build.target` `safari15.4` and the `browserslist` in `package.json`). The
+only polyfill is `src/polyfills.ts` (imported first in `src/main.ts`, `AbortSignal.timeout`), and the build ships no
+core-js; `npm run check:browser-floor` checks the build.
 
 ## Project Structure
 

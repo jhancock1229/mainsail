@@ -357,7 +357,8 @@ describe('Dashboard layouts', () => {
             columnPanels(3, (titles) => expect(titles).to.deep.equal(['Macros', 'Machine']))
             slot('miniconsole').should('have.attr', 'data-density', 'expanded')
 
-            cy.get('body').type(`${mod}k`)
+            // the menu hands the focus back to its button, which is where a user's shortcut arrives
+            switcher().type(`${mod}k`)
             cy.get(`${sel.activeDialog}.command-palette .command-palette__input`).type('Farm glance')
             cy.contains(
                 `${sel.activeDialog}.command-palette .command-palette-row--selected`,

@@ -17,7 +17,7 @@ vue-i18n 11, and Vite.
 - `npm run test:unit` - Unit tests (Vitest)
 - `npm run test:ui` - E2E tests (Cypress)
 - `npm run verify` - Lint, format check, typecheck, unit tests and build
-- `npm run check:browser-floor` - Check `dist/` against the Safari 13 / iOS 13 floor (run after a build)
+- `npm run check:browser-floor` - Check `dist/` against the Safari 15.4 / iOS 15.4 floor (run after a build)
 - `demo/demo.sh test` - Browser tests against the simulated printer
 
 ## Guidelines

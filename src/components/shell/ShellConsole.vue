@@ -40,12 +40,6 @@ export default toNative(ShellConsole)
     gap: 12px;
 }
 
-@supports not (inset: 0) {
-    .shell-console > * + * {
-        margin-top: 12px;
-    }
-}
-
 .shell-console__log {
     flex: 1 1 auto;
     min-height: 0;

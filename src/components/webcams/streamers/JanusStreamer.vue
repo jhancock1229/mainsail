@@ -140,10 +140,4 @@ export default toNative(JanusStreamer)
 ._webcam_webrtc_output {
     aspect-ratio: calc(3 / 2);
 }
-
-@supports not (aspect-ratio: 1) {
-    ._webcam_webrtc_output {
-        min-height: 12rem;
-    }
-}
 </style>

@@ -1,8 +1,10 @@
 # Vue 3 migration plan
 
 Status: **done** (B11, 2026-12-01). Stage A landed on develop, Stage B on `migration/vue3`; section 12 records what
-actually happened against these estimates. The merge of `migration/vue3` into develop and the Safari 13 device run
-(11.6) are still open. The text below is the plan as written; it names files that no longer exist.
+actually happened against these estimates. The merge of `migration/vue3` into develop is still open. The Safari 13
+device run (11.6) is no longer required: on 2026-12-01 the floor was raised to Safari 15.4 (11.9). The text below is the
+plan as written; it names files that no longer exist, and sections 11.1 to 11.8 describe the Safari 13 floor that 11.9
+replaced.
 
 Original status: plan only. Nothing in `src/` has been changed by this document.
 Measured on `origin/develop` at `efa598c` on 2026-11-30. npm facts were taken with `npm view` on the same day.
@@ -785,6 +787,11 @@ For this reason `scripts/vue3-codemods/` and `tests/codemods/` are deleted only 
 
 ## 11. Safari 12 minimum
 
+> **Update 2026-12-01: the floor is now Safari 15.4 / iOS 15.4.** The owner raised it from Safari 13 to Vuetify 3's
+> documented minimum. The Safari 13 device test (11.6) is **no longer required**: a Safari 15.4 or newer device or
+> simulator now suffices. Section 11.9 lists what changed. Sections 11.1 to 11.8 are kept as the record of the Safari 13
+> assessment, and their Safari 13 polyfills, fallbacks and the device list for Safari 13 no longer apply.
+
 Assessed on 2026-11-30 against `src/` at `efa598c` (identical on this branch) with Vue 3.5.46, Vuetify 3.13.8, Vite 8.3.5 and `@vitejs/plugin-legacy` 8.2.4 installed in a scratch project. The user asked for Safari 12 as the minimum, and then decided that if Safari 12 is too old for the migrated dependencies, the minimum rises to the lowest version those dependencies support.
 
 ### 11.1 Verdict
@@ -876,6 +883,8 @@ The polyfill chunk is loaded by every browser, because `modernPolyfills` cannot 
 
 ### 11.6 Device testing the user must provide
 
+> Superseded on 2026-12-01 (11.9): the floor is Safari 15.4, the Safari 13 and 14.0 devices are no longer required, and a Safari 15.4 or newer device or simulator suffices. The list below is the original Safari 13 plan.
+
 Chromium is available here, Safari is not. The user supplies, or gives access to:
 
 - **Required:** one device on the floor. Either an iPhone or iPad on **iOS 13.x** (for example an iPhone 6s, SE or 7, or an iPad Air 2, that was not updated past iOS 13), or a Mac with **Safari 13.x** (macOS 10.13–10.15). An iOS device is preferred, because touch screens next to printers are where old WebKit shows up.
@@ -902,6 +911,54 @@ Smoke list (A9, B0): the app loads against the demo printer (`demo/demo.sh up`, 
 ### 11.8 What this section changed elsewhere in the plan
 
 Section 0 (baseline note on the browser target), 3.1 (seventh gate "Browser floor"), 3.2 (A9 may edit the hotspots it lists), 3.4 (rows for A9 and A10, A8 dependencies, B10 size, totals and critical path), 3.5 (new A9 and A10 phase definitions), 3.6 (B0 question 3, B1 exit, the B10 row, B11 exit), 6.1 (R9 rewritten, R12 added), 6.2 (sizes) and 10 (the browser row). Nothing else was changed.
+
+### 11.9 Update 2026-12-01: floor raised to Safari 15.4 / iOS 15.4
+
+The owner decided that Safari 15.4 / iOS 15.4 is the new minimum, the version Vuetify 3's documentation lists as plainly
+"Supported" (11.1). The in-app "Outdated Browser" warning stays at Safari 16.5.2 (`minBrowserVersions` in
+`src/store/variables.ts`, D-S1): it is a recommendation above the floor, not the floor. Users on Safari 15.4 to 16.5
+still see it.
+
+**Device testing.** The Safari 13 device run and the Safari 14.0 device are no longer required (11.6). A Safari 15.4 or
+newer device or simulator is enough. The WebKit build that Playwright installs here is far newer than 15.4, so the smoke
+run loads the demo build in it with an iPhone 13 profile and also with the APIs that 15.4 lacks deleted before any page
+script runs, which is the same technique as the Chrome simulation in 11.5.
+
+**Build and config.** `build.target` is `safari15.4` (the Oxc and lightningcss targets accept it; at that target Oxc
+still lowers class static blocks, `#x in o` and regex lookbehind, and the check in `scripts/browser-floor` finds none
+left). The `browserslist` entries are `safari >= 15.4` and `ios_saf >= 15.4`.
+
+**What 15.4 needs no longer (all measured on the migrated build with the check in `scripts/browser-floor`).**
+
+- `@vitejs/plugin-legacy` and the core-js chunk. With `modernTargets` at 15.4 the chunk still held 66.5 kB (23.1 kB
+  gzip) of ES2023+ and spec-fix polyfills (`toSorted`, iterator helpers, Set methods, `ArrayBuffer.transfer`,
+  `URLSearchParams.size`, ...). Nothing in `src/` or in the dependencies calls them unguarded: the only use of an API newer
+  than 15.4 that is not behind a feature test is `AbortSignal.timeout` in Babylon.js. The three Vue reactive-array
+  wrappers (`toSorted`, `toReversed`, `toSpliced`) only run if code calls them on a reactive array, and nothing does. The
+  packages `@vitejs/plugin-legacy`, `core-js`, `regenerator-runtime` (an `import` in `main.ts` that nothing used: async
+  functions are native) and `resize-observer-polyfill` are removed from `package.json` and the lockfile.
+- The `ResizeObserver` (13.1), `Blob.prototype.text` and `arrayBuffer` (14) and `MediaQueryList.addEventListener` (14)
+  polyfills in `src/polyfills.ts`, and their tests. **Kept:** `installAbortSignalTimeout` (16.0), because Babylon.js's audio
+  engine calls `AbortSignal.timeout` and Safari 15.4 to 15.6 lack it.
+- The `addListener` fallbacks in `App.vue` and `src/plugins/mediaQuery.ts`, with the test "works on older Safari, which
+  only has addListener", and the `Notification.requestPermission` callback fallback in `SettingsNotificationsTab.vue`
+  (11.7 said these stay; they were only needed below 14 and 15).
+- The CSS fallbacks for Safari before 15.4: all 111 `@supports not (inset: 0)` (flexbox `gap`, 14.1) and
+  `@supports not (aspect-ratio: 1)` (15) blocks in `src/`, and `src/assets/styles/vuetify-floor.css` with its `@import`
+  (`@supports not (margin-inline: 0)`, 14.1). Each condition is true on 15.4, so no block could apply there.
+
+**Kept on purpose.** The `color-mix()` fallback in `HelmModelPreview.vue` (16.2), the `OffscreenCanvas` guard in
+`Mjpegstreamer.vue` (16.4), the guards for `requestIdleCallback`, `adoptedStyleSheets` and `OffscreenCanvas` in
+`allowed-apis.json`, and the `100vh` line before `100dvh` in `shell.css` and `shell-compact.css` (it is a one-line
+fallback that also serves browsers other than Safari). The `Notification` guard in `eventNotifications.ts` stays, because
+iOS Safari has no `Notification` before 16.4.
+
+**The check.** `apis.json` now lists only APIs newer than 15.4 (the old table minus the entries 15.4 has, plus Set
+methods, `String.isWellFormed`, `Promise.try`, `URL.canParse`, popovers and constructable style sheets; versions are from
+`@mdn/browser-compat-data` 8.1.11). The syntax check fails on class static blocks, regex lookbehind, `/v` and modifiers
+(also inside `new RegExp("...")`, except in a `try` feature test as `marked` does), and import attributes. The core-js chunk
+is optional. `css-baseline.json` is reset for 15.4 (`flexbox-gap`, `css-logical-props`, `css-focus-visible`, `css-has`
+and others are supported there). A count that rises still fails.
 
 ---
 

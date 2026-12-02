@@ -10,7 +10,7 @@ Record the printer, screen size and browser in the table at the end.
 - [ ] Open Mainsail in the kiosk browser full screen, with Settings > UI-Settings > Interface set to **Helm**.
 - [ ] Confirm the screen size and orientation (landscape for 5 in and 3.5 in).
 - [ ] Note the browser and its version, and whether the page scrolls at all.
-- [ ] Check the browser against the floor: Safari 13 / iOS 13 or newer, or one of the last 10 Chrome or last 5 Firefox
+- [ ] Check the browser against the floor: Safari 15.4 / iOS 15.4 or newer, or one of the last 10 Chrome or last 5 Firefox
       versions (`browserslist` in `package.json`). Older kiosk browsers are untested; record any failure with the version.
 
 ## Layout

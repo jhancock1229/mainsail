@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Browser floor gate: checks the build output in dist/ against the Safari 13 / iOS 13 floor (syntax, APIs and CSS).
+// Browser floor gate: checks the build output in dist/ against the Safari 15.4 / iOS 15.4 floor (syntax, APIs and CSS).
 // The checks live in floor.mjs, which describes them; this file is the command line.
 //
 //   npm run build && npm run check:browser-floor

@@ -1,10 +1,11 @@
-// Browser floor gate (library): checks a build output directory against the Safari 13 / iOS 13 floor.
+// Browser floor gate (library): checks a build output directory against the Safari 15.4 / iOS 15.4 floor.
 // check.mjs is the command line; tests/scripts/browserFloor.spec.ts runs this module against synthetic dist folders.
 //
 //   1. Syntax: parses every JS file of the build (dist/assets/*.js, dist/sw.js, dist/workbox-*.js) with acorn and
-//      fails on syntax Safari 13 cannot parse.
-//   2. APIs: fails on a use of a built-in or web API Safari 13 lacks (apis.json) unless it is installed by the
-//      core-js chunk or by src/polyfills.ts (both run in jsdom after deleting the APIs there), or
+//      fails on syntax Safari 15.4 cannot parse, including regular expressions it cannot compile.
+//   2. APIs: fails on a use of a built-in or web API Safari 15.4 lacks (apis.json) unless it is installed by
+//      src/polyfills.ts or by a core-js chunk (polyfills-*.js, only present when @vitejs/plugin-legacy is added back;
+//      both run in jsdom after deleting the APIs there), or
 //      allowed-apis.json names the chunk, the number of uses and the guard that keeps them safe. Worker chunks
 //      (dist/sw.js, workbox-*.js, *.worker-*.js and files passed to `new Worker()`) load neither polyfill, so
 //      every use there needs an allow-list entry.
@@ -21,7 +22,7 @@ import { JSDOM } from 'jsdom'
 
 export const configDir = path.dirname(fileURLToPath(import.meta.url))
 export const repoRoot = path.resolve(configDir, '../..')
-export const FLOOR = ['safari >= 13', 'ios_saf >= 13']
+export const FLOOR = ['safari >= 15.4', 'ios_saf >= 15.4']
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'))
 
@@ -53,43 +54,48 @@ const listTree = (dir, filter) => {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// 1. Syntax newer than Safari 13 (first Safari version in brackets, from @mdn/browser-compat-data)
+// 1. Syntax newer than Safari 15.4 (first Safari version in brackets, from @mdn/browser-compat-data)
 // ---------------------------------------------------------------------------------------------------------------
+const REGEX_LOOKBEHIND = /\(\?<[=!]/
+const REGEX_MODIFIERS = /\(\?(?:[a-z]+(?:-[a-z]*)?|-[a-z]+):/
+
+/** Findings for one regular expression: its pattern as source text and its flags. */
+function regexFindings(pattern, flags) {
+    const what = []
+    const source = pattern.replace(/\\./g, '') // an escaped parenthesis is not a group
+    if (REGEX_LOOKBEHIND.test(source)) what.push('regex lookbehind (16.4)')
+    if (flags.includes('v')) what.push('regex flag /v (17)')
+    if (REGEX_MODIFIERS.test(source)) what.push('regex modifiers (?i:...) (18.2)')
+    return what
+}
+
 export function syntaxFindings(ast) {
     const found = []
     const add = (node, what) => found.push({ pos: node.start, what })
-    const isFunction = (a) => /Function/.test(a.type)
     walk.ancestor(ast, {
-        ChainExpression: (n) => add(n, 'optional chaining ?. (13.1)'),
-        LogicalExpression: (n) => n.operator === '??' && add(n, 'nullish coalescing ?? (13.1)'),
-        AssignmentExpression: (n) =>
-            ['&&=', '||=', '??='].includes(n.operator) && add(n, `logical assignment ${n.operator} (14)`),
-        PropertyDefinition: (n) =>
-            add(n, n.key.type === 'PrivateIdentifier' ? 'private class field #x (14.1)' : 'class field (14)'),
-        // acorn-walk does not visit non-computed keys and member properties, so private names are checked on the
-        // nodes that hold them
-        MethodDefinition: (n) => n.key.type === 'PrivateIdentifier' && add(n, 'private method #m() (15)'),
-        MemberExpression: (n) => n.property.type === 'PrivateIdentifier' && add(n, 'private name access .#x (14.1)'),
-        BinaryExpression: (n) => n.left.type === 'PrivateIdentifier' && add(n, 'private brand check #x in obj (15)'),
         StaticBlock: (n) => add(n, 'class static block (16.4)'),
-        ExportAllDeclaration: (n) => n.exported && add(n, 'export * as ns from (14.1)'),
         ImportExpression: (n) => n.options && add(n, 'import attributes (17.2)'),
         ImportDeclaration: (n) => n.attributes?.length && add(n, 'import attributes (17.2)'),
+        ExportNamedDeclaration: (n) => n.attributes?.length && add(n, 'import attributes (17.2)'),
+        ExportAllDeclaration: (n) => n.attributes?.length && add(n, 'import attributes (17.2)'),
         Literal: (n) => {
-            if (typeof n.bigint === 'string') add(n, 'BigInt literal (14)')
-            if (n.regex) {
-                if (/\(\?<[=!]/.test(n.regex.pattern)) add(n, 'regex lookbehind (16.4)')
-                if (/[dv]/.test(n.regex.flags)) add(n, `regex flag /${n.regex.flags} (15 or later)`)
-            }
+            if (n.regex) for (const what of regexFindings(n.regex.pattern, n.regex.flags)) add(n, what)
         },
-        AwaitExpression: (n, _state, ancestors) => {
-            if (!ancestors.some(isFunction)) add(n, 'top-level await (15)')
-        },
-        ForOfStatement: (n, _state, ancestors) => {
-            if (n.await && !ancestors.some(isFunction)) add(n, 'top-level for await (15)')
-        },
+        // the build lowers a regex literal it cannot target to `new RegExp("...")`, which still throws at run time
+        NewExpression: (n, _state, ancestors) => regexCall(n, ancestors, add),
+        CallExpression: (n, _state, ancestors) => regexCall(n, ancestors, add),
     })
     return found
+}
+
+function regexCall(node, ancestors, add) {
+    if (node.callee.type !== 'Identifier' || node.callee.name !== 'RegExp') return
+    // `try { RegExp('(?<=1)') } catch {}` is a feature test (marked): the pattern is never needed
+    if (ancestors.some((a, i) => a.type === 'TryStatement' && a.block === ancestors[i + 1])) return
+    const [pattern, flags] = node.arguments
+    if (pattern?.type !== 'Literal' || typeof pattern.value !== 'string') return
+    const flagText = flags?.type === 'Literal' && typeof flags.value === 'string' ? flags.value : ''
+    for (const what of regexFindings(pattern.value, flagText)) add(node, `${what} in RegExp()`)
 }
 
 export function parse(source) {
@@ -106,7 +112,7 @@ export function parse(source) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// 2. APIs Safari 13 lacks
+// 2. APIs Safari 15.4 lacks
 // ---------------------------------------------------------------------------------------------------------------
 const GLOBAL_OBJECTS = new Set(['window', 'self', 'globalThis', 'global'])
 
@@ -321,9 +327,8 @@ export async function checkBrowserFloor(options = {}) {
         const stillThere = apis.filter(exists).map((a) => a.name)
         if (stillThere.length) failures.push(`api: could not remove ${stillThere.join(', ')} in jsdom (fix apis.json)`)
 
-        if (!polyfillFile)
-            failures.push('api: no polyfills-*.js chunk in the build (is @vitejs/plugin-legacy configured?)')
-        else {
+        // the core-js chunk of @vitejs/plugin-legacy is optional: a build that needs no core-js has none
+        if (polyfillFile) {
             try {
                 run(asts.get(polyfillFile).source)
             } catch (error) {
@@ -429,7 +434,7 @@ export async function checkBrowserFloor(options = {}) {
         if (!seenAllowed.has(key))
             log(`browser-floor: allowed-apis.json entry ${key.replace('|', ' in ')} is no longer needed`)
     log(
-        `browser-floor: Safari 13 APIs used in the build (${byCoreJs.size} of ${apis.length} polyfilled by core-js, ${byApp.size} by ${appPolyfillName}):`
+        `browser-floor: APIs newer than Safari 15.4 used in the build (${byCoreJs.size} of ${apis.length} polyfilled by core-js, ${byApp.size} by ${appPolyfillName}):`
     )
     log(report.join('\n') || '  none')
 

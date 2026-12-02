@@ -391,12 +391,6 @@ export default toNative(MiscellaneousLightNeopixelDialog)
     gap: 6px;
 }
 
-@supports not (inset: 0) {
-    .light-presets-container > * {
-        margin: 3px;
-    }
-}
-
 .light-presets-container ::v-deep > div {
     width: 28px;
     height: 28px;

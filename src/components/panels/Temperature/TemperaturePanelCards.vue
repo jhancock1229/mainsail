@@ -52,17 +52,6 @@ export default toNative(TemperaturePanelCards)
     padding: 12px;
 }
 
-@supports not (inset: 0) {
-    .temperature-cards > * {
-        margin-right: 8px;
-        margin-bottom: 8px;
-    }
-
-    .temperature-cards {
-        margin-bottom: -8px;
-    }
-}
-
 .temperature-cards__empty {
     flex: 1 1 100%;
     padding: 12px 0;
