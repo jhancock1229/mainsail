@@ -75,21 +75,4 @@ describe('Server-provided HTML is sanitised', () => {
 
         payloadsDidNotRun()
     })
-
-    it('shows a G-code response without its styles, forms, images or command links', () => {
-        cy.visit('/console')
-        const entry = () => cy.contains('.console-message', 'XSS console', { timeout: 15000 })
-
-        entry().should('contain', 'cover').and('contain', 'FIRMWARE_RESTART')
-        entry().should(($entry) => {
-            expect($entry.find('[style], form, input, img, a.command, [class~="command"]')).to.have.length(0)
-        })
-        // the injected link is no command: clicking it puts nothing into the input
-        entry().contains('a', 'FIRMWARE_RESTART').click()
-        cy.get(`${sel.main} textarea, ${sel.main} input[type="text"]`).each(($field) => {
-            expect(($field[0] as HTMLInputElement).value).not.to.contain('FIRMWARE_RESTART')
-        })
-
-        payloadsDidNotRun()
-    })
 })

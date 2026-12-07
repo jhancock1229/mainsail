@@ -44,19 +44,9 @@ export const ALLOWED_HTML_ATTRIBUTES = ['href', 'target', 'title']
 export const SAFE_URL_PATTERN = /^(?:https?:\/\/|mailto:)/i
 
 const LINK_REL = 'noopener noreferrer'
-// class names separated by single spaces: no newlines, quotes or other characters
-const CLASS_LIST_PATTERN = /^[\w-]+(?: [\w-]+)*$/
-// a bare URL in text; trailing punctuation belongs to the sentence, not to the link. Bidi controls end a URL, so they
-// cannot make its text read differently from where it goes.
-const TEXT_URL_PATTERN =
-    /\bhttps?:\/\/[^\s<>"'`\u202a-\u202e\u2066-\u2069]*[^\s<>"'`.,;:!?)\]}\u202a-\u202e\u2066-\u2069]/gi
-
-/**
- * Inputs above these limits are shown as escaped text instead of being parsed: DOMPurify's time grows faster than
- * linearly with the nesting depth, so a few hundred KB of `<div>` can block the page for seconds.
- */
-export const MAX_HTML_LENGTH = 200_000
-export const MAX_HTML_TAGS = 2_000
+const CLASS_LIST_PATTERN = /^[\w\s-]*$/
+// a bare URL in text; trailing punctuation belongs to the sentence, not to the link
+const TEXT_URL_PATTERN = /\bhttps?:\/\/[^\s<>"'`]*[^\s<>"'`.,;:!?)\]}]/gi
 
 const htmlEntities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
 
@@ -76,25 +66,7 @@ const config: Config = {
     ALLOW_DATA_ATTR: false,
     ALLOW_ARIA_ATTR: false,
     ALLOW_UNKNOWN_PROTOCOLS: false,
-    // DOMPurify empties `is` rather than removing it: the HTML serialiser writes an element's is-value back
-    // whenever the attribute is missing, so `is=""` is the most that can be done (and names no custom element)
-    FORBID_ATTR: ['is'],
 }
-
-/** true when the input is too long or has too many tags to be parsed (see MAX_HTML_LENGTH) */
-export function exceedsHtmlLimits(html: string): boolean {
-    if (html.length > MAX_HTML_LENGTH) return true
-
-    let tags = 0
-    for (let index = html.indexOf('<'); index !== -1; index = html.indexOf('<', index + 1)) {
-        if (++tags > MAX_HTML_TAGS) return true
-    }
-    return false
-}
-
-/** the escaped (and, above MAX_HTML_LENGTH, shortened) text of an input that is not parsed */
-export const fallbackText = (text: string): string =>
-    escapeHtml(text.length > MAX_HTML_LENGTH ? text.slice(0, MAX_HTML_LENGTH) + '…' : text)
 
 let purifier: DOMPurifyInstance | null = null
 let currentLinkClass = ''
@@ -111,9 +83,8 @@ function getPurifier(): DOMPurifyInstance {
         if (node.nodeName !== 'A') return
 
         const link = node as Element
-        // a link of untrusted content always opens a new tab, so it can never navigate Mainsail itself away
-        if (link.hasAttribute('href')) link.setAttribute('target', '_blank')
-        else link.removeAttribute('target')
+        // only a new browsing context is a target the user may give; _self, _parent, _top or a named frame are not
+        if (link.hasAttribute('target') && link.getAttribute('target') !== '_blank') link.removeAttribute('target')
         link.setAttribute('rel', LINK_REL)
         if (currentLinkClass !== '') link.setAttribute('class', currentLinkClass)
     })
@@ -124,10 +95,9 @@ function getPurifier(): DOMPurifyInstance {
 /** Sanitises HTML with the conservative profile above. Returns an empty string for anything that is not a string. */
 export function sanitizeHtml(html: unknown, options: SanitizeHtmlOptions = {}): string {
     if (typeof html !== 'string' || html === '') return ''
-    if (exceedsHtmlLimits(html)) return fallbackText(html)
 
     const linkClass = options.linkClass ?? ''
-    currentLinkClass = CLASS_LIST_PATTERN.test(linkClass) ? linkClass : ''
+    currentLinkClass = CLASS_LIST_PATTERN.test(linkClass) ? linkClass.trim() : ''
     try {
         return getPurifier().sanitize(html, config) as string
     } finally {
@@ -187,7 +157,6 @@ export interface TextToHtmlOptions extends SanitizeHtmlOptions {
 /** Plain text to HTML: everything is escaped, bare http(s) URLs become links and line breaks become `<br>`. */
 export function textToHtml(text: unknown, options: TextToHtmlOptions = {}): string {
     if (typeof text !== 'string' || text === '') return ''
-    if (text.length > MAX_HTML_LENGTH) return fallbackText(text)
 
     let html = ''
     let last = 0
@@ -203,46 +172,20 @@ export function textToHtml(text: unknown, options: TextToHtmlOptions = {}): stri
     return sanitizeHtml(html, options)
 }
 
-// browsers ignore leading and trailing C0 control characters and spaces (code points up to U+0020) in a URL
-const isUrlSpace = (text: string, index: number) => text.charCodeAt(index) <= 0x20
-
-/** trims C0 controls and spaces from both ends in linear time (a regex with two anchored runs is quadratic) */
-function trimUrl(url: string): string {
-    let start = 0
-    let end = url.length
-    while (start < end && isUrlSpace(url, start)) start++
-    while (end > start && isUrlSpace(url, end - 1)) end--
-    return url.slice(start, end)
-}
-
-export interface SafeUrlOptions {
-    /** also pass relative paths, queries and fragments (never protocol-relative URLs) */
-    allowRelative?: boolean
-    /** also pass these schemes, e.g. `['mailto:', 'tel:']` */
-    schemes?: string[]
-}
-
-/** custom navigation links (.theme/navi.json): http(s), mail, phone and relative links */
-export const NAVI_LINK_URL: SafeUrlOptions = { allowRelative: true, schemes: ['mailto:', 'tel:'] }
-
 /**
- * Returns the URL when it is an absolute http(s) URL (or one of the extra schemes, or with `allowRelative` a relative
- * path), else undefined. For `href`, `src` and `window.open()` values that come from the server or config files.
+ * Returns the URL when it is an absolute http(s) URL (or, with `allowRelative`, a relative path), else undefined.
+ * For `href`, `src` and `window.open()` values that come from the server or from config files.
  */
-export function safeUrl(
-    url: unknown,
-    { allowRelative = false, schemes = [] }: SafeUrlOptions = {}
-): string | undefined {
+export function safeUrl(url: unknown, { allowRelative = false }: { allowRelative?: boolean } = {}): string | undefined {
     if (typeof url !== 'string') return undefined
 
-    const trimmed = trimUrl(url)
+    // browsers ignore leading/trailing control characters and spaces and tabs/newlines anywhere in a URL
+    // eslint-disable-next-line no-control-regex
+    const trimmed = url.replace(/^[\u0000- ]+|[\u0000- ]+$/g, '')
     if (trimmed === '') return undefined
-    // browsers also drop tabs and line breaks anywhere in a URL
     const compact = trimmed.replace(/[\t\n\r]/g, '')
 
     if (/^https?:\/\//i.test(compact)) return trimmed
-    const lower = compact.toLowerCase()
-    if (schemes.some((scheme) => lower.startsWith(scheme.toLowerCase()))) return trimmed
     if (!allowRelative) return undefined
 
     // a relative path, a query or a fragment, but not a scheme (javascript:, data:) or a protocol-relative URL

@@ -63,6 +63,15 @@ describe('history list', () => {
         expect(getter(HistoryListEntryJob, 'noteHtml').call({ item: {} })).toBe('')
     })
 
+    it('keeps text with angle brackets in a note', () => {
+        for (const note of ['contact <me@example.org> about it', 'Vec<int> x; if (a<b) y']) {
+            expect(render(getter(HistoryListEntryJob, 'noteHtml').call({ item: { note } })).textContent).toBe(note)
+            expect(render(getter(HistoryListPanelDetailMaintenance, 'note').call({ item: { note } })).textContent).toBe(
+                note
+            )
+        }
+    })
+
     it('shows job and slicer metadata as text', () => {
         const outputValue = method(HistoryListEntryJob, 'outputValue')
         const outputHtml = method(HistoryListEntryJob, 'outputHtml')

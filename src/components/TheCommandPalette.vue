@@ -192,7 +192,7 @@ import type { LayoutSaveResult } from '@/store/gui/layoutSync'
 import { resolveShellHomeState } from '@/plugins/shellStatus'
 import { resolveDashboardLayoutState } from '@/plugins/dashboardLayoutState'
 import { mdiClose, mdiMagnify, mdiMagnifyClose } from '@mdi/js'
-import { NAVI_LINK_URL, safeUrl } from '@/plugins/sanitizeHtml'
+import { safeUrl } from '@/plugins/sanitizeHtml'
 
 interface IndexedSection {
     key: PaletteSection['key']
@@ -494,7 +494,7 @@ class TheCommandPalette extends mixins(BaseMixin, CommandPaletteMixin) {
                 break
             case 'link': {
                 // custom links come from .theme/navi.json
-                const href = safeUrl(run.href, NAVI_LINK_URL)
+                const href = safeUrl(run.href, { allowRelative: true })
                 if (href) window.open(href, run.target ?? '_self')
                 break
             }

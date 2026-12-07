@@ -47,23 +47,6 @@ const klipperDocsBaseTheme = EditorView.baseTheme({
     },
 })
 
-/** the tooltip content: a link to the documentation of the module, the word from the config file escaped */
-export function klipperDocsTooltipDom(word: string, baseUrl: string): HTMLDivElement {
-    const url = `${baseUrl}#${encodeURIComponent(word)}`
-    const div = document.createElement('div')
-    div.className = 'cm-tooltip-klipper-docs'
-
-    div.innerHTML = sanitizeHtml(
-        i18n.global
-            .t('Editor.ViewModuleDocumentation', {
-                module: `<a href="${escapeHtml(url)}" target="_blank">${escapeHtml(word)}</a>`,
-            })
-            .toString()
-    )
-
-    return div
-}
-
 /**
  * @link https://codemirror.net/examples/tooltip/
  */
@@ -95,7 +78,20 @@ export function KlipperDocsTooltip(baseUrl: string) {
             above: true,
             arrow: true,
             create() {
-                return { dom: klipperDocsTooltipDom(word, baseUrl) }
+                const escapedWord = escapeHtml(word)
+                const url = `${baseUrl}#${encodeURIComponent(word)}`
+                const div = document.createElement('div')
+                div.className = 'cm-tooltip-klipper-docs'
+
+                div.innerHTML = sanitizeHtml(
+                    i18n.global
+                        .t('Editor.ViewModuleDocumentation', {
+                            module: `<a href="${escapeHtml(url)}" target="_blank">${escapedWord}</a>`,
+                        })
+                        .toString()
+                )
+
+                return { dom: div }
             },
         }
     })

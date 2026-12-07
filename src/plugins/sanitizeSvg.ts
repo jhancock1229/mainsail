@@ -1,5 +1,4 @@
 import DOMPurify, { type Config, type DOMPurify as DOMPurifyInstance } from 'dompurify'
-import { MAX_HTML_LENGTH } from '@/plugins/sanitizeHtml'
 
 /**
  * A strict SVG profile for SVG files from the config directory (logos, files opened in the config panel), which are
@@ -63,7 +62,7 @@ const EXTERNAL_URL = /url\s*\(\s*(?!['"]?#)|\\|\/\*/i
 const SVG_CONFIG: Config = {
     USE_PROFILES: { svg: true, svgFilters: true },
     FORBID_TAGS: FORBIDDEN_SVG_TAGS,
-    FORBID_ATTR: ['class', 'is'],
+    FORBID_ATTR: ['class'],
 }
 
 /** keeps the allowed painting properties of a style attribute, without url(...) other than url(#id) */
@@ -111,7 +110,7 @@ function getPurifier(): DOMPurifyInstance {
 
 /** Sanitise SVG source with the strict profile above and return the markup, for rendering a whole SVG inline. */
 export function sanitizeSvgMarkup(source: unknown): string {
-    if (typeof source !== 'string' || source === '' || source.length > MAX_HTML_LENGTH * 10) return ''
+    if (typeof source !== 'string' || source === '') return ''
 
     return getPurifier().sanitize(source, SVG_CONFIG) as string
 }

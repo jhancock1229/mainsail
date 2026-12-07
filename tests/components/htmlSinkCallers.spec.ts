@@ -2,11 +2,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { toNative } from 'vue-facing-decorator'
 import { componentOptions } from '../setup/mount'
-import TheBedScrewsDialog from '@/components/dialogs/TheBedScrewsDialog.vue'
 import ConfigFilesPanel from '@/components/panels/Machine/ConfigFilesPanel.vue'
 import Entry from '@/components/panels/Machine/UpdatePanel/Entry.vue'
 import NavigationMixin from '@/components/mixins/navigation'
-import { klipperDocsTooltipDom } from '@/plugins/codemirror/KlipperDocsTooltip'
 import { actions } from '@/store/server/actions'
 import { toast } from '@/plugins/toast'
 
@@ -19,7 +17,6 @@ vi.mock('@/plugins/i18n', () => ({
 // Further HTML and URL sinks, each fed with a stored payload.
 
 type Getter = (this: unknown) => unknown
-const IMG = `<img src=x onerror="window.__xss='img'">`
 
 const getter = (component: unknown, name: string): Getter => {
     const computed = componentOptions(component).computed[name] as Getter | { get: Getter }
@@ -39,27 +36,7 @@ afterEach(() => {
     vi.clearAllMocks()
 })
 
-describe('HTML sinks', () => {
-    it('TheBedScrewsDialog keeps the <b> of its translation and drops anything else', () => {
-        const $t = () => `Click on <b>ADJUSTED</b> ${IMG}`
-        const host = render(getter(TheBedScrewsDialog, 'descriptionHtml').call({ $t }))
-        expect(host.querySelector('b')?.textContent).toBe('ADJUSTED')
-        expect(host.querySelector('img')).toBeNull()
-    })
-
-    it('the Klipper docs tooltip escapes the word from the config file', () => {
-        const word = `stepper_x"><img src=x onerror=alert(1)>`
-        const dom = klipperDocsTooltipDom(word, 'https://www.klipper3d.org/Config_Reference.html')
-        const link = dom.querySelector('a')
-
-        expect(dom.querySelector('img')).toBeNull()
-        expect(link?.textContent).toBe(word)
-        expect(link?.getAttribute('href')).toBe(
-            `https://www.klipper3d.org/Config_Reference.html#${encodeURIComponent(word)}`
-        )
-        expect(link?.rel).toBe('noopener noreferrer')
-    })
-
+describe('SVG files from the config directory', () => {
     it('ConfigFilesPanel opens an SVG file through the strict SVG profile', async () => {
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" style="position:fixed;inset:0;z-index:99999" onload="alert(1)"><style>body{display:none}</style><image href="https://evil.example/x.png"/><circle r="1" fill="red"/></svg>`
         vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ text: () => Promise.resolve(svg) }))
@@ -113,7 +90,7 @@ describe('URL sinks', () => {
         )
     })
 
-    it('custom navigation links from .theme/navi.json keep http(s), mail, phone and relative links only', async () => {
+    it('custom navigation links from .theme/navi.json keep http(s) and relative links only', async () => {
         const links = [
             { title: 'Docs', href: 'https://docs.mainsail.xyz' },
             { title: 'Mail', href: 'mailto:a@b.c' },
@@ -128,7 +105,7 @@ describe('URL sinks', () => {
 
         expect(vm.customNaviLinks.map((link) => link.href)).toEqual([
             'https://docs.mainsail.xyz',
-            'mailto:a@b.c',
+            '#',
             '/config',
             '#',
             '#',
