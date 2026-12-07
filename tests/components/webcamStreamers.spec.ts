@@ -112,9 +112,10 @@ vi.mock('typed_janus_js', () => {
             createSession() {
                 const session = {
                     destroyed: false,
+                    // the request is sent at once (destroyed); the server answers later, as Janus does
                     destroy() {
                         session.destroyed = true
-                        return Promise.resolve()
+                        return new Promise<void>((resolve) => setTimeout(resolve, 50))
                     },
                     attach: () =>
                         Promise.resolve({
@@ -258,6 +259,21 @@ describe('WebrtcCameraStreamer', () => {
 })
 
 describe('WebrtcGo2rtc', () => {
+    // the Farm page passes no page, the settings preview passes "settings": neither follows the dashboard webcam panel
+    it.each([
+        ['no page', { page: undefined }],
+        ['a page other than the dashboard', { page: 'settings' }],
+    ])('streams with %s while the dashboard webcam panel is collapsed', async (_name, props) => {
+        const { wrapper, expanded } = mountStreamer(WebrtcGo2rtc, props)
+        expanded.value = false
+        await flush()
+        await vi.advanceTimersByTimeAsync(10_000)
+
+        expect(FakeWebSocket.open()).toHaveLength(1)
+        expect(FakePeerConnection.open()).toHaveLength(1)
+        wrapper.unmount()
+    })
+
     it('opens one websocket and one peer connection when it is mounted', async () => {
         const { wrapper } = mountStreamer(WebrtcGo2rtc)
         await flush()
@@ -336,6 +352,45 @@ describe('JMuxerStream', () => {
 
 describe('JanusStreamer', () => {
     const props = { camSettings: { stream_url: 'http://cam.test/janus/1', rotation: 0 } }
+
+    const open = () => janus.sessions.filter((session) => !session.destroyed)
+    const startPending = async () => {
+        janus.inits.splice(0).forEach((resolve) => resolve())
+        await flush()
+    }
+
+    // a url change waits for the old session to be destroyed; a second change in that time must not leave a session behind
+    it('keeps one session when the url changes twice while the old session is destroyed', async () => {
+        const { wrapper } = mountStreamer(JanusStreamer, props)
+        await flush()
+        await startPending()
+        expect(open()).toHaveLength(1)
+
+        await wrapper.setProps({ camSettings: { stream_url: 'http://cam.test/janus/2', rotation: 0 } })
+        await wrapper.setProps({ camSettings: { stream_url: 'http://cam.test/janus/3', rotation: 0 } })
+        for (let i = 0; i < 5; i++) {
+            await startPending()
+            await vi.advanceTimersByTimeAsync(100)
+        }
+
+        expect(open()).toHaveLength(1)
+        wrapper.unmount()
+        expect(open()).toHaveLength(0)
+    })
+
+    it('does not restart when the settings are replaced with the same url', async () => {
+        const { wrapper } = mountStreamer(JanusStreamer, props)
+        await flush()
+        await startPending()
+
+        await wrapper.setProps({ camSettings: { stream_url: 'http://cam.test/janus/1', rotation: 90 } })
+        await vi.advanceTimersByTimeAsync(100)
+        await startPending()
+
+        expect(janus.sessions).toHaveLength(1)
+        expect(open()).toHaveLength(1)
+        wrapper.unmount()
+    })
 
     it('destroys its session when it is unmounted', async () => {
         const { wrapper } = mountStreamer(JanusStreamer, props)

@@ -96,7 +96,9 @@ class JanusStreamer extends mixins(BaseMixin, WebcamMixin) {
     }
 
     async startStream() {
-        const attempt = ++this.attempt
+        // a session of an earlier start is replaced: it is destroyed, not left running
+        this.stopStream()
+        const attempt = this.attempt
         const janusClient = markRaw(new JanusJs(this.streamConfig))
         this.janusClient = janusClient
         await janusClient.init({ debug: false })
@@ -163,10 +165,16 @@ class JanusStreamer extends mixins(BaseMixin, WebcamMixin) {
         this.stopStream()
     }
 
+    // url is a new URL object whenever camSettings is replaced: only a different address restarts the stream
     @Watch('url')
-    async changedUrl() {
-        await this.stopStream()
-        if (this.unmounted) return
+    async changedUrl(newUrl: URL, oldUrl?: URL) {
+        if (newUrl.toString() === oldUrl?.toString()) return
+
+        const stopping = this.stopStream()
+        const attempt = this.attempt
+        await stopping
+        // a later change or the unmount took over while the session was being destroyed
+        if (this.unmounted || attempt !== this.attempt) return
 
         await this.startStream()
     }

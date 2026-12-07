@@ -118,7 +118,7 @@ class WebrtcGo2rtc extends mixins(BaseMixin, WebcamMixin) {
     }
 
     get expanded(): boolean {
-        if (this.page !== null && this.page !== 'dashboard') return true
+        if (this.page !== 'dashboard') return true
 
         return this.$store.getters['gui/getPanelExpand']('webcam-panel', this.viewport) ?? false
     }
