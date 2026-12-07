@@ -33,22 +33,22 @@ class WebrtcGo2rtc extends mixins(BaseMixin, WebcamMixin) {
     restartTimeout: number | null = null
     status: string = 'connecting'
     aspectRatio: number | null = null
+    unmounted = false
 
     @Prop({ required: true }) readonly camSettings!: GuiWebcamStateWebcam
     @Prop({ default: null }) readonly printerUrl!: string | null
     @Prop({ type: String, default: null }) readonly page!: string | null
     @Ref() readonly video!: HTMLVideoElement
 
+    // the immediate expanded watcher runs before the video element exists: the stream is started here
     mounted() {
-        this.start()
+        if (this.expanded) this.start()
     }
 
     // stop the video and close the streams if the component is going to be destroyed so we don't leave hanging streams
     beforeUnmount() {
-        this.terminate()
-
-        // clear any potentially open restart timeout
-        if (this.restartTimeout) clearTimeout(this.restartTimeout)
+        this.unmounted = true
+        this.stop()
     }
 
     get wrapperStyle() {
@@ -108,15 +108,13 @@ class WebrtcGo2rtc extends mixins(BaseMixin, WebcamMixin) {
     // stop and restart the video if the url changes
     @Watch('url')
     changedUrl() {
-        this.terminate()
-        this.start()
+        if (this.expanded && this.video) this.start()
     }
 
     // stop and restart the video if enableAudio changes
     @Watch('enableAudio')
     changedEnableAudio() {
-        this.terminate()
-        this.start()
+        if (this.expanded && this.video) this.start()
     }
 
     get expanded(): boolean {
@@ -129,9 +127,12 @@ class WebrtcGo2rtc extends mixins(BaseMixin, WebcamMixin) {
     @Watch('expanded', { immediate: true })
     expandChanged(newExpanded: boolean): void {
         if (!newExpanded) {
-            this.terminate()
+            this.stop()
             return
         }
+
+        // not mounted yet: mounted() starts the stream
+        if (!this.video) return
 
         this.start()
     }
@@ -149,6 +150,11 @@ class WebrtcGo2rtc extends mixins(BaseMixin, WebcamMixin) {
     // adapted from https://github.com/AlexxIT/go2rtc/blob/master/www/webrtc.html
 
     start() {
+        if (this.unmounted) return
+
+        // a running connection and a pending restart are replaced by this one
+        this.stop()
+
         if (!this.video) {
             this.scheduleRestart()
             return
@@ -171,10 +177,19 @@ class WebrtcGo2rtc extends mixins(BaseMixin, WebcamMixin) {
         })
         this.video.srcObject = new MediaStream(localTracks)
 
-        this.ws = markRaw(new WebSocket(this.url))
-        this.ws.addEventListener('open', () => this.onWebSocketOpen())
-        this.ws.addEventListener('message', (ev) => this.onWebSocketMessage(ev))
-        this.ws.addEventListener('close', (ev) => this.onWebSocketClose(ev))
+        // the events of a websocket that was replaced or closed by terminate() are ignored: a close it reports later must
+        // not restart the stream
+        const ws = markRaw(new WebSocket(this.url))
+        this.ws = ws
+        ws.addEventListener('open', () => {
+            if (this.ws === ws) this.onWebSocketOpen()
+        })
+        ws.addEventListener('message', (ev) => {
+            if (this.ws === ws) this.onWebSocketMessage(ev)
+        })
+        ws.addEventListener('close', (ev) => {
+            if (this.ws === ws) this.onWebSocketClose(ev)
+        })
     }
 
     onWebSocketOpen() {
@@ -185,14 +200,23 @@ class WebrtcGo2rtc extends mixins(BaseMixin, WebcamMixin) {
             this.restartTimeout = null
         }
 
-        this.pc?.addEventListener('icecandidate', (ev) => {
-            if (!ev.candidate) return
+        const pc = this.pc
+        const ws = this.ws
+        if (pc === null || ws === null) return
+
+        // the peer connection of this websocket only: once it was replaced, its events and its offer are dropped
+        const isCurrent = () => this.pc === pc && this.ws === ws
+
+        pc.addEventListener('icecandidate', (ev) => {
+            if (!ev.candidate || !isCurrent()) return
             const msg = { type: 'webrtc/candidate', value: ev.candidate.candidate }
-            this.ws?.send(JSON.stringify(msg))
+            ws.send(JSON.stringify(msg))
         })
 
-        this.pc?.addEventListener('connectionstatechange', () => {
-            this.status = (this.pc?.connectionState ?? '').toString()
+        pc.addEventListener('connectionstatechange', () => {
+            if (!isCurrent()) return
+
+            this.status = pc.connectionState.toString()
             this.log('connection state changed', this.status)
 
             if (['failed', 'disconnected'].includes(this.status)) {
@@ -200,12 +224,13 @@ class WebrtcGo2rtc extends mixins(BaseMixin, WebcamMixin) {
             }
         })
 
-        this.pc
-            ?.createOffer()
-            .then((offer) => this.pc?.setLocalDescription(offer))
+        pc.createOffer()
+            .then((offer) => (isCurrent() ? pc.setLocalDescription(offer) : undefined))
             .then(() => {
-                const msg = { type: 'webrtc/offer', value: this.pc?.localDescription?.sdp }
-                this.ws?.send(JSON.stringify(msg))
+                if (!isCurrent()) return
+
+                const msg = { type: 'webrtc/offer', value: pc.localDescription?.sdp }
+                ws.send(JSON.stringify(msg))
             })
     }
 
@@ -240,7 +265,18 @@ class WebrtcGo2rtc extends mixins(BaseMixin, WebcamMixin) {
         }
     }
 
+    // Stops the current connection and any pending restart.
+    stop() {
+        if (this.restartTimeout !== null) {
+            clearTimeout(this.restartTimeout)
+            this.restartTimeout = null
+        }
+
+        this.terminate()
+    }
+
     scheduleRestart() {
+        if (this.unmounted) return
         if (this.restartTimeout !== null) return
 
         this.terminate()

@@ -35,6 +35,10 @@ class JanusStreamer extends mixins(BaseMixin, WebcamMixin) {
     useStun = false
     aspectRatio: null | number = null
     status: string = 'connecting'
+    // Counts the connection attempts. Every step of an attempt runs after an await, so it checks that its attempt is still
+    // the current one: a session created for an attempt that was stopped (unmount, url change) is destroyed at once.
+    attempt = 0
+    unmounted = false
 
     @Prop({ required: true }) readonly camSettings!: GuiWebcamStateWebcam
     @Prop({ default: null }) readonly printerUrl!: string | null
@@ -87,13 +91,31 @@ class JanusStreamer extends mixins(BaseMixin, WebcamMixin) {
         return config
     }
 
+    isCurrent(attempt: number): boolean {
+        return !this.unmounted && attempt === this.attempt
+    }
+
     async startStream() {
-        this.janusClient = markRaw(new JanusJs(this.streamConfig))
-        await this.janusClient.init({ debug: false })
-        this.session = markRaw(await this.janusClient.createSession())
-        this.handle = markRaw(
-            await this.session.attach<JanusStreamingPlugin>(JanusStreamingPlugin, { opaqueId: undefined })
+        const attempt = ++this.attempt
+        const janusClient = markRaw(new JanusJs(this.streamConfig))
+        this.janusClient = janusClient
+        await janusClient.init({ debug: false })
+        if (!this.isCurrent(attempt)) return
+
+        const session = markRaw(await janusClient.createSession())
+        if (!this.isCurrent(attempt)) {
+            session.destroy({})
+            return
+        }
+        this.session = session
+
+        const handle = markRaw(
+            await session.attach<JanusStreamingPlugin>(JanusStreamingPlugin, { opaqueId: undefined })
         )
+        // a stopped attempt destroyed its session already
+        if (!this.isCurrent(attempt)) return
+        this.handle = handle
+
         this.handle?.onMessage.subscribe(async ({ message, jsep }) => {
             if (message?.result?.status) {
                 this.status = message.result.status
@@ -126,13 +148,26 @@ class JanusStreamer extends mixins(BaseMixin, WebcamMixin) {
         this.aspectRatio = this.updateAspectRatioFromVideo(this.stream)
     }
 
+    // Ends the current attempt and destroys its session.
+    stopStream() {
+        this.attempt++
+        const session = this.session
+        this.session = null
+        this.handle = null
+
+        return session?.destroy({})
+    }
+
     beforeUnmount() {
-        this.session?.destroy({})
+        this.unmounted = true
+        this.stopStream()
     }
 
     @Watch('url')
     async changedUrl() {
-        await this.session?.destroy({})
+        await this.stopStream()
+        if (this.unmounted) return
+
         await this.startStream()
     }
 }

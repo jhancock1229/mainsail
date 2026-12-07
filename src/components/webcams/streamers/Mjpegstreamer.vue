@@ -156,6 +156,9 @@ class Mjpegstreamer extends mixins(BaseMixin, WebcamMixin) {
                 this.status = 'error'
                 this.statusMessage = this.$t('Panels.WebcamPanel.ErrorWhileConnecting', { url: this.url }).toString()
                 this.streamState = false
+                // the frame watchdog and the fps counter of the failed stream stop here: only this restart remains, and
+                // stopStream() cancels it
+                this.clearTimeouts()
                 this.timerRestart = window.setTimeout(() => this.restartStream(), 5000)
                 break
             case 'log':
