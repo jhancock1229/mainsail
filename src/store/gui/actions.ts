@@ -19,6 +19,10 @@ import { excludeKeys, themeDir } from '@/store/variables'
 import { deletePath, isRecord } from '@/plugins/helpers'
 import { getSocket } from '@/plugins/socket'
 
+// Settings that Moonraker keeps in a namespace of their own, not under a key of the mainsail namespace. Backup, restore and
+// reset read and write each of them as a whole namespace.
+const ownNamespaces = ['maintenance', 'timelapse', 'webcams']
+
 export const actions: ActionTree<GuiState, RootState> = {
     reset({ commit, dispatch }) {
         commit('reset')
@@ -259,7 +263,7 @@ export const actions: ActionTree<GuiState, RootState> = {
         }
 
         for (const key of payload) {
-            if (['maintenance', 'timelapse', 'webcams'].includes(key)) {
+            if (ownNamespaces.includes(key)) {
                 const url = baseUrl + '?namespace=' + key
 
                 const response = await fetch(url)
@@ -324,7 +328,7 @@ export const actions: ActionTree<GuiState, RootState> = {
         const mainsailDb = (objectsMainsail?.result?.value ?? {}) as Record<string, unknown>
 
         for (const key of payload) {
-            if (['timelapse', 'webcams'].includes(key)) {
+            if (ownNamespaces.includes(key)) {
                 const url = rootGetters['socket/getUrl'] + '/server/database/item?namespace=' + key
 
                 const response = await fetch(url)
@@ -369,7 +373,7 @@ export const actions: ActionTree<GuiState, RootState> = {
         }
 
         for (const key of payload.dbCheckboxes) {
-            if (['timelapse', 'webcams'].includes(key)) {
+            if (ownNamespaces.includes(key)) {
                 if (namespacesArray.includes(key)) {
                     const url = baseUrl + '?namespace=' + key
                     const response = await fetch(url)
