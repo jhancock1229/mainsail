@@ -37,8 +37,12 @@ async function loadLocaleMessages(lang: string): Promise<void> {
  * Loads the messages of a locale and selects it. The fallback locale (English) is always loaded as well: a key that the
  * selected locale lacks is shown in English, not as the key. A locale that cannot be loaded (unknown, or its chunk failed
  * to load) is not selected: the fallback locale is used instead. Returns the locale that is now selected.
+ * Only the latest call selects a locale: an earlier call that completes later (a slower chunk) changes nothing.
  */
+let latestRequest = 0
+
 export async function setAndLoadLocale(lang: string): Promise<string> {
+    const request = ++latestRequest
     try {
         await loadLocaleMessages(fallbackLocale)
     } catch (e) {
@@ -52,6 +56,9 @@ export async function setAndLoadLocale(lang: string): Promise<string> {
         window.console.error(`Failed to load locale '${lang}', using '${fallbackLocale}'`, e)
         selected = fallbackLocale
     }
+
+    // a newer call was made meanwhile: its result stands, success or failure of this one alike
+    if (request !== latestRequest) return i18n.global.locale.value
 
     i18n.global.locale.value = selected
     return selected
