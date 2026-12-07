@@ -1,11 +1,13 @@
 <template>
     <v-card ref="filesGcodeCard" class="filesGcodeCard" flat>
+        <!-- gcodeFiles is sorted and limited already, and the rows are this panel's own, so there is no header -->
         <v-data-table
             :items="gcodeFiles"
+            :headers="headers"
+            item-value="filename"
+            hide-default-header
             hide-default-footer
-            class="dashboard-gcodes-table"
-            sort-by="time_added"
-            mobile-breakpoint="0">
+            class="dashboard-gcodes-table">
             <template #no-data>
                 <div class="text-center">{{ $t('Panels.StatusPanel.EmptyGcodes') }}</div>
             </template>
@@ -18,20 +20,20 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Ref } from 'vue-property-decorator'
+import { markRaw } from 'vue'
+import { Component, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import ControlMixin from '@/components/mixins/control'
 import { FileStateGcodefile } from '@/store/files/types'
 import Panel from '@/components/ui/Panel.vue'
 import StatusPanelGcodefilesEntry from '@/components/panels/Status/GcodefilesEntry.vue'
-import Vue from 'vue'
+import type { ComponentPublicInstance as Vue } from 'vue'
 import { Debounce } from '@/plugins/debounce'
 
 @Component({
     components: { Panel, StatusPanelGcodefilesEntry },
 })
-export default class StatusPanelGcodefiles extends Mixins(BaseMixin, ControlMixin) {
+class StatusPanelGcodefiles extends mixins(BaseMixin, ControlMixin) {
     contentTdWidth = 100
     resizeObserver: ResizeObserver | null = null
 
@@ -45,8 +47,12 @@ export default class StatusPanelGcodefiles extends Mixins(BaseMixin, ControlMixi
         return this.$store.state.gui.uiSettings.dashboardFilesFilter ?? []
     }
 
-    get gcodeFiles() {
-        let gcodes = this.$store.getters['files/getAllGcodes'] ?? []
+    get headers() {
+        return [{ key: 'filename', sortable: false }]
+    }
+
+    get gcodeFiles(): FileStateGcodefile[] {
+        let gcodes: FileStateGcodefile[] = this.$store.getters['files/getAllGcodes'] ?? []
 
         if (this.filesFilter.length > 0 && this.filesFilter.length < 3) {
             gcodes = gcodes.filter((file: FileStateGcodefile) => {
@@ -82,13 +88,13 @@ export default class StatusPanelGcodefiles extends Mixins(BaseMixin, ControlMixi
     }
 
     mounted() {
-        this.resizeObserver = new ResizeObserver(() => this.handleResize())
+        this.resizeObserver = markRaw(new ResizeObserver(() => this.handleResize()))
         this.resizeObserver.observe(this.filesGcodeCard.$el)
 
         this.calcContentTdWidth()
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         this.resizeObserver?.disconnect()
     }
 
@@ -103,6 +109,7 @@ export default class StatusPanelGcodefiles extends Mixins(BaseMixin, ControlMixi
         })
     }
 }
+export default toNative(StatusPanelGcodefiles)
 </script>
 
 <style scoped>

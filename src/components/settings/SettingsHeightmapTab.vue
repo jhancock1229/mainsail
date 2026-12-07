@@ -12,11 +12,23 @@
                 <settings-row
                     :title="$t('Settings.HeightmapTab.DefaultOrientation')"
                     :sub-title="$t('Settings.HeightmapTab.DefaultOrientationDescription')">
-                    <v-select v-model="defaultOrientation" :items="availableOrientations" hide-details outlined dense />
+                    <v-select
+                        v-model="defaultOrientation"
+                        :items="availableOrientations"
+                        item-title="text"
+                        hide-details
+                        variant="outlined"
+                        density="compact" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row :title="$t('Settings.HeightmapTab.ColorSchemes')">
-                    <v-select v-model="colorScheme" :items="availableColorSchemes" hide-details outlined dense />
+                    <v-select
+                        v-model="colorScheme"
+                        :items="availableColorSchemes"
+                        item-title="text"
+                        hide-details
+                        variant="outlined"
+                        density="compact" />
                 </settings-row>
             </v-card-text>
         </v-card>
@@ -24,8 +36,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Watch } from 'vue-property-decorator'
+import { Component, Watch, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
 import Panel from '@/components/ui/Panel.vue'
@@ -37,7 +48,7 @@ import { mdiGrid } from '@mdi/js'
         SettingsRow,
     },
 })
-export default class SettingsHeightmapTab extends Mixins(BaseMixin) {
+class SettingsHeightmapTab extends mixins(BaseMixin) {
     mdiGrid = mdiGrid
 
     get availableOrientations() {
@@ -110,4 +121,5 @@ export default class SettingsHeightmapTab extends Mixins(BaseMixin) {
         this.colorScheme = newVal
     }
 }
+export default toNative(SettingsHeightmapTab)
 </script>

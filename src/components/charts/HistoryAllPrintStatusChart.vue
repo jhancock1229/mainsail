@@ -10,19 +10,18 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop, Ref, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import ThemeMixin from '@/components/mixins/theme'
 import HistoryStatsMixin from '@/components/mixins/historyStats'
-import type { ECBasicOption } from 'echarts/types/dist/shared.d'
+import type { ECBasicOption } from 'echarts/types/dist/shared'
 import type { ECharts } from 'echarts/core'
 import type { EChartRef } from '@/types/echarts'
 import { formatPrintTime } from '@/plugins/helpers'
 import { HistoryStatsValueNames, ServerHistoryStateAllPrintStatusEntry } from '@/store/server/history/types'
 
 @Component
-export default class HistoryAllPrintStatusChart extends Mixins(BaseMixin, ThemeMixin, HistoryStatsMixin) {
+class HistoryAllPrintStatusChart extends mixins(BaseMixin, ThemeMixin, HistoryStatsMixin) {
     @Prop({ type: String, default: 'jobs' }) valueName!: HistoryStatsValueNames
     @Ref('historyAllPrintStatus') readonly historyAllPrintStatus!: EChartRef | undefined
 
@@ -87,7 +86,7 @@ export default class HistoryAllPrintStatusChart extends Mixins(BaseMixin, ThemeM
         return this.historyAllPrintStatus?.chart ?? null
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         if (typeof window === 'undefined') return
 
         this.chart?.dispose()
@@ -110,4 +109,5 @@ export default class HistoryAllPrintStatusChart extends Mixins(BaseMixin, ThemeM
         if (isVisible) this.chart?.resize()
     }
 }
+export default toNative(HistoryAllPrintStatusChart)
 </script>

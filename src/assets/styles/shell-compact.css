@@ -16,11 +16,6 @@ html.shell-new.shell-compact {
 }
 
 /* The rail is display: contents here, so its flex gap does not apply and neither must the margin fallback for it. */
-@supports not (inset: 0) {
-    .shell.shell--compact .shell-rail > * + * {
-        margin-top: 0;
-    }
-}
 
 .shell--compact .shell-rail > .sh-spacer,
 .shell--compact .shell-rail__search {
@@ -85,13 +80,6 @@ html.shell-new.shell-compact {
     min-width: 0;
 }
 
-@supports not (inset: 0) {
-    .shell.shell--compact .shell-rail__links > * + * {
-        margin-left: 2px;
-        margin-top: 0;
-    }
-}
-
 .shell--compact .shell-rail__link {
     flex: 1 1 0;
     min-width: 0;
@@ -116,17 +104,6 @@ html.shell-new.shell-compact {
     min-width: 0;
 }
 
-@supports not (inset: 0) {
-    .shell-sections > * {
-        margin-right: 4px;
-        margin-bottom: 2px;
-    }
-
-    .shell-sections {
-        margin-bottom: -2px;
-    }
-}
-
 .shell-sections__tab {
     min-height: 40px;
     padding: 0 12px;
@@ -148,13 +125,6 @@ html.shell-new.shell-compact {
     gap: 2px;
 }
 
-@supports not (inset: 0) {
-    .shell.shell--compact .shell-header > * + * {
-        margin-top: 2px;
-        margin-left: 0;
-    }
-}
-
 .shell--compact .shell-header__title {
     font-size: 22px;
 }
@@ -162,12 +132,6 @@ html.shell-new.shell-compact {
 .shell--compact .shell-header__side {
     gap: 12px;
     justify-content: space-between;
-}
-
-@supports not (inset: 0) {
-    .shell.shell--compact .shell-header__side > * + * {
-        margin-left: 12px;
-    }
 }
 
 .shell--compact .shell-header__status {
@@ -216,12 +180,6 @@ html.shell-new.shell-compact {
     padding: 10px 12px;
 }
 
-@supports not (inset: 0) {
-    .shell.shell--compact .sh-col[data-compact='active'].shell-settings__tabs > * + * {
-        margin-top: 0;
-    }
-}
-
 .shell.shell--compact .shell-settings__tab {
     min-height: 44px;
     overflow: hidden;
@@ -261,11 +219,11 @@ html.shell-compact .v-toast--bottom {
     bottom: var(--shell-compact-bars, 104px);
 }
 
-html.shell-compact .v-menu__content .v-list-item {
+html.shell-compact .v-menu > .v-overlay__content .v-list-item {
     min-height: 48px !important;
 }
 
-html.shell-compact .v-menu__content .v-list-item .v-btn--icon {
+html.shell-compact .v-menu > .v-overlay__content .v-list-item .v-btn--icon {
     min-height: 44px;
     min-width: 44px;
 }
@@ -289,13 +247,6 @@ html.shell-compact .v-menu__content .v-list-item .v-btn--icon {
         gap: 16px;
         min-height: 44px;
         padding: 6px 356px 6px 16px;
-    }
-
-    @supports not (inset: 0) {
-        .shell.shell--compact .shell-header > * + * {
-            margin-left: 16px;
-            margin-top: 0;
-        }
     }
 
     .shell--compact .shell-header__side {
@@ -327,16 +278,6 @@ html.shell-compact .v-menu__content .v-list-item .v-btn--icon {
         grid-auto-flow: row dense;
         align-content: start;
         column-gap: 24px;
-    }
-
-    @supports not (inset: 0) {
-        .shell.shell--compact .sh-col[data-compact='active'].shell-ready > * + *,
-        .shell.shell--compact .sh-col[data-compact='active'].shell-last > * + *,
-        .shell.shell--compact .sh-col[data-compact='active'].shell-move > * + *,
-        .shell.shell--compact .sh-col[data-compact='active'].shell-goto > * + *,
-        .shell.shell--compact .sh-col[data-compact='active'].shell-offset > * + * {
-            margin-top: 0;
-        }
     }
 
     .shell.shell--compact .shell-ready > .sh-h2,
@@ -375,12 +316,6 @@ html.shell-compact .v-menu__content .v-list-item .v-btn--icon {
         grid-row: 1 / span 5;
         gap: 32px;
         align-self: center;
-    }
-
-    @supports not (inset: 0) {
-        .shell.shell--compact .shell-move > .shell-move__pads > * + * {
-            margin-left: 32px;
-        }
     }
 
     .shell.shell--compact .shell-move__hint {
@@ -436,13 +371,6 @@ html.shell-compact .v-menu__content .v-list-item .v-btn--icon {
         grid-auto-flow: row dense;
         align-content: start;
         gap: 12px 24px;
-    }
-
-    @supports not (inset: 0) {
-        .shell.shell--compact .sh-col[data-compact='active'].shell-job > * + *,
-        .shell.shell--compact .sh-col[data-compact='active'].shell-side > * + * {
-            margin-top: 0;
-        }
     }
 
     .shell.shell--compact .shell-job > * {

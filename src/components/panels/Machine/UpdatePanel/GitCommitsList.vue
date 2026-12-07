@@ -6,13 +6,13 @@
             :margin-bottom="false"
             card-class="machine-update-commits-dialog">
             <template #buttons>
-                <v-btn icon tile @click="closeDialog">
+                <v-btn icon rounded="0" @click="closeDialog">
                     <v-icon>{{ mdiCloseThick }}</v-icon>
                 </v-btn>
             </template>
             <v-card-text class="py-0 px-0">
                 <overlay-scrollbars :style="overlayScrollbarsStyle" :options="{ overflowBehavior: { x: 'hidden' } }">
-                    <v-timeline :class="timelineClassName" align-top dense style="min-height: 100%">
+                    <v-timeline :class="timelineClassName" align="start" density="compact" style="min-height: 100%">
                         <git-commits-list-day
                             v-for="group of groupedCommits"
                             :key="group.date.getTime()"
@@ -20,11 +20,11 @@
                             :grouped-commits="group" />
                         <v-timeline-item
                             v-if="displayFullHistoryWaring"
-                            small
+                            size="small"
                             class="git-commit-list-day git-commit-list-warning">
                             <v-row class="pt-0">
                                 <v-col class="pr-12">
-                                    <v-alert dense text type="info">
+                                    <v-alert density="compact" variant="tonal" type="info">
                                         <p>{{ $t('Machine.UpdatePanel.MoreCommitsInfo') }}</p>
                                         <div class="text-center mb-3">
                                             <v-btn :href="linkToGithub" target="_blank">
@@ -43,7 +43,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop, VModel } from 'vue-property-decorator'
+import { Component, Prop, VModel, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import {
     ServerUpdateManagerStateGitRepo,
@@ -57,7 +57,7 @@ import GitCommitsListDay from '@/components/panels/Machine/UpdatePanel/GitCommit
 @Component({
     components: { GitCommitsListDay, Panel },
 })
-export default class GitCommitsList extends Mixins(BaseMixin) {
+class GitCommitsList extends mixins(BaseMixin) {
     mdiUpdate = mdiUpdate
     mdiCloseThick = mdiCloseThick
 
@@ -128,6 +128,7 @@ export default class GitCommitsList extends Mixins(BaseMixin) {
         this.showDialog = false
     }
 }
+export default toNative(GitCommitsList)
 </script>
 
 <style scoped>
@@ -135,48 +136,46 @@ export default class GitCommitsList extends Mixins(BaseMixin) {
     padding-top: 0;
 }
 
-::v-deep {
-    .git-commit-list-day {
-        padding-top: 24px;
-        padding-bottom: 0;
+:deep(.git-commit-list-day) {
+    padding-top: 24px;
+    padding-bottom: 0;
 
-        .v-timeline-item__dot--small {
-            width: 18px;
-            height: 15px;
-            margin-top: 2px;
+    .v-timeline-divider__dot--size-small {
+        width: 18px;
+        height: 15px;
+        margin-top: 2px;
 
-            &:before {
-                display: block;
-                content: ' ';
-                position: relative;
-                width: 18px;
-                height: 2px;
-                top: 7px;
-                background: rgba(255, 255, 255, 0.5);
-                z-index: 1;
-            }
-        }
-
-        .v-timeline-item__inner-dot {
-            background-color: #1e1e1e !important;
-            border: 2px solid rgba(255, 255, 255, 0.5) !important;
-            width: 8px;
-            height: 8px;
+        &:before {
+            display: block;
+            content: ' ';
             position: relative;
-            z-index: 2;
-            margin-left: 5px;
-            margin-top: 2px;
+            width: 18px;
+            height: 2px;
+            top: 7px;
+            background: rgba(255, 255, 255, 0.5);
+            z-index: 1;
         }
+    }
 
-        &.git-commit-list-warning {
-            .v-timeline-item__dot--small {
-                margin-top: 10px;
-            }
+    .v-timeline-divider__inner-dot {
+        background-color: #1e1e1e !important;
+        border: 2px solid rgba(255, 255, 255, 0.5) !important;
+        width: 8px;
+        height: 8px;
+        position: relative;
+        z-index: 2;
+        margin-left: 5px;
+        margin-top: 2px;
+    }
+
+    &.git-commit-list-warning {
+        .v-timeline-divider__dot--size-small {
+            margin-top: 10px;
         }
     }
 }
 
-::v-deep .groupedCommits.mobile {
+:deep(.groupedCommits.mobile) {
     &:before {
         left: 20px;
     }
@@ -185,7 +184,7 @@ export default class GitCommitsList extends Mixins(BaseMixin) {
         max-width: calc(100% - 41px);
     }
 
-    .v-timeline-item__divider {
+    .v-timeline-divider {
         min-width: 41px;
     }
 }

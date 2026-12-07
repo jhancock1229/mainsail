@@ -17,12 +17,11 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import ShellMixin from '@/components/mixins/shell'
 
 @Component
-export default class ShellHeader extends Mixins(ShellMixin) {
+class ShellHeader extends mixins(ShellMixin) {
     @Prop({ type: String, required: true }) declare readonly title: string
     @Prop({ type: String, default: '' }) declare readonly status: string
     @Prop({ type: Boolean, default: false }) declare readonly tabs: boolean
@@ -42,6 +41,7 @@ export default class ShellHeader extends Mixins(ShellMixin) {
         this.sendGcode('SAVE_CONFIG', 'topbarSaveConfig')
     }
 }
+export default toNative(ShellHeader)
 </script>
 
 <style scoped>
@@ -52,12 +52,6 @@ export default class ShellHeader extends Mixins(ShellMixin) {
     gap: 24px;
     padding: var(--shell-pad-y) var(--shell-pad-x) 18px;
     min-width: 0;
-}
-
-@supports not (inset: 0) {
-    .shell-header > * + * {
-        margin-left: 24px;
-    }
 }
 
 .shell-header--tabs {
@@ -81,12 +75,6 @@ export default class ShellHeader extends Mixins(ShellMixin) {
     align-items: baseline;
     gap: 16px;
     min-width: 0;
-}
-
-@supports not (inset: 0) {
-    .shell-header__side > * + * {
-        margin-left: 16px;
-    }
 }
 
 .shell-header__status {

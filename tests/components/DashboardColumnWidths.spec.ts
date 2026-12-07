@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import DashboardColumnWidths from '@/components/dashboard/DashboardColumnWidths.vue'
+import { componentOptions } from '../setup/mount'
 
 type Methods = {
     nudge: (this: unknown, index: number, delta: number) => void
@@ -7,7 +8,7 @@ type Methods = {
 }
 
 // The methods as the component compiles them, run against a stand-in for `this` that records the emitted changes.
-const methods = (DashboardColumnWidths as unknown as { options: { methods: Methods } }).options.methods
+const methods = componentOptions<Methods>(DashboardColumnWidths).methods
 
 const strip = (widths: number[]) => {
     const emit = vi.fn()

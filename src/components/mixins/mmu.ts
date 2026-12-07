@@ -1,6 +1,5 @@
-import Component from 'vue-class-component'
+import { Component, mixins } from 'vue-facing-decorator'
 import { W3C_COLORS } from '@/plugins/w3c'
-import { Mixins } from 'vue-property-decorator'
 import BaseMixin from '@/components/mixins/base'
 
 export type MmuEspoolerState = 'rewind' | 'assist' | 'off'
@@ -247,7 +246,7 @@ export const ACTION_CUTTING_FILAMENT = 'Cutting Filament'
 export const ACTION_PURGING = 'Purging'
 
 @Component({})
-export default class MmuMixin extends Mixins(BaseMixin) {
+export default class MmuMixin extends mixins(BaseMixin) {
     get mmu(): Mmu | undefined {
         return this.$store.state.printer.mmu ?? undefined
     }

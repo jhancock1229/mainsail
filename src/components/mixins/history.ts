@@ -1,5 +1,4 @@
-import Vue from 'vue'
-import Component from 'vue-class-component'
+import { Component, Vue } from 'vue-facing-decorator'
 import { HistoryListRowJob, ServerHistoryStateJob } from '@/store/server/history/types'
 import { HistoryListRowMaintenance } from '@/store/gui/maintenance/types'
 

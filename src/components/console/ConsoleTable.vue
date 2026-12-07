@@ -15,16 +15,15 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import Vue from 'vue'
-import { Prop } from 'vue-property-decorator'
+import { Component, Prop, toNative, Vue } from 'vue-facing-decorator'
 import { ServerStateEvent } from '@/store/server/types'
 import ConsoleTableEntry from '@/components/console/ConsoleTableEntry.vue'
 
 @Component({
+    emits: ['command-click'],
     components: { ConsoleTableEntry },
 })
-export default class ConsoleTable extends Vue {
+class ConsoleTable extends Vue {
     @Prop({ required: true }) readonly events!: ServerStateEvent[]
     @Prop({ required: false, default: false }) readonly isMini!: boolean
 
@@ -32,4 +31,5 @@ export default class ConsoleTable extends Vue {
         this.$emit('command-click', msg)
     }
 }
+export default toNative(ConsoleTable)
 </script>

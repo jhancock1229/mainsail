@@ -7,11 +7,11 @@
                 :object-name="objectName"
                 :is-responsive-mobile="false"
                 :window-seconds="sparklineWindow" />
-            <div v-if="allCardsHidden" class="temperature-cards__empty text--secondary">
+            <div v-if="allCardsHidden" class="temperature-cards__empty text-medium-emphasis">
                 {{ $t('Panels.TemperaturePanel.Cards.AllHidden') }}
             </div>
         </div>
-        <v-simple-table v-if="nevermoreObjects.length" class="temperature-cards__table">
+        <v-table v-if="nevermoreObjects.length" class="temperature-cards__table">
             <tbody>
                 <temperature-panel-list-item-nevermore
                     v-for="objectName in nevermoreObjects"
@@ -19,19 +19,18 @@
                     :object-name="objectName"
                     :is-responsive-mobile="false" />
             </tbody>
-        </v-simple-table>
+        </v-table>
     </div>
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import TemperatureCardsMixin from '@/components/mixins/temperatureCards'
 import { areAllTemperatureCardsHidden } from '@/plugins/temperatureCards'
 
 @Component
-export default class TemperaturePanelCards extends Mixins(BaseMixin, TemperatureCardsMixin) {
+class TemperaturePanelCards extends mixins(BaseMixin, TemperatureCardsMixin) {
     get allCardsHidden(): boolean {
         return areAllTemperatureCardsHidden(this.temperatureCardObjects, this.temperatureCardSettings.hidden)
     }
@@ -42,6 +41,7 @@ export default class TemperaturePanelCards extends Mixins(BaseMixin, Temperature
             .sort()
     }
 }
+export default toNative(TemperaturePanelCards)
 </script>
 
 <style scoped>
@@ -52,17 +52,6 @@ export default class TemperaturePanelCards extends Mixins(BaseMixin, Temperature
     padding: 12px;
 }
 
-@supports not (inset: 0) {
-    .temperature-cards > * {
-        margin-right: 8px;
-        margin-bottom: 8px;
-    }
-
-    .temperature-cards {
-        margin-bottom: -8px;
-    }
-}
-
 .temperature-cards__empty {
     flex: 1 1 100%;
     padding: 12px 0;
@@ -70,13 +59,13 @@ export default class TemperaturePanelCards extends Mixins(BaseMixin, Temperature
     text-align: center;
 }
 
-.temperature-cards__table ::v-deep td {
+.temperature-cards__table :deep(td) {
     height: auto !important;
     padding-top: 5px !important;
     padding-bottom: 5px !important;
 }
 
-.temperature-cards__table ::v-deep .icon {
+.temperature-cards__table :deep(.icon) {
     width: 24px;
     padding-right: 0 !important;
     text-align: center;

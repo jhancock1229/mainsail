@@ -3,30 +3,28 @@
         <v-col cols="4" class="d-flex align-center pr-0">
             <v-list v-if="fileNeedsTool" class="max-width-100">
                 <v-list-item class="pr-0">
-                    <v-list-item-content>
-                        <div class="text-overline">{{ $t('Panels.MmuPanel.TtgMapDialog.SlicerExpects') }}</div>
-                        <v-divider />
-                        <div class="mb-2 mt-2">
-                            <span class="tool-swatch mr-1" :style="'background-color: ' + fileFilamentColor" />
-                            {{ toolName }}
-                        </div>
-                        <v-list-item-title class="wrap-tool-name">{{ fileFilamentName }}</v-list-item-title>
-                        <v-list-item-subtitle>{{ fileFilamentDetails }}</v-list-item-subtitle>
-                        <v-alert
-                            v-if="selectedGateWarnings.length > 0"
-                            color="warning"
-                            dense
-                            text
-                            class="mt-2 max-width-100">
-                            <p class="mb-2">{{ $t('Panels.MmuPanel.TtgMapDialog.Mismatch') }}</p>
-                            <ul class="mb-0">
-                                <li v-for="(warning, index) in selectedGateWarnings" :key="index">{{ warning }}</li>
-                            </ul>
-                        </v-alert>
-                    </v-list-item-content>
+                    <div class="text-overline">{{ $t('Panels.MmuPanel.TtgMapDialog.SlicerExpects') }}</div>
+                    <v-divider />
+                    <div class="mb-2 mt-2">
+                        <span class="tool-swatch mr-1" :style="'background-color: ' + fileFilamentColor" />
+                        {{ toolName }}
+                    </div>
+                    <v-list-item-title class="wrap-tool-name">{{ fileFilamentName }}</v-list-item-title>
+                    <v-list-item-subtitle>{{ fileFilamentDetails }}</v-list-item-subtitle>
+                    <v-alert
+                        v-if="selectedGateWarnings.length > 0"
+                        color="warning"
+                        density="compact"
+                        variant="tonal"
+                        class="mt-2 max-width-100">
+                        <p class="mb-2">{{ $t('Panels.MmuPanel.TtgMapDialog.Mismatch') }}</p>
+                        <ul class="mb-0">
+                            <li v-for="(warning, index) in selectedGateWarnings" :key="index">{{ warning }}</li>
+                        </ul>
+                    </v-alert>
                 </v-list-item>
             </v-list>
-            <div v-else class="body-2 text--secondary">{{ toolRowText }}</div>
+            <div v-else class="text-body-2 text-medium-emphasis">{{ toolRowText }}</div>
         </v-col>
         <v-col cols="1" class="d-flex justify-center align-center">
             <span class="triangle" />
@@ -35,8 +33,8 @@
             <v-data-table
                 :headers="gateTableHeaders"
                 :items="gateItems"
-                item-key="index"
-                sort-by="index"
+                item-value="index"
+                :sort-by="[{ key: 'index', order: 'asc' }]"
                 class="drop-down-table"
                 :items-per-page="-1"
                 hide-default-footer>
@@ -48,12 +46,12 @@
 
                 <template #item="{ item }">
                     <mmu-edit-ttg-map-dialog-details-row
-                        :key="item"
-                        :ref="`ttg-map-row-${item}`"
-                        :gate="item"
+                        :key="item.index"
+                        :ref="`ttg-map-row-${item.index}`"
+                        :gate="item.index"
                         :selected-gate="selectedGate"
-                        @select-gate="selectGate(item)"
-                        @select-endless-spool-group="selectEndlessSpoolGroup(item)" />
+                        @select-gate="selectGate(item.index)"
+                        @select-endless-spool-group="selectEndlessSpoolGroup(item.index)" />
                 </template>
             </v-data-table>
         </v-col>
@@ -61,16 +59,15 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin, { GATE_UNKNOWN, TOOL_GATE_BYPASS } from '@/components/mixins/mmu'
 import { FileStateGcodefile } from '@/store/files/types'
-import Vue from 'vue'
+import type { ComponentPublicInstance as Vue } from 'vue'
 import { colorsMatch, convertStringToArray, getFileFilamentColors } from '@/plugins/helpers'
 
 @Component
-export default class MmuEditTtgMapDialogDetails extends Mixins(BaseMixin, MmuMixin) {
+class MmuEditTtgMapDialogDetails extends mixins(BaseMixin, MmuMixin) {
     @Prop({ required: true }) readonly tool!: number
     @Prop({ default: null }) readonly file!: FileStateGcodefile | null
 
@@ -134,7 +131,7 @@ export default class MmuEditTtgMapDialogDetails extends Mixins(BaseMixin, MmuMix
     get gateItems() {
         const gates = []
         for (let i = 0; i < (this.mmu?.num_gates ?? 0); i++) {
-            gates.push(i)
+            gates.push({ index: i })
         }
 
         return gates
@@ -145,24 +142,27 @@ export default class MmuEditTtgMapDialogDetails extends Mixins(BaseMixin, MmuMix
 
         return [
             {
-                text: this.$t('Panels.MmuPanel.TtgMapDialog.Gate'),
-                align: 'center',
-                value: 'index',
+                title: this.$t('Panels.MmuPanel.TtgMapDialog.Gate'),
+                align: 'center' as const,
+                key: 'index',
                 sortable: false,
             },
             {
-                text: '',
-                align: 'center',
+                title: '',
+                align: 'center' as const,
+                key: 'spool',
                 sortable: false,
             },
             {
-                text: this.$t('Panels.MmuPanel.TtgMapDialog.FilamentInfo'),
-                align: 'start',
+                title: this.$t('Panels.MmuPanel.TtgMapDialog.FilamentInfo'),
+                align: 'start' as const,
+                key: 'info',
                 sortable: false,
             },
             {
-                text: this.$t('Panels.MmuPanel.TtgMapDialog.EndlessSpool'),
-                align: 'right',
+                title: this.$t('Panels.MmuPanel.TtgMapDialog.EndlessSpool'),
+                align: 'end' as const,
+                key: 'endless',
                 sortable: false,
             },
         ]
@@ -236,6 +236,7 @@ export default class MmuEditTtgMapDialogDetails extends Mixins(BaseMixin, MmuMix
         })
     }
 }
+export default toNative(MmuEditTtgMapDialogDetails)
 </script>
 
 <style scoped>
@@ -260,22 +261,22 @@ export default class MmuEditTtgMapDialogDetails extends Mixins(BaseMixin, MmuMix
     border-color: transparent transparent transparent #595959;
 }
 
-::v-deep .drop-down-table .v-data-table__wrapper {
+.drop-down-table :deep(.v-table__wrapper) {
     height: 300px;
     overflow-y: auto;
 }
 
-::v-deep .drop-down-table .v-data-table__wrapper table {
+.drop-down-table :deep(.v-table__wrapper table) {
     table-layout: fixed;
     width: 100%;
 }
 
-::v-deep .drop-down-table table th:nth-child(1),
-::v-deep .drop-down-table table th:nth-child(4) {
+.drop-down-table :deep(table th:nth-child(1)),
+.drop-down-table :deep(table th:nth-child(4)) {
     width: 64px;
 }
 
-::v-deep .drop-down-table table th:nth-child(2) {
+.drop-down-table :deep(table th:nth-child(2)) {
     width: 36px;
 }
 </style>

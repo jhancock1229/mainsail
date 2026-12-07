@@ -1,7 +1,8 @@
 <template>
     <div>
-        <v-app-bar app elevate-on-scroll :height="topbarHeight" class="topbar pa-0" clipped-left>
-            <v-app-bar-nav-icon tile @click.stop="naviDrawer = !naviDrawer" />
+        <!-- order -1 puts the bar above the drawer in Vuetify 3's layout, as `clipped` did in Vuetify 2 -->
+        <v-app-bar scroll-behavior="elevate" :height="topbarHeight" :order="-1" class="topbar pa-0">
+            <v-app-bar-nav-icon rounded="0" @click.stop="naviDrawer = !naviDrawer" />
             <router-link to="/">
                 <inline-svg v-if="sidebarLogo && isSvgLogo" :src="sidebarLogo" :class="logoClasses" />
                 <img v-else-if="sidebarLogo" :src="sidebarLogo" :class="logoClasses" alt="Logo" />
@@ -19,9 +20,9 @@
                 @change="uploadAndStart" />
             <v-btn
                 v-if="showSaveConfigButton"
-                tile
-                :icon="$vuetify.breakpoint.smAndDown"
-                :text="$vuetify.breakpoint.mdAndUp"
+                rounded="0"
+                :icon="$vuetify.display.smAndDown"
+                variant="text"
                 color="primary"
                 class="button-min-width-auto px-3 d-none d-sm-flex save-config-button"
                 :disabled="printerIsPrinting"
@@ -32,9 +33,9 @@
             </v-btn>
             <v-btn
                 v-if="boolShowUploadAndPrint"
-                tile
-                :icon="$vuetify.breakpoint.smAndDown"
-                :text="$vuetify.breakpoint.mdAndUp"
+                rounded="0"
+                :icon="$vuetify.display.smAndDown"
+                variant="text"
                 color="primary"
                 class="button-min-width-auto px-3 d-none d-sm-flex upload-and-start-button"
                 :loading="loadings.includes('btnUploadAndStart')"
@@ -44,9 +45,9 @@
             </v-btn>
             <v-btn
                 v-if="klippyIsConnected"
-                tile
-                :icon="$vuetify.breakpoint.smAndDown"
-                :text="$vuetify.breakpoint.mdAndUp"
+                rounded="0"
+                :icon="$vuetify.display.smAndDown"
+                variant="text"
                 color="error"
                 class="button-min-width-auto px-3 emergency-button"
                 :loading="loadings.includes('topbarEmergencyStop')"
@@ -54,17 +55,17 @@
                 <v-icon class="mr-md-2">{{ mdiAlertOctagonOutline }}</v-icon>
                 <span class="d-none d-md-inline">{{ $t('App.TopBar.EmergencyStop') }}</span>
             </v-btn>
-            <v-tooltip v-if="showModeToggle" bottom>
-                <template #activator="{ on, attrs }">
+            <v-tooltip v-if="showModeToggle" location="bottom">
+                <template #activator="{ props }">
                     <v-btn
                         icon
-                        tile
+                        variant="text"
+                        rounded="0"
                         class="mode-toggle-button"
                         :aria-label="modeToggleLabel"
-                        v-bind="attrs"
-                        v-on="on"
+                        v-bind="props"
                         @click="toggleMode">
-                        <v-icon>{{ $vuetify.theme.dark ? mdiWeatherSunny : mdiWeatherNight }}</v-icon>
+                        <v-icon>{{ $vuetify.theme.global.current.dark ? mdiWeatherSunny : mdiWeatherNight }}</v-icon>
                     </v-btn>
                 </template>
                 <span>{{ modeToggleLabel }}</span>
@@ -73,15 +74,15 @@
             <the-settings-menu class="topbar-settings-menu" />
             <the-top-corner-menu class="topbar-corner-menu" />
         </v-app-bar>
-        <v-snackbar v-model="uploadSnackbar.status" :timeout="-1" fixed right bottom>
+        <v-snackbar v-model="uploadSnackbar.status" :timeout="-1" location="bottom right">
             <strong>{{ $t('App.TopBar.Uploading') }} {{ uploadSnackbar.filename }}</strong>
             <br />
             {{ Math.round(uploadSnackbar.percent) }} % @ {{ formatFilesize(Math.round(uploadSnackbar.speed)) }}/s
             <br />
-            <v-progress-linear class="mt-2" :value="uploadSnackbar.percent"></v-progress-linear>
-            <template #action="{ attrs }">
-                <v-btn color="red" text v-bind="attrs" style="min-width: auto" @click="cancelUpload">
-                    <v-icon class="0">{{ mdiClose }}</v-icon>
+            <v-progress-linear class="mt-2" :model-value="uploadSnackbar.percent"></v-progress-linear>
+            <template #actions>
+                <v-btn color="red" variant="text" style="min-width: auto" @click="cancelUpload">
+                    <v-icon>{{ mdiClose }}</v-icon>
                 </v-btn>
             </template>
         </v-snackbar>
@@ -90,10 +91,9 @@
 </template>
 
 <script lang="ts">
-import { Mixins, Ref } from 'vue-property-decorator'
+import { Component, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { validGcodeExtensions } from '@/store/variables'
-import Component from 'vue-class-component'
 import axios, { AxiosProgressEvent, CancelTokenSource } from 'axios'
 import { formatFilesize } from '@/plugins/helpers'
 import TheTopCornerMenu from '@/components/TheTopCornerMenu.vue'
@@ -141,7 +141,7 @@ type uploadSnackbar = {
         TheCommandPalette,
     },
 })
-export default class TheTopbar extends Mixins(BaseMixin, ThemeMixin) {
+class TheTopbar extends mixins(BaseMixin, ThemeMixin) {
     mdiAlertOctagonOutline = mdiAlertOctagonOutline
     mdiContentSave = mdiContentSave
     mdiFileUpload = mdiFileUpload
@@ -172,7 +172,7 @@ export default class TheTopbar extends Mixins(BaseMixin, ThemeMixin) {
     }
 
     get modeToggleLabel(): TranslateResult {
-        return this.$vuetify.theme.dark
+        return this.$vuetify.theme.global.current.dark
             ? this.$t('App.TopBar.SwitchToLightMode')
             : this.$t('App.TopBar.SwitchToDarkMode')
     }
@@ -253,7 +253,7 @@ export default class TheTopbar extends Mixins(BaseMixin, ThemeMixin) {
     }
 
     mounted() {
-        //this.naviDrawer = this.$vuetify.breakpoint.lgAndUp
+        //this.naviDrawer = this.$vuetify.display.lgAndUp
         switch (this.defaultNavigationStateSetting) {
             case 'alwaysClosed':
                 this.naviDrawer = false
@@ -264,7 +264,7 @@ export default class TheTopbar extends Mixins(BaseMixin, ThemeMixin) {
                 break
 
             default:
-                this.naviDrawer = this.$vuetify.breakpoint.lgAndUp
+                this.naviDrawer = this.$vuetify.display.lgAndUp
         }
     }
 
@@ -361,11 +361,12 @@ export default class TheTopbar extends Mixins(BaseMixin, ThemeMixin) {
         this.$store.dispatch('gui/saveSetting', { name: 'uiSettings.mode', value: mode })
     }
 }
+export default toNative(TheTopbar)
 </script>
 
 <style scoped>
 /*noinspection CssUnusedSymbol*/
-::v-deep .topbar .v-toolbar__content {
+:deep(.topbar .v-toolbar__content) {
     padding-top: 0 !important;
     padding-bottom: 0 !important;
 }
@@ -378,7 +379,7 @@ export default class TheTopbar extends Mixins(BaseMixin, ThemeMixin) {
     height: 100% !important;
     max-height: none;
 }
-::v-deep .topbar .nav-logo {
+:deep(.topbar .nav-logo) {
     width: auto;
     height: 32px;
 }
@@ -386,11 +387,5 @@ export default class TheTopbar extends Mixins(BaseMixin, ThemeMixin) {
 .topbar .v-btn.v-btn--icon {
     /*noinspection CssUnresolvedCustomProperty*/
     width: var(--topbar-icon-btn-width) !important;
-}
-/*noinspection CssUnusedSymbol*/
-@media (min-width: 768px) {
-    header.topbar {
-        z-index: 8 !important;
-    }
 }
 </style>

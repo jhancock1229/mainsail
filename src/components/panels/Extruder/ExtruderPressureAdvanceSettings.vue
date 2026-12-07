@@ -1,17 +1,21 @@
 <template>
     <responsive
         :breakpoints="{
-            small: (el) => el.width <= 350,
-            medium: (el) => el.width > 350 && el.width <= 500,
+            small: (el: { width: number }) => el.width <= 350,
+            medium: (el: { width: number }) => el.width > 350 && el.width <= 500,
         }">
         <template #default="{ el }">
             <v-container>
                 <v-row>
                     <v-col
                         v-if="extruders.length > 1"
-                        :class="{ 'col-12': el.is.small || el.is.medium, 'col-4': !el.is.small && !el.is.medium }">
+                        :class="{ 'v-col-12': el.is.small || el.is.medium, 'v-col-4': !el.is.small && !el.is.medium }">
                         <div class="d-flex align-center">
-                            <v-btn v-if="selectedExtruder !== activeExtruder" icon plain @click="resetToActiveExtruder">
+                            <v-btn
+                                v-if="selectedExtruder !== activeExtruder"
+                                icon
+                                variant="plain"
+                                @click="resetToActiveExtruder">
                                 <v-icon>{{ mdiRestart }}</v-icon>
                             </v-btn>
                             <v-select
@@ -19,14 +23,14 @@
                                 :label="$t('Panels.ExtruderControlPanel.PressureAdvanceSettings.Extruder')"
                                 :items="extruders"
                                 hide-details
-                                outlined
-                                dense />
+                                variant="outlined"
+                                density="compact" />
                         </div>
                     </v-col>
                     <v-col
                         :class="{
-                            'col-12': el.is.small || el.is.medium,
-                            'col-8': extruders.length > 1 && !el.is.small && !el.is.medium,
+                            'v-col-12': el.is.small || el.is.medium,
+                            'v-col-8': extruders.length > 1 && !el.is.small && !el.is.medium,
                         }">
                         <pressure-advance-settings :extruder="selectedExtruder" :is-small="el.is.small" />
                     </v-col>
@@ -37,7 +41,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Watch } from 'vue-property-decorator'
+import { Component, Watch, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import Responsive from '@/components/ui/Responsive.vue'
 import { mdiRestart } from '@mdi/js'
@@ -45,7 +49,7 @@ import { mdiRestart } from '@mdi/js'
 @Component({
     components: { Responsive },
 })
-export default class ExtruderPressureAdvanceSettings extends Mixins(BaseMixin) {
+class ExtruderPressureAdvanceSettings extends mixins(BaseMixin) {
     mdiRestart = mdiRestart
 
     selectedExtruder = ''
@@ -69,4 +73,5 @@ export default class ExtruderPressureAdvanceSettings extends Mixins(BaseMixin) {
         this.selectedExtruder = newVal
     }
 }
+export default toNative(ExtruderPressureAdvanceSettings)
 </script>

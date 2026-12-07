@@ -9,7 +9,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin, {
     FILAMENT_POS_HOMED_ENTRY,
@@ -19,7 +19,7 @@ import MmuMixin, {
 } from '@/components/mixins/mmu'
 
 @Component
-export default class MmuFilamentStatusSensor extends Mixins(BaseMixin, MmuMixin) {
+class MmuFilamentStatusSensor extends mixins(BaseMixin, MmuMixin) {
     @Prop({ required: true }) readonly sensorName!: keyof Mmu['sensors']
     @Prop({ required: true }) readonly sensorText!: string
     @Prop({ required: true }) readonly yPosition!: number
@@ -57,6 +57,7 @@ export default class MmuFilamentStatusSensor extends Mixins(BaseMixin, MmuMixin)
         return this.configGateHomingEndstop === this.sensorName && this.mmuFilamentPos === FILAMENT_POS_HOMED_GATE
     }
 }
+export default toNative(MmuFilamentStatusSensor)
 </script>
 
 <style scoped>

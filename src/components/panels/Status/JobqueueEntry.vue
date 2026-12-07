@@ -3,10 +3,10 @@
         v-longpress:600="openContextMenu"
         class="jobqueue-list-entry d-flex flex-row flex-nowrap cursor-pointer"
         @contextmenu="openContextMenu($event)">
-        <v-col v-if="showHandle" class="col-auto d-flex flex-column justify-center pr-0 py-0">
+        <v-col v-if="showHandle" cols="auto" class="d-flex flex-column justify-center pr-0 py-0">
             <v-icon class="handle">{{ mdiDragVertical }}</v-icon>
         </v-col>
-        <v-col class="col-auto d-flex flex-column justify-center pr-0 py-0">
+        <v-col cols="auto" class="d-flex flex-column justify-center pr-0 py-0">
             <gcodefiles-thumbnail :item="job" />
         </v-col>
         <v-col class="py-1" style="min-width: 0; font-size: 0.875em">
@@ -18,12 +18,13 @@
         </v-col>
         <v-col
             v-if="showPrintButton && !printerIsPrinting"
-            class="col-auto d-flex flex-column justify-center pa-0 pr-1">
-            <v-btn icon color="success" class="minwidth-0" @click="startJobqueue">
+            cols="auto"
+            class="d-flex flex-column justify-center pa-0 pr-1">
+            <v-btn icon variant="text" color="success" class="minwidth-0" @click="startJobqueue">
                 <v-icon>{{ mdiPlay }}</v-icon>
             </v-btn>
         </v-col>
-        <v-menu v-model="showContextMenu" :position-x="contextMenuX" :position-y="contextMenuY" absolute offset-y>
+        <v-menu v-model="showContextMenu" :target="[contextMenuX, contextMenuY]">
             <v-list>
                 <v-list-item @click="printJob">
                     <v-icon class="mr-1">{{ mdiPlay }}</v-icon>
@@ -44,8 +45,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import type { LongpressEvent } from '@/directives/longpress'
 import BaseMixin from '@/components/mixins/base'
 import { ServerJobQueueStateJob } from '@/store/server/jobQueue/types'
@@ -56,7 +56,7 @@ import { CLOSE_CONTEXT_MENU, EventBus } from '@/plugins/eventBus'
 @Component({
     components: { GcodefilesThumbnail },
 })
-export default class StatusPanelJobqueueEntry extends Mixins(BaseMixin) {
+class StatusPanelJobqueueEntry extends mixins(BaseMixin) {
     mdiCloseThick = mdiCloseThick
     mdiCounter = mdiCounter
     mdiDragVertical = mdiDragVertical
@@ -168,8 +168,9 @@ export default class StatusPanelJobqueueEntry extends Mixins(BaseMixin) {
         EventBus.on(CLOSE_CONTEXT_MENU, this.closeContextMenu)
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         EventBus.off(CLOSE_CONTEXT_MENU, this.closeContextMenu)
     }
 }
+export default toNative(StatusPanelJobqueueEntry)
 </script>

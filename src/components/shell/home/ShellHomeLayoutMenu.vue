@@ -1,31 +1,37 @@
 <template>
-    <v-menu offset-y left :max-height="420">
-        <template #activator="{ on, attrs }">
-            <button type="button" class="shell-home-menu" v-bind="attrs" v-on="on">
+    <v-menu location="bottom end" :max-height="420">
+        <template #activator="{ props }">
+            <button type="button" class="shell-home-menu" v-bind="props">
                 <span class="text-truncate">{{ label }}</span>
-                <v-icon small>{{ mdiChevronDown }}</v-icon>
+                <v-icon size="small">{{ mdiChevronDown }}</v-icon>
             </button>
         </template>
-        <v-list dense class="shell-home-menu__list">
-            <v-subheader>{{ $t('Shell.Home.Layouts') }}</v-subheader>
+        <v-list density="compact" class="shell-home-menu__list">
+            <v-list-subheader>{{ $t('Shell.Home.Layouts') }}</v-list-subheader>
             <v-list-item
                 v-for="layout in homeLayouts"
                 :key="layout.id"
                 class="shell-home-menu__layout"
                 :aria-current="layout.active ? 'true' : 'false'"
                 @click="switchHomeLayout(layout.id)">
-                <v-list-item-icon class="mr-2">
-                    <v-icon v-if="layout.active" small>{{ mdiCheck }}</v-icon>
-                </v-list-item-icon>
+                <template #prepend>
+                    <span class="shell-home-menu__check">
+                        <v-icon v-if="layout.active" size="small">{{ mdiCheck }}</v-icon>
+                    </span>
+                </template>
                 <v-list-item-title>{{ layout.name }}</v-list-item-title>
             </v-list-item>
             <v-divider class="my-1" />
             <v-list-item class="shell-home-menu__edit" @click="editHome">
-                <v-list-item-icon class="mr-2" />
+                <template #prepend>
+                    <span class="shell-home-menu__check" />
+                </template>
                 <v-list-item-title>{{ $t('Shell.Home.Edit') }}</v-list-item-title>
             </v-list-item>
             <v-list-item class="shell-home-menu__manage" @click="goTo('settings', 'home')">
-                <v-list-item-icon class="mr-2" />
+                <template #prepend>
+                    <span class="shell-home-menu__check" />
+                </template>
                 <v-list-item-title>{{ $t('Shell.Home.Manage') }}</v-list-item-title>
             </v-list-item>
         </v-list>
@@ -33,13 +39,12 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import { mdiCheck, mdiChevronDown } from '@mdi/js'
 import ShellHomeLayoutsMixin from '@/components/mixins/shellHomeLayouts'
 
 @Component
-export default class ShellHomeLayoutMenu extends Mixins(ShellHomeLayoutsMixin) {
+class ShellHomeLayoutMenu extends mixins(ShellHomeLayoutsMixin) {
     mdiCheck = mdiCheck
     mdiChevronDown = mdiChevronDown
 
@@ -47,6 +52,7 @@ export default class ShellHomeLayoutMenu extends Mixins(ShellHomeLayoutsMixin) {
         return this.homeLayouts.length > 1 ? this.activeHomeLayoutName : this.$t('Shell.Home.Customize').toString()
     }
 }
+export default toNative(ShellHomeLayoutMenu)
 </script>
 
 <style scoped>
@@ -64,12 +70,6 @@ export default class ShellHomeLayoutMenu extends Mixins(ShellHomeLayoutsMixin) {
     cursor: pointer;
 }
 
-@supports not (inset: 0) {
-    .shell-home-menu > * + * {
-        margin-left: 4px;
-    }
-}
-
 .shell-home-menu:hover,
 .shell-home-menu[aria-expanded='true'] {
     color: var(--shell-text);
@@ -82,5 +82,12 @@ export default class ShellHomeLayoutMenu extends Mixins(ShellHomeLayoutsMixin) {
 
 .shell-home-menu .v-icon {
     color: inherit;
+}
+
+/* keeps the layout names, Edit and Manage aligned whether or not a row shows the check mark */
+.shell-home-menu__check {
+    display: inline-flex;
+    width: 20px;
+    margin-right: 8px;
 }
 </style>

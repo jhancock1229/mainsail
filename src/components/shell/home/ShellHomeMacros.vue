@@ -23,8 +23,8 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Ref } from 'vue-property-decorator'
+import { markRaw } from 'vue'
+import { Component, Ref, mixins, toNative } from 'vue-facing-decorator'
 import ShellMixin from '@/components/mixins/shell'
 import { PrinterStateMacro } from '@/store/printer/types'
 
@@ -33,7 +33,7 @@ const ROW_GAP = 8
 const COLUMNS = 2
 
 @Component
-export default class ShellHomeMacros extends Mixins(ShellMixin) {
+class ShellHomeMacros extends mixins(ShellMixin) {
     @Ref() readonly grid!: HTMLElement
 
     rows = 3
@@ -53,12 +53,12 @@ export default class ShellHomeMacros extends Mixins(ShellMixin) {
     }
 
     mounted(): void {
-        this.observer = new ResizeObserver(() => this.measure())
+        this.observer = markRaw(new ResizeObserver(() => this.measure()))
         this.observer.observe(this.grid)
         this.measure()
     }
 
-    beforeDestroy(): void {
+    beforeUnmount(): void {
         this.observer?.disconnect()
     }
 
@@ -71,6 +71,7 @@ export default class ShellHomeMacros extends Mixins(ShellMixin) {
         return name.replace(/_/g, ' ').toLowerCase()
     }
 }
+export default toNative(ShellHomeMacros)
 </script>
 
 <style scoped>
@@ -80,12 +81,6 @@ export default class ShellHomeMacros extends Mixins(ShellMixin) {
     gap: 14px;
     flex: 1 1 0;
     min-height: 0;
-}
-
-@supports not (inset: 0) {
-    .shell-macros > * + * {
-        margin-top: 14px;
-    }
 }
 
 .shell-macros__all {

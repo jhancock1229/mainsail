@@ -207,7 +207,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { capitalize } from '@/plugins/helpers'
 import MmuMixin, {
@@ -266,7 +266,7 @@ const POSITIONS = {
         MmuFilamentStatusEncoder,
     },
 })
-export default class MmuFilamentStatus extends Mixins(BaseMixin, MmuMixin) {
+class MmuFilamentStatus extends mixins(BaseMixin, MmuMixin) {
     ACTION_CUTTING_FILAMENT = ACTION_CUTTING_FILAMENT
     ACTION_CUTTING_TIP = ACTION_CUTTING_TIP
     ACTION_PURGING = ACTION_PURGING
@@ -478,6 +478,7 @@ export default class MmuFilamentStatus extends Mixins(BaseMixin, MmuMixin) {
         return (this.mmu?.filament_position ?? 0).toFixed(1)
     }
 }
+export default toNative(MmuFilamentStatus)
 </script>
 
 <style scoped>

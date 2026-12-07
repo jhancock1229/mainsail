@@ -2,25 +2,29 @@
     <v-container class="px-0 py-2">
         <v-row>
             <v-col :class="pwm ? 'pb-1' : 'pb-3'">
-                <v-subheader class="_fan-slider-subheader">
+                <!-- a plain row with the subheader styles: VListSubheader wraps its content in a nowrap, overflow-hidden box -->
+                <div class="v-list-subheader _fan-slider-subheader">
                     <v-icon
                         v-if="type === 'led' && target > 0"
                         class="mr-2"
-                        small
+                        size="small"
                         :retain-focus-on-click="true"
                         @click="ledOff">
                         {{ mdiLightbulbOnOutline }}
                     </v-icon>
-                    <v-icon v-else-if="type === 'led'" class="mr-2" small :retain-focus-on-click="true" @click="ledOn">
+                    <v-icon
+                        v-else-if="type === 'led'"
+                        class="mr-2"
+                        size="small"
+                        :retain-focus-on-click="true"
+                        @click="ledOn">
                         {{ mdiLightbulbOutline }}
                     </v-icon>
-                    <v-icon v-else-if="type.includes('fan')" small :class="fanClasses">{{ mdiFan }}</v-icon>
+                    <v-icon v-else-if="type.includes('fan')" size="small" :class="fanClasses">{{ mdiFan }}</v-icon>
                     <span>{{ convertName(name) }}</span>
                     <v-spacer />
-                    <small v-if="rpm !== null" :class="rpmClasses">{{ Math.round(rpm ?? 0) }} RPM</small>
-                    <span v-if="!controllable" class="font-weight-bold">
-                        {{ Math.round(parseFloat(value) * 100) }} %
-                    </span>
+                    <small v-if="rpm !== null" :class="rpmClasses">{{ Math.round(Number(rpm ?? 0)) }} RPM</small>
+                    <span v-if="!controllable" class="font-weight-bold">{{ Math.round(value * 100) }} %</span>
                     <v-icon v-if="controllable && !pwm" @click="switchOutputPin">
                         {{ value ? mdiToggleSwitch : mdiToggleSwitchOffOutline }}
                     </v-icon>
@@ -33,14 +37,14 @@
                             type="number"
                             hide-spin-buttons
                             hide-details
-                            outlined
-                            dense
+                            variant="outlined"
+                            density="compact"
                             class="_slider-input pt-1"
-                            @blur="inputValue = Math.round(parseFloat(sliderValue) * 100)"
+                            @blur="inputValue = Math.round(sliderValue * 100)"
                             @focus="$event.target.select()"
                             @keydown="checkInvalidChars" />
                     </form>
-                </v-subheader>
+                </div>
                 <transition v-if="controllable && pwm" name="fade">
                     <!-- display errors -->
                     <div v-show="errors.length > 0" class="_error-msg d-flex justify-end">
@@ -50,12 +54,12 @@
                 <v-card-text v-if="controllable && pwm" class="py-0 pb-2 d-flex align-center">
                     <v-btn
                         v-if="lockSliders && isTouchDevice && pwm"
-                        plain
-                        small
+                        variant="plain"
+                        size="small"
                         icon
                         class="_lock-button"
                         @click="isLocked = !isLocked">
-                        <v-icon small :color="isLocked ? 'red' : ''">
+                        <v-icon size="small" :color="isLocked ? 'red' : ''">
                             {{ isLocked ? mdiLockOutline : mdiLockOpenVariantOutline }}
                         </v-icon>
                     </v-btn>
@@ -68,7 +72,9 @@
                         :step="0.01"
                         :color="sliderValue < off_below && sliderValue > 0 ? 'red' : undefined"
                         hide-details
-                        @change="changeSliderValue">
+                        @update:model-value="sliderCommit.update"
+                        @start="sliderCommit.start"
+                        @end="sliderCommit.end">
                         <template #prepend>
                             <v-icon :disabled="isLocked || sliderValue <= min" @click="decrement">
                                 {{ mdiMinus }}
@@ -87,8 +93,9 @@
 
 <script lang="ts">
 import { convertName } from '@/plugins/helpers'
-import { Component, Mixins, Prop, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, mixins, toNative } from 'vue-facing-decorator'
 import { Debounce } from '@/plugins/debounce'
+import { SliderCommit } from '@/plugins/sliderCommit'
 import BaseMixin from '@/components/mixins/base'
 import {
     mdiFan,
@@ -103,7 +110,7 @@ import {
 } from '@mdi/js'
 
 @Component
-export default class MiscellaneousSlider extends Mixins(BaseMixin) {
+class MiscellaneousSlider extends mixins(BaseMixin) {
     mdiFan = mdiFan
     mdiToggleSwitch = mdiToggleSwitch
     mdiToggleSwitchOffOutline = mdiToggleSwitchOffOutline
@@ -116,12 +123,14 @@ export default class MiscellaneousSlider extends Mixins(BaseMixin) {
 
     convertName = convertName
     declare private timeout: ReturnType<typeof setTimeout>
-    private isLocked: boolean = false
+    // created() sets it: not reactive, and one per instance
+    declare sliderCommit: SliderCommit
+    isLocked: boolean = false
     private invalidChars: string[] = ['e', 'E', '+']
 
-    private min = 0
-    private inputValue = 0
-    private sliderValue = 0
+    min = 0
+    inputValue = 0
+    sliderValue = 0
 
     @Prop({ type: Number, required: true })
     declare target: number
@@ -243,8 +252,16 @@ export default class MiscellaneousSlider extends Mixins(BaseMixin) {
         this.sendCmd(newVal)
     }
 
+    created() {
+        this.sliderCommit = new SliderCommit(() => this.changeSliderValue())
+    }
+
     mounted() {
         this.sliderValue = this.value
+    }
+
+    beforeUnmount() {
+        this.sliderCommit.cancel()
     }
 
     @Watch('value')
@@ -293,7 +310,7 @@ export default class MiscellaneousSlider extends Mixins(BaseMixin) {
         const output = []
         if (!this.controllable) output.push(['mr-3', 'mt-1'])
         else output.push(['mt-2'])
-        if (this.rpm === 0 && this.value > 0) output.push('red--text')
+        if (this.rpm === 0 && this.value > 0) output.push('text-red')
 
         return output
     }
@@ -319,11 +336,13 @@ export default class MiscellaneousSlider extends Mixins(BaseMixin) {
         this.sendCmd(newVal)
     }
 }
+export default toNative(MiscellaneousSlider)
 </script>
 
 <style scoped>
 ._fan-slider-subheader {
     height: auto;
+    padding-left: 16px;
 }
 
 ._lock-button {
@@ -358,11 +377,11 @@ export default class MiscellaneousSlider extends Mixins(BaseMixin) {
     margin-left: 12px;
 }
 
-._slider-input >>> .v-input__slot {
-    min-height: 1rem !important;
-}
-
-._slider-input >>> .v-text-field__slot input {
-    padding: 4px 0 4px;
+/* Vuetify 2 `.v-input__slot { min-height: 1rem }` and 4px input padding */
+._slider-input :deep(.v-field) {
+    --v-input-control-height: 1rem;
+    --v-input-padding-top: 0px;
+    --v-field-padding-top: 4px;
+    --v-field-padding-bottom: 4px;
 }
 </style>

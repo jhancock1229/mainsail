@@ -53,7 +53,9 @@
 
             <g v-for="(object, index) in printing_objects_with_polygons" :key="index">
                 <polygon
-                    :points="object.polygon.map((point) => convertX(point[0]) + ',' + convertY(point[1])).join(' ')"
+                    :points="
+                        (object.polygon ?? []).map((point) => convertX(point[0]) + ',' + convertY(point[1])).join(' ')
+                    "
                     style="cursor: pointer"
                     :stroke="current_object === object.name ? primaryColor : '#666'"
                     stroke-width="2"
@@ -74,8 +76,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop, Ref } from 'vue-property-decorator'
+import { Component, Prop, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { defaultPrimaryColor } from '@/store/variables'
 
@@ -94,8 +95,8 @@ interface PrintingObject {
     size: number
 }
 
-@Component
-export default class StatusPanelObjectsDialogMap extends Mixins(BaseMixin) {
+@Component({ emits: ['update:name', 'update:bool'] })
+class StatusPanelObjectsDialogMap extends mixins(BaseMixin) {
     @Prop({ required: false, default: '' }) readonly hoverName!: string
     @Ref() readonly tooltipObjectMap!: HTMLDivElement | undefined
 
@@ -256,6 +257,7 @@ export default class StatusPanelObjectsDialogMap extends Mixins(BaseMixin) {
         this.$emit('update:bool', true)
     }
 }
+export default toNative(StatusPanelObjectsDialogMap)
 </script>
 
 <style scoped>

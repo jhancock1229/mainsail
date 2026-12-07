@@ -1,28 +1,26 @@
 <template>
     <v-list-item :lines="lines" :class="listItemClass">
-        <v-list-item-content class="my-0">
-            <div class="text-overline reduced-line-height" :class="toplineClass">{{ title }}</div>
-            <v-list-item-title :class="titleClass">
-                {{ name }}
-            </v-list-item-title>
-            <v-list-item-subtitle class="d-flex justify-space-between w-100" :class="subtitleClass">
-                {{ subtitle }}
-            </v-list-item-subtitle>
-            <v-list-item-subtitle class="d-flex justify-space-between w-100 smaller-font">
-                {{ extra }}
-            </v-list-item-subtitle>
-        </v-list-item-content>
+        <div class="text-overline reduced-line-height" :class="toplineClass">{{ title }}</div>
+        <v-list-item-title :class="titleClass">
+            {{ name }}
+        </v-list-item-title>
+        <v-list-item-subtitle class="d-flex justify-space-between w-100" :class="subtitleClass">
+            {{ subtitle }}
+        </v-list-item-subtitle>
+        <v-list-item-subtitle class="d-flex justify-space-between w-100 smaller-font">
+            {{ extra }}
+        </v-list-item-subtitle>
     </v-list-item>
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin, { TOOL_GATE_BYPASS } from '@/components/mixins/mmu'
 import { ServerSpoolmanStateSpool } from '@/store/server/spoolman/types'
 
 @Component({})
-export default class MmuGateSummary extends Mixins(BaseMixin, MmuMixin) {
+class MmuGateSummary extends mixins(BaseMixin, MmuMixin) {
     @Prop({ required: true }) readonly gateIndex!: number
     @Prop({ default: false }) readonly compact!: boolean
 
@@ -160,6 +158,7 @@ export default class MmuGateSummary extends Mixins(BaseMixin, MmuMixin) {
         }
     }
 }
+export default toNative(MmuGateSummary)
 </script>
 
 <style scoped>

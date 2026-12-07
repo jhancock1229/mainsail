@@ -7,13 +7,12 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { capitalize } from '@/plugins/helpers'
 
 @Component
-export default class TemperaturePanelListItemEditChartSerie extends Mixins(BaseMixin) {
+class TemperaturePanelListItemEditChartSerie extends mixins(BaseMixin) {
     @Prop({ type: String, required: true }) readonly objectName!: string
     @Prop({ type: String, required: true }) readonly serieName!: string
 
@@ -39,4 +38,5 @@ export default class TemperaturePanelListItemEditChartSerie extends Mixins(BaseM
         return capitalize(this.serieName)
     }
 }
+export default toNative(TemperaturePanelListItemEditChartSerie)
 </script>

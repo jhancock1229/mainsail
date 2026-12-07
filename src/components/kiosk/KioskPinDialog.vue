@@ -1,9 +1,9 @@
 <template>
-    <v-dialog :value="open" max-width="340" persistent scrollable content-class="kiosk-pin-dialog">
+    <v-dialog :model-value="open" max-width="340" persistent scrollable content-class="kiosk-pin-dialog">
         <v-card v-if="open">
             <v-card-title
                 class="kiosk-pin-dialog__heading text-subtitle-1 font-weight-medium d-flex flex-nowrap align-start pb-1">
-                <v-icon left class="mt-1">{{ mdiLockOutline }}</v-icon>
+                <v-icon start class="mt-1">{{ mdiLockOutline }}</v-icon>
                 <span class="kiosk-pin-dialog__title">{{ title }}</span>
             </v-card-title>
             <v-card-text class="pb-2">
@@ -27,16 +27,21 @@
                         </template>
                         <template v-else>
                             <p class="mb-2">{{ $t('Kiosk.Pin.RecoveryReset') }}</p>
-                            <v-btn block outlined color="warning" class="kiosk-pin-dialog__reset mb-2" @click="reset">
+                            <v-btn
+                                block
+                                variant="outlined"
+                                color="warning"
+                                class="kiosk-pin-dialog__reset mb-2"
+                                @click="reset">
                                 {{ $t('Kiosk.Pin.ResetPin') }}
                             </v-btn>
                         </template>
-                        <p class="mb-0 text--secondary">{{ $t('Kiosk.Pin.Honesty') }}</p>
+                        <p class="mb-0 text-medium-emphasis">{{ $t('Kiosk.Pin.Honesty') }}</p>
                     </div>
                 </v-expand-transition>
             </v-card-text>
             <v-card-actions class="kiosk-pin-dialog__actions pt-0">
-                <v-btn block text large class="kiosk-pin-dialog__cancel" @click="cancel">
+                <v-btn block variant="text" size="large" class="kiosk-pin-dialog__cancel" @click="cancel">
                     {{ $t('Buttons.Cancel') }}
                 </v-btn>
             </v-card-actions>
@@ -45,8 +50,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Ref, Watch } from 'vue-property-decorator'
+import { Component, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import { mdiLockOutline } from '@mdi/js'
 import KioskMixin from '@/components/mixins/kiosk'
 import KioskPinPad from '@/components/kiosk/KioskPinPad.vue'
@@ -60,8 +64,8 @@ const PROMPT_OPEN_CLASS = 'kiosk-pin-open'
 @Component({
     components: { KioskPinPad },
 })
-export default class KioskPinDialog extends Mixins(KioskMixin) {
-    @Ref() readonly pad!: KioskPinPad
+class KioskPinDialog extends mixins(KioskMixin) {
+    @Ref() readonly pad!: InstanceType<typeof KioskPinPad>
 
     mdiLockOutline = mdiLockOutline
 
@@ -114,7 +118,7 @@ export default class KioskPinDialog extends Mixins(KioskMixin) {
         kioskSession.promptAvailable = true
     }
 
-    beforeDestroy(): void {
+    beforeUnmount(): void {
         this.stopClock()
         document.body.classList.remove(PROMPT_OPEN_CLASS)
         kioskSession.promptAvailable = false
@@ -148,6 +152,7 @@ export default class KioskPinDialog extends Mixins(KioskMixin) {
         settleKioskPin(true)
     }
 }
+export default toNative(KioskPinDialog)
 </script>
 
 <style scoped>

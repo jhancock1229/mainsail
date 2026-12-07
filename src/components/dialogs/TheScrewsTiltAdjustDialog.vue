@@ -1,5 +1,5 @@
 <template>
-    <v-dialog :value="showDialog" width="400" persistent :fullscreen="isMobile">
+    <v-dialog :model-value="showDialog" width="400" persistent :fullscreen="isMobile">
         <panel
             :title="$t('ScrewsTiltAdjust.Headline')"
             :icon="mdiArrowCollapseDown"
@@ -8,32 +8,31 @@
             style="overflow: hidden"
             :height="isMobile ? 0 : 548">
             <template #buttons>
-                <v-btn icon tile @click="clearScrewsTiltAdjust">
+                <v-btn icon rounded="0" @click="clearScrewsTiltAdjust">
                     <v-icon>{{ mdiCloseThick }}</v-icon>
                 </v-btn>
             </template>
             <v-card-text v-if="error">
                 <v-row>
                     <v-col>
-                        <v-alert border="left" text type="error">{{ $t('ScrewsTiltAdjust.ErrorText') }}</v-alert>
+                        <v-alert border="start" variant="tonal" type="error">
+                            {{ $t('ScrewsTiltAdjust.ErrorText') }}
+                        </v-alert>
                     </v-col>
                 </v-row>
             </v-card-text>
             <v-card-text v-if="Object.keys(results).length">
-                <template v-for="(result, name, index) of results">
+                <template v-for="(result, name, index) of results" :key="`result-${name}-${name}`">
                     <v-divider v-if="index" :key="`result-divider-${name}`" class="my-1" />
-                    <the-screws-tilt-adjust-dialog-entry
-                        :key="`result-${name}-${name}`"
-                        :name="name.toString()"
-                        :result="result" />
+                    <the-screws-tilt-adjust-dialog-entry :name="name.toString()" :result="result" />
                 </template>
             </v-card-text>
             <v-card-actions>
                 <v-spacer />
-                <v-btn text @click="retryScrewsTiltAdjust">
+                <v-btn variant="text" @click="retryScrewsTiltAdjust">
                     {{ $t('ScrewsTiltAdjust.Retry') }}
                 </v-btn>
-                <v-btn color="primary" text @click="clearScrewsTiltAdjust">
+                <v-btn color="primary" variant="text" @click="clearScrewsTiltAdjust">
                     {{ $t('ScrewsTiltAdjust.Accept') }}
                 </v-btn>
             </v-card-actions>
@@ -42,7 +41,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import Panel from '@/components/ui/Panel.vue'
 import Responsive from '@/components/ui/Responsive.vue'
@@ -54,7 +53,7 @@ import { ServerStateEvent } from '@/store/server/types'
 @Component({
     components: { TheScrewsTiltAdjustDialogEntry, Panel, Responsive, SettingsRow },
 })
-export default class TheScrewsTiltAdjustDialog extends Mixins(BaseMixin, ControlMixin) {
+class TheScrewsTiltAdjustDialog extends mixins(BaseMixin, ControlMixin) {
     mdiArrowCollapseDown = mdiArrowCollapseDown
     mdiCloseThick = mdiCloseThick
 
@@ -74,14 +73,16 @@ export default class TheScrewsTiltAdjustDialog extends Mixins(BaseMixin, Control
         return this.$store.state.printer.screws_tilt_adjust?.results ?? {}
     }
 
-    get showDialog() {
+    get showDialog(): boolean {
         // don't display the dialog, if the user disabled it in the UI settings
         if (!this.boolScrewsTiltAdjustDialog) return false
 
         // don't display the dialog, if the user add the MAX_DEVIATION attribute to the SCREWS_TILT_CALCULATE command
         if (this.max_deviation !== null) return false
 
-        return this.error || Object.keys(this.results).length
+        // a boolean, not the count: Vuetify 3's overlay renders a falsy number model-value as the text "0", which adds a
+        // line below the app and makes the document taller than the viewport
+        return Boolean(this.error) || Object.keys(this.results).length > 0
     }
 
     get boolScrewsTiltAdjustDialog() {
@@ -106,4 +107,5 @@ export default class TheScrewsTiltAdjustDialog extends Mixins(BaseMixin, Control
         this.doSend(lastCommand?.message ?? 'SCREWS_TILT_CALCULATE')
     }
 }
+export default toNative(TheScrewsTiltAdjustDialog)
 </script>

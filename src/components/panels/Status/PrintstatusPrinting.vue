@@ -4,11 +4,11 @@
     <v-card-text class="pa-0">
         <v-container class="py-0">
             <v-row class="text-center py-5" align="center">
-                <v-col class="col-3 pa-0">
+                <v-col cols="3" class="pa-0">
                     <template v-if="live_velocity !== null">
-                        <v-tooltip top>
-                            <template #activator="{ on, attrs }">
-                                <div v-bind="attrs" v-on="on">
+                        <v-tooltip location="top">
+                            <template #activator="{ props }">
+                                <div v-bind="props">
                                     <strong>{{ $t('Panels.StatusPanel.Speed') }}</strong>
                                     <br />
                                     <span class="text-no-wrap">{{ live_velocity }} mm/s</span>
@@ -23,10 +23,10 @@
                         <span class="text-no-wrap">{{ requested_speed }} mm/s</span>
                     </template>
                 </v-col>
-                <v-col class="col-3 pa-0">
-                    <v-tooltip top>
-                        <template #activator="{ on, attrs }">
-                            <div v-bind="attrs" v-on="on">
+                <v-col cols="3" class="pa-0">
+                    <v-tooltip location="top">
+                        <template #activator="{ props }">
+                            <div v-bind="props">
                                 <strong>{{ $t('Panels.StatusPanel.Flow') }}</strong>
                                 <br />
                                 <span class="d-block text-center text-no-wrap">
@@ -37,10 +37,10 @@
                         <span>{{ $t('Panels.StatusPanel.Max') }}: {{ outputMaxFlow }}</span>
                     </v-tooltip>
                 </v-col>
-                <v-col class="col-3 pa-0">
-                    <v-tooltip top>
-                        <template #activator="{ on, attrs }">
-                            <div v-bind="attrs" v-on="on">
+                <v-col cols="3" class="pa-0">
+                    <v-tooltip location="top">
+                        <template #activator="{ props }">
+                            <div v-bind="props">
                                 <strong>{{ outputFilamentTitle }}</strong>
                                 <br />
                                 <span class="d-block text-center text-no-wrap">
@@ -55,10 +55,10 @@
                         </span>
                     </v-tooltip>
                 </v-col>
-                <v-col class="col-3 pa-0 text-center">
-                    <v-tooltip top>
-                        <template #activator="{ on, attrs }">
-                            <div v-bind="attrs" class="text-center" v-on="on">
+                <v-col cols="3" class="pa-0 text-center">
+                    <v-tooltip location="top">
+                        <template #activator="{ props }">
+                            <div v-bind="props" class="text-center">
                                 <strong>{{ $t('Panels.StatusPanel.Layer') }}</strong>
                                 <br />
                                 <span class="text-no-wrap">{{ current_layer }} of {{ max_layers }}</span>
@@ -74,10 +74,10 @@
         <v-divider class="my-0"></v-divider>
         <v-container class="py-0">
             <v-row class="text-center pt-5 pb-2 mb-0" align="center">
-                <v-col class="col-3 pa-0">
-                    <v-tooltip top>
-                        <template #activator="{ on, attrs }">
-                            <div v-bind="attrs" class="text-center" v-on="on">
+                <v-col cols="3" class="pa-0">
+                    <v-tooltip location="top">
+                        <template #activator="{ props }">
+                            <div v-bind="props" class="text-center">
                                 <strong>{{ $t('Panels.StatusPanel.Estimate') }}</strong>
                                 <br />
                                 <span class="text-no-wrap">
@@ -94,17 +94,17 @@
                         </div>
                     </v-tooltip>
                 </v-col>
-                <v-col class="col-3 pa-0">
+                <v-col cols="3" class="pa-0">
                     <strong>{{ $t('Panels.StatusPanel.Slicer') }}</strong>
                     <br />
                     <span class="text-no-wrap">
                         {{ estimated_time_slicer ? formatDuration(estimated_time_slicer) : '--' }}
                     </span>
                 </v-col>
-                <v-col class="col-3 pa-0">
-                    <v-tooltip top>
-                        <template #activator="{ on, attrs }">
-                            <div v-bind="attrs" class="text-center" v-on="on">
+                <v-col cols="3" class="pa-0">
+                    <v-tooltip location="top">
+                        <template #activator="{ props }">
+                            <div v-bind="props" class="text-center">
                                 <strong>{{ $t('Panels.StatusPanel.Total') }}</strong>
                                 <br />
                                 <span class="text-no-wrap">
@@ -121,7 +121,7 @@
                         </div>
                     </v-tooltip>
                 </v-col>
-                <v-col class="col-3 pa-0">
+                <v-col cols="3" class="pa-0">
                     <strong>{{ $t('Panels.StatusPanel.ETA') }}</strong>
                     <br />
                     <span class="text-no-wrap">{{ eta }}</span>
@@ -132,8 +132,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import StatusPanelFilesJobqueue from '@/components/panels/Status/Jobqueue.vue'
 import StatusPanelFilesGcodes from '@/components/panels/Status/Gcodefiles.vue'
@@ -145,7 +144,7 @@ import AfcMixin from '@/components/mixins/afc'
         StatusPanelFilesGcodes,
     },
 })
-export default class StatusPanelPrintstatusPrinting extends Mixins(BaseMixin, AfcMixin) {
+class StatusPanelPrintstatusPrinting extends mixins(BaseMixin, AfcMixin) {
     private maxFlow: number = 0
 
     get current_file() {
@@ -265,4 +264,5 @@ export default class StatusPanelPrintstatusPrinting extends Mixins(BaseMixin, Af
         return prefix + h + ':' + m + ':' + s
     }
 }
+export default toNative(StatusPanelPrintstatusPrinting)
 </script>

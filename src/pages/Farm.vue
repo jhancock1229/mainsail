@@ -2,21 +2,22 @@
 
 <template>
     <v-row>
-        <v-col v-for="(printer, key) in printers" :key="key" class="col-12 col-sm-6 col-md-4 pb-0">
+        <v-col v-for="(printer, key) in printers" :key="key" cols="12" sm="6" md="4" class="pb-0">
             <farm-printer-panel :printer="printer"></farm-printer-panel>
         </v-col>
     </v-row>
 </template>
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import FarmPrinterPanel from '@/components/panels/FarmPrinterPanel.vue'
 @Component({
     components: { FarmPrinterPanel },
 })
-export default class PageFarm extends Mixins(BaseMixin) {
+class PageFarm extends mixins(BaseMixin) {
     get printers() {
         return this.$store.getters['farm/getPrinters']
     }
 }
+export default toNative(PageFarm)
 </script>

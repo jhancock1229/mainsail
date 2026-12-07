@@ -1,17 +1,17 @@
 <template>
-    <v-tooltip :disabled="!showPerGateReport" top open-delay="500">
-        <template #activator="{ on, attrs }">
-            <div class="d-flex" v-bind="attrs" v-on="on">
+    <v-tooltip :disabled="!showPerGateReport" location="top" open-delay="500">
+        <template #activator="{ props }">
+            <div class="d-flex" v-bind="props">
                 <span v-if="unitClimateHumidity" class="d-inline-flex align-center mr-1">
-                    <v-icon v-if="showClimateIcons" size="18" class="blue--text ml-n1">{{ mdiWater }}</v-icon>
+                    <v-icon v-if="showClimateIcons" size="18" class="text-blue ml-n1">{{ mdiWater }}</v-icon>
                     {{ unitClimateHumidity }}
                 </span>
                 <span v-if="unitClimateTemp" class="d-inline-flex align-center mr-2">
-                    <v-icon v-if="showClimateIcons" size="18" class="deep-orange--text">{{ mdiThermometer }}</v-icon>
+                    <v-icon v-if="showClimateIcons" size="18" class="text-deep-orange">{{ mdiThermometer }}</v-icon>
                     {{ unitClimateTemp }}
                 </span>
                 <span v-if="unitHeaterIcon" class="d-inline-flex align-center ml-auto">
-                    <v-icon size="22" class="red--text">{{ unitHeaterIcon }}</v-icon>
+                    <v-icon size="22" class="text-red">{{ unitHeaterIcon }}</v-icon>
                     {{ unitHeaterTemp }}
                 </span>
             </div>
@@ -24,7 +24,7 @@
     </v-tooltip>
 </template>
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin, { MmuEnvironmentSensor, MmuFilamentHeater, MmuMachineUnit } from '@/components/mixins/mmu'
 import { mdiWater, mdiThermometer, mdiHeatingCoil, mdiRotateOrbit } from '@mdi/js'
@@ -39,7 +39,7 @@ interface MmuGateReportRow {
 }
 
 @Component
-export default class MmuUnitFooterClimate extends Mixins(BaseMixin, MmuMixin) {
+class MmuUnitFooterClimate extends mixins(BaseMixin, MmuMixin) {
     mdiWater = mdiWater
     mdiThermometer = mdiThermometer
 
@@ -235,4 +235,5 @@ export default class MmuUnitFooterClimate extends Mixins(BaseMixin, MmuMixin) {
         return v?.replace(/^"(.*)"$/, '$1')
     }
 }
+export default toNative(MmuUnitFooterClimate)
 </script>

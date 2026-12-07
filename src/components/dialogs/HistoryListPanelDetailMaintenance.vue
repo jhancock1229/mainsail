@@ -6,10 +6,10 @@
             card-class="history-maintenance-dialog"
             :margin-bottom="false">
             <template #buttons>
-                <v-btn icon tile @click="showEditDialog = true">
+                <v-btn icon variant="text" rounded="0" @click="showEditDialog = true">
                     <v-icon>{{ mdiPencil }}</v-icon>
                 </v-btn>
-                <v-btn icon tile @click="closeDialog">
+                <v-btn icon variant="text" rounded="0" @click="closeDialog">
                     <v-icon>{{ mdiCloseThick }}</v-icon>
                 </v-btn>
             </template>
@@ -18,15 +18,15 @@
                     <v-row>
                         <v-col>
                             <div>{{ date }}</div>
-                            <p class="text-h4 text--primary">{{ item.name }}</p>
-                            <div v-if="note" class="text--primary" v-html="note" />
+                            <p class="text-h4 text-high-emphasis">{{ item.name }}</p>
+                            <div v-if="note" class="text-high-emphasis" v-html="note" />
                         </v-col>
                     </v-row>
                 </v-card-text>
                 <v-divider class="mt-3 mb-0" />
                 <v-card-text class="pt-0 mb-0 pb-0">
-                    <v-timeline align-top dense>
-                        <v-timeline-item class="pb-1" small>
+                    <v-timeline align="start" density="compact">
+                        <v-timeline-item class="pb-1" size="small">
                             <strong>{{ outputFirstPointOfHistory }}</strong>
                         </v-timeline-item>
                         <history-list-panel-detail-maintenance-history-entry
@@ -41,8 +41,8 @@
             <v-divider class="mt-0" />
             <v-card-actions>
                 <v-spacer />
-                <v-btn text @click="closeDialog">{{ $t('Buttons.Cancel') }}</v-btn>
-                <v-btn v-if="showPerformButton" text color="primary" @click="showPerformDialog = true">
+                <v-btn variant="text" @click="closeDialog">{{ $t('Buttons.Cancel') }}</v-btn>
+                <v-btn v-if="showPerformButton" variant="text" color="primary" @click="showPerformDialog = true">
                     {{ $t('History.Perform') }}
                 </v-btn>
             </v-card-actions>
@@ -56,7 +56,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop, VModel } from 'vue-property-decorator'
+import { Component, Prop, VModel, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import Panel from '@/components/ui/Panel.vue'
 import { mdiCloseThick, mdiNotebook, mdiPencil } from '@mdi/js'
@@ -67,7 +67,7 @@ import HistoryListPanelPerformMaintenance from '@/components/dialogs/HistoryList
 @Component({
     components: { HistoryListPanelPerformMaintenance, Panel, HistoryListPanelDetailMaintenanceHistoryEntry },
 })
-export default class HistoryListPanelDetailMaintenance extends Mixins(BaseMixin) {
+class HistoryListPanelDetailMaintenance extends mixins(BaseMixin) {
     mdiCloseThick = mdiCloseThick
     mdiNotebook = mdiNotebook
     mdiPencil = mdiPencil
@@ -121,4 +121,5 @@ export default class HistoryListPanelDetailMaintenance extends Mixins(BaseMixin)
         this.showDialog = false
     }
 }
+export default toNative(HistoryListPanelDetailMaintenance)
 </script>

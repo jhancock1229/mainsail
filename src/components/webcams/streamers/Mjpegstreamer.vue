@@ -20,15 +20,15 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop, Ref, Watch } from 'vue-property-decorator'
+import { markRaw } from 'vue'
+import { Component, Prop, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { GuiWebcamStateWebcam } from '@/store/gui/webcams/types'
 import WebcamMixin from '@/components/mixins/webcam'
 import MjpegWorker from './mjpegstreamer.worker?worker'
 
 @Component
-export default class Mjpegstreamer extends Mixins(BaseMixin, WebcamMixin) {
+class Mjpegstreamer extends mixins(BaseMixin, WebcamMixin) {
     // current read stream frames counter
     frames = 0
     // current displayed fps
@@ -123,7 +123,7 @@ export default class Mjpegstreamer extends Mixins(BaseMixin, WebcamMixin) {
     setupWorker() {
         if (this.worker) return
 
-        this.worker = new MjpegWorker()
+        this.worker = markRaw(new MjpegWorker())
         this.worker.onmessage = this.onWorkerMessage
 
         // transferControlToOffscreen can only be called once per canvas element
@@ -215,7 +215,7 @@ export default class Mjpegstreamer extends Mixins(BaseMixin, WebcamMixin) {
         this.startStream()
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         document.removeEventListener('visibilitychange', this.documentVisibilityChanged)
         this.stopStream()
         this.worker?.terminate()
@@ -274,6 +274,7 @@ export default class Mjpegstreamer extends Mixins(BaseMixin, WebcamMixin) {
         this.startStream()
     }
 }
+export default toNative(Mjpegstreamer)
 </script>
 
 <style scoped>
@@ -293,11 +294,5 @@ html.theme--light .webcamFpsOutput {
 
 ._webcam_mjpegstreamer_output {
     aspect-ratio: calc(3 / 2);
-}
-
-@supports not (aspect-ratio: 1) {
-    ._webcam_mjpegstreamer_output {
-        min-height: 12rem;
-    }
 }
 </style>

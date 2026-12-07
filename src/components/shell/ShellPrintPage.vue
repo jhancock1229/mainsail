@@ -4,9 +4,9 @@
         <shell-tabs
             class="sh-page__tabs"
             :tabs="tabs"
-            :value="tab"
+            :model-value="tab"
             :label="$t('Shell.Pages.print')"
-            @input="goTo('print', $event)" />
+            @update:model-value="goTo('print', $event)" />
         <div class="sh-columns sh-columns--1">
             <div v-if="tab === 'files'" data-section="files" class="sh-host">
                 <gcodefiles-panel />
@@ -25,8 +25,8 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { defineAsyncComponent } from 'vue'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import ShellMixin from '@/components/mixins/shell'
 import ShellHeader from '@/components/shell/ShellHeader.vue'
 import ShellTabs, { ShellTabItem } from '@/components/shell/ShellTabs.vue'
@@ -39,10 +39,10 @@ import JobqueuePanel from '@/components/panels/JobqueuePanel.vue'
         JobqueuePanel,
         ShellHeader,
         ShellTabs,
-        ViewerPage: () => import('@/pages/Viewer.vue'),
+        ViewerPage: defineAsyncComponent(() => import('@/pages/Viewer.vue')),
     },
 })
-export default class ShellPrintPage extends Mixins(ShellMixin) {
+class ShellPrintPage extends mixins(ShellMixin) {
     @Prop({ type: String, default: 'files' }) declare readonly tab: string
 
     get tabs(): ShellTabItem[] {
@@ -52,6 +52,7 @@ export default class ShellPrintPage extends Mixins(ShellMixin) {
         }))
     }
 }
+export default toNative(ShellPrintPage)
 </script>
 
 <style scoped>

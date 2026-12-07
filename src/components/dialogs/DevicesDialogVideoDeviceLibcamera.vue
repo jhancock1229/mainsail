@@ -1,10 +1,8 @@
 <template>
-    <v-card outlined class="mt-3 w-100">
-        <v-list-item three-line>
-            <v-list-item-content>
-                <div class="text-overline mb-2 d-flex flex-row">Libcamera</div>
-                <v-list-item-title class="text-h5 mb-0">{{ device.model }}</v-list-item-title>
-            </v-list-item-content>
+    <v-card variant="outlined" class="mt-3 w-100">
+        <v-list-item lines="three">
+            <div class="text-overline mb-2 d-flex flex-row">Libcamera</div>
+            <v-list-item-title class="text-h5 mb-0">{{ device.model }}</v-list-item-title>
         </v-list-item>
         <v-card-text>
             <v-row class="mb-1">
@@ -33,7 +31,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { sortResolutions } from '@/plugins/helpers'
 import TextfieldWithCopy from '@/components/inputs/TextfieldWithCopy.vue'
@@ -42,7 +40,7 @@ import type { LibcameraDevice } from '@/types/moonraker/MachineRPC'
 @Component({
     components: { TextfieldWithCopy },
 })
-export default class DevicesDialogVideoDeviceLibcamera extends Mixins(BaseMixin) {
+class DevicesDialogVideoDeviceLibcamera extends mixins(BaseMixin) {
     @Prop({ type: Object, required: true }) device!: LibcameraDevice
 
     get identicalResolutions() {
@@ -58,4 +56,5 @@ export default class DevicesDialogVideoDeviceLibcamera extends Mixins(BaseMixin)
         return this.device.modes.map((mode) => mode.format).join(', ')
     }
 }
+export default toNative(DevicesDialogVideoDeviceLibcamera)
 </script>

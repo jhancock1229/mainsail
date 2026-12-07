@@ -15,8 +15,8 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Watch } from 'vue-property-decorator'
+import { markRaw } from 'vue'
+import { Component, Watch, mixins, toNative } from 'vue-facing-decorator'
 import ShellMixin from '@/components/mixins/shell'
 import { buildShellSettingsTabs } from '@/components/shell/settingsTabs'
 import { adjacentSection, shellPath, ShellSectionEntry, shellSectionEntries } from '@/plugins/shellNavigation'
@@ -28,7 +28,7 @@ const BARS_HEIGHT_PROPERTY = '--shell-compact-bars'
 const SWIPE_IGNORED = `${SWIPE_IGNORED_TARGETS}, .v-window, .sh-jog`
 
 @Component
-export default class ShellSections extends Mixins(ShellMixin) {
+class ShellSections extends mixins(ShellMixin) {
     chosenKey: string | null = null
     chosenPath: string | null = null
     renderedColumns: string[] = []
@@ -78,7 +78,7 @@ export default class ShellSections extends Mixins(ShellMixin) {
         this.main = document.querySelector<HTMLElement>('.shell__main')
         if (this.main === null) return
 
-        this.observer = new MutationObserver(this.schedule)
+        this.observer = markRaw(new MutationObserver(this.schedule))
         this.observer.observe(this.main, { childList: true, subtree: true })
         this.main.addEventListener('touchstart', this.onTouchStart, { passive: true })
         this.main.addEventListener('touchend', this.onTouchEnd, { passive: true })
@@ -86,7 +86,7 @@ export default class ShellSections extends Mixins(ShellMixin) {
         this.apply()
     }
 
-    beforeDestroy(): void {
+    beforeUnmount(): void {
         this.observer?.disconnect()
         if (this.frame !== null) window.cancelAnimationFrame(this.frame)
         this.main?.removeEventListener('touchstart', this.onTouchStart)
@@ -174,4 +174,5 @@ export default class ShellSections extends Mixins(ShellMixin) {
         if (neighbour !== null) this.open(neighbour)
     }
 }
+export default toNative(ShellSections)
 </script>

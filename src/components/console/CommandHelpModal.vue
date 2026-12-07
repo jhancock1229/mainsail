@@ -1,16 +1,15 @@
 <template>
     <v-dialog v-model="isOpen" transition="dialog-bottom-transition" max-width="600" :fullscreen="isMobile">
-        <template #activator="{ on, attrs }">
-            <v-btn v-if="inToolbar" icon tile v-bind="attrs" v-on="on">
-                <v-icon small>{{ mdiHelp }}</v-icon>
+        <template #activator="{ props }">
+            <v-btn v-if="inToolbar" icon rounded="0" v-bind="props">
+                <v-icon size="small">{{ mdiHelp }}</v-icon>
             </v-btn>
             <v-btn
                 v-else
                 class="gcode-command-btn px-2 minwidth-0"
                 color="lightgray"
-                :small="isMini"
-                v-bind="attrs"
-                v-on="on">
+                :size="isMini ? 'small' : undefined"
+                v-bind="props">
                 <v-icon>{{ mdiHelp }}</v-icon>
             </v-btn>
         </template>
@@ -21,7 +20,7 @@
                 card-class="command-help-dialog"
                 :margin-bottom="false">
                 <template #buttons>
-                    <v-btn icon tile @click="isOpen = false">
+                    <v-btn icon rounded="0" @click="isOpen = false">
                         <v-icon>{{ mdiCloseThick }}</v-icon>
                     </v-btn>
                 </template>
@@ -31,10 +30,10 @@
                             <v-text-field
                                 v-model="cmdListSearch"
                                 :label="$t('Console.Search')"
-                                outlined
+                                variant="outlined"
                                 hide-details
                                 clearable
-                                dense />
+                                density="compact" />
                         </v-col>
                     </v-row>
                 </v-card-title>
@@ -57,16 +56,16 @@
 
 <script lang="ts">
 import BaseMixin from '@/components/mixins/base'
-import { Mixins, Prop, Watch } from 'vue-property-decorator'
-import Component from 'vue-class-component'
+import { Component, Prop, Watch, mixins, toNative } from 'vue-facing-decorator'
 import Panel from '@/components/ui/Panel.vue'
 import { mdiHelp, mdiCloseThick } from '@mdi/js'
 import CommandHelpModalEntry from '@/components/console/CommandHelpModalEntry.vue'
 
 @Component({
+    emits: ['onCommand'],
     components: { CommandHelpModalEntry, Panel },
 })
-export default class CommandHelpModal extends Mixins(BaseMixin) {
+class CommandHelpModal extends mixins(BaseMixin) {
     @Prop({ required: false, default: false }) readonly isMini!: boolean
     @Prop({ required: false, default: false }) readonly inToolbar!: boolean
 
@@ -102,6 +101,7 @@ export default class CommandHelpModal extends Mixins(BaseMixin) {
         this.cmdListSearch = ''
     }
 }
+export default toNative(CommandHelpModal)
 </script>
 
 <style scoped>

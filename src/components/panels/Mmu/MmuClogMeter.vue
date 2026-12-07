@@ -68,7 +68,7 @@
         </text>
         <text x="70" y="90" text-anchor="middle" class="small-text-color" font-size="20px">{{ encoderFlowRate }}%</text>
         <text
-            v-if="encoderDetectionMode === 2"
+            v-if="(encoderDetectionMode as number) === 2"
             x="70"
             y="122"
             text-anchor="middle"
@@ -84,17 +84,19 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Ref, Watch } from 'vue-property-decorator'
+import { Component, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin, { DIRECTION_UNKNOWN } from '@/components/mixins/mmu'
 
 @Component
-export default class MmuClogMeter extends Mixins(BaseMixin, MmuMixin) {
+class MmuClogMeter extends mixins(BaseMixin, MmuMixin) {
     @Ref('dialCircle') dialCircle!: SVGCircleElement
 
     ROTATION_TIME = 1
     CIRCUMFERENCE = 2 * Math.PI * 50
-    DIAL_ARC = this.CIRCUMFERENCE * (60 / 360)
+    get DIAL_ARC() {
+        return this.CIRCUMFERENCE * (60 / 360)
+    }
     X1_START = 70 + 63 * Math.cos((120 * Math.PI) / 180)
     Y1_START = 70 + 63 * Math.sin((120 * Math.PI) / 180)
     X1_END = 70 + 63 * Math.cos((60 * Math.PI) / 180)
@@ -202,6 +204,7 @@ export default class MmuClogMeter extends Mixins(BaseMixin, MmuMixin) {
         this.dialCircle.style.transition = `stroke-dashoffset ${duration}s ease-out`
     }
 }
+export default toNative(MmuClogMeter)
 </script>
 
 <style scoped>
@@ -210,12 +213,12 @@ export default class MmuClogMeter extends Mixins(BaseMixin, MmuMixin) {
     cursor: not-allowed;
 }
 .primary-color {
-    stroke: var(--v-primary-lighten1, #2ca9bc);
+    stroke: rgb(var(--v-theme-primary-lighten-1));
 }
 .warning-color {
-    stroke: var(--v-error-base, #ff0000);
+    stroke: rgb(var(--v-theme-error));
 }
 .small-text-color {
-    fill: var(--v-primary-lighten1, #2ca9bc);
+    fill: rgb(var(--v-theme-primary-lighten-1));
 }
 </style>

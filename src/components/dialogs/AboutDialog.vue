@@ -1,7 +1,7 @@
 <template>
-    <v-tooltip right color="panel">
-        <template #activator="{ on, attrs }">
-            <v-icon v-bind="attrs" v-on="on">
+    <v-tooltip location="right" color="panel">
+        <template #activator="{ props }">
+            <v-icon v-bind="props">
                 {{ mdiHelpCircleOutline }}
             </v-icon>
         </template>
@@ -9,7 +9,7 @@
             <div><img height="12" src="/img/logo.svg" alt="mainsail-logo" /></div>
             <div>v{{ mainsailVersion }}</div>
             <div>
-                <v-icon small class="moonraker-logo">{{ mdiMoonWaningCrescent }}</v-icon>
+                <v-icon size="small" class="moonraker-logo">{{ mdiMoonWaningCrescent }}</v-icon>
             </div>
             <div>{{ moonrakerVersion }}</div>
             <div><img height="12" src="/img/klipper.svg" class="klipper-logo" alt="klipper-logo" /></div>
@@ -20,12 +20,11 @@
 
 <script lang="ts">
 import BaseMixin from '../mixins/base'
-import { Mixins } from 'vue-property-decorator'
-import Component from 'vue-class-component'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import { mdiCloseThick, mdiHelpCircleOutline, mdiMoonWaningCrescent } from '@mdi/js'
 
 @Component({})
-export default class AboutDialog extends Mixins(BaseMixin) {
+class AboutDialog extends mixins(BaseMixin) {
     mdiHelpCircleOutline = mdiHelpCircleOutline
     mdiCloseThick = mdiCloseThick
     mdiMoonWaningCrescent = mdiMoonWaningCrescent
@@ -42,6 +41,7 @@ export default class AboutDialog extends Mixins(BaseMixin) {
         return this.$store.state.server?.moonraker_version ?? ''
     }
 }
+export default toNative(AboutDialog)
 </script>
 
 <style scoped>

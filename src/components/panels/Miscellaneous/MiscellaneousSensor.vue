@@ -2,12 +2,12 @@
     <v-container class="px-0 py-2">
         <v-row>
             <v-col class="pb-3">
-                <v-subheader class="_miscellaneous-sensor-subheader">
-                    <v-icon small class="mr-2">{{ unitToSymbol(unit) }}</v-icon>
+                <v-list-subheader class="_miscellaneous-sensor-subheader">
+                    <v-icon size="small" class="mr-2">{{ unitToSymbol(unit) }}</v-icon>
                     <span>{{ convertName(name) }}</span>
                     <v-spacer />
                     <span>{{ output }}</span>
-                </v-subheader>
+                </v-list-subheader>
             </v-col>
         </v-row>
     </v-container>
@@ -15,12 +15,12 @@
 
 <script lang="ts">
 import { convertName, unitToSymbol } from '@/plugins/helpers'
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import {} from '@mdi/js'
 
 @Component()
-export default class MiscellaneousSensor extends Mixins(BaseMixin) {
+class MiscellaneousSensor extends mixins(BaseMixin) {
     convertName = convertName
     unitToSymbol = unitToSymbol
 
@@ -36,6 +36,7 @@ export default class MiscellaneousSensor extends Mixins(BaseMixin) {
         return `${value} ${this.unit}`
     }
 }
+export default toNative(MiscellaneousSensor)
 </script>
 
 <style scoped>

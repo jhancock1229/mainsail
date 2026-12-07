@@ -28,93 +28,92 @@
                     <h2 class="sh-h2">{{ $t('Shell.Home.Column', { number: index + 1 }) }}</h2>
                     <shell-tabs
                         v-if="column.blocks.length > 1"
-                        :value="column.mode"
+                        :model-value="column.mode"
                         :tabs="modeTabs(index)"
                         :label="$t('Shell.Home.Arrange')"
                         small
-                        @input="setMode(index, $event)" />
+                        @update:model-value="setMode(index, $event)" />
                 </div>
                 <draggable
-                    :value="column.blocks"
+                    :item-key="(id: string) => id"
+                    :model-value="column.blocks"
                     class="shell-edit-col__blocks"
                     handle=".shell-edit-block__handle"
                     ghost-class="shell-edit-block--ghost"
                     :animation="150"
                     :force-fallback="true"
-                    @input="reorder(index, $event)">
-                    <div v-for="id in column.blocks" :key="id" class="shell-edit-block" :data-block="id">
-                        <span class="shell-edit-block__handle" :title="$t('Shell.Home.Drag')">
-                            <v-icon small>{{ mdiDragVertical }}</v-icon>
-                        </span>
-                        <v-menu offset-y :max-height="360">
-                            <template #activator="{ on, attrs }">
-                                <button
-                                    type="button"
-                                    class="shell-edit-block__name"
-                                    v-bind="attrs"
-                                    :disabled="isRequired(id)"
-                                    v-on="on">
-                                    <span class="text-truncate">{{ homeBlockLabel(id) }}</span>
-                                    <v-icon v-if="!isRequired(id)" small>{{ mdiChevronDown }}</v-icon>
-                                </button>
-                            </template>
-                            <v-list dense class="shell-edit-menu">
-                                <v-subheader>{{ $t('Shell.Home.ShowInstead') }}</v-subheader>
-                                <v-list-item
-                                    v-for="option in replaceOptions(index, id)"
-                                    :key="option.id"
-                                    :disabled="!option.fits"
-                                    :data-block="option.id"
-                                    @click="replace(index, id, option.id)">
-                                    <v-list-item-content>
+                    @update:model-value="reorder(index, $event)">
+                    <template #item="{ element: id }">
+                        <div class="shell-edit-block" :data-block="id">
+                            <span class="shell-edit-block__handle" :title="$t('Shell.Home.Drag')">
+                                <v-icon size="small">{{ mdiDragVertical }}</v-icon>
+                            </span>
+                            <v-menu :max-height="360">
+                                <template #activator="{ props }">
+                                    <button
+                                        type="button"
+                                        class="shell-edit-block__name"
+                                        v-bind="props"
+                                        :disabled="isRequired(id)">
+                                        <span class="text-truncate">{{ homeBlockLabel(id) }}</span>
+                                        <v-icon v-if="!isRequired(id)" size="small">{{ mdiChevronDown }}</v-icon>
+                                    </button>
+                                </template>
+                                <v-list density="compact" class="shell-edit-menu">
+                                    <v-list-subheader>{{ $t('Shell.Home.ShowInstead') }}</v-list-subheader>
+                                    <v-list-item
+                                        v-for="option in replaceOptions(index, id)"
+                                        :key="option.id"
+                                        :disabled="!option.fits"
+                                        :data-block="option.id"
+                                        @click="replace(index, id, option.id)">
                                         <v-list-item-title>{{ option.label }}</v-list-item-title>
                                         <v-list-item-subtitle v-if="!option.fits">
                                             {{ $t('Shell.Home.NoRoom') }}
                                         </v-list-item-subtitle>
-                                    </v-list-item-content>
-                                </v-list-item>
-                                <v-list-item v-if="replaceOptions(index, id).length === 0" disabled>
-                                    <v-list-item-title>{{ $t('Shell.Home.NothingLeft') }}</v-list-item-title>
-                                </v-list-item>
-                            </v-list>
-                        </v-menu>
-                        <span v-if="isRequired(id)" class="shell-edit-block__note">{{ $t('Shell.Home.Always') }}</span>
-                        <button
-                            v-else
-                            type="button"
-                            class="shell-edit-block__remove"
-                            :disabled="column.blocks.length < 2"
-                            :title="$t('Shell.Home.Remove')"
-                            :aria-label="$t('Shell.Home.RemoveBlock', { name: homeBlockLabel(id) })"
-                            @click="remove(index, id)">
-                            <v-icon small>{{ mdiClose }}</v-icon>
-                        </button>
-                    </div>
+                                    </v-list-item>
+                                    <v-list-item v-if="replaceOptions(index, id).length === 0" disabled>
+                                        <v-list-item-title>{{ $t('Shell.Home.NothingLeft') }}</v-list-item-title>
+                                    </v-list-item>
+                                </v-list>
+                            </v-menu>
+                            <span v-if="isRequired(id)" class="shell-edit-block__note">
+                                {{ $t('Shell.Home.Always') }}
+                            </span>
+                            <button
+                                v-else
+                                type="button"
+                                class="shell-edit-block__remove"
+                                :disabled="column.blocks.length < 2"
+                                :title="$t('Shell.Home.Remove')"
+                                :aria-label="$t('Shell.Home.RemoveBlock', { name: homeBlockLabel(id) })"
+                                @click="remove(index, id)">
+                                <v-icon size="small">{{ mdiClose }}</v-icon>
+                            </button>
+                        </div>
+                    </template>
                 </draggable>
-                <v-menu offset-y :max-height="360">
-                    <template #activator="{ on, attrs }">
+                <v-menu :max-height="360">
+                    <template #activator="{ props }">
                         <button
                             type="button"
                             class="sh-btn sh-btn--44 shell-edit-col__add"
-                            v-bind="attrs"
-                            :disabled="addOptions(index).length === 0"
-                            v-on="on">
+                            v-bind="props"
+                            :disabled="addOptions(index).length === 0">
                             {{ $t('Shell.Home.Add') }}
                         </button>
                     </template>
-                    <v-list dense class="shell-edit-menu">
+                    <v-list density="compact" class="shell-edit-menu">
                         <v-list-item
                             v-for="option in addOptions(index)"
                             :key="option.id"
                             :disabled="!option.fits"
                             :data-block="option.id"
                             @click="add(index, option.id)">
-                            <v-list-item-content>
-                                <v-list-item-title>{{ option.label }}</v-list-item-title>
-                                <v-list-item-subtitle v-if="!option.fits">
-                                    {{ $t('Shell.Home.NoRoom') }}
-                                </v-list-item-subtitle>
-                            </v-list-item-content>
+                            <v-list-item-title>{{ option.label }}</v-list-item-title>
+                            <v-list-item-subtitle v-if="!option.fits">
+                                {{ $t('Shell.Home.NoRoom') }}
+                            </v-list-item-subtitle>
                         </v-list-item>
                     </v-list>
                 </v-menu>
@@ -130,19 +129,18 @@
         </div>
         <footer v-if="editState === 'printing'" class="shell-edit-actions" :aria-label="$t('Shell.Print.While')">
             <div class="shell-edit-actions__label">{{ $t('Shell.Print.While') }}</div>
-            <v-menu v-for="(action, position) in actions" :key="position" offset-y top>
-                <template #activator="{ on, attrs }">
+            <v-menu v-for="(action, position) in actions" :key="position" location="top">
+                <template #activator="{ props }">
                     <button
                         type="button"
                         class="sh-btn sh-btn--56 shell-edit-actions__action"
                         :data-position="position + 1"
-                        v-bind="attrs"
-                        v-on="on">
+                        v-bind="props">
                         <span class="text-truncate">{{ whileActionLabel(action) }}</span>
-                        <v-icon small>{{ mdiChevronDown }}</v-icon>
+                        <v-icon size="small">{{ mdiChevronDown }}</v-icon>
                     </button>
                 </template>
-                <v-list dense class="shell-edit-menu">
+                <v-list density="compact" class="shell-edit-menu">
                     <v-list-item
                         v-for="option in allActions"
                         :key="option"
@@ -165,8 +163,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import draggable from 'vuedraggable'
 import { mdiChevronDown, mdiClose, mdiDragVertical, mdiRestore } from '@mdi/js'
 import ConfirmationDialog from '@/components/dialogs/ConfirmationDialog.vue'
@@ -200,7 +197,7 @@ interface BlockOption {
 }
 
 @Component({ components: { ConfirmationDialog, draggable, ShellTabs } })
-export default class ShellHomeEditor extends Mixins(ShellHomeLayoutsMixin) {
+class ShellHomeEditor extends mixins(ShellHomeLayoutsMixin) {
     mdiChevronDown = mdiChevronDown
     mdiClose = mdiClose
     mdiDragVertical = mdiDragVertical
@@ -246,7 +243,7 @@ export default class ShellHomeEditor extends Mixins(ShellHomeLayoutsMixin) {
         return this.editState === 'printing' ? defaultColumns && isDefaultWhileActions(this.actions) : defaultColumns
     }
 
-    beforeDestroy(): void {
+    beforeUnmount(): void {
         stopShellHomeEdit()
     }
 
@@ -330,6 +327,7 @@ export default class ShellHomeEditor extends Mixins(ShellHomeLayoutsMixin) {
         stopShellHomeEdit()
     }
 }
+export default toNative(ShellHomeEditor)
 </script>
 
 <style scoped>
@@ -345,12 +343,6 @@ export default class ShellHomeEditor extends Mixins(ShellHomeLayoutsMixin) {
     gap: 16px;
     padding: 0 28px 14px;
     min-width: 0;
-}
-
-@supports not (inset: 0) {
-    .shell-home-editor__bar > * + * {
-        margin-left: 16px;
-    }
 }
 
 .shell-home-editor__title {
@@ -372,12 +364,6 @@ export default class ShellHomeEditor extends Mixins(ShellHomeLayoutsMixin) {
     display: flex;
     flex-direction: column;
     gap: 8px;
-}
-
-@supports not (inset: 0) {
-    .shell-edit-col__blocks > * + * {
-        margin-top: 8px;
-    }
 }
 
 .shell-edit-block {
@@ -417,12 +403,6 @@ export default class ShellHomeEditor extends Mixins(ShellHomeLayoutsMixin) {
     font: 500 15px var(--shell-font);
     text-align: left;
     cursor: pointer;
-}
-
-@supports not (inset: 0) {
-    .shell-edit-block__name > * + * {
-        margin-left: 6px;
-    }
 }
 
 .shell-edit-block__name:disabled {
@@ -466,12 +446,6 @@ export default class ShellHomeEditor extends Mixins(ShellHomeLayoutsMixin) {
     gap: 8px;
 }
 
-@supports not (inset: 0) {
-    .shell-edit-col__room > * + * {
-        margin-top: 8px;
-    }
-}
-
 .shell-edit-actions {
     display: grid;
     grid-template-columns: auto repeat(4, minmax(0, 1fr));
@@ -493,11 +467,5 @@ export default class ShellHomeEditor extends Mixins(ShellHomeLayoutsMixin) {
     gap: 8px;
     min-width: 0;
     border-style: dashed;
-}
-
-@supports not (inset: 0) {
-    .shell-edit-actions__action > * + * {
-        margin-left: 8px;
-    }
 }
 </style>

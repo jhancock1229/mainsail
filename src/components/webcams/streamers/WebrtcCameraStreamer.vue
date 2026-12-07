@@ -20,7 +20,8 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop, Ref, Watch } from 'vue-property-decorator'
+import { markRaw } from 'vue'
+import { Component, Prop, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { GuiWebcamStateWebcam } from '@/store/gui/webcams/types'
 import WebcamMixin from '@/components/mixins/webcam'
@@ -35,7 +36,7 @@ interface CameraStreamerResponse extends RTCSessionDescriptionInit {
 @Component({
     components: { WebcamNozzleCrosshair },
 })
-export default class WebrtcCameraStreamer extends Mixins(BaseMixin, WebcamMixin) {
+class WebrtcCameraStreamer extends mixins(BaseMixin, WebcamMixin) {
     capitalize = capitalize
 
     pc: RTCPeerConnection | null = null
@@ -142,7 +143,7 @@ export default class WebrtcCameraStreamer extends Mixins(BaseMixin, WebcamMixin)
             iceServers: iceResponse.iceServers ?? [],
             sdpSemantics: 'unified-plan',
         }
-        this.pc = new RTCPeerConnection(peerConnectionConfig)
+        this.pc = markRaw(new RTCPeerConnection(peerConnectionConfig))
 
         this.pc.addTransceiver('video', { direction: 'recvonly' })
 
@@ -253,7 +254,7 @@ export default class WebrtcCameraStreamer extends Mixins(BaseMixin, WebcamMixin)
         window.console.log(message)
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         this.terminate()
         if (this.restartTimer) window.clearTimeout(this.restartTimer)
     }
@@ -283,16 +284,11 @@ export default class WebrtcCameraStreamer extends Mixins(BaseMixin, WebcamMixin)
         this.restartStream()
     }
 }
+export default toNative(WebrtcCameraStreamer)
 </script>
 
 <style scoped>
 ._webcam_webrtc_output {
     aspect-ratio: calc(3 / 2);
-}
-
-@supports not (aspect-ratio: 1) {
-    ._webcam_webrtc_output {
-        min-height: 12rem;
-    }
 }
 </style>

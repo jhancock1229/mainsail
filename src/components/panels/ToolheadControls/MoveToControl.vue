@@ -2,21 +2,21 @@
     <v-container v-if="showCoordinates || showPosition" :class="containerClass">
         <responsive
             :breakpoints="{
-                xsmall: (el) => el.width <= 320,
-                small: (el) => el.width > 320 && el.width <= 460,
-                medium: (el) => el.width > 460 && el.width <= 560,
-                large: (el) => el.width > 560,
+                xsmall: (el: { width: number }) => el.width <= 320,
+                small: (el: { width: number }) => el.width > 320 && el.width <= 460,
+                medium: (el: { width: number }) => el.width > 460 && el.width <= 560,
+                large: (el: { width: number }) => el.width > 560,
             }">
             <template #default="{ el }">
                 <v-row v-if="showPosition" class="flex-nowrap pb-1">
                     <v-col
                         :class="{
-                            'col-5': el.is.small,
-                            'col-4': el.is.xsmall || el.is.medium,
-                            'col-3': el.is.large,
+                            'v-col-5': el.is.small,
+                            'v-col-4': el.is.xsmall || el.is.medium,
+                            'v-col-3': el.is.large,
                         }"
-                        class="v-subheader text--secondary mr-2">
-                        <v-icon small class="mr-1">{{ mdiCrosshairsGps }}</v-icon>
+                        class="subheader text-medium-emphasis mr-2">
+                        <v-icon size="small" class="mr-1">{{ mdiCrosshairsGps }}</v-icon>
                         <span v-if="!el.is.xsmall" class="text-no-wrap">
                             {{ $t('Panels.ToolheadControlPanel.Position') }}:&nbsp;
                         </span>
@@ -24,13 +24,13 @@
                     </v-col>
                     <v-col
                         v-if="currentProfileName"
-                        class="v-subheader text--secondary pl-2 justify-end text-no-wrap text-truncate">
-                        <v-icon small class="mr-1">{{ mdiGrid }}</v-icon>
+                        class="subheader text-medium-emphasis pl-2 justify-end text-no-wrap text-truncate">
+                        <v-icon size="small" class="mr-1">{{ mdiGrid }}</v-icon>
                         <span class="text-no-wrap text-truncate">{{ currentProfileName }}</span>
                     </v-col>
                 </v-row>
                 <v-row v-if="showCoordinates" dense>
-                    <v-col :class="el.is.xsmall ? 'col-12' : 'col-4'">
+                    <v-col :class="el.is.xsmall ? 'v-col-12' : 'v-col-4'">
                         <move-to-input
                             v-model="input.x.pos"
                             :label="livePositions.x"
@@ -41,7 +41,7 @@
                             :disabled="!xAxisHomed"
                             @submit="sendCmd" />
                     </v-col>
-                    <v-col :class="el.is.xsmall ? 'col-12' : 'col-4'">
+                    <v-col :class="el.is.xsmall ? 'v-col-12' : 'v-col-4'">
                         <move-to-input
                             v-model="input.y.pos"
                             :label="livePositions.y"
@@ -52,7 +52,7 @@
                             :disabled="!yAxisHomed"
                             @submit="sendCmd" />
                     </v-col>
-                    <v-col :class="el.is.xsmall ? 'col-12' : 'col-4'">
+                    <v-col :class="el.is.xsmall ? 'v-col-12' : 'v-col-4'">
                         <move-to-input
                             v-model="input.z.pos"
                             :label="livePositions.z"
@@ -70,7 +70,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Watch } from 'vue-property-decorator'
+import { Component, Watch, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import ControlMixin from '@/components/mixins/control'
 import MoveToInput from '@/components/inputs/MoveToInput.vue'
@@ -91,7 +91,7 @@ interface MoveToInputs {
 @Component({
     components: { MoveToInput, Responsive },
 })
-export default class MoveToControl extends Mixins(BaseMixin, ControlMixin) {
+class MoveToControl extends mixins(BaseMixin, ControlMixin) {
     mdiCrosshairsGps = mdiCrosshairsGps
     mdiGrid = mdiGrid
 
@@ -218,4 +218,15 @@ export default class MoveToControl extends Mixins(BaseMixin, ControlMixin) {
         return
     }
 }
+export default toNative(MoveToControl)
 </script>
+
+<style scoped>
+.subheader {
+    align-items: center;
+    display: flex;
+    font-size: 0.875rem;
+    font-weight: 400;
+    height: 48px;
+}
+</style>

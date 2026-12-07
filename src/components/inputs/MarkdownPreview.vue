@@ -1,15 +1,14 @@
 <template>
-    <article class="markdown-preview pa-4 text--primary" v-html="renderedMarkdown" />
+    <article class="markdown-preview pa-4 text-high-emphasis" v-html="renderedMarkdown" />
 </template>
 
 <script lang="ts">
-import Vue from 'vue'
-import { Component, Prop } from 'vue-property-decorator'
+import { Component, Prop, toNative, Vue } from 'vue-facing-decorator'
 import DOMPurify from 'dompurify'
 import { marked } from 'marked'
 
 @Component
-export default class MarkdownPreview extends Vue {
+class MarkdownPreview extends Vue {
     @Prop({ type: String, required: true }) readonly source!: string
     @Prop({ type: String, required: true }) readonly sourceUrl!: string
 
@@ -40,6 +39,7 @@ export default class MarkdownPreview extends Vue {
         return previewDocument.body.innerHTML
     }
 }
+export default toNative(MarkdownPreview)
 </script>
 
 <style lang="scss" scoped>
@@ -51,58 +51,56 @@ export default class MarkdownPreview extends Vue {
     font-size: 16px;
     line-height: 1.6;
 
-    ::v-deep {
-        h1,
-        h2,
-        h3,
-        h4,
-        h5,
-        h6 {
-            margin-bottom: 16px;
-            line-height: 1.3;
-        }
+    :deep(h1),
+    :deep(h2),
+    :deep(h3),
+    :deep(h4),
+    :deep(h5),
+    :deep(h6) {
+        margin-bottom: 16px;
+        line-height: 1.3;
+    }
 
-        ul,
-        ol {
-            margin-bottom: 16px;
-        }
+    :deep(ul),
+    :deep(ol) {
+        margin-bottom: 16px;
+    }
 
-        img {
-            max-width: 100%;
-            height: auto;
-        }
+    :deep(img) {
+        max-width: 100%;
+        height: auto;
+    }
 
-        pre {
-            overflow-x: auto;
-            padding: 16px;
-            margin-bottom: 16px;
-            background: var(--v-toolbar-base);
-            border-radius: 4px;
+    :deep(pre) {
+        overflow-x: auto;
+        padding: 16px;
+        margin-bottom: 16px;
+        background: var(--ms-toolbar-base);
+        border-radius: 4px;
+    }
 
-            code {
-                padding: 0;
-                background: transparent;
-                color: inherit;
-            }
-        }
+    :deep(pre code) {
+        padding: 0;
+        background: transparent;
+        color: inherit;
+    }
 
-        blockquote {
-            border-left: 4px solid var(--v-primary-base);
-            padding-left: 16px;
-        }
+    :deep(blockquote) {
+        border-left: 4px solid rgb(var(--v-theme-primary));
+        padding-left: 16px;
+    }
 
-        table {
-            display: block;
-            overflow-x: auto;
-            border-collapse: collapse;
-            margin-bottom: 16px;
-        }
+    :deep(table) {
+        display: block;
+        overflow-x: auto;
+        border-collapse: collapse;
+        margin-bottom: 16px;
+    }
 
-        th,
-        td {
-            border: 1px solid var(--v-secondary-base);
-            padding: 8px 16px;
-        }
+    :deep(th),
+    :deep(td) {
+        border: 1px solid rgb(var(--v-theme-secondary));
+        padding: 8px 16px;
     }
 }
 </style>

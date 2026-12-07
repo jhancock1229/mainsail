@@ -7,14 +7,14 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop, Ref } from 'vue-property-decorator'
+import { markRaw } from 'vue'
+import { Component, Prop, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { GuiWebcamStateWebcam } from '@/store/gui/webcams/types'
 import { Debounce } from '@/plugins/debounce'
 
 @Component
-export default class WebcamWrapper extends Mixins(BaseMixin) {
+class WebcamWrapper extends mixins(BaseMixin) {
     @Prop({ type: Object, required: true }) webcam!: GuiWebcamStateWebcam
     @Ref() readonly container!: HTMLDivElement
 
@@ -47,11 +47,11 @@ export default class WebcamWrapper extends Mixins(BaseMixin) {
     mounted() {
         this.handleResize()
 
-        this.resizeObserver = new ResizeObserver(() => this.handleResize())
+        this.resizeObserver = markRaw(new ResizeObserver(() => this.handleResize()))
         this.resizeObserver.observe(this.container)
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         this.resizeObserver?.disconnect()
     }
 
@@ -62,6 +62,7 @@ export default class WebcamWrapper extends Mixins(BaseMixin) {
         })
     }
 }
+export default toNative(WebcamWrapper)
 </script>
 
 <style scoped>

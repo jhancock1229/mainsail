@@ -12,7 +12,6 @@ import {
     mdiScale,
     mdiThermometer,
 } from '@mdi/js'
-import { VColorPickerColor } from '@/types/vuetify'
 import DOMPurify from 'dompurify'
 import { set } from '@/plugins/reactivity'
 
@@ -365,7 +364,7 @@ export const unitToSymbol = (unit: string): string => {
 export const convertPrintStatusIconColor = (status: string): string => {
     switch (status) {
         case 'in_progress':
-            return 'blue accent-3' //'blue-grey darken-1'
+            return 'blue-accent-3'
         case 'completed':
             return 'green' //'green'
         case 'cancelled':
@@ -555,26 +554,21 @@ export const deletePath = (obj: Record<string, unknown>, path: string): void => 
     if (isRecord(current)) delete current[last]
 }
 
-export type ColorPickerValue = string | VColorPickerColor
-
 /**
- * Extracts a plain 7-character hex color string (`#RRGGBB`) from a Vuetify
- * color-picker value, which may be either a string or an object with a `hex`
- * property.  Any alpha portion (8-digit hex) is stripped.
+ * Strips the alpha part from a hex color string, as Vuetify's `v-color-picker` emits it when bound to a string
+ * (`#RRGGBB`, or `#RRGGBBAA` when the alpha is below 1).
  *
- * @param color - Value emitted by Vuetify's `v-color-picker` `update:color` event.
- * @returns 7-character hex color string (e.g. `#FF5500`).
+ * @param color - Hex color string emitted by `v-color-picker` (`update:modelValue`).
+ * @returns The color without alpha (e.g. `#FF5500`).
  *
  * @example
  * clearColorObject('#FF5500FF') // '#FF5500'
- * clearColorObject({ hex: '#FF5500FF' }) // '#FF5500'
  * clearColorObject('#F00') // '#F00'
  */
-export function clearColorObject(color: ColorPickerValue): string {
-    const colorValue = typeof color === 'object' && 'hex' in color ? color.hex : color
-    if (colorValue.length > 7) return colorValue.slice(0, 7)
+export function clearColorObject(color: string): string {
+    if (color.length > 7) return color.slice(0, 7)
 
-    return colorValue
+    return color
 }
 
 /**

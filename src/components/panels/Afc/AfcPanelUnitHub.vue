@@ -1,12 +1,8 @@
 <template>
     <div class="ml-3">
-        <v-tooltip top>
-            <template #activator="{ on, attr }">
-                <span
-                    v-bind="attr"
-                    class="sensor-status rounded-circle d-inline-block mr-2"
-                    :class="sensorClass"
-                    v-on="on" />
+        <v-tooltip location="top">
+            <template #activator="{ props }">
+                <span v-bind="props" class="sensor-status rounded-circle d-inline-block mr-2" :class="sensorClass" />
             </template>
             <span>{{ sensorOutput }}</span>
         </v-tooltip>
@@ -14,12 +10,12 @@
     </div>
 </template>
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import AfcMixin from '@/components/mixins/afc'
 
 @Component
-export default class AfcPanelUnitHub extends Mixins(BaseMixin, AfcMixin) {
+class AfcPanelUnitHub extends mixins(BaseMixin, AfcMixin) {
     @Prop({ type: String, required: true }) readonly name!: string
 
     get hub() {
@@ -38,11 +34,12 @@ export default class AfcPanelUnitHub extends Mixins(BaseMixin, AfcMixin) {
 
     get sensorClass() {
         return {
-            success: this.sensorStatus,
-            error: !this.sensorStatus,
+            'bg-success': this.sensorStatus,
+            'bg-error': !this.sensorStatus,
         }
     }
 }
+export default toNative(AfcPanelUnitHub)
 </script>
 
 <style scoped>

@@ -9,17 +9,17 @@
             <span class="cursor-pointer" @click="openEditDialog">{{ formatName }}</span>
         </td>
         <td v-if="!isResponsiveMobile" class="state">
-            <v-tooltip v-if="state !== null" top>
-                <template #activator="{ on, attrs }">
-                    <div v-bind="attrs" v-on="on">{{ formatState }}</div>
+            <v-tooltip v-if="state !== null" location="top">
+                <template #activator="{ props }">
+                    <div v-bind="props">{{ formatState }}</div>
                 </template>
                 <span>{{ $t('Panels.TemperaturePanel.Avg') }}: {{ avgState }} %</span>
             </v-tooltip>
         </td>
         <td class="current">
-            <v-tooltip top :disabled="!(measured_min_temp !== null || measured_max_temp !== null)">
-                <template #activator="{ on, attrs }">
-                    <span style="cursor: default" v-bind="attrs" v-on="on">
+            <v-tooltip location="top" :disabled="!(measured_min_temp !== null || measured_max_temp !== null)">
+                <template #activator="{ props }">
+                    <span style="cursor: default" v-bind="props">
                         {{ formatTemperature }}
                     </span>
                 </template>
@@ -57,14 +57,14 @@
             :additional-sensor-name="additionalSensorName"
             :icon="icon"
             :color="color" />
-        <v-menu v-model="showContextMenu" :position-x="contextMenuX" :position-y="contextMenuY" absolute offset-y>
+        <v-menu v-model="showContextMenu" :target="[contextMenuX, contextMenuY]">
             <v-list>
                 <v-list-item v-if="isHeater" :disabled="!isHeaterActive" @click="turnOffHeater">
-                    <v-icon left>{{ mdiSnowflake }}</v-icon>
+                    <v-icon start>{{ mdiSnowflake }}</v-icon>
                     {{ $t('Panels.TemperaturePanel.TurnHeaterOff') }}
                 </v-list-item>
                 <v-list-item @click="openEditDialog">
-                    <v-icon left>{{ mdiCog }}</v-icon>
+                    <v-icon start>{{ mdiCog }}</v-icon>
                     {{ $t('Panels.TemperaturePanel.Settings') }}
                 </v-list-item>
             </v-list>
@@ -73,8 +73,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import type { LongpressEvent } from '@/directives/longpress'
 import BaseMixin from '@/components/mixins/base'
 import { convertName } from '@/plugins/helpers'
@@ -95,7 +94,7 @@ import { CLOSE_CONTEXT_MENU, EventBus } from '@/plugins/eventBus'
 import { GuiPresetsHeaterPreset } from '@/store/gui/presets/types'
 
 @Component
-export default class TemperaturePanelListItem extends Mixins(BaseMixin) {
+class TemperaturePanelListItem extends mixins(BaseMixin) {
     mdiCog = mdiCog
     mdiSnowflake = mdiSnowflake
 
@@ -271,7 +270,7 @@ export default class TemperaturePanelListItem extends Mixins(BaseMixin) {
     }
 
     get rpmClass() {
-        if (this.rpm === 0 && (this.printerObject.speed ?? 0) > 0) return 'red--text'
+        if (this.rpm === 0 && (this.printerObject.speed ?? 0) > 0) return 'text-red'
 
         return ''
     }
@@ -311,7 +310,7 @@ export default class TemperaturePanelListItem extends Mixins(BaseMixin) {
         EventBus.on(CLOSE_CONTEXT_MENU, this.closeContextMenu)
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         EventBus.off(CLOSE_CONTEXT_MENU, this.closeContextMenu)
     }
 
@@ -338,14 +337,17 @@ export default class TemperaturePanelListItem extends Mixins(BaseMixin) {
         this.$socket.emit('printer.gcode.script', { script: gcode })
     }
 }
+// the class itself, for components that extend it with mixins() (a toNative value cannot be extended)
+export { TemperaturePanelListItem as TemperaturePanelListItemClass }
+export default toNative(TemperaturePanelListItem)
 </script>
 
 <style scoped>
-::v-deep .v-icon._no-focus-style:focus::after {
+:deep(.v-icon._no-focus-style:focus::after) {
     opacity: 0 !important;
 }
 
-::v-deep .cursor-pointer {
+:deep(.cursor-pointer) {
     cursor: pointer;
 }
 </style>

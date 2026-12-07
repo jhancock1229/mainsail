@@ -1,10 +1,10 @@
 <template>
-    <responsive :breakpoints="{ small: (el) => el.width <= 350 }">
+    <responsive :breakpoints="{ small: (el: { width: number }) => el.width <= 350 }">
         <template #default="{ el }">
             <v-container>
                 <v-row>
                     <v-col class="pa-0">
-                        <v-subheader class="_subheadline">{{ subheadline }}</v-subheader>
+                        <v-list-subheader class="_subheadline">{{ subheadline }}</v-list-subheader>
                     </v-col>
                 </v-row>
                 <pressure-advance-settings :extruder="extruderStepper" :is-small="el.is.small" />
@@ -14,7 +14,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import Responsive from '@/components/ui/Responsive.vue'
 import { capitalize } from '@/plugins/helpers'
@@ -22,7 +22,7 @@ import { capitalize } from '@/plugins/helpers'
 @Component({
     components: { Responsive },
 })
-export default class ExtruderStepperPressureAdvanceSettings extends Mixins(BaseMixin) {
+class ExtruderStepperPressureAdvanceSettings extends mixins(BaseMixin) {
     @Prop({ required: true }) readonly extruderStepper!: string
 
     get name() {
@@ -45,6 +45,7 @@ export default class ExtruderStepperPressureAdvanceSettings extends Mixins(BaseM
         return this.extruderStepperObject?.motion_queue ?? ''
     }
 }
+export default toNative(ExtruderStepperPressureAdvanceSettings)
 </script>
 
 <style scoped>

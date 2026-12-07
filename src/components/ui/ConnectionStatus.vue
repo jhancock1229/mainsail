@@ -126,12 +126,11 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 
 @Component
-export default class ConnectionStatus extends Mixins(BaseMixin) {
+class ConnectionStatus extends mixins(BaseMixin) {
     @Prop({ default: false }) declare readonly moonraker: boolean | undefined
     @Prop({ default: false }) declare readonly klipper: boolean | undefined
 
@@ -147,4 +146,5 @@ export default class ConnectionStatus extends Mixins(BaseMixin) {
         return this.klipper ? '200,200,200' : '115,115,115'
     }
 }
+export default toNative(ConnectionStatus)
 </script>

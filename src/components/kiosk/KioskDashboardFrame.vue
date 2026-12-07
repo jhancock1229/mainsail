@@ -1,19 +1,22 @@
 <template>
     <div class="kiosk-dashboard">
+        <!-- not mandatory: Vuetify 3 would otherwise select the first tab, and write it back, while the tab of the
+             panel that just opened (the print progress) is not registered yet -->
         <v-tabs
             v-model="selected"
+            :mandatory="false"
             class="kiosk-dashboard__tabs"
             show-arrows
             center-active
             :height="tabsHeight"
-            background-color="transparent">
+            bg-color="transparent">
             <v-tab
                 v-for="name in shownPanels"
                 :key="name"
-                :tab-value="name"
+                :value="name"
                 class="kiosk-dashboard__tab text-none"
                 :data-panel="name">
-                <v-icon left small>{{ convertPanelnameToIcon(name) }}</v-icon>
+                <v-icon start size="small">{{ convertPanelnameToIcon(name) }}</v-icon>
                 {{ getPanelName(name) }}
             </v-tab>
         </v-tabs>
@@ -22,7 +25,7 @@
             class="kiosk-dashboard__panels"
             @touchstart.passive="onTouchStart"
             @touchend.passive="onTouchEnd">
-            <v-window v-model="selected" touchless>
+            <v-window v-model="selected" :touch="false">
                 <v-window-item
                     v-for="name in panels"
                     :key="name"
@@ -34,15 +37,15 @@
                 </v-window-item>
             </v-window>
         </div>
-        <div class="kiosk-dashboard__position text-center text-caption text--secondary">
+        <div class="kiosk-dashboard__position text-center text-caption text-medium-emphasis">
             {{ $t('Kiosk.Dashboard.Position', { current: selectedIndex + 1, total: shownPanels.length }) }}
         </div>
     </div>
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Ref, Watch } from 'vue-property-decorator'
+import { markRaw } from 'vue'
+import { Component, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import DashboardMixin from '@/components/mixins/dashboard'
 import KioskMixin from '@/components/mixins/kiosk'
 import { getViewportLayoutKeys } from '@/plugins/dashboardLayoutState'
@@ -60,7 +63,7 @@ import { GuiStateLayoutoption } from '@/store/gui/types'
 
 const TABS_HEIGHT = 48
 @Component
-export default class KioskDashboardFrame extends Mixins(DashboardMixin, KioskMixin) {
+class KioskDashboardFrame extends mixins(DashboardMixin, KioskMixin) {
     @Ref() readonly panelContainer!: HTMLElement
 
     tabsHeight = TABS_HEIGHT
@@ -109,8 +112,9 @@ export default class KioskDashboardFrame extends Mixins(DashboardMixin, KioskMix
         return resolveOpenPanel(kioskSession.dashboardPanel, this.shownPanels, this.dashboardLayoutState)
     }
 
-    set selected(name: string) {
-        kioskSession.dashboardPanel = name
+    set selected(name: string | null | undefined) {
+        // a click on the open tab deselects it in a group that is not mandatory; the panel stays open
+        if (name) kioskSession.dashboardPanel = name
     }
 
     get selectedIndex(): number {
@@ -123,12 +127,12 @@ export default class KioskDashboardFrame extends Mixins(DashboardMixin, KioskMix
     }
 
     mounted(): void {
-        this.contentObserver = new MutationObserver(this.findEmptyPanels)
+        this.contentObserver = markRaw(new MutationObserver(this.findEmptyPanels))
         this.contentObserver.observe(this.panelContainer, { childList: true, subtree: true })
         this.findEmptyPanels()
     }
 
-    beforeDestroy(): void {
+    beforeUnmount(): void {
         this.contentObserver?.disconnect()
     }
 
@@ -167,6 +171,7 @@ export default class KioskDashboardFrame extends Mixins(DashboardMixin, KioskMix
         if (target !== undefined) this.selected = target
     }
 }
+export default toNative(KioskDashboardFrame)
 </script>
 
 <style scoped>
@@ -184,11 +189,11 @@ export default class KioskDashboardFrame extends Mixins(DashboardMixin, KioskMix
     backdrop-filter: blur(10px);
 }
 
-.kiosk-dashboard__tabs.theme--dark {
+html.theme--dark .kiosk-dashboard__tabs {
     background-color: rgba(18, 18, 18, 0.88);
 }
 
-.kiosk-dashboard__tabs.theme--light {
+html.theme--light .kiosk-dashboard__tabs {
     background-color: rgba(250, 250, 250, 0.88);
 }
 

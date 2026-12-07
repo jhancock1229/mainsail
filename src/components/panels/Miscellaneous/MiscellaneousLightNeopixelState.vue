@@ -3,11 +3,11 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 
-@Component
-export default class MiscellaneousLightNeopixelState extends Mixins(BaseMixin) {
+@Component({ emits: ['click-button'] })
+class MiscellaneousLightNeopixelState extends mixins(BaseMixin) {
     @Prop({ type: String, required: true }) declare readonly type: string
     @Prop({ type: String, required: true }) declare readonly name: string
     @Prop({ type: Number, required: true }) declare readonly index: number
@@ -52,6 +52,7 @@ export default class MiscellaneousLightNeopixelState extends Mixins(BaseMixin) {
         this.$emit('click-button')
     }
 }
+export default toNative(MiscellaneousLightNeopixelState)
 </script>
 
 <style scoped>

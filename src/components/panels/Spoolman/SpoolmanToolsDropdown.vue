@@ -1,14 +1,14 @@
 <template>
-    <v-menu :offset-y="true" :close-on-content-click="false" left>
-        <template #activator="{ on, attrs }">
-            <v-btn icon tile v-bind="attrs" v-on="on">
+    <v-menu :close-on-content-click="false" location="left">
+        <template #activator="{ props }">
+            <v-btn icon rounded="0" v-bind="props">
                 <v-icon>{{ mdiSwapVertical }}</v-icon>
             </v-btn>
         </template>
-        <v-list dense>
+        <v-list density="compact">
             <v-list-item>
-                <v-btn small @click="showChangeSpoolDialog = true">
-                    <v-icon left>{{ mdiSwapVertical }}</v-icon>
+                <v-btn size="small" @click="showChangeSpoolDialog = true">
+                    <v-icon start>{{ mdiSwapVertical }}</v-icon>
                     {{ $t('Panels.SpoolmanPanel.ActiveSpool') }}
                 </v-btn>
             </v-list-item>
@@ -19,7 +19,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { mdiSwapVertical } from '@mdi/js'
 import SpoolmanToolsDropdownItem from '@/components/panels/Spoolman/SpoolmanToolsDropdownItem.vue'
@@ -27,11 +27,12 @@ import SpoolmanToolsDropdownItem from '@/components/panels/Spoolman/SpoolmanTool
 @Component({
     components: { SpoolmanToolsDropdownItem },
 })
-export default class SpoolmanToolsDropdown extends Mixins(BaseMixin) {
+class SpoolmanToolsDropdown extends mixins(BaseMixin) {
     mdiSwapVertical = mdiSwapVertical
 
     showChangeSpoolDialog = false
 
     @Prop({ required: false, default: false }) readonly tools!: string[]
 }
+export default toNative(SpoolmanToolsDropdown)
 </script>

@@ -1,6 +1,6 @@
 <template>
     <v-row>
-        <v-col :class="{ 'col-6': !isSmall, 'col-12': isSmall }">
+        <v-col :class="{ 'v-col-6': !isSmall, 'v-col-12': isSmall }">
             <number-input
                 :label="$t('Panels.ExtruderControlPanel.PressureAdvanceSettings.Advance')"
                 param="ADVANCE"
@@ -16,7 +16,7 @@
                 unit="s"
                 @submit="sendCmd" />
         </v-col>
-        <v-col :class="{ 'col-6': !isSmall, 'col-12': isSmall }">
+        <v-col :class="{ 'v-col-6': !isSmall, 'v-col-12': isSmall }">
             <number-input
                 :label="$t('Panels.ExtruderControlPanel.PressureAdvanceSettings.SmoothTime')"
                 param="SMOOTH_TIME"
@@ -37,7 +37,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import { Debounce } from '@/plugins/debounce'
 import BaseMixin from '@/components/mixins/base'
 import NumberInput from '@/components/inputs/NumberInput.vue'
@@ -49,7 +49,7 @@ const DEFAULT_SMOOTH_TIME = 0.04
 @Component({
     components: { NumberInput, Responsive },
 })
-export default class PressureAdvanceSettings extends Mixins(BaseMixin) {
+class PressureAdvanceSettings extends mixins(BaseMixin) {
     @Prop({ default: false }) readonly isSmall!: boolean
     @Prop({ required: true }) readonly extruder!: string
 
@@ -99,4 +99,5 @@ export default class PressureAdvanceSettings extends Mixins(BaseMixin) {
         this.$socket.emit('printer.gcode.script', { script: gcode })
     }
 }
+export default toNative(PressureAdvanceSettings)
 </script>

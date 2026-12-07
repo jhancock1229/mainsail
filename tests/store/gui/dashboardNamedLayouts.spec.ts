@@ -1,8 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import Vue from 'vue'
 import { setSocket } from '@/plugins/socket'
 import type { WebSocketClient } from '@/plugins/webSocketClient'
-import Vuex, { Store } from 'vuex'
+import { createStore as createVuexStore, Store } from 'vuex'
 import { actions } from '@/store/gui/actions'
 import { mutations } from '@/store/gui/mutations'
 import { getters } from '@/store/gui/getters'
@@ -10,8 +9,6 @@ import { getDefaultState } from '@/store/gui'
 import { resolveNamedLayouts } from '@/plugins/dashboardNamedLayouts'
 import type { GuiState, GuiStateLayoutoption } from '@/store/gui/types'
 import { layoutSocket, type LayoutSocket } from './layoutSocket'
-
-Vue.use(Vuex)
 
 type AnyFn = (...args: unknown[]) => unknown
 
@@ -26,7 +23,7 @@ const createStore = (prepare: (state: GuiState) => void = () => {}) => {
     const state = getDefaultState()
     prepare(state)
 
-    const store = new Vuex.Store({
+    const store = createVuexStore({
         modules: { gui: { namespaced: true, state, actions, mutations } },
     }) as unknown as Store<{ gui: GuiState }>
     mounted = store
@@ -337,7 +334,7 @@ describe('named dashboard layouts', () => {
 
     it('removes the new entry, then lets a store bug surface as a rejection', async () => {
         let armed = false
-        const store = new Vuex.Store({
+        const store = createVuexStore({
             modules: {
                 gui: {
                     namespaced: true,
@@ -579,7 +576,7 @@ describe('deleting a macro group', () => {
         const state = getDefaultState()
         prepare(state)
 
-        const store = new Vuex.Store({
+        const store = createVuexStore({
             modules: {
                 gui: {
                     namespaced: true,
@@ -746,7 +743,7 @@ describe('deleting a macro group', () => {
         socket.emitAndWait.mockImplementation(async (method, params, options) => {
             // Another device removed the density after this session read the dashboard, so the server answers the delete with 404.
             if (method === 'server.database.delete_item' && params.key === 'dashboard.panelDensity.macrogroup_g1') {
-                Vue.delete(store.state.gui.dashboard.panelDensity as Record<string, unknown>, 'macrogroup_g1')
+                delete (store.state.gui.dashboard.panelDensity as Record<string, unknown>)['macrogroup_g1']
             }
 
             return answer(method, params, options)

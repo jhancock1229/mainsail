@@ -9,10 +9,10 @@
             style="overflow: hidden"
             :height="isMobile ? 0 : 548">
             <template #buttons>
-                <v-menu :left="true" :offset-y="true" :close-on-content-click="false" attach="#devices-dialog">
-                    <template #activator="{ on, attrs }">
-                        <v-btn icon tile v-bind="attrs" v-on="on">
-                            <v-icon small>{{ mdiCog }}</v-icon>
+                <v-menu location="bottom end" :close-on-content-click="false" attach="#devices-dialog">
+                    <template #activator="{ props }">
+                        <v-btn icon rounded="0" v-bind="props">
+                            <v-icon size="small">{{ mdiCog }}</v-icon>
                         </v-btn>
                     </template>
                     <v-list>
@@ -25,7 +25,7 @@
                         </v-list-item>
                     </v-list>
                 </v-menu>
-                <v-btn icon tile @click="closePrompt">
+                <v-btn icon rounded="0" @click="closePrompt">
                     <v-icon>{{ mdiCloseThick }}</v-icon>
                 </v-btn>
             </template>
@@ -33,27 +33,27 @@
                 <v-tab v-for="tab in tabs" :key="tab.tab">{{ tab.title }}</v-tab>
             </v-tabs>
             <overlay-scrollbars style="max-height: 400px; overflow-x: hidden">
-                <v-tabs-items v-model="tab">
-                    <v-tab-item v-for="canInterface in canInterfaces" :key="canInterface">
+                <v-tabs-window v-model="tab">
+                    <v-tabs-window-item v-for="canInterface in canInterfaces" :key="canInterface">
                         <devices-dialog-can :hide-system-entries="hideSystemEntries" :name="canInterface" />
-                    </v-tab-item>
-                    <v-tab-item key="serial">
+                    </v-tabs-window-item>
+                    <v-tabs-window-item key="serial">
                         <devices-dialog-serial :hide-system-entries="hideSystemEntries" />
-                    </v-tab-item>
-                    <v-tab-item key="usb">
+                    </v-tabs-window-item>
+                    <v-tabs-window-item key="usb">
                         <devices-dialog-usb :hide-system-entries="hideSystemEntries" />
-                    </v-tab-item>
-                    <v-tab-item key="video">
+                    </v-tabs-window-item>
+                    <v-tabs-window-item key="video">
                         <devices-dialog-video :hide-system-entries="hideSystemEntries" />
-                    </v-tab-item>
-                </v-tabs-items>
+                    </v-tabs-window-item>
+                </v-tabs-window>
             </overlay-scrollbars>
         </panel>
     </v-dialog>
 </template>
 
 <script lang="ts">
-import { Component, Mixins, VModel } from 'vue-property-decorator'
+import { Component, VModel, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import Panel from '@/components/ui/Panel.vue'
 
@@ -62,7 +62,7 @@ import { mdiCog, mdiCloseThick, mdiUsb } from '@mdi/js'
 @Component({
     components: { Panel },
 })
-export default class DevicesDialog extends Mixins(BaseMixin) {
+class DevicesDialog extends mixins(BaseMixin) {
     mdiCog = mdiCog
     mdiUsb = mdiUsb
     mdiCloseThick = mdiCloseThick
@@ -106,6 +106,7 @@ export default class DevicesDialog extends Mixins(BaseMixin) {
         this.showDialog = false
     }
 }
+export default toNative(DevicesDialog)
 </script>
 
 <style scoped></style>

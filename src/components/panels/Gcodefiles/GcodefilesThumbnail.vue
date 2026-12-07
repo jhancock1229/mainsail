@@ -1,21 +1,15 @@
 <template>
-    <v-icon v-if="item.isDirectory">{{ mdiFolder }}</v-icon>
+    <v-icon v-if="'isDirectory' in item && item.isDirectory">{{ mdiFolder }}</v-icon>
     <v-tooltip
         v-else-if="smallThumbnailUrl"
-        top
+        location="top"
         content-class="tooltip__content-opacity1"
-        :color="bigThumbnailTooltipColor"
+        :content-props="{ style: { backgroundColor: bigThumbnailTooltipColor } }"
         :disabled="!bigThumbnailUrl">
-        <template #activator="{ on, attrs }">
+        <template #activator="{ props }">
             <load-image>
                 <template #image>
-                    <img
-                        :src="smallThumbnailUrl"
-                        width="32"
-                        height="32"
-                        :alt="item.filename"
-                        v-bind="attrs"
-                        v-on="on" />
+                    <img :src="smallThumbnailUrl" width="32" height="32" :alt="item.filename" v-bind="props" />
                 </template>
                 <template #preloader>
                     <div>
@@ -30,13 +24,13 @@
             </load-image>
         </template>
         <span>
-            <img :src="bigThumbnailUrl" width="250" :alt="item.filename" />
+            <img :src="bigThumbnailUrl ?? undefined" width="250" :alt="item.filename" />
         </span>
     </v-tooltip>
     <v-icon v-else>{{ mdiFile }}</v-icon>
 </template>
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { FileStateGcodefile } from '@/store/files/types'
 import { mdiFile, mdiFolder } from '@mdi/js'
@@ -45,7 +39,7 @@ import { escapePath } from '@/plugins/helpers'
 import { ServerJobQueueStateJob } from '@/store/server/jobQueue/types'
 
 @Component
-export default class GcodefilesThumbnail extends Mixins(BaseMixin) {
+class GcodefilesThumbnail extends mixins(BaseMixin) {
     mdiFile = mdiFile
     mdiFolder = mdiFolder
 
@@ -129,4 +123,5 @@ export default class GcodefilesThumbnail extends Mixins(BaseMixin) {
         return `${baseUrl}?timestamp=${this.fileTimestamp}`
     }
 }
+export default toNative(GcodefilesThumbnail)
 </script>

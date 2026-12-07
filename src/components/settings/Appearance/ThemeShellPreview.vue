@@ -19,19 +19,18 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { shellAccentColors, shellPalette, ShellThemePreset } from '@/plugins/shellTheme'
 
 const PREVIEW_RADIUS_SCALE = 0.4
 
 @Component
-export default class ThemeShellPreview extends Mixins(BaseMixin) {
+class ThemeShellPreview extends mixins(BaseMixin) {
     @Prop({ type: Object, required: true }) declare readonly preset: ShellThemePreset
 
     get rootStyle(): Record<string, string> {
-        const dark = this.$vuetify.theme.dark
+        const dark = this.$vuetify.theme.global.current.dark
         const palette = shellPalette(this.preset.tokens.tone, dark)
         const compact = this.preset.tokens.density === 'compact'
 
@@ -53,6 +52,7 @@ export default class ThemeShellPreview extends Mixins(BaseMixin) {
         return { borderRadius: Math.round(this.preset.tokens.radius * PREVIEW_RADIUS_SCALE) + 'px' }
     }
 }
+export default toNative(ThemeShellPreview)
 </script>
 
 <style scoped>
@@ -72,13 +72,6 @@ export default class ThemeShellPreview extends Mixins(BaseMixin) {
     padding: var(--preview-pad);
     min-width: 0;
     background: var(--preview-bg);
-}
-
-@supports not (inset: 0) {
-    .theme-shell-preview__rail > * + *,
-    .theme-shell-preview__column > * + * {
-        margin-top: var(--preview-gap);
-    }
 }
 
 .theme-shell-preview__nav {

@@ -1,23 +1,29 @@
 <template>
-    <v-alert v-if="message" :icon="mdiAlert" :type="type" class="mt-3 align-content-center" dense text>
+    <v-alert
+        v-if="message"
+        :icon="mdiAlert"
+        :type="type"
+        class="mt-3 align-content-center"
+        density="compact"
+        variant="tonal">
         <v-row>
-            <v-col class="grow text-format">{{ message }}</v-col>
-            <v-col class="shrink py-0 align-content-center">
+            <v-col class="flex-grow-1 text-format">{{ message }}</v-col>
+            <v-col class="flex-grow-0 py-0 align-content-center">
                 <v-btn icon @click="clearMessage">
-                    <v-icon small>{{ mdiClose }}</v-icon>
+                    <v-icon size="small">{{ mdiClose }}</v-icon>
                 </v-btn>
             </v-col>
         </v-row>
     </v-alert>
 </template>
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import AfcMixin from '@/components/mixins/afc'
 import { mdiAlert, mdiClose } from '@mdi/js'
 
 @Component
-export default class AfcPanelMessage extends Mixins(BaseMixin, AfcMixin) {
+class AfcPanelMessage extends mixins(BaseMixin, AfcMixin) {
     mdiAlert = mdiAlert
     mdiClose = mdiClose
 
@@ -44,6 +50,7 @@ export default class AfcPanelMessage extends Mixins(BaseMixin, AfcMixin) {
         this.$socket.emit('printer.gcode.script', { script: gcode })
     }
 }
+export default toNative(AfcPanelMessage)
 </script>
 
 <style scoped>

@@ -5,18 +5,18 @@
             <template v-if="webcam.source === 'database'">
                 <v-btn
                     class="minwidth-0 px-2"
-                    small
-                    outlined
+                    size="small"
+                    variant="outlined"
                     :color="webcam.enabled ? '' : 'secondary'"
                     @click="toogleStatus">
-                    <v-icon small>{{ mdiLightbulbOutline }}</v-icon>
+                    <v-icon size="small">{{ mdiLightbulbOutline }}</v-icon>
                 </v-btn>
-                <v-btn class="ml-3" small outlined @click="edit">
-                    <v-icon small left>{{ mdiPencil }}</v-icon>
+                <v-btn class="ml-3" size="small" variant="outlined" @click="edit">
+                    <v-icon size="small" start>{{ mdiPencil }}</v-icon>
                     {{ $t('Settings.Edit') }}
                 </v-btn>
-                <v-btn small outlined class="ml-3 minwidth-0 px-2" color="error" @click="deleteWebcam">
-                    <v-icon small>{{ mdiDelete }}</v-icon>
+                <v-btn size="small" variant="outlined" class="ml-3 minwidth-0 px-2" color="error" @click="deleteWebcam">
+                    <v-icon size="small">{{ mdiDelete }}</v-icon>
                 </v-btn>
             </template>
         </settings-row>
@@ -24,7 +24,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
 import { GuiWebcamStateWebcam } from '@/store/gui/webcams/types'
@@ -32,17 +32,18 @@ import { mdiDelete, mdiPencil, mdiLightbulbOutline } from '@mdi/js'
 import WebcamMixin from '@/components/mixins/webcam'
 
 @Component({
+    emits: ['edit-webcam'],
     components: {
         SettingsRow,
     },
 })
-export default class WebcamListEntry extends Mixins(BaseMixin, WebcamMixin) {
+class WebcamListEntry extends mixins(BaseMixin, WebcamMixin) {
     mdiPencil = mdiPencil
     mdiDelete = mdiDelete
     mdiLightbulbOutline = mdiLightbulbOutline
 
-    @Prop({ type: Object, default: () => {} }) private webcam!: GuiWebcamStateWebcam
-    @Prop({ type: Boolean, default: false }) private boolBorderTop!: boolean
+    @Prop({ type: Object, default: () => {} }) webcam!: GuiWebcamStateWebcam
+    @Prop({ type: Boolean, default: false }) boolBorderTop!: boolean
 
     get icon() {
         return this.convertWebcamIcon(this.webcam.icon)
@@ -68,6 +69,7 @@ export default class WebcamListEntry extends Mixins(BaseMixin, WebcamMixin) {
         this.$store.dispatch('gui/webcams/delete', this.webcam.name)
     }
 }
+export default toNative(WebcamListEntry)
 </script>
 
 <style scoped></style>

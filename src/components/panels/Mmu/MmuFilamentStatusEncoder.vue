@@ -11,12 +11,12 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin, { DIRECTION_UNKNOWN, FILAMENT_POS_START_BOWDEN } from '@/components/mixins/mmu'
 
 @Component
-export default class MmuFilamentStatusEncoder extends Mixins(BaseMixin, MmuMixin) {
+class MmuFilamentStatusEncoder extends mixins(BaseMixin, MmuMixin) {
     get encoderClass() {
         return this.mmuEncoder?.enabled ? 'sensor-normal' : 'sensor-disabled'
     }
@@ -43,6 +43,7 @@ export default class MmuFilamentStatusEncoder extends Mixins(BaseMixin, MmuMixin
         return Math.round(this.mmuEncoder?.encoder_pos ?? 0)
     }
 }
+export default toNative(MmuFilamentStatusEncoder)
 </script>
 
 <style scoped>

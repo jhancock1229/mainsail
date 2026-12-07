@@ -33,5 +33,10 @@ Types:
 ```bash
 npm run format
 npm run lint:fix
+npm run typecheck
 npm run test:unit
 ```
+
+`npm run verify` runs lint, the format check, the typecheck, the unit tests and the build in one go. After a build,
+`npm run check:browser-floor` checks the output against the Safari 15.4 / iOS 15.4 floor. UI changes should also pass
+`demo/demo.sh test`.

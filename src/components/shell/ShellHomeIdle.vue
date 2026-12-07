@@ -56,8 +56,8 @@
                 </div>
                 <div class="shell-ready__presets">
                     <button
-                        v-for="preset in presets"
-                        :key="preset.id"
+                        v-for="(preset, index) in presets"
+                        :key="preset.id ?? index"
                         type="button"
                         class="sh-btn shell-ready__preset"
                         @click="preheat(preset)">
@@ -129,8 +129,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop, Ref } from 'vue-property-decorator'
+import { Component, Prop, Ref, mixins, toNative } from 'vue-facing-decorator'
 import { mdiSnowflake } from '@mdi/js'
 import ShellMixin from '@/components/mixins/shell'
 import ShellCamera from '@/components/shell/ShellCamera.vue'
@@ -155,7 +154,7 @@ const MAX_PRESETS = 6
 const MS_PER_SECOND = 1000
 
 @Component({ components: { ConfirmationDialog, ShellCamera, ShellSpool, StartPrintDialog } })
-export default class ShellHomeIdle extends Mixins(ShellMixin) {
+class ShellHomeIdle extends mixins(ShellMixin) {
     @Prop({ type: String, default: '' }) declare readonly block: string
 
     mdiSnowflake = mdiSnowflake
@@ -232,13 +231,15 @@ export default class ShellHomeIdle extends Mixins(ShellMixin) {
 
     fileMeta(file: FileStateGcodefile): string {
         const parts: string[] = []
-        if (file.estimated_time > 0) parts.push(this.formatDuration(file.estimated_time))
+        const estimatedTime = file.estimated_time ?? 0
+        if (estimatedTime > 0) parts.push(this.formatDuration(estimatedTime))
 
         const diameter =
             this.$store.state.printer.configfile?.settings?.extruder?.filament_diameter ?? DEFAULT_FILAMENT_DIAMETER
+        const weightTotal = file.filament_weight_total ?? 0
         const weight =
-            file.filament_weight_total > 0
-                ? file.filament_weight_total
+            weightTotal > 0
+                ? weightTotal
                 : filamentLengthToWeight(file.filament_total ?? 0, diameter, materialDensity(file.filament_type))
         if (weight > 0) parts.push(formatSpoolWeight(weight))
 
@@ -291,6 +292,7 @@ export default class ShellHomeIdle extends Mixins(ShellMixin) {
         if (file) startShellUpload(file, String(this.apiUrl))
     }
 }
+export default toNative(ShellHomeIdle)
 </script>
 
 <style scoped>
@@ -312,12 +314,6 @@ export default class ShellHomeIdle extends Mixins(ShellMixin) {
     gap: 8px;
     min-height: 0;
     overflow: hidden;
-}
-
-@supports not (inset: 0) {
-    .shell-start__files > * + * {
-        margin-top: 8px;
-    }
 }
 
 .shell-start__file {
@@ -410,12 +406,6 @@ export default class ShellHomeIdle extends Mixins(ShellMixin) {
 
     .shell-last {
         gap: 10px;
-    }
-
-    @supports not (inset: 0) {
-        .shell-last > * + * {
-            margin-top: 10px;
-        }
     }
 }
 </style>

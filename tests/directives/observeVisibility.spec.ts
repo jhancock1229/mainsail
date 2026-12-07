@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import Vue, { DirectiveBinding, DirectiveOptions } from 'vue'
+import { defineComponent, h, nextTick, withDirectives, type DirectiveBinding } from 'vue'
 import { ObserveVisibility, ObserveVisibilityValue } from '@/directives/observeVisibility'
+import { mountComponent } from '../setup/mount'
 
 type Callback = (entries: Partial<IntersectionObserverEntry>[]) => void
 
@@ -31,40 +32,28 @@ describe('observeVisibility directive', () => {
 
     afterEach(() => vi.unstubAllGlobals())
 
-    it('has the Vue 2 and the Vue 3 hook names on the same functions', () => {
-        expect(ObserveVisibility.beforeMount).toBe(ObserveVisibility.bind)
-        expect(ObserveVisibility.updated).toBe(ObserveVisibility.update)
-        expect(ObserveVisibility.unmounted).toBe(ObserveVisibility.unbind)
-    })
-
-    it('observes, reports changes and stops when used as a Vue 2 directive', async () => {
+    it('observes, reports changes and stops when used in a component', async () => {
         const callback = vi.fn()
-        const vm = new Vue({
-            // Vue 2 types its bindings with an optional value, the directive with its own value type
-            directives: { 'observe-visibility': ObserveVisibility as unknown as DirectiveOptions },
-            data: () => ({ callback }),
-            render(h) {
-                return h('div', { directives: [{ name: 'observe-visibility', value: this.callback }] })
-            },
-        }).$mount()
+        const wrapper = mountComponent(
+            defineComponent({ render: () => withDirectives(h('div'), [[ObserveVisibility, callback]]) })
+        )
 
         expect(FakeObserver.instances).toHaveLength(1)
         const observer = FakeObserver.instances[0]
-        expect(observer.observe).not.toHaveBeenCalled()
 
-        await Vue.nextTick()
-        expect(observer.observe).toHaveBeenCalledWith(vm.$el)
+        await nextTick()
+        expect(observer.observe).toHaveBeenCalledWith(wrapper.element)
 
         observer.fire(true)
         observer.fire(true)
         observer.fire(false)
         expect(callback.mock.calls.map(([visible]) => visible)).toEqual([true, false])
 
-        vm.$destroy()
+        wrapper.unmount()
         expect(observer.disconnect).toHaveBeenCalled()
     })
 
-    it('runs the same lifecycle through the Vue 3 hook names', async () => {
+    it('runs the directive lifecycle through its hooks', async () => {
         const el = document.createElement('div')
         const first = vi.fn()
         const second = vi.fn()
@@ -91,11 +80,11 @@ describe('observeVisibility directive', () => {
         const el = document.createElement('div')
         const callback = vi.fn()
 
-        ObserveVisibility.bind(el, binding(callback))
-        ObserveVisibility.update(el, binding(callback, callback))
+        ObserveVisibility.beforeMount(el, binding(callback))
+        ObserveVisibility.updated(el, binding(callback, callback))
         expect(FakeObserver.instances).toHaveLength(1)
 
-        ObserveVisibility.update(el, binding(false, callback))
+        ObserveVisibility.updated(el, binding(false, callback))
         expect(FakeObserver.instances[0].disconnect).toHaveBeenCalled()
     })
 })

@@ -63,8 +63,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import SpoolTrackerMixin from '@/components/mixins/spoolTracker'
 import ShellSpoolDialog from '@/components/shell/ShellSpoolDialog.vue'
 import { ServerSpoolmanStateSpool } from '@/store/server/spoolman/types'
@@ -73,7 +72,7 @@ import { enoughForPrint, formatSpoolWeight } from '@/plugins/spoolTracker'
 const MS_PER_SECOND = 1000
 
 @Component({ components: { ShellSpoolDialog } })
-export default class ShellSpool extends Mixins(SpoolTrackerMixin) {
+class ShellSpool extends mixins(SpoolTrackerMixin) {
     @Prop({ type: Boolean, default: false }) declare readonly printing: boolean
 
     showDialog = false
@@ -150,6 +149,7 @@ export default class ShellSpool extends Mixins(SpoolTrackerMixin) {
         return Math.round(Math.min(1, (this.spoolmanSpool?.remaining_weight ?? 0) / initial) * 100)
     }
 }
+export default toNative(ShellSpool)
 </script>
 
 <style scoped>
@@ -157,12 +157,6 @@ export default class ShellSpool extends Mixins(SpoolTrackerMixin) {
     display: flex;
     flex-direction: column;
     gap: 14px;
-}
-
-@supports not (inset: 0) {
-    .shell-spool > * + * {
-        margin-top: 14px;
-    }
 }
 
 .shell-spool__subtitle {
@@ -191,17 +185,6 @@ export default class ShellSpool extends Mixins(SpoolTrackerMixin) {
     flex-wrap: wrap;
 }
 
-@supports not (inset: 0) {
-    .shell-spool__amount > * {
-        margin-right: 10px;
-        margin-bottom: 10px;
-    }
-
-    .shell-spool__amount {
-        margin-bottom: -10px;
-    }
-}
-
 .shell-spool__left {
     font-size: 26px;
     line-height: 1.2;
@@ -220,17 +203,6 @@ export default class ShellSpool extends Mixins(SpoolTrackerMixin) {
     gap: 2px 12px;
     font-size: 13px;
     line-height: 1.5;
-}
-
-@supports not (inset: 0) {
-    .shell-spool__detail > * {
-        margin-right: 12px;
-        margin-bottom: 2px;
-    }
-
-    .shell-spool__detail {
-        margin-bottom: -2px;
-    }
 }
 
 .shell-spool__detail > span {

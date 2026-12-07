@@ -47,9 +47,9 @@ out [more](https://docs.mainsail.xyz/setup#mymainsailxyz).
 
 ## Browser Support
 
-Mainsail builds for current evergreen browsers and, at minimum, Safari 13 / iOS 13. Missing APIs on older browsers are
-polyfilled (core-js and ResizeObserver). Safari older than 16.5.2 still shows the "Outdated Browser" warning, because
-some features, such as the G-code viewer, are only tested on newer versions.
+Mainsail builds for current evergreen browsers and, at minimum, Safari 15.4 / iOS 15.4, the oldest version that
+Vuetify 3 supports. Safari older than 16.5.2 still shows the "Outdated Browser" warning, because some features, such as
+the G-code viewer, are only tested on newer versions.
 
 ## Documentation
 
@@ -80,6 +80,7 @@ You can find the latest release notes [here](https://github.com/mainsail-crew/ma
 - **Powerful Macro-Management:** _Manage your macros on a micro level_
 - **[Configurable Dashboard](https://docs.mainsail.xyz/features/dashboard-organisation):** _Create your own personal dashboard_
 - **[Theming Support](https://docs.mainsail.xyz/features/theming):** _Customizable user interface including logos, backgrounds, and custom CSS_
+  (a `custom.css` written for the Vuetify 2 versions needs updating: see the [release notes](docs/vue3-migration/RELEASE-NOTES.md#custom-css-themecustomcss))
 - **[Additional Sensors](https://docs.mainsail.xyz/quicktips/additional-sensors):** _Add extra sensors to the temperature graph_
 - **Exclude Objects:** _Exclude parts of your print <sup>(not officially supported by Klipper yet)</sup>_
 
@@ -125,7 +126,7 @@ Looking for a first issue to tackle?
 - [Eric Callahan (arksine)](https://github.com/Arksine) for [Moonraker (Klipper API)](https://github.com/Arksine/moonraker). Without Moonraker, Mainsail would not be possible.
 - [lixxbox](https://github.com/lixxbox) for the Mainsail logo & Docs
 - [Vue.js](https://vuejs.org/): The Progressive JavaScript Framework
-- [Vuetify](https://vuetifyjs.com/): Material Design Component Framework for Vue.js
+- [Vuetify 3](https://vuetifyjs.com/en/): Material Design Component Framework for Vue.js
 
 Massive thanks to the whole [Voron Design](http://vorondesign.com/) community. Without them such a project would not be
 possible.

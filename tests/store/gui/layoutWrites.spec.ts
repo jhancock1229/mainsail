@@ -1,8 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import Vue from 'vue'
 import { setSocket } from '@/plugins/socket'
 import type { WebSocketClient } from '@/plugins/webSocketClient'
-import Vuex, { Store } from 'vuex'
+import { createStore as createVuexStore, Store } from 'vuex'
 import { actions } from '@/store/gui/actions'
 import { mutations } from '@/store/gui/mutations'
 import { getDefaultState } from '@/store/gui'
@@ -11,8 +10,6 @@ import { layoutNotice } from '@/plugins/layoutRefusals'
 import { writeTogether } from '@/store/gui/layoutSync'
 import type { GuiState } from '@/store/gui/types'
 import { layoutSocket, type LayoutSocket, type LayoutWrite } from './layoutSocket'
-
-Vue.use(Vuex)
 
 type GuiStore = Store<{ gui: GuiState }>
 type Answer = (method: string, params: LayoutWrite, options?: { timeout?: number }) => Promise<unknown>
@@ -82,7 +79,7 @@ const createStore = (prepare: (state: GuiState) => void = () => {}): GuiStore =>
     const state = getDefaultState()
     prepare(state)
 
-    return new Vuex.Store({
+    return createVuexStore({
         modules: { gui: { namespaced: true, state, actions, mutations } },
     }) as unknown as GuiStore
 }

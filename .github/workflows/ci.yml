@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [develop]
+    branches: [develop, 'migration/**']
   pull_request:
-    branches: [develop]
+    branches: [develop, 'migration/**']
   workflow_dispatch:
 
 jobs:
@@ -25,6 +25,9 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Browser floor (Safari 15.4)
+        run: npm run check:browser-floor
 
       - name: Upload artifact
         uses: actions/upload-artifact@v5
@@ -90,6 +93,9 @@ jobs:
 
       - name: Run typecheck
         run: npm run typecheck
+
+      - name: Compile checks (SFC templates, locale strings)
+        run: npm run check:compile
 
   demo:
     name: Demo Tests

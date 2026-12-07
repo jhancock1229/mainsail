@@ -2,15 +2,15 @@
     <v-container class="px-0 py-2">
         <v-row>
             <v-col class="pb-3">
-                <v-subheader class="_filamentRunout-subheader">
-                    <v-icon small class="mr-2">{{ mdiPrinter3dNozzleAlert }}</v-icon>
+                <v-list-subheader class="_filamentRunout-subheader">
+                    <v-icon size="small" class="mr-2">{{ mdiPrinter3dNozzleAlert }}</v-icon>
                     <span>{{ convertName(name) }}</span>
                     <v-spacer />
-                    <small :class="'mr-3 ' + statusColor + '--text'">{{ statusText }}</small>
+                    <small :class="'mr-3 text-' + statusColor">{{ statusText }}</small>
                     <v-icon @click="changeSensor">
                         {{ enabled ? mdiToggleSwitch : mdiToggleSwitchOffOutline }}
                     </v-icon>
-                </v-subheader>
+                </v-list-subheader>
             </v-col>
         </v-row>
     </v-container>
@@ -18,12 +18,12 @@
 
 <script lang="ts">
 import { convertName } from '@/plugins/helpers'
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { mdiPrinter3dNozzleAlert, mdiToggleSwitch, mdiToggleSwitchOffOutline } from '@mdi/js'
 
 @Component
-export default class FilamentSensor extends Mixins(BaseMixin) {
+class FilamentSensor extends mixins(BaseMixin) {
     /**
      * Icons
      */
@@ -67,10 +67,20 @@ export default class FilamentSensor extends Mixins(BaseMixin) {
         }
     }
 }
+export default toNative(FilamentSensor)
 </script>
 
 <style scoped>
 ._filamentRunout-subheader {
     height: auto;
+    padding-left: 16px;
+}
+
+/* Vuetify 3 wraps the content in a nowrap text box; Vuetify 2 laid the children out in the flex row itself */
+._filamentRunout-subheader :deep(.v-list-subheader__text) {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    min-width: 0;
 }
 </style>

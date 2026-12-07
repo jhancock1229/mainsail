@@ -6,10 +6,10 @@
             card-class="mmu-edit-ttg-map-dialog"
             :margin-bottom="false">
             <template #buttons>
-                <v-btn text tile @click="showResetDialog = true">
+                <v-btn variant="text" rounded="0" @click="showResetDialog = true">
                     {{ $t('Panels.MmuPanel.TtgMapDialog.Reset') }}
                 </v-btn>
-                <v-btn icon tile @click="showDialog = false">
+                <v-btn icon rounded="0" @click="showDialog = false">
                     <v-icon>{{ mdiCloseThick }}</v-icon>
                 </v-btn>
             </template>
@@ -79,8 +79,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop, VModel, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, VModel, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin, { TOOL_GATE_UNKNOWN } from '@/components/mixins/mmu'
 import Panel from '@/components/ui/Panel.vue'
@@ -92,7 +91,7 @@ import MmuEditTtgMapDialogDetails from '@/components/dialogs/MmuEditTtgMapDialog
 @Component({
     components: { MmuEditTtgMapDialogDetails, Panel, ConfirmationDialog },
 })
-export default class MmuEditTtgMapDialog extends Mixins(BaseMixin, MmuMixin) {
+class MmuEditTtgMapDialog extends mixins(BaseMixin, MmuMixin) {
     mdiCloseThick = mdiCloseThick
     mdiStateMachine = mdiStateMachine
 
@@ -183,7 +182,7 @@ export default class MmuEditTtgMapDialog extends Mixins(BaseMixin, MmuMixin) {
         document.addEventListener('keydown', this.handleEscapePress)
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         document.removeEventListener('keydown', this.handleEscapePress)
     }
 
@@ -194,22 +193,12 @@ export default class MmuEditTtgMapDialog extends Mixins(BaseMixin, MmuMixin) {
         this.allTools = this.file === null
     }
 }
+export default toNative(MmuEditTtgMapDialog)
 </script>
 
 <style scoped>
 .gap-6 {
     gap: 6px;
-}
-
-@supports not (inset: 0) {
-    .gap-6 > * {
-        margin-right: 6px;
-        margin-bottom: 6px;
-    }
-
-    .gap-6 {
-        margin-bottom: -6px;
-    }
 }
 
 .min-height-300 {

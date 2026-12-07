@@ -9,7 +9,7 @@ vi.mock('axios', () => ({
 }))
 
 vi.mock('@/plugins/i18n', () => ({
-    default: { t: (key: string) => ({ toString: () => key }) },
+    default: { global: { t: (key: string) => key } },
 }))
 
 vi.mock('@/plugins/kioskGuard', () => ({

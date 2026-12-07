@@ -4,23 +4,21 @@
             <h3 class="text-h5 mb-3">{{ $t('Settings.NavigationTab.Navigation') }}</h3>
             <draggable
                 v-model="sortableNaviPoints"
+                item-key="title"
                 handle=".handle"
                 ghost-class="ghost"
                 group="navigation-points"
                 :force-fallback="true">
-                <settings-navigation-tab-item
-                    v-for="(naviPoint, index) in sortableNaviPoints"
-                    :key="index"
-                    class="my-2 mx-0"
-                    :style="draggableBgStyle"
-                    :navi-point="naviPoint" />
+                <template #item="{ element: naviPoint }">
+                    <settings-navigation-tab-item class="my-2 mx-0" :style="draggableBgStyle" :navi-point="naviPoint" />
+                </template>
             </draggable>
         </v-card-text>
     </div>
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import NavigationMixin, { NaviPoint } from '@/components/mixins/navigation'
 import ThemeMixin from '@/components/mixins/theme'
@@ -31,7 +29,7 @@ import SettingsNavigationTabItem from '@/components/settings/SettingsNavigationT
 @Component({
     components: { SettingsNavigationTabItem, SettingsRow, draggable },
 })
-export default class SettingsNavigationTab extends Mixins(NavigationMixin, BaseMixin, ThemeMixin) {
+class SettingsNavigationTab extends mixins(NavigationMixin, BaseMixin, ThemeMixin) {
     get sortableNaviPoints() {
         return this.naviPoints.filter((naviPoint) => naviPoint.position > 0)
     }
@@ -51,4 +49,5 @@ export default class SettingsNavigationTab extends Mixins(NavigationMixin, BaseM
         this.$store.dispatch('gui/navigation/upload')
     }
 }
+export default toNative(SettingsNavigationTab)
 </script>

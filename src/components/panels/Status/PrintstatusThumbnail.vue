@@ -10,11 +10,11 @@
             :style="thumbnailStyle"
             @focus="focus = true"
             @blur="focus = false">
-            <v-card-title class="white--text py-2 px-2" :style="styleThumbnailOverlay">
+            <v-card-title class="text-white py-2 px-2" :style="styleThumbnailOverlay">
                 <v-row>
                     <v-col>
-                        <span class="subtitle-2 text-truncate px-0 text--disabled d-block">
-                            <v-icon small class="mr-2">{{ mdiFileOutline }}</v-icon>
+                        <span class="text-subtitle-2 text-truncate px-0 text-disabled d-block">
+                            <v-icon size="small" class="mr-2">{{ mdiFileOutline }}</v-icon>
                             {{ current_filename }}
                         </span>
                     </v-col>
@@ -27,15 +27,15 @@
                     <v-col
                         :class="thumbnailSmall ? 'py-3' : 'py-2'"
                         :style="thumbnailSmall ? 'width: calc(100% - 40px);' : ''">
-                        <span class="subtitle-2 text-truncate d-block px-0 text--disabled">
-                            <v-icon small class="mr-2">{{ mdiFileOutline }}</v-icon>
+                        <span class="text-subtitle-2 text-truncate d-block px-0 text-disabled">
+                            <v-icon size="small" class="mr-2">{{ mdiFileOutline }}</v-icon>
                             {{ current_filename }}
                         </span>
                     </v-col>
-                    <v-col v-if="thumbnailSmall" class="pa-2 pl-0 col-auto">
+                    <v-col v-if="thumbnailSmall" cols="auto" class="pa-2 pl-0">
                         <template v-if="thumbnailSmall && thumbnailBig">
-                            <v-tooltip top content-class="tooltip__content-opacity1">
-                                <template #activator="{ on, attrs }">
+                            <v-tooltip location="top" content-class="tooltip__content-opacity1">
+                                <template #activator="{ props }">
                                     <load-image class="d-flex">
                                         <template #image>
                                             <img
@@ -43,8 +43,7 @@
                                                 width="32"
                                                 height="32"
                                                 :alt="current_filename"
-                                                v-bind="attrs"
-                                                v-on="on" />
+                                                v-bind="props" />
                                         </template>
                                         <template #preloader>
                                             <div>
@@ -86,18 +85,18 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop, Ref, Watch } from 'vue-property-decorator'
+import { markRaw } from 'vue'
+import { Component, Prop, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { defaultBigThumbnailBackground, thumbnailBigMin, thumbnailSmallMax, thumbnailSmallMin } from '@/store/variables'
 import { mdiFileOutline, mdiFile } from '@mdi/js'
 import { Debounce } from '@/plugins/debounce'
 import { escapePath } from '@/plugins/helpers'
 import { FileStateFileThumbnail } from '@/store/files/types'
-import Vue from 'vue'
+import type { ComponentPublicInstance as Vue } from 'vue'
 
 @Component({})
-export default class StatusPanelPrintstatusThumbnail extends Mixins(BaseMixin) {
+class StatusPanelPrintstatusThumbnail extends mixins(BaseMixin) {
     @Prop({ type: Boolean, default: false }) readonly compact!: boolean
 
     mdiFileOutline = mdiFileOutline
@@ -232,7 +231,7 @@ export default class StatusPanelPrintstatusThumbnail extends Mixins(BaseMixin) {
             backdropFilter: 'blur(3px)',
         }
 
-        if (!this.$vuetify.theme.dark) {
+        if (!this.$vuetify.theme.global.current.dark) {
             style.backgroundColor = 'rgba(255, 255, 255, 0.3)'
         }
 
@@ -242,7 +241,7 @@ export default class StatusPanelPrintstatusThumbnail extends Mixins(BaseMixin) {
     get thumbnailBlurHeight() {
         if (this.thumbnailFactor === 0) return 0
 
-        return (this.thumbnailBigHeight * this.thumbnailFactor).toFixed()
+        return Math.round(this.thumbnailBigHeight * this.thumbnailFactor)
     }
 
     get printstatusThumbnailZoom() {
@@ -253,7 +252,7 @@ export default class StatusPanelPrintstatusThumbnail extends Mixins(BaseMixin) {
         this.setupResizeObserver()
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         this.resizeObserver?.disconnect()
     }
 
@@ -269,7 +268,7 @@ export default class StatusPanelPrintstatusThumbnail extends Mixins(BaseMixin) {
 
         if (!this.wrapper) return
 
-        this.resizeObserver = new ResizeObserver(() => this.handleResize())
+        this.resizeObserver = markRaw(new ResizeObserver(() => this.handleResize()))
         this.resizeObserver.observe(this.wrapper)
     }
 
@@ -285,6 +284,7 @@ export default class StatusPanelPrintstatusThumbnail extends Mixins(BaseMixin) {
         this.$nextTick(() => this.calcThumbnailFactor())
     }
 }
+export default toNative(StatusPanelPrintstatusThumbnail)
 </script>
 
 <style scoped>

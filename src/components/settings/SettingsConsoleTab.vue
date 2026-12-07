@@ -15,20 +15,22 @@
                     <v-select
                         v-model="consoleDirection"
                         :items="availableDirections"
+                        item-title="text"
                         hide-details
-                        outlined
-                        dense
-                        attach></v-select>
+                        variant="outlined"
+                        density="compact"
+                        :menu-props="{ attach: true }"></v-select>
                 </settings-row>
                 <v-divider class="my-2"></v-divider>
                 <settings-row :title="$t('Settings.ConsoleTab.EntryStyle').toString()">
                     <v-select
                         v-model="entryStyle"
                         :items="availableEntryStyles"
+                        item-title="text"
                         hide-details
-                        outlined
-                        dense
-                        attach></v-select>
+                        variant="outlined"
+                        density="compact"
+                        :menu-props="{ attach: true }"></v-select>
                 </settings-row>
                 <v-divider class="my-2"></v-divider>
                 <settings-row :title="$t('Settings.ConsoleTab.Height').toString()">
@@ -39,7 +41,9 @@
                         :max="900"
                         :step="10"
                         :label="consoleHeightTmp + 'px'"
-                        @change="updateConsoleHeight"></v-slider>
+                        @update:model-value="sliderCommit.update"
+                        @start="sliderCommit.start"
+                        @end="sliderCommit.end"></v-slider>
                 </settings-row>
                 <div class="d-flex align-center">
                     <v-icon style="opacity: 0.7">{{ mdiFilter }}</v-icon>
@@ -64,30 +68,32 @@
                     <v-divider v-if="index" class="my-2"></v-divider>
                     <settings-row :title="filter.name">
                         <v-btn
-                            small
-                            outlined
+                            size="small"
+                            variant="outlined"
                             class="minwidth-0 px-2"
                             :color="filter.bool ? 'white' : 'grey'"
                             @click="toggleFilter(filter)">
-                            <v-icon small>{{ filter.bool ? mdiFilter : mdiFilterOff }}</v-icon>
+                            <v-icon size="small">{{ filter.bool ? mdiFilter : mdiFilterOff }}</v-icon>
                         </v-btn>
-                        <v-btn small outlined class="ml-3" @click="editFilter(filter)">
-                            <v-icon left small>{{ mdiPencil }}</v-icon>
+                        <v-btn size="small" variant="outlined" class="ml-3" @click="editFilter(filter)">
+                            <v-icon start size="small">{{ mdiPencil }}</v-icon>
                             {{ $t('Settings.Edit') }}
                         </v-btn>
                         <v-btn
-                            small
-                            outlined
+                            size="small"
+                            variant="outlined"
                             class="ml-3 minwidth-0 px-2"
                             color="error"
                             @click="deleteFilter(filter.id)">
-                            <v-icon small>{{ mdiDelete }}</v-icon>
+                            <v-icon size="small">{{ mdiDelete }}</v-icon>
                         </v-btn>
                     </settings-row>
                 </div>
             </v-card-text>
             <v-card-actions class="d-flex justify-end">
-                <v-btn text color="primary" @click="createFilter">{{ $t('Settings.ConsoleTab.AddFilter') }}</v-btn>
+                <v-btn variant="text" color="primary" @click="createFilter">
+                    {{ $t('Settings.ConsoleTab.AddFilter') }}
+                </v-btn>
             </v-card-actions>
         </v-card>
         <v-card v-else flat>
@@ -105,19 +111,19 @@
                             v-model="form.name"
                             hide-details="auto"
                             :rules="[rules.required, rules.unique]"
-                            dense
-                            outlined></v-text-field>
+                            density="compact"
+                            variant="outlined"></v-text-field>
                     </settings-row>
                     <v-divider class="my-2"></v-divider>
                     <settings-row :title="$t('Settings.ConsoleTab.Regex').toString()">
-                        <v-textarea v-model="form.regex" outlined hide-details="auto"></v-textarea>
+                        <v-textarea v-model="form.regex" variant="outlined" hide-details="auto"></v-textarea>
                     </settings-row>
                 </v-card-text>
                 <v-card-actions class="d-flex justify-end">
-                    <v-btn text @click="form.bool = false">
+                    <v-btn variant="text" @click="form.bool = false">
                         {{ $t('Buttons.Cancel') }}
                     </v-btn>
-                    <v-btn color="primary" text type="submit">
+                    <v-btn color="primary" variant="text" type="submit">
                         {{
                             form.id === null
                                 ? $t('Settings.ConsoleTab.StoreButton')
@@ -131,10 +137,11 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Watch } from 'vue-property-decorator'
+import { Component, Watch, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '../mixins/base'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
 import { Debounce } from '@/plugins/debounce'
+import { SliderCommit } from '@/plugins/sliderCommit'
 import { mdiFilter, mdiPencil, mdiFilterOff, mdiDelete, mdiConsoleLine } from '@mdi/js'
 import { GuiConsoleStateFilter } from '@/store/gui/console/types'
 
@@ -151,14 +158,14 @@ type ConsoleFilter = Omit<GuiConsoleStateFilter, 'id'> & { id: string }
 @Component({
     components: { SettingsRow },
 })
-export default class SettingsConsoleTab extends Mixins(BaseMixin) {
+class SettingsConsoleTab extends mixins(BaseMixin) {
     mdiFilter = mdiFilter
     mdiFilterOff = mdiFilterOff
     mdiPencil = mdiPencil
     mdiDelete = mdiDelete
     mdiConsoleLine = mdiConsoleLine
 
-    private form: consoleForm = {
+    form: consoleForm = {
         bool: false,
         valid: false,
         name: '',
@@ -166,15 +173,27 @@ export default class SettingsConsoleTab extends Mixins(BaseMixin) {
         id: null,
     }
 
-    private rules = {
-        required: (value: string) => value !== '' || 'required',
-        unique: (value: string) => !this.existsPresetName(value) || 'Name already exists',
+    get rules() {
+        return {
+            required: (value: string) => value !== '' || 'required',
+            unique: (value: string) => !this.existsPresetName(value) || 'Name already exists',
+        }
     }
 
-    private consoleHeightTmp = 300
+    consoleHeightTmp = 300
+    // created() sets it: not reactive, and one per instance
+    declare sliderCommit: SliderCommit
+
+    created() {
+        this.sliderCommit = new SliderCommit((value) => this.updateConsoleHeight(value))
+    }
 
     mounted() {
         this.consoleHeightTmp = this.consoleHeight
+    }
+
+    beforeUnmount() {
+        this.sliderCommit.cancel()
     }
 
     get consoleFilters() {
@@ -310,4 +329,5 @@ export default class SettingsConsoleTab extends Mixins(BaseMixin) {
         this.$store.dispatch('gui/console/filterDelete', id)
     }
 }
+export default toNative(SettingsConsoleTab)
 </script>

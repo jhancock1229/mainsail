@@ -6,12 +6,13 @@
                 color="success"
                 :loading="loadings.includes('startJobqueue')"
                 icon
-                tile
+                variant="text"
+                rounded="0"
                 :disabled="!klipperReadyForGui"
                 @click="startJobqueue">
-                <v-tooltip top>
-                    <template #activator="{ on, attrs }">
-                        <v-icon v-bind="attrs" v-on="on">{{ mdiPlay }}</v-icon>
+                <v-tooltip location="top">
+                    <template #activator="{ props }">
+                        <v-icon v-bind="props">{{ mdiPlay }}</v-icon>
                     </template>
                     <span>{{ $t('JobQueue.Start') }}</span>
                 </v-tooltip>
@@ -21,11 +22,12 @@
                 color="warning"
                 :loading="loadings.includes('pauseJobqueue')"
                 icon
-                tile
+                variant="text"
+                rounded="0"
                 @click="pauseJobqueue">
-                <v-tooltip top>
-                    <template #activator="{ on, attrs }">
-                        <v-icon v-bind="attrs" v-on="on">{{ mdiPause }}</v-icon>
+                <v-tooltip location="top">
+                    <template #activator="{ props }">
+                        <v-icon v-bind="props">{{ mdiPause }}</v-icon>
                     </template>
                     <span>{{ $t('JobQueue.Pause') }}</span>
                 </v-tooltip>
@@ -34,14 +36,17 @@
         <v-row v-if="jobs.length" class="mx-0 mt-0">
             <v-col>
                 <draggable
-                    v-model="joblist"
+                    item-key="job_id"
+                    :model-value="jobs"
                     handle=".handle"
                     class="jobqueue-list mb-3"
                     ghost-class="ghost"
                     group="jobs"
                     :force-fallback="true"
                     @end="updateOrder">
-                    <jobqueue-entry v-for="job in jobs" :key="job.job_id" :job="job" :show-handle="true" />
+                    <template #item="{ element: job }">
+                        <jobqueue-entry :job="job" :show-handle="true" />
+                    </template>
                 </draggable>
                 <jobqueue-entry-sum :jobs="jobs" />
             </v-col>
@@ -53,7 +58,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import Panel from '@/components/ui/Panel.vue'
 import { mdiPlay, mdiPause, mdiTrayFull } from '@mdi/js'
@@ -64,12 +69,10 @@ import { DraggableEndEvent } from '@/types/vuedraggable'
 @Component({
     components: { JobqueueEntrySum, draggable, JobqueueEntry, Panel },
 })
-export default class JobqueuePanel extends Mixins(BaseMixin) {
+class JobqueuePanel extends mixins(BaseMixin) {
     mdiPlay = mdiPlay
     mdiPause = mdiPause
     mdiTrayFull = mdiTrayFull
-
-    joblist = []
 
     get jobs() {
         return this.$store.getters['server/jobQueue/getJobs']
@@ -94,6 +97,7 @@ export default class JobqueuePanel extends Mixins(BaseMixin) {
         })
     }
 }
+export default toNative(JobqueuePanel)
 </script>
 
 <style lang="scss">

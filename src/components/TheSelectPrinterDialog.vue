@@ -9,7 +9,12 @@
             <template #buttons>
                 <template v-if="!isConnecting && !connectingFailed">
                     <template v-if="dialogEditPrinter.bool">
-                        <v-btn icon tile class="minwidth-0" @click="dialogEditPrinter.bool = false">
+                        <v-btn
+                            icon
+                            variant="text"
+                            rounded="0"
+                            class="minwidth-0"
+                            @click="dialogEditPrinter.bool = false">
                             <v-icon>{{ mdiCloseThick }}</v-icon>
                         </v-btn>
                     </template>
@@ -17,14 +22,21 @@
                         <v-btn
                             v-if="dialogAddPrinter.bool"
                             icon
-                            tile
+                            variant="text"
+                            rounded="0"
                             class="minwidth-0"
                             @click="dialogAddPrinter.bool = false">
                             <v-icon>{{ mdiCloseThick }}</v-icon>
                         </v-btn>
                     </template>
                     <template v-else-if="printers.length > 0">
-                        <v-btn icon tile class="minwidth-0" color="primary" @click="checkPrinters">
+                        <v-btn
+                            icon
+                            variant="text"
+                            rounded="0"
+                            class="minwidth-0"
+                            color="primary"
+                            @click="checkPrinters">
                             <v-icon>{{ mdiSync }}</v-icon>
                         </v-btn>
                     </template>
@@ -45,10 +57,12 @@
                         }}
                     </p>
                     <div class="text-center">
-                        <v-btn text color="white" class="mr-3" @click="switchToChangePrinter">
+                        <v-btn variant="text" color="white" class="mr-3" @click="switchToChangePrinter">
                             {{ $t('SelectPrinterDialog.ChangePrinter') }}
                         </v-btn>
-                        <v-btn text color="primary" @click="reconnect">{{ $t('SelectPrinterDialog.TryAgain') }}</v-btn>
+                        <v-btn variant="text" color="primary" @click="reconnect">
+                            {{ $t('SelectPrinterDialog.TryAgain') }}
+                        </v-btn>
                     </div>
                 </v-card-text>
             </template>
@@ -56,7 +70,7 @@
                 <v-form v-model="addPrinterValid" @submit.prevent="addPrinter">
                     <v-card-text>
                         <v-row>
-                            <v-col class="col-8">
+                            <v-col cols="8">
                                 <v-text-field
                                     v-model="dialogAddPrinter.hostname"
                                     :rules="[
@@ -66,19 +80,19 @@
                                     ]"
                                     :label="$t('SelectPrinterDialog.HostnameIp')"
                                     required
-                                    outlined
+                                    variant="outlined"
                                     hide-details="auto"
-                                    dense />
+                                    density="compact" />
                             </v-col>
-                            <v-col class="col-4">
+                            <v-col cols="4">
                                 <v-text-field
                                     v-model="dialogAddPrinter.port"
                                     :rules="[(v) => !!v || $t('SelectPrinterDialog.PortRequired')]"
                                     :label="$t('SelectPrinterDialog.Port')"
                                     hide-details="auto"
                                     required
-                                    outlined
-                                    dense />
+                                    variant="outlined"
+                                    density="compact" />
                             </v-col>
                         </v-row>
                         <v-row v-if="showOptionalSettings">
@@ -88,16 +102,16 @@
                                     :rules="[(v) => !v || v.startsWith('/') || 'Path must start with /']"
                                     :label="$t('SelectPrinterDialog.Path')"
                                     hide-details="auto"
-                                    outlined
-                                    dense />
+                                    variant="outlined"
+                                    density="compact" />
                             </v-col>
                             <v-col :cols="6">
                                 <v-text-field
                                     v-model="dialogAddPrinter.name"
                                     :label="$t('SelectPrinterDialog.Name')"
-                                    outlined
+                                    variant="outlined"
                                     hide-details="auto"
-                                    dense />
+                                    density="compact" />
                             </v-col>
                         </v-row>
                     </v-card-text>
@@ -105,12 +119,12 @@
                         <v-checkbox
                             v-model="showOptionalSettings"
                             class="ml-2"
-                            :on-icon="mdiShowOptional"
-                            :off-icon="mdiHideOptional"
+                            :true-icon="mdiShowOptional"
+                            :false-icon="mdiHideOptional"
                             :true-value="false"
                             :false-value="true" />
                         <v-spacer />
-                        <v-btn color="primary" text class="middle" type="submit" :disabled="!addPrinterValid">
+                        <v-btn color="primary" variant="text" class="middle" type="submit" :disabled="!addPrinterValid">
                             {{ $t('SelectPrinterDialog.AddPrinter') }}
                         </v-btn>
                     </v-card-actions>
@@ -120,7 +134,7 @@
                 <v-form v-model="editPrinterValid" @submit.prevent="updatePrinter">
                     <v-card-text>
                         <v-row>
-                            <v-col class="col-8">
+                            <v-col cols="8">
                                 <v-text-field
                                     v-model="dialogEditPrinter.hostname"
                                     :rules="[
@@ -130,18 +144,18 @@
                                     ]"
                                     :label="$t('SelectPrinterDialog.HostnameIp')"
                                     required
-                                    outlined
-                                    dense
+                                    variant="outlined"
+                                    density="compact"
                                     hide-details="auto" />
                             </v-col>
-                            <v-col class="col-4">
+                            <v-col cols="4">
                                 <v-text-field
                                     v-model="dialogEditPrinter.port"
                                     :rules="[(v) => !!v || $t('SelectPrinterDialog.PortRequired')]"
                                     :label="$t('SelectPrinterDialog.Port')"
                                     required
-                                    outlined
-                                    dense
+                                    variant="outlined"
+                                    density="compact"
                                     hide-details="auto" />
                             </v-col>
                         </v-row>
@@ -152,32 +166,38 @@
                                     :rules="[(v) => !v || v.startsWith('/') || 'Path must start with /']"
                                     :label="$t('SelectPrinterDialog.Path')"
                                     hide-details="auto"
-                                    outlined
-                                    dense />
+                                    variant="outlined"
+                                    density="compact" />
                             </v-col>
                             <v-col :cols="6">
                                 <v-text-field
                                     v-model="dialogEditPrinter.name"
                                     :label="$t('SelectPrinterDialog.Name')"
-                                    outlined
+                                    variant="outlined"
                                     hide-details="auto"
-                                    dense />
+                                    density="compact" />
                             </v-col>
                         </v-row>
                     </v-card-text>
                     <v-card-actions>
-                        <v-btn color="red" icon tile class="minwidth-0 rounded" @click="delPrinter">
-                            <v-icon small>{{ mdiDelete }}</v-icon>
+                        <v-btn
+                            color="red"
+                            icon
+                            variant="text"
+                            rounded="0"
+                            class="minwidth-0 rounded"
+                            @click="delPrinter">
+                            <v-icon size="small">{{ mdiDelete }}</v-icon>
                         </v-btn>
                         <v-checkbox
                             v-model="showOptionalSettings"
                             class="ml-2"
-                            :on-icon="mdiShowOptional"
-                            :off-icon="mdiHideOptional"
+                            :true-icon="mdiShowOptional"
+                            :false-icon="mdiHideOptional"
                             :true-value="false"
                             :false-value="true" />
                         <v-spacer />
-                        <v-btn color="primary" text type="submit" :disabled="!editPrinterValid">
+                        <v-btn color="primary" variant="text" type="submit" :disabled="!editPrinterValid">
                             {{ $t('SelectPrinterDialog.UpdatePrinter') }}
                         </v-btn>
                     </v-card-actions>
@@ -189,11 +209,11 @@
                         <v-col class="px-6">
                             <v-row v-for="(printer, index) in printers" :key="index">
                                 <v-col
-                                    class="rounded transition-swing toolbar py-2 px-2 mb-2 overflow-hidden"
+                                    class="rounded toolbar py-2 px-2 mb-2 overflow-hidden"
                                     style="cursor: pointer"
                                     @click="connect(printer)">
                                     <v-row align="center">
-                                        <v-col class="col-auto pr-0">
+                                        <v-col cols="auto" class="pr-0">
                                             <v-progress-circular
                                                 v-if="printer.socket.isConnecting"
                                                 indeterminate
@@ -207,15 +227,15 @@
                                             </v-icon>
                                         </v-col>
                                         <v-col>{{ getPrinterName(printer.id) }}</v-col>
-                                        <v-col v-if="canAddPrinters" class="col-auto pa-0">
+                                        <v-col v-if="canAddPrinters" cols="auto" class="pa-0">
                                             <v-btn
-                                                tile
-                                                text
+                                                rounded="0"
+                                                variant="text"
                                                 icon
-                                                large
+                                                size="large"
                                                 class="mr-1"
                                                 @click.stop.prevent="editPrinter(printer)">
-                                                <v-icon small>{{ mdiPencil }}</v-icon>
+                                                <v-icon size="small">{{ mdiPencil }}</v-icon>
                                             </v-btn>
                                         </v-col>
                                     </v-row>
@@ -244,7 +264,7 @@
                         </v-row>
                         <v-row>
                             <v-col class="text-center mt-0">
-                                <v-btn text color="primary" @click="createPrinter">
+                                <v-btn variant="text" color="primary" @click="createPrinter">
                                     {{ $t('SelectPrinterDialog.AddPrinter') }}
                                 </v-btn>
                             </v-col>
@@ -264,7 +284,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from './mixins/base'
 import { FarmPrinterState } from '@/store/farm/printer/types'
 import Panel from '@/components/ui/Panel.vue'
@@ -284,7 +304,7 @@ import {
 @Component({
     components: { Panel },
 })
-export default class TheSelectPrinterDialog extends Mixins(BaseMixin) {
+class TheSelectPrinterDialog extends mixins(BaseMixin) {
     addPrinterValid = false
     dialogAddPrinter = {
         bool: false,
@@ -495,7 +515,7 @@ export default class TheSelectPrinterDialog extends Mixins(BaseMixin) {
         this.$store.dispatch('gui/remoteprinters/initFromLocalstorage').then(() => {
             if (!('printer' in this.$route.query)) return
 
-            const name = this.$route.query.printer.toString().toLowerCase()
+            const name = String(this.$route.query.printer ?? '').toLowerCase()
             const matching = this.printers.filter(
                 (printer: GuiRemoteprintersStatePrinter) => printer.name?.toLowerCase() === name
             )
@@ -516,4 +536,5 @@ export default class TheSelectPrinterDialog extends Mixins(BaseMixin) {
         })
     }
 }
+export default toNative(TheSelectPrinterDialog)
 </script>

@@ -10,22 +10,23 @@
             hide-details="auto"
             type="number"
             hide-spin-buttons
-            outlined
+            variant="outlined"
             reverse
-            dense
+            density="compact"
             @blur="onBlur"
             @focus="!readonly ? $event.target.select() : {}"></v-text-field>
     </form>
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop, VModel } from 'vue-property-decorator'
+import { Component, Prop, VModel, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 
 @Component({
+    emits: ['submit'],
     components: {},
 })
-export default class MoveToInput extends Mixins(BaseMixin) {
+class MoveToInput extends mixins(BaseMixin) {
     @VModel({ type: String })
     declare position: string
 
@@ -57,4 +58,5 @@ export default class MoveToInput extends Mixins(BaseMixin) {
         this.$emit('submit')
     }
 }
+export default toNative(MoveToInput)
 </script>

@@ -1,4 +1,4 @@
-import Component from 'vue-class-component'
+import { Component } from 'vue-facing-decorator'
 import DashboardMixin from '@/components/mixins/dashboard'
 import type { LayoutCreateResult, LayoutSaveResult } from '@/store/gui/layoutSync'
 import {
@@ -63,8 +63,9 @@ export default class DashboardLayoutsMixin extends DashboardMixin {
         return Array.from({ length: this.getDashboardColumns(viewport).count }, (_, index) => index + 1)
     }
 
-    getSettingsColumnClass(viewport: string): string {
-        return `col-12 col-md-${12 / this.getDashboardColumns(viewport).count}`
+    /** width of one settings column on md and up, in grid units (<v-col cols="12" :md="...">) */
+    getSettingsColumnMd(viewport: string): number {
+        return 12 / this.getDashboardColumns(viewport).count
     }
 
     getPanelDensity(name: string): PanelDensity {

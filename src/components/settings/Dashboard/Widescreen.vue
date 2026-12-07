@@ -2,7 +2,7 @@
     <v-card flat>
         <v-card-text>
             <v-row>
-                <v-col v-for="column in columnNumbers" :key="column" :class="columnClass">
+                <v-col v-for="column in columnNumbers" :key="column" cols="12" :md="columnMd">
                     <settings-dashboard-sortable
                         viewport-name="widescreen"
                         :column="column"
@@ -19,8 +19,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import DashboardLayoutsMixin from '@/components/mixins/dashboardLayouts'
 import SettingsDashboardSortable from '@/components/settings/Dashboard/Sortable.vue'
 import { DashboardLayoutState } from '@/plugins/dashboardLayoutState'
@@ -29,21 +28,22 @@ import { DashboardLayoutState } from '@/plugins/dashboardLayoutState'
         SettingsDashboardSortable,
     },
 })
-export default class SettingsDashboardTabWidescreen extends Mixins(DashboardLayoutsMixin) {
+class SettingsDashboardTabWidescreen extends mixins(DashboardLayoutsMixin) {
     @Prop({ type: String, required: false, default: 'idle' }) declare readonly layoutState: DashboardLayoutState
 
     get columnNumbers(): number[] {
         return this.getSettingsColumnNumbers('widescreen')
     }
 
-    get columnClass(): string {
-        return this.getSettingsColumnClass('widescreen')
+    get columnMd(): number {
+        return this.getSettingsColumnMd('widescreen')
     }
 
     resetLayout() {
         this.editDashboardLayout('resetStateLayout', { layoutState: this.layoutState, viewport: 'widescreen' })
     }
 }
+export default toNative(SettingsDashboardTabWidescreen)
 </script>
 
 <style scoped></style>

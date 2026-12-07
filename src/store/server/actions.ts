@@ -278,7 +278,7 @@ export const actions: ActionTree<ServerState, RootState> = {
         })
 
         if (boolImport) {
-            if (payload.type === 'command') formatMessage = '<a class="command text--blue">' + formatMessage + '</a>'
+            if (payload.type === 'command') formatMessage = '<a class="command text-primary">' + formatMessage + '</a>'
 
             commit('addEvent', {
                 date: new Date(),
@@ -289,7 +289,7 @@ export const actions: ActionTree<ServerState, RootState> = {
 
             if (
                 ['error', 'response'].includes(type) &&
-                !['/', '/console'].includes(router.currentRoute.path) &&
+                !['/', '/console'].includes(router.currentRoute.value.path) &&
                 message.startsWith('!! ')
             ) {
                 toast.error(formatMessage)

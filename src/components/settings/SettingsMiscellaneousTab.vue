@@ -15,7 +15,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import SettingsMiscellaneousTabList from '@/components/settings/Miscellaneous/SettingsMiscellaneousTabList.vue'
 import SettingsMiscellaneousTabLightGroups from '@/components/settings/Miscellaneous/SettingsMiscellaneousTabLightGroups.vue'
@@ -29,7 +29,7 @@ import MiscellaneousMixin from '@/components/mixins/miscellaneous'
         SettingsMiscellaneousTabLightPresets,
     },
 })
-export default class SettingsMiscellaneousTab extends Mixins(BaseMixin, MiscellaneousMixin) {
+class SettingsMiscellaneousTab extends mixins(BaseMixin, MiscellaneousMixin) {
     page = ''
     pageType = ''
     pageName = ''
@@ -40,4 +40,5 @@ export default class SettingsMiscellaneousTab extends Mixins(BaseMixin, Miscella
         this.pageName = payload.name
     }
 }
+export default toNative(SettingsMiscellaneousTab)
 </script>

@@ -1,14 +1,14 @@
 <template>
     <div class="temperature-card" :class="cardClasses" :style="cardStyle" :data-object="objectName">
         <div class="temperature-card__header">
-            <v-icon small :color="iconColor" :class="iconClass" tabindex="-1" @click="openEditDialog">
+            <v-icon size="small" :color="iconColor" :class="iconClass" tabindex="-1" @click="openEditDialog">
                 {{ icon }}
             </v-icon>
             <span class="temperature-card__name text-truncate cursor-pointer" @click="openEditDialog">
                 {{ formatName }}
             </span>
             <span class="temperature-card__state" :class="stateClass" :data-state="cardState">
-                <v-icon x-small :class="stateClass">{{ stateIcon }}</v-icon>
+                <v-icon size="x-small" :class="stateClass">{{ stateIcon }}</v-icon>
                 {{ stateLabel }}
             </span>
         </div>
@@ -35,7 +35,7 @@
             <span v-if="rpm !== null" :class="rpmClass">{{ rpm }} RPM</span>
             <v-spacer />
             <span v-if="state !== null" class="temperature-card__power-label" :title="avgStateTitle">
-                <v-icon x-small>{{ powerIcon }}</v-icon>
+                <v-icon size="x-small">{{ powerIcon }}</v-icon>
                 {{ powerLabel }}
             </span>
         </div>
@@ -48,14 +48,14 @@
             <v-chip
                 v-for="preset in presets"
                 :key="preset.value"
-                :small="!isTouchDevice"
+                :size="!isTouchDevice ? 'small' : undefined"
                 label
-                :outlined="preset.value !== target"
+                :variant="preset.value !== target ? 'outlined' : undefined"
                 :color="preset.value === target ? 'primary' : undefined"
                 :disabled="presetsDisabled"
                 @click="setTarget(preset.value)">
                 <template v-if="preset.value === 0">
-                    <v-icon x-small left>{{ mdiSnowflake }}</v-icon>
+                    <v-icon size="x-small" start>{{ mdiSnowflake }}</v-icon>
                     {{ $t('Panels.TemperaturePanel.Cards.PresetOff') }}
                 </template>
                 <template v-else>{{ preset.value }}°</template>
@@ -85,8 +85,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import {
     mdiCheck,
     mdiChevronDoubleDown,
@@ -98,7 +97,7 @@ import {
     mdiTrendingNeutral,
     mdiTrendingUp,
 } from '@mdi/js'
-import TemperaturePanelListItem from '@/components/panels/Temperature/TemperaturePanelListItem.vue'
+import { TemperaturePanelListItemClass } from '@/components/panels/Temperature/TemperaturePanelListItem.vue'
 import {
     TREND_SECONDS,
     TemperatureCardKind,
@@ -116,7 +115,7 @@ const PERCENT = 100
 const MIN_TARGET_DIGITS = 3
 
 @Component
-export default class TemperaturePanelCard extends Mixins(TemperaturePanelListItem) {
+class TemperaturePanelCard extends mixins(TemperaturePanelListItemClass) {
     @Prop({ type: Number, required: true }) readonly windowSeconds!: number
 
     get kind(): TemperatureCardKind {
@@ -185,11 +184,11 @@ export default class TemperaturePanelCard extends Mixins(TemperaturePanelListIte
 
     get stateClass(): string {
         const classes = {
-            heating: 'warning--text',
-            atTarget: 'success--text',
-            cooling: 'info--text',
-            off: 'text--disabled',
-            sensor: 'text--secondary',
+            heating: 'text-warning',
+            atTarget: 'text-success',
+            cooling: 'text-info',
+            off: 'text-disabled',
+            sensor: 'text-medium-emphasis',
         }
 
         return classes[this.cardState]
@@ -266,6 +265,7 @@ export default class TemperaturePanelCard extends Mixins(TemperaturePanelListIte
         this.$socket.emit('printer.gcode.script', { script: gcode })
     }
 }
+export default toNative(TemperaturePanelCard)
 </script>
 
 <style scoped>
@@ -304,15 +304,15 @@ export default class TemperaturePanelCard extends Mixins(TemperaturePanelListIte
 }
 
 .temperature-card--heating::before {
-    background: var(--v-warning-base);
+    background: rgb(var(--v-theme-warning));
 }
 
 .temperature-card--atTarget::before {
-    background: var(--v-success-base);
+    background: rgb(var(--v-theme-success));
 }
 
 .temperature-card--cooling::before {
-    background: var(--v-info-base);
+    background: rgb(var(--v-theme-info));
 }
 
 .temperature-card__header,
@@ -332,12 +332,6 @@ export default class TemperaturePanelCard extends Mixins(TemperaturePanelListIte
     font-weight: 500;
 }
 
-@supports not (inset: 0) {
-    .temperature-card__header > * + * {
-        margin-left: 6px;
-    }
-}
-
 .temperature-card__name {
     flex: 1 1 auto;
     min-width: 0;
@@ -352,12 +346,6 @@ export default class TemperaturePanelCard extends Mixins(TemperaturePanelListIte
     letter-spacing: 0.02em;
 }
 
-@supports not (inset: 0) {
-    .temperature-card__state > * + * {
-        margin-left: 2px;
-    }
-}
-
 .temperature-card--heating .temperature-card__state .v-icon {
     animation: temperature-card-pulse 1.6s ease-in-out infinite;
 }
@@ -368,12 +356,6 @@ export default class TemperaturePanelCard extends Mixins(TemperaturePanelListIte
     justify-content: space-between;
     gap: 8px;
     margin-top: 2px;
-}
-
-@supports not (inset: 0) {
-    .temperature-card__body > * + * {
-        margin-left: 8px;
-    }
 }
 
 .temperature-card__temperature {
@@ -401,24 +383,12 @@ export default class TemperaturePanelCard extends Mixins(TemperaturePanelListIte
     opacity: 0.7;
 }
 
-@supports not (inset: 0) {
-    .temperature-card__meta > * + * {
-        margin-left: 6px;
-    }
-}
-
 .temperature-card__power-label {
     display: inline-flex;
     flex: 0 0 auto;
     align-items: center;
     gap: 2px;
     font-variant-numeric: tabular-nums;
-}
-
-@supports not (inset: 0) {
-    .temperature-card__power-label > * + * {
-        margin-left: 2px;
-    }
 }
 
 .temperature-card__additional {
@@ -430,17 +400,6 @@ export default class TemperaturePanelCard extends Mixins(TemperaturePanelListIte
     flex-wrap: wrap;
     gap: 6px;
     margin-top: 6px;
-}
-
-@supports not (inset: 0) {
-    .temperature-card__presets > * {
-        margin-right: 6px;
-        margin-bottom: 6px;
-    }
-
-    .temperature-card__presets {
-        margin-bottom: -6px;
-    }
 }
 
 .temperature-card__sparkline {
@@ -478,7 +437,7 @@ export default class TemperaturePanelCard extends Mixins(TemperaturePanelListIte
     transition: width 0.5s ease;
 }
 
-::v-deep .v-icon._no-focus-style:focus::after {
+:deep(.v-icon._no-focus-style:focus::after) {
     opacity: 0 !important;
 }
 

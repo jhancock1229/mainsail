@@ -16,23 +16,26 @@
         </v-card-text>
         <v-card-actions>
             <v-spacer />
-            <v-btn text @click="close">{{ $t('Buttons.Close') }}</v-btn>
-            <v-btn text color="primary" @click="createPreset">{{ $t('Settings.MiscellaneousTab.AddPreset') }}</v-btn>
+            <v-btn variant="text" @click="close">{{ $t('Buttons.Close') }}</v-btn>
+            <v-btn variant="text" color="primary" @click="createPreset">
+                {{ $t('Settings.MiscellaneousTab.AddPreset') }}
+            </v-btn>
         </v-card-actions>
     </div>
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
 import { caseInsensitiveSort } from '@/plugins/helpers'
 import { GuiMiscellaneousStateEntryPreset } from '@/store/gui/miscellaneous/types'
 
 @Component({
+    emits: ['edit-preset', 'close', 'create-preset'],
     components: { SettingsRow },
 })
-export default class SettingsMiscellaneousTabLightPresetsList extends Mixins(BaseMixin) {
+class SettingsMiscellaneousTabLightPresetsList extends mixins(BaseMixin) {
     @Prop({ type: String, required: true }) declare type: string
     @Prop({ type: String, required: true }) declare name: string
 
@@ -77,4 +80,5 @@ export default class SettingsMiscellaneousTabLightPresetsList extends Mixins(Bas
         this.$emit('create-preset')
     }
 }
+export default toNative(SettingsMiscellaneousTabLightPresetsList)
 </script>

@@ -22,7 +22,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '../../mixins/base'
 import Panel from '@/components/ui/Panel.vue'
 import { mdiArrowExpandVertical, mdiSync } from '@mdi/js'
@@ -31,7 +31,7 @@ import type { EndstopItem } from '@/store/printer/types'
 @Component({
     components: { Panel },
 })
-export default class EndstopPanel extends Mixins(BaseMixin) {
+class EndstopPanel extends mixins(BaseMixin) {
     mdiArrowExpandVertical = mdiArrowExpandVertical
     mdiSync = mdiSync
 
@@ -84,4 +84,5 @@ export default class EndstopPanel extends Mixins(BaseMixin) {
         }
     }
 }
+export default toNative(EndstopPanel)
 </script>

@@ -12,8 +12,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import StatusPanelPrintstatusPrinting from '@/components/panels/Status/PrintstatusPrinting.vue'
 import StatusPanelPrintstatusComplete from '@/components/panels/Status/PrintstatusComplete.vue'
@@ -24,5 +23,6 @@ import StatusPanelPrintstatusComplete from '@/components/panels/Status/Printstat
         StatusPanelPrintstatusComplete,
     },
 })
-export default class StatusPanelPrintstatus extends Mixins(BaseMixin) {}
+class StatusPanelPrintstatus extends mixins(BaseMixin) {}
+export default toNative(StatusPanelPrintstatus)
 </script>

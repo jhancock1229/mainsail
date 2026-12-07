@@ -22,13 +22,12 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '../mixins/base'
 import { defaultLogoColor } from '@/store/variables'
 
 @Component
-export default class MainsailLogo extends Mixins(BaseMixin) {
+class MainsailLogo extends mixins(BaseMixin) {
     private internalColor = defaultLogoColor
 
     @Prop({ required: false, default: '' })
@@ -43,4 +42,5 @@ export default class MainsailLogo extends Mixins(BaseMixin) {
         if (this.color !== '') this.internalColor = this.color
     }
 }
+export default toNative(MainsailLogo)
 </script>

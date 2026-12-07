@@ -7,37 +7,37 @@
             :collapsible="true">
             <v-card-text>
                 <v-row>
-                    <v-col class="col-12 col-lg pr-lg-0">
+                    <v-col class="v-col-12 v-col-lg pr-lg-0">
                         <v-select
                             v-model="root"
                             class="machine-configfiles-panel__root-select"
                             :items="registeredDirectoriesSelectItems"
                             :label="$t('Machine.ConfigFilesPanel.Root')"
-                            outlined
+                            variant="outlined"
                             hide-details
-                            dense
-                            attach=".machine-configfiles-panel__root-select"
-                            @change="changeRoot" />
+                            density="compact"
+                            :menu-props="{ attach: '.machine-configfiles-panel__root-select' }"
+                            @update:model-value="changeRoot" />
                     </v-col>
-                    <v-col class="col col-lg-auto pl-lg-0 text-right">
+                    <v-col class="v-col-lg-auto pl-lg-0 text-right">
                         <input ref="fileUpload" type="file" style="display: none" multiple @change="uploadFile" />
                         <v-btn
                             v-for="button in filteredToolbarButtons"
-                            :key="button.loadingName"
+                            :key="button.icon"
                             class="px-2 minwidth-0 ml-3"
                             :color="button.color"
                             :loading="button.loadingName !== null && loadings.includes(button.loadingName)"
                             @click="button.click">
-                            <v-tooltip top>
-                                <template #activator="{ on, attrs }">
-                                    <v-icon v-bind="attrs" v-on="on">{{ button.icon }}</v-icon>
+                            <v-tooltip location="top">
+                                <template #activator="{ props }">
+                                    <v-icon v-bind="props">{{ button.icon }}</v-icon>
                                 </template>
                                 <span>{{ button.text }}</span>
                             </v-tooltip>
                         </v-btn>
-                        <v-menu offset-y left :title="$t('Machine.ConfigFilesPanel.SetupCurrentList')">
-                            <template #activator="{ on, attrs }">
-                                <v-btn class="px-2 minwidth-0 ml-3" v-bind="attrs" v-on="on">
+                        <v-menu location="left" :title="$t('Machine.ConfigFilesPanel.SetupCurrentList')">
+                            <template #activator="{ props }">
+                                <v-btn class="px-2 minwidth-0 ml-3" v-bind="props">
                                     <v-icon class="machine-configfiles-panel__settings-icon">{{ mdiCog }}</v-icon>
                                 </v-btn>
                             </template>
@@ -63,7 +63,7 @@
             </v-card-text>
             <v-card-text>
                 <v-row>
-                    <v-col class="col-12 py-2 d-flex align-center">
+                    <v-col class="v-col-12 py-2 d-flex align-center">
                         <span>
                             <b class="mr-1">{{ $t('Machine.ConfigFilesPanel.CurrentPath') }}:</b>
                             <path-navigation
@@ -73,9 +73,9 @@
                         </span>
                         <v-spacer />
                         <template v-if="disk_usage !== null && !showMissingConfigRootWarning">
-                            <v-tooltip top>
-                                <template #activator="{ on, attrs }">
-                                    <span v-bind="attrs" v-on="on">
+                            <v-tooltip location="top">
+                                <template #activator="{ props }">
+                                    <span v-bind="props">
                                         <b>{{ $t('Machine.ConfigFilesPanel.FreeDisk') }}:</b>
                                         {{ formatFilesize(disk_usage.free) }}
                                     </span>
@@ -97,25 +97,26 @@
             <v-data-table
                 v-if="!showMissingConfigRootWarning"
                 v-model="selectedFiles"
-                :items="files"
+                :items="sortedFiles"
                 class="files-table"
                 :headers="headers"
                 :page="currentPage"
-                :custom-sort="sortFiles"
-                :sort-by="sortBy"
-                :sort-desc="sortDesc"
+                :custom-key-sort="presortedKeySort"
+                :sort-by="sortBy ? [{ key: sortBy, order: sortDesc ? 'desc' : 'asc' }] : []"
                 :items-per-page="countPerPage"
-                :footer-props="{
-                    itemsPerPageText: $t('Machine.ConfigFilesPanel.Files'),
-                    itemsPerPageAllText: $t('Machine.ConfigFilesPanel.AllFiles'),
-                    itemsPerPageOptions: [10, 25, 50, 100, -1],
-                }"
-                mobile-breakpoint="0"
-                item-key="filename"
+                :items-per-page-text="$t('Machine.ConfigFilesPanel.Files')"
+                :items-per-page-options="itemsPerPageOptions"
+                :mobile-breakpoint="0"
+                item-value="filename"
+                return-object
                 show-select
                 @update:page="currentPage = $event"
-                @update:sort-by="sortBy = $event"
-                @update:sort-desc="sortDesc = $event"
+                @update:sort-by="
+                    (event) => {
+                        sortBy = event[0]?.key ?? ''
+                        sortDesc = event[0]?.order === 'desc'
+                    }
+                "
                 @update:items-per-page="countPerPage = $event">
                 <template #no-data>
                     <div class="text-center">{{ $t('Machine.ConfigFilesPanel.Empty') }}</div>
@@ -129,7 +130,7 @@
                         @dragleave="dragLeaveFilelist"
                         @drop.prevent.stop="dragDropFilelist($event, { isDirectory: true, filename: '..' })">
                         <td class="file-list__select-td pr-0">
-                            <v-simple-checkbox v-ripple disabled class="pa-0 mr-0" />
+                            <v-checkbox-btn v-ripple disabled class="pa-0 mr-0" />
                         </td>
                         <td class="px-0 text-center" style="width: 32px">
                             <v-icon>{{ mdiFolderUpload }}</v-icon>
@@ -138,7 +139,7 @@
                     </tr>
                 </template>
 
-                <template #item="{ index, item, isSelected, select }">
+                <template #item="{ index, item, internalItem, isSelected, toggleSelect }">
                     <tr
                         :key="`${index} ${item.filename}`"
                         v-longpress:600="{ handler: showContextMenu, args: [item] }"
@@ -153,11 +154,11 @@
                         @dragleave="dragLeaveFilelist"
                         @drop.prevent.stop="dragDropFilelist($event, item)">
                         <td class="file-list__select-td pr-0">
-                            <v-simple-checkbox
+                            <v-checkbox-btn
                                 v-ripple
-                                :value="isSelected"
+                                :model-value="isSelected(internalItem)"
                                 class="pa-0 mr-0"
-                                @click.stop="select(!isSelected)" />
+                                @click.stop="toggleSelect(internalItem)" />
                         </td>
                         <td class="px-0 text-center" style="width: 32px">
                             <v-icon v-if="item.isDirectory">{{ mdiFolder }}</v-icon>
@@ -165,7 +166,7 @@
                         </td>
                         <td class=" ">{{ item.filename }}</td>
                         <td class="text-no-wrap text-right">
-                            {{ item.isDirectory ? '--' : formatFilesize(item.size) }}
+                            {{ item.isDirectory ? '--' : formatFilesize(item.size ?? 0) }}
                         </td>
                         <td class="text-right">{{ formatDateTime(item.modified) }}</td>
                     </tr>
@@ -173,10 +174,10 @@
             </v-data-table>
             <v-card-text v-else>
                 <v-row>
-                    <v-col class="col-12 col-lg pr-lg-0">
+                    <v-col class="v-col-12 v-col-lg pr-lg-0">
                         <v-alert
-                            dense
-                            text
+                            density="compact"
+                            variant="tonal"
                             type="warning"
                             elevation="2"
                             class="mx-auto mt-6"
@@ -188,7 +189,7 @@
                 </v-row>
             </v-card-text>
         </panel>
-        <v-menu v-model="contextMenu.shown" :position-x="contextMenu.x" :position-y="contextMenu.y" absolute offset-y>
+        <v-menu v-model="contextMenu.shown" :target="[contextMenu.x, contextMenu.y]">
             <v-list>
                 <v-list-item v-if="!contextMenu.item.isDirectory" @click="clickRow(contextMenu.item, true)">
                     <v-icon class="mr-1">{{ mdiFileDocumentEditOutline }}</v-icon>
@@ -220,14 +221,14 @@
                 </v-list-item>
                 <v-list-item
                     v-if="!contextMenu.item.isDirectory && contextMenu.item.permissions.includes('w')"
-                    class="red--text"
+                    class="text-red"
                     @click="deleteDialog = true">
                     <v-icon class="mr-1" color="error">{{ mdiDelete }}</v-icon>
                     {{ $t('Buttons.Delete') }}
                 </v-list-item>
                 <v-list-item
                     v-if="contextMenu.item.isDirectory && contextMenu.item.permissions.includes('w')"
-                    class="red--text"
+                    class="text-red"
                     @click="deleteDirectory(contextMenu.item)">
                     <v-icon class="mr-1" color="error">{{ mdiDelete }}</v-icon>
                     {{ $t('Buttons.Delete') }}
@@ -236,13 +237,15 @@
         </v-menu>
         <v-dialog
             v-model="dialogImage.show"
-            hide-overlay
+            :scrim="false"
             fullscreen
             class="fill-height"
             @keydown.esc="
-                dialogImage.show = false
-                dialogImage.item.url = null
-                dialogImage.item.svg = null
+                () => {
+                    dialogImage.show = false
+                    dialogImage.item.url = null
+                    dialogImage.item.svg = null
+                }
             ">
             <panel
                 :title="dialogImage.item.name ?? ''"
@@ -251,11 +254,13 @@
                 <template #buttons>
                     <v-btn
                         icon
-                        tile
+                        rounded="0"
                         @click="
-                            dialogImage.show = false
-                            dialogImage.item.url = null
-                            dialogImage.item.svg = null
+                            () => {
+                                dialogImage.show = false
+                                dialogImage.item.url = null
+                                dialogImage.item.svg = null
+                            }
                         ">
                         <v-icon>{{ mdiCloseThick }}</v-icon>
                     </v-btn>
@@ -276,7 +281,7 @@
                 card-class="maschine-configfiles-create-file-dialog"
                 :margin-bottom="false">
                 <template #buttons>
-                    <v-btn icon tile @click="dialogCreateFile.show = false">
+                    <v-btn icon rounded="0" @click="dialogCreateFile.show = false">
                         <v-icon>{{ mdiCloseThick }}</v-icon>
                     </v-btn>
                 </template>
@@ -287,15 +292,18 @@
                         :label="$t('Machine.ConfigFilesPanel.Name')"
                         required
                         :rules="nameInputRules"
-                        @update:error="setIsInvalidName"
                         @keyup.enter="createFileAction" />
                 </v-card-text>
                 <v-card-actions>
                     <v-spacer />
-                    <v-btn color="" text @click="dialogCreateFile.show = false">
+                    <v-btn color="" variant="text" @click="dialogCreateFile.show = false">
                         {{ $t('Buttons.Cancel') }}
                     </v-btn>
-                    <v-btn :disabled="isInvalidName" color="primary" text @click="createFileAction">
+                    <v-btn
+                        :disabled="isInvalidName(dialogCreateFile.name)"
+                        color="primary"
+                        variant="text"
+                        @click="createFileAction">
                         {{ $t('Machine.ConfigFilesPanel.Create') }}
                     </v-btn>
                 </v-card-actions>
@@ -307,7 +315,7 @@
                 card-class="maschine-configfiles-rename-file-dialog"
                 :margin-bottom="false">
                 <template #buttons>
-                    <v-btn icon tile @click="dialogRenameFile.show = false">
+                    <v-btn icon rounded="0" @click="dialogRenameFile.show = false">
                         <v-icon>{{ mdiCloseThick }}</v-icon>
                     </v-btn>
                 </template>
@@ -318,15 +326,18 @@
                         :label="$t('Machine.ConfigFilesPanel.Name')"
                         required
                         :rules="nameInputRules"
-                        @update:error="setIsInvalidName"
                         @keyup.enter="renameFileAction" />
                 </v-card-text>
                 <v-card-actions>
                     <v-spacer />
-                    <v-btn color="" text @click="dialogRenameFile.show = false">
+                    <v-btn color="" variant="text" @click="dialogRenameFile.show = false">
                         {{ $t('Buttons.Cancel') }}
                     </v-btn>
-                    <v-btn :disabled="isInvalidName" color="primary" text @click="renameFileAction">
+                    <v-btn
+                        :disabled="isInvalidName(dialogRenameFile.newName)"
+                        color="primary"
+                        variant="text"
+                        @click="renameFileAction">
                         {{ $t('Machine.ConfigFilesPanel.Rename') }}
                     </v-btn>
                 </v-card-actions>
@@ -338,7 +349,7 @@
                 card-class="maschine-configfiles-duplicate-file-dialog"
                 :margin-bottom="false">
                 <template #buttons>
-                    <v-btn icon tile @click="dialogDuplicateFile.show = false">
+                    <v-btn icon rounded="0" @click="dialogDuplicateFile.show = false">
                         <v-icon>{{ mdiCloseThick }}</v-icon>
                     </v-btn>
                 </template>
@@ -349,15 +360,18 @@
                         :label="$t('Machine.ConfigFilesPanel.Name')"
                         required
                         :rules="nameInputRules"
-                        @update:error="setIsInvalidName"
                         @keyup.enter="duplicateFileAction" />
                 </v-card-text>
                 <v-card-actions>
                     <v-spacer />
-                    <v-btn color="" text @click="dialogDuplicateFile.show = false">
+                    <v-btn color="" variant="text" @click="dialogDuplicateFile.show = false">
                         {{ $t('Buttons.Cancel') }}
                     </v-btn>
-                    <v-btn :disabled="isInvalidName" color="primary" text @click="duplicateFileAction">
+                    <v-btn
+                        :disabled="isInvalidName(dialogDuplicateFile.newName)"
+                        color="primary"
+                        variant="text"
+                        @click="duplicateFileAction">
                         {{ $t('Machine.ConfigFilesPanel.Duplicate') }}
                     </v-btn>
                 </v-card-actions>
@@ -369,7 +383,7 @@
                 card-class="maschine-configfiles-create-directory-dialog"
                 :margin-bottom="false">
                 <template #buttons>
-                    <v-btn icon tile @click="dialogCreateDirectory.show = false">
+                    <v-btn icon rounded="0" @click="dialogCreateDirectory.show = false">
                         <v-icon>{{ mdiCloseThick }}</v-icon>
                     </v-btn>
                 </template>
@@ -380,15 +394,18 @@
                         :label="$t('Machine.ConfigFilesPanel.Name')"
                         required
                         :rules="nameInputRules"
-                        @update:error="setIsInvalidName"
                         @keyup.enter="createDirectoryAction" />
                 </v-card-text>
                 <v-card-actions>
                     <v-spacer />
-                    <v-btn color="" text @click="dialogCreateDirectory.show = false">
+                    <v-btn color="" variant="text" @click="dialogCreateDirectory.show = false">
                         {{ $t('Buttons.Cancel') }}
                     </v-btn>
-                    <v-btn :disabled="isInvalidName" color="primary" text @click="createDirectoryAction">
+                    <v-btn
+                        :disabled="isInvalidName(dialogCreateDirectory.name)"
+                        color="primary"
+                        variant="text"
+                        @click="createDirectoryAction">
                         {{ $t('Machine.ConfigFilesPanel.Create') }}
                     </v-btn>
                 </v-card-actions>
@@ -400,7 +417,7 @@
                 card-class="maschine-configfiles-rename-directory-dialog"
                 :margin-bottom="false">
                 <template #buttons>
-                    <v-btn icon tile @click="dialogRenameDirectory.show = false">
+                    <v-btn icon rounded="0" @click="dialogRenameDirectory.show = false">
                         <v-icon>{{ mdiCloseThick }}</v-icon>
                     </v-btn>
                 </template>
@@ -411,15 +428,18 @@
                         :label="$t('Machine.ConfigFilesPanel.Name')"
                         required
                         :rules="nameInputRules"
-                        @update:error="setIsInvalidName"
                         @keyup.enter="renameDirectoryAction" />
                 </v-card-text>
                 <v-card-actions>
                     <v-spacer />
-                    <v-btn color="" text @click="dialogRenameDirectory.show = false">
+                    <v-btn color="" variant="text" @click="dialogRenameDirectory.show = false">
                         {{ $t('Buttons.Cancel') }}
                     </v-btn>
-                    <v-btn :disabled="isInvalidName" color="primary" text @click="renameDirectoryAction">
+                    <v-btn
+                        :disabled="isInvalidName(dialogRenameDirectory.newName)"
+                        color="primary"
+                        variant="text"
+                        @click="renameDirectoryAction">
                         {{ $t('Machine.ConfigFilesPanel.Rename') }}
                     </v-btn>
                 </v-card-actions>
@@ -448,7 +468,7 @@
             :action-button-text="$t('Buttons.Delete')"
             @action="deleteSelectedFiles" />
 
-        <v-snackbar v-model="uploadSnackbar.status" :timeout="-1" fixed right bottom>
+        <v-snackbar v-model="uploadSnackbar.status" :timeout="-1" fixed location="bottom right">
             <span v-if="uploadSnackbar.max > 1" class="mr-1">
                 ({{ uploadSnackbar.number }}/{{ uploadSnackbar.max }})
             </span>
@@ -456,9 +476,9 @@
             <br />
             {{ Math.round(uploadSnackbar.percent) }} % @ {{ formatFilesize(Math.round(uploadSnackbar.speed)) }}/s
             <br />
-            <v-progress-linear class="mt-2" :value="uploadSnackbar.percent" />
-            <template #action="{ attrs }">
-                <v-btn color="red" text v-bind="attrs" style="min-width: auto" @click="cancelUpload">
+            <v-progress-linear class="mt-2" :model-value="uploadSnackbar.percent" />
+            <template #actions>
+                <v-btn color="red" variant="text" style="min-width: auto" @click="cancelUpload">
                     <v-icon class="0">{{ mdiClose }}</v-icon>
                 </v-btn>
             </template>
@@ -467,7 +487,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Ref } from 'vue-property-decorator'
+import { Component, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import ThemeMixin from '@/components/mixins/theme'
 import { escapePath, formatFilesize, generateTimestamp, sortFiles } from '@/plugins/helpers'
@@ -547,7 +567,7 @@ interface draggingFile {
 @Component({
     components: { ConfirmationDialog, Panel, PathNavigation },
 })
-export default class ConfigFilesPanel extends Mixins(BaseMixin, ThemeMixin) {
+class ConfigFilesPanel extends mixins(BaseMixin, ThemeMixin) {
     mdiInformation = mdiInformation
     mdiClose = mdiClose
     mdiCog = mdiCog
@@ -562,7 +582,6 @@ export default class ConfigFilesPanel extends Mixins(BaseMixin, ThemeMixin) {
     mdiLockOutline = mdiLockOutline
     mdiContentCopy = mdiContentCopy
 
-    sortFiles = sortFiles
     formatFilesize = formatFilesize
 
     @Ref() readonly inputDialogCreateFileName!: FocusableRef
@@ -673,11 +692,12 @@ export default class ConfigFilesPanel extends Mixins(BaseMixin, ThemeMixin) {
     deleteDialog = false
     deleteSelectedDialog = false
 
-    isInvalidName = true
-    nameInputRules = [
-        (value: string) => !!value || this.$t('Files.InvalidNameEmpty'),
-        (value: string) => !this.existsFilename(value) || this.$t('Files.InvalidNameAlreadyExists'),
-    ]
+    get nameInputRules() {
+        return [
+            (value: string) => !!value || this.$t('Files.InvalidNameEmpty'),
+            (value: string) => !this.existsFilename(value) || this.$t('Files.InvalidNameAlreadyExists'),
+        ]
+    }
 
     existsFilename(name: string) {
         return this.files.findIndex((file) => file.filename === name) >= 0
@@ -803,11 +823,30 @@ export default class ConfigFilesPanel extends Mixins(BaseMixin, ThemeMixin) {
 
     get headers() {
         return [
-            { text: '', value: '', sortable: false },
-            { text: this.$t('Machine.ConfigFilesPanel.Name'), value: 'filename' },
-            { text: this.$t('Machine.ConfigFilesPanel.Filesize'), value: 'size', align: 'right' },
-            { text: this.$t('Machine.ConfigFilesPanel.LastModified'), value: 'modified', align: 'right' },
+            { title: '', key: 'icon', sortable: false },
+            { title: this.$t('Machine.ConfigFilesPanel.Name'), key: 'filename' },
+            { title: this.$t('Machine.ConfigFilesPanel.Filesize'), key: 'size', align: 'end' as const },
+            { title: this.$t('Machine.ConfigFilesPanel.LastModified'), key: 'modified', align: 'end' as const },
         ]
+    }
+
+    get itemsPerPageOptions() {
+        return [
+            { value: 10, title: '10' },
+            { value: 25, title: '25' },
+            { value: 50, title: '50' },
+            { value: 100, title: '100' },
+            { value: -1, title: this.$t('Machine.ConfigFilesPanel.AllFiles') },
+        ]
+    }
+
+    // The rows are sorted in `sortedFiles` (directories first), so the table must keep the order it receives.
+    get presortedKeySort() {
+        return { filename: () => 0, size: () => 0, modified: () => 0 }
+    }
+
+    get sortedFiles() {
+        return sortFiles([...this.files], this.sortBy ? [this.sortBy] : [], [this.sortDesc])
     }
 
     get selectedFiles() {
@@ -977,8 +1016,8 @@ export default class ConfigFilesPanel extends Mixins(BaseMixin, ThemeMixin) {
         this.currentPath = segment.location
     }
 
-    setIsInvalidName(bool: boolean) {
-        this.isInvalidName = bool
+    isInvalidName(name: string) {
+        return this.nameInputRules.some((rule) => rule(name) !== true)
     }
 
     showContextMenu(e: MouseEvent | LongpressEvent, item: FileStateFile) {
@@ -1243,7 +1282,7 @@ export default class ConfigFilesPanel extends Mixins(BaseMixin, ThemeMixin) {
         }
     }
 
-    dragOverFilelist(e: DragEvent, row: FileStateFile) {
+    dragOverFilelist(e: DragEvent, row: Pick<FileStateFile, 'isDirectory' | 'filename'>) {
         if (!this.blockFileUpload) return
         e.preventDefault()
 
@@ -1260,7 +1299,7 @@ export default class ConfigFilesPanel extends Mixins(BaseMixin, ThemeMixin) {
         if (parentElement) parentElement.style.backgroundColor = 'transparent'
     }
 
-    async dragDropFilelist(e: DragEvent, row: FileStateFile) {
+    async dragDropFilelist(e: DragEvent, row: Pick<FileStateFile, 'isDirectory' | 'filename'>) {
         if (!this.blockFileUpload) return
         e.preventDefault()
         const parentElement = (e.target as HTMLElement | null)?.parentElement
@@ -1281,4 +1320,5 @@ export default class ConfigFilesPanel extends Mixins(BaseMixin, ThemeMixin) {
         )
     }
 }
+export default toNative(ConfigFilesPanel)
 </script>

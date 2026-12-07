@@ -2,26 +2,31 @@
     <li class="commit px-3 py-2">
         <v-row class="flex-column flex-sm-row">
             <v-col>
-                <h4 class="subtitle-2 text--white mb-0">
+                <h4 class="text-subtitle-2 mb-0">
                     {{ title }}
-                    <v-chip outlined label x-small class="ml-2 px-2" @click="showDetails = !showDetails">
-                        <v-icon small>{{ mdiDotsHorizontal }}</v-icon>
+                    <v-chip
+                        variant="outlined"
+                        label
+                        size="x-small"
+                        class="ml-2 px-2"
+                        @click="showDetails = !showDetails">
+                        <v-icon size="small">{{ mdiDotsHorizontal }}</v-icon>
                     </v-chip>
                 </h4>
                 <p
                     v-if="showDetails"
-                    class="caption text--secondary mb-2"
+                    class="text-caption text-medium-emphasis mb-2"
                     style="white-space: pre-line"
                     v-html="message"></p>
-                <p class="caption mb-0">
-                    <span class="font-weight-bold text-decoration-none white--text">
+                <p class="text-caption mb-0">
+                    <span class="font-weight-bold text-decoration-none text-white">
                         {{ author }}
                     </span>
                     <span>{{ commitFormatDate }}</span>
                 </p>
             </v-col>
-            <v-col class="col-auto pt-0 pt-sm-4">
-                <v-chip outlined label small :href="commitHref" target="_blank">
+            <v-col class="v-col-auto pt-0 pt-sm-4">
+                <v-chip variant="outlined" label size="small" :href="commitHref" target="_blank">
                     {{ commitShortSha }}
                 </v-chip>
             </v-col>
@@ -30,7 +35,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { mdiDotsHorizontal } from '@mdi/js'
 import {
@@ -42,7 +47,7 @@ import Panel from '@/components/ui/Panel.vue'
 @Component({
     components: { Panel },
 })
-export default class GitCommitsListDayCommit extends Mixins(BaseMixin) {
+class GitCommitsListDayCommit extends mixins(BaseMixin) {
     mdiDotsHorizontal = mdiDotsHorizontal
 
     @Prop({ required: true }) readonly commit!: ServerUpdateManagerStateGitRepoCommit
@@ -97,6 +102,7 @@ export default class GitCommitsListDayCommit extends Mixins(BaseMixin) {
         return this.commit.sha.substring(0, 6)
     }
 }
+export default toNative(GitCommitsListDayCommit)
 </script>
 
 <style scoped>

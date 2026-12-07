@@ -1,5 +1,5 @@
 <template>
-    <v-dialog :value="show" max-width="420" @click:outside="close" @keydown.esc="close">
+    <v-dialog :model-value="show" max-width="420" @click:outside="close" @keydown.esc="close">
         <v-card class="layout-name-dialog">
             <v-card-title class="text-h6">{{ title }}</v-card-title>
             <v-card-text class="pb-0">
@@ -11,29 +11,28 @@
                     :persistent-hint="hint !== ''"
                     :counter="maxLength"
                     :maxlength="maxLength"
-                    outlined
-                    dense
+                    variant="outlined"
+                    density="compact"
                     autofocus
                     @keydown.enter="confirm" />
             </v-card-text>
             <v-card-actions>
                 <v-spacer />
-                <v-btn text @click="close">{{ $t('Buttons.Cancel') }}</v-btn>
-                <v-btn text color="primary" :disabled="!isValid" @click="confirm">{{ confirmText }}</v-btn>
+                <v-btn variant="text" @click="close">{{ $t('Buttons.Cancel') }}</v-btn>
+                <v-btn variant="text" color="primary" :disabled="!isValid" @click="confirm">{{ confirmText }}</v-btn>
             </v-card-actions>
         </v-card>
     </v-dialog>
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { MAX_LAYOUT_NAME_LENGTH, sanitizeLayoutName } from '@/plugins/layoutNames'
 import { TranslateResult } from 'vue-i18n'
 
-@Component
-export default class LayoutNameDialog extends Mixins(BaseMixin) {
+@Component({ emits: ['confirm', 'close'] })
+class LayoutNameDialog extends mixins(BaseMixin) {
     @Prop({ type: Boolean, required: true }) declare readonly show: boolean
     @Prop({ type: String, required: true }) declare readonly title: string | TranslateResult
     @Prop({ type: String, required: true }) declare readonly confirmText: string | TranslateResult
@@ -63,4 +62,5 @@ export default class LayoutNameDialog extends Mixins(BaseMixin) {
         this.$emit('close')
     }
 }
+export default toNative(LayoutNameDialog)
 </script>

@@ -2,30 +2,30 @@
     <v-dialog v-model="showDialog" width="400" :fullscreen="isMobile">
         <panel card-class="confirm-top-corner-menu-dialog" :icon="iconToUse" :title="title" :margin-bottom="false">
             <template #buttons>
-                <v-btn icon tile @click="close">
+                <v-btn icon variant="text" rounded="0" @click="close">
                     <v-icon>{{ mdiCloseThick }}</v-icon>
                 </v-btn>
             </template>
             <v-card-text>{{ text }}</v-card-text>
             <v-card-actions>
                 <v-spacer />
-                <v-btn text @click="close">{{ cancelButtonComputed }}</v-btn>
-                <v-btn text :color="actionButtonColor" @click="action">{{ actionButtonText }}</v-btn>
+                <v-btn variant="text" @click="close">{{ cancelButtonComputed }}</v-btn>
+                <v-btn variant="text" :color="actionButtonColor" @click="action">{{ actionButtonText }}</v-btn>
             </v-card-actions>
         </panel>
     </v-dialog>
 </template>
 <script lang="ts">
-import Component from 'vue-class-component'
+import { Component, Prop, VModel, mixins, toNative } from 'vue-facing-decorator'
 import Panel from '@/components/ui/Panel.vue'
-import { Mixins, Prop, VModel } from 'vue-property-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { mdiAlert, mdiCloseThick } from '@mdi/js'
 
 @Component({
+    emits: ['action'],
     components: { Panel },
 })
-export default class ConfirmationDialog extends Mixins(BaseMixin) {
+class ConfirmationDialog extends mixins(BaseMixin) {
     mdiAlert = mdiAlert
     mdiCloseThick = mdiCloseThick
 
@@ -54,4 +54,5 @@ export default class ConfirmationDialog extends Mixins(BaseMixin) {
         this.showDialog = false
     }
 }
+export default toNative(ConfirmationDialog)
 </script>

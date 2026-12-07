@@ -1,8 +1,8 @@
 <template>
-    <v-menu :offset-y="true" :left="true" :close-on-content-click="false">
-        <template #activator="{ on, attrs }">
-            <v-btn icon tile v-bind="attrs" v-on="on">
-                <v-icon small>{{ mdiCog }}</v-icon>
+    <v-menu location="bottom end" :close-on-content-click="false">
+        <template #activator="{ props }">
+            <v-btn icon rounded="0" v-bind="props">
+                <v-icon size="small">{{ mdiCog }}</v-icon>
             </v-btn>
         </template>
         <v-list>
@@ -46,13 +46,12 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { mdiCog } from '@mdi/js'
 import ControlMixin from '@/components/mixins/control'
 @Component
-export default class ExtruderPanelSettings extends Mixins(BaseMixin, ControlMixin) {
+class ExtruderPanelSettings extends mixins(BaseMixin, ControlMixin) {
     mdiCog = mdiCog
 
     get showTools(): boolean {
@@ -95,4 +94,5 @@ export default class ExtruderPanelSettings extends Mixins(BaseMixin, ControlMixi
         this.$store.dispatch('gui/saveSetting', { name: 'view.extruder.showExtruderControl', value: newVal })
     }
 }
+export default toNative(ExtruderPanelSettings)
 </script>

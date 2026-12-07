@@ -36,15 +36,14 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { convertName } from '@/plugins/helpers'
 import { mdiFan } from '@mdi/js'
 import { opacityHeaterActive, opacityHeaterInactive } from '@/store/variables'
 
 @Component
-export default class TemperaturePanelListItemNevermore extends Mixins(BaseMixin) {
+class TemperaturePanelListItemNevermore extends mixins(BaseMixin) {
     mdiFan = mdiFan
 
     @Prop({ type: String, required: true }) readonly objectName!: string
@@ -102,19 +101,20 @@ export default class TemperaturePanelListItemNevermore extends Mixins(BaseMixin)
     }
 
     get rpmClass() {
-        if (this.rpm === 0 && (this.printerObject.speed ?? 0) > 0) return 'red--text'
+        if (this.rpm === 0 && (this.printerObject.speed ?? 0) > 0) return 'text-red'
 
         return ''
     }
 }
+export default toNative(TemperaturePanelListItemNevermore)
 </script>
 
 <style scoped>
-::v-deep .v-icon._no-focus-style:focus::after {
+:deep(.v-icon._no-focus-style:focus::after) {
     opacity: 0 !important;
 }
 
-::v-deep .cursor-pointer {
+:deep(.cursor-pointer) {
     cursor: pointer;
 }
 </style>

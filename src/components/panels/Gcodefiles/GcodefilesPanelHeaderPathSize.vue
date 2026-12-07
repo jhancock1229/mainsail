@@ -1,6 +1,6 @@
 <template>
     <v-row>
-        <v-col class="col-12 py-2 d-flex align-center">
+        <v-col cols="12" class="py-2 d-flex align-center">
             <span>
                 <b class="mr-1">{{ $t('Files.CurrentPath') }}:</b>
                 <path-navigation
@@ -9,9 +9,9 @@
                     :on-segment-click="clickPathNavGoToDirectory" />
             </span>
             <v-spacer />
-            <v-tooltip v-if="disk_usage !== null" top>
-                <template #activator="{ on, attrs }">
-                    <span v-bind="attrs" v-on="on">
+            <v-tooltip v-if="disk_usage !== null" location="top">
+                <template #activator="{ props }">
+                    <span v-bind="props">
                         <b>{{ $t('Files.FreeDisk') }}:</b>
                         {{ formatFilesize(disk_usage.free) }}
                     </span>
@@ -28,13 +28,13 @@
     </v-row>
 </template>
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import GcodefilesMixin from '@/components/mixins/gcodefiles'
 import { formatFilesize } from '@/plugins/helpers'
 
 @Component
-export default class GcodefilesPanelHeaderPathSize extends Mixins(BaseMixin, GcodefilesMixin) {
+class GcodefilesPanelHeaderPathSize extends mixins(BaseMixin, GcodefilesMixin) {
     formatFilesize = formatFilesize
 
     get directory() {
@@ -49,6 +49,7 @@ export default class GcodefilesPanelHeaderPathSize extends Mixins(BaseMixin, Gco
         this.currentPath = segment.location
     }
 }
+export default toNative(GcodefilesPanelHeaderPathSize)
 </script>
 
 <style scoped></style>

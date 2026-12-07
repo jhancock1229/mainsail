@@ -8,39 +8,37 @@
         :loading="printer.socket.isConnecting"
         :toolbar-color="isCurrentPrinter ? 'primary' : ''">
         <template #buttons>
-            <v-menu v-if="showWebcamSwitch" :offset-y="true" title="Webcam">
-                <template #activator="{ on, attrs }">
-                    <v-btn text v-bind="attrs" v-on="on">
-                        <v-icon small>{{ mdiWebcam }}</v-icon>
-                        <v-icon small>{{ mdiMenuDown }}</v-icon>
+            <v-menu v-if="showWebcamSwitch" title="Webcam">
+                <template #activator="{ props }">
+                    <v-btn variant="text" v-bind="props">
+                        <v-icon size="small">{{ mdiWebcam }}</v-icon>
+                        <v-icon size="small">{{ mdiMenuDown }}</v-icon>
                     </v-btn>
                 </template>
-                <v-list dense class="py-0">
+                <v-list density="compact" class="py-0">
                     <v-list-item link @click="currentCamName = 'off'">
-                        <v-list-item-icon class="mr-2">
-                            <v-icon small class="mt-1">{{ mdiWebcamOff }}</v-icon>
-                        </v-list-item-icon>
-                        <v-list-item-content>
-                            <v-list-item-title>{{ $t('Panels.FarmPrinterPanel.WebcamOff') }}</v-list-item-title>
-                        </v-list-item-content>
+                        <template #prepend>
+                            <v-icon size="small" class="mt-1">{{ mdiWebcamOff }}</v-icon>
+                        </template>
+
+                        <v-list-item-title>{{ $t('Panels.FarmPrinterPanel.WebcamOff') }}</v-list-item-title>
                     </v-list-item>
                     <v-list-item
                         v-for="webcam of printer_webcams"
                         :key="webcam.name"
                         link
                         @click="currentCamName = webcam.name">
-                        <v-list-item-icon class="mr-2">
-                            <v-icon small class="mt-1">{{ convertWebcamIcon(webcam.icon) }}</v-icon>
-                        </v-list-item-icon>
-                        <v-list-item-content>
-                            <v-list-item-title v-text="webcam.name" />
-                        </v-list-item-content>
+                        <template #prepend>
+                            <v-icon size="small" class="mt-1">{{ convertWebcamIcon(webcam.icon) }}</v-icon>
+                        </template>
+
+                        <v-list-item-title v-text="webcam.name" />
                     </v-list-item>
                 </v-list>
             </v-menu>
         </template>
         <v-hover>
-            <template #default="{ hover }">
+            <template #default="{ isHovering }">
                 <div>
                     <v-img ref="imageDiv" :height="imageHeight" :src="printer_image" class="d-flex align-end">
                         <div
@@ -54,10 +52,10 @@
                             <webcam-wrapper :webcam="currentWebcam" :printer-url="printerUrl" :show-fps="false" />
                         </div>
                         <v-card-title
-                            class="white--text py-2"
+                            class="text-white py-2"
                             style="background-color: rgba(0, 0, 0, 0.3); backdrop-filter: blur(3px)">
                             <v-row>
-                                <v-col class="col-auto pr-0 d-flex align-center" style="width: 58px">
+                                <v-col cols="auto" class="pr-0 d-flex align-center" style="width: 58px">
                                     <img
                                         v-if="printer_logo"
                                         :src="printer_logo"
@@ -70,12 +68,12 @@
                                         style="width: 100%"
                                         class="my-auto" />
                                 </v-col>
-                                <v-col class="col" style="width: 100px">
+                                <v-col style="width: 100px">
                                     <h3 class="font-weight-regular">{{ printer_status }}</h3>
                                     <span
                                         v-if="printer_current_filename !== ''"
-                                        class="subtitle-2 text-truncate px-0 text--disabled d-block">
-                                        <v-icon small class="mr-1">{{ mdiFileOutline }}</v-icon>
+                                        class="text-subtitle-2 text-truncate px-0 text-disabled d-block">
+                                        <v-icon size="small" class="mr-1">{{ mdiFileOutline }}</v-icon>
                                         {{ printer_current_filename }}
                                     </span>
                                 </v-col>
@@ -88,7 +86,8 @@
                                 <v-col
                                     v-for="object in printer_preview"
                                     :key="object.name"
-                                    :class="object.name === 'ETA' ? 'col-auto' : 'col' + ' px-2'">
+                                    :cols="object.name === 'ETA' ? 'auto' : undefined"
+                                    :class="object.name === 'ETA' ? '' : 'px-2'">
                                     <strong class="d-block text-center">{{ object.name }}</strong>
                                     <span class="d-block text-center">{{ object.value }}</span>
                                 </v-col>
@@ -96,7 +95,7 @@
                         </v-container>
                     </v-card-text>
                     <v-fade-transition>
-                        <v-overlay v-if="hover" absolute :z-index="4">
+                        <v-overlay v-if="isHovering" contained :z-index="4">
                             <v-btn color="primary" @click="clickPrinter">
                                 {{
                                     printer.socket.isConnected
@@ -113,7 +112,9 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop, Ref, Vue } from 'vue-property-decorator'
+import { markRaw } from 'vue'
+import type { ComponentPublicInstance } from 'vue'
+import { Component, Prop, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { FarmPrinterState } from '@/store/farm/printer/types'
 import MainsailLogo from '@/components/ui/MainsailLogo.vue'
@@ -132,7 +133,7 @@ import ThemeMixin from '@/components/mixins/theme'
         'mainsail-logo': MainsailLogo,
     },
 })
-export default class FarmPrinterPanel extends Mixins(BaseMixin, ThemeMixin, WebcamMixin) {
+class FarmPrinterPanel extends mixins(BaseMixin, ThemeMixin, WebcamMixin) {
     mdiPrinter3d = mdiPrinter3d
     mdiWebcam = mdiWebcam
     mdiMenuDown = mdiMenuDown
@@ -143,8 +144,8 @@ export default class FarmPrinterPanel extends Mixins(BaseMixin, ThemeMixin, Webc
     resizeObserver: ResizeObserver | null = null
 
     @Prop({ type: Object, required: true }) declare printer: FarmPrinterState
-    @Ref() readonly imageDiv!: Vue
-    @Ref() readonly panel!: Vue
+    @Ref() readonly imageDiv!: ComponentPublicInstance
+    @Ref() readonly panel!: ComponentPublicInstance
 
     get printerUrl() {
         const thisUrl = window.location.href.split('/')
@@ -243,11 +244,11 @@ export default class FarmPrinterPanel extends Mixins(BaseMixin, ThemeMixin, Webc
     mounted() {
         this.calcImageHeight()
 
-        this.resizeObserver = new ResizeObserver(() => this.handleResize())
+        this.resizeObserver = markRaw(new ResizeObserver(() => this.handleResize()))
         this.resizeObserver.observe(this.panel.$el)
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         this.resizeObserver?.disconnect()
     }
 
@@ -267,6 +268,7 @@ export default class FarmPrinterPanel extends Mixins(BaseMixin, ThemeMixin, Webc
         })
     }
 }
+export default toNative(FarmPrinterPanel)
 </script>
 
 <style scoped>
@@ -298,7 +300,7 @@ export default class FarmPrinterPanel extends Mixins(BaseMixin, ThemeMixin, Webc
     top: 48px;
 }
 
-::v-deep .farmprinter-panel {
+:deep(.farmprinter-panel) {
     position: relative;
 }
 </style>

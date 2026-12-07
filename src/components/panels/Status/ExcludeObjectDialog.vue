@@ -9,25 +9,25 @@
                 card-class="exclude-object-dialog"
                 :margin-bottom="false">
                 <template #buttons>
-                    <v-btn icon tile @click="hideDialog">
+                    <v-btn icon variant="text" rounded="0" @click="hideDialog">
                         <v-icon>{{ mdiCloseThick }}</v-icon>
                     </v-btn>
                 </template>
                 <v-container>
                     <v-row>
-                        <v-col class="col-12 col-sm-6 pb-0 pb-sm-3">
+                        <v-col cols="12" sm="6" class="pb-0 pb-sm-3">
                             <status-panel-exclude-object-dialog-map
                                 :hover-name="hoverName"
                                 @update:name="updateExcludeObjectDialogName"
                                 @update:bool="updateExcludeObjectDialogBool"></status-panel-exclude-object-dialog-map>
                         </v-col>
-                        <v-col class="col-12 col-sm-6 pt-0 pt-sm-3">
+                        <v-col cols="12" sm="6" class="pt-0 pt-sm-3">
                             <status-panel-exclude-object-dialog-list
                                 :exclude-object-dialog-name="excludeObjectDialogName"
                                 :exclude-object-dialog-bool="excludeObjectDialogBool"
                                 :hover-name="hoverName"
                                 @update:name="updateExcludeObjectDialogName"
-                                @update:hoverName="updateHoverObjectDialogName"
+                                @update:hover-name="updateHoverObjectDialogName"
                                 @update:bool="updateExcludeObjectDialogBool"></status-panel-exclude-object-dialog-list>
                         </v-col>
                     </v-row>
@@ -38,18 +38,18 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import StatusPanelExcludeObjectDialogMap from '@/components/panels/Status/ExcludeObjectDialogMap.vue'
 import StatusPanelExcludeObjectDialogList from '@/components/panels/Status/ExcludeObjectDialogList.vue'
 import Panel from '@/components/ui/Panel.vue'
 import { mdiCloseThick, mdiSelectionRemove } from '@mdi/js'
 @Component({
+    emits: ['update:showDialog', 'update:name', 'update:bool'],
     components: { Panel, StatusPanelExcludeObjectDialogList, StatusPanelExcludeObjectDialogMap },
 })
-export default class StatusPanelExcludeObjectDialog extends Mixins(BaseMixin) {
-    private hoverName = ''
+class StatusPanelExcludeObjectDialog extends mixins(BaseMixin) {
+    hoverName = ''
 
     mdiSelectionRemove = mdiSelectionRemove
     mdiCloseThick = mdiCloseThick
@@ -82,4 +82,5 @@ export default class StatusPanelExcludeObjectDialog extends Mixins(BaseMixin) {
         this.hoverName = newVal
     }
 }
+export default toNative(StatusPanelExcludeObjectDialog)
 </script>

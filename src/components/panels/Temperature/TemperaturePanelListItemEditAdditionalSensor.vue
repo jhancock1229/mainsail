@@ -1,18 +1,17 @@
 <template>
     <v-row>
-        <v-col class="col-12 py-1">
+        <v-col cols="12" class="py-1">
             <v-checkbox v-model="value" :label="label" hide-details class="mt-0" />
         </v-col>
     </v-row>
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 
 @Component
-export default class TemperaturePanelListItemEditAdditionalSensor extends Mixins(BaseMixin) {
+class TemperaturePanelListItemEditAdditionalSensor extends mixins(BaseMixin) {
     @Prop({ type: String, required: true }) readonly objectName!: string
     @Prop({ type: String, required: true }) readonly additionalSensor!: string
 
@@ -37,4 +36,5 @@ export default class TemperaturePanelListItemEditAdditionalSensor extends Mixins
         })
     }
 }
+export default toNative(TemperaturePanelListItemEditAdditionalSensor)
 </script>

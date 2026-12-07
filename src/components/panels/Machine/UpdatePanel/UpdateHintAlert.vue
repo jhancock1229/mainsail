@@ -1,5 +1,5 @@
 <template>
-    <v-alert text dense border="left" color="orange" :icon="mdiAlertCircle">
+    <v-alert variant="tonal" density="compact" border="start" color="orange" :icon="mdiAlertCircle">
         <template v-if="boolTitle">
             <strong>{{ $t('Machine.UpdatePanel.UpdateWarning', { name: formatName }) }}</strong>
             <br />
@@ -11,11 +11,11 @@
                 v-if="configured_type === 'git_repo' && repo.commits_behind?.length"
                 class="mx-2 mt-3 mt-sm-0"
                 @click="openCommitHistory">
-                <v-icon left small>{{ mdiEye }}</v-icon>
+                <v-icon start size="small">{{ mdiEye }}</v-icon>
                 {{ $t('Machine.UpdatePanel.CommitHistory') }}
             </v-btn>
             <v-btn v-if="externalLink" class="mx-2 mt-3 mt-sm-0" :href="externalLink" target="_blank">
-                <v-icon left small>{{ mdiOpenInNew }}</v-icon>
+                <v-icon start size="small">{{ mdiOpenInNew }}</v-icon>
                 {{ externalLinkText }}
             </v-btn>
         </div>
@@ -23,7 +23,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { ServerUpdateManagerStateGitRepo } from '@/store/server/updateManager/types'
 import { mdiCloseThick, mdiAlertCircle, mdiEye, mdiOpenInNew } from '@mdi/js'
@@ -32,9 +32,10 @@ import GitCommitsListDay from '@/components/panels/Machine/UpdatePanel/GitCommit
 import { capitalize } from '@/plugins/helpers'
 
 @Component({
+    emits: ['open-commit-history'],
     components: { GitCommitsListDay, Panel },
 })
-export default class UpdateHintAlert extends Mixins(BaseMixin) {
+class UpdateHintAlert extends mixins(BaseMixin) {
     mdiCloseThick = mdiCloseThick
     mdiAlertCircle = mdiAlertCircle
     mdiEye = mdiEye
@@ -92,4 +93,5 @@ export default class UpdateHintAlert extends Mixins(BaseMixin) {
         this.$emit('open-commit-history')
     }
 }
+export default toNative(UpdateHintAlert)
 </script>

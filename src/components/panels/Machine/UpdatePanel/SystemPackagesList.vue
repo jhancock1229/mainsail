@@ -6,7 +6,7 @@
             :margin-bottom="false"
             card-class="machine-update-system-packages-list-dialog">
             <template #buttons>
-                <v-btn icon tile @click="closeDialog">
+                <v-btn icon rounded="0" @click="closeDialog">
                     <v-icon>{{ mdiCloseThick }}</v-icon>
                 </v-btn>
             </template>
@@ -20,14 +20,14 @@
             </v-card-text>
             <v-card-actions>
                 <v-spacer />
-                <v-btn text color="primary" @click="closeDialog">{{ $t('Buttons.Close') }}</v-btn>
+                <v-btn variant="text" color="primary" @click="closeDialog">{{ $t('Buttons.Close') }}</v-btn>
             </v-card-actions>
         </panel>
     </v-dialog>
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop, VModel } from 'vue-property-decorator'
+import { Component, Prop, VModel, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { mdiCloseThick, mdiPackageVariantClosed } from '@mdi/js'
 import Panel from '@/components/ui/Panel.vue'
@@ -35,7 +35,7 @@ import Panel from '@/components/ui/Panel.vue'
 @Component({
     components: { Panel },
 })
-export default class SystemPackagesList extends Mixins(BaseMixin) {
+class SystemPackagesList extends mixins(BaseMixin) {
     mdiCloseThick = mdiCloseThick
     mdiPackageVariantClosed = mdiPackageVariantClosed
 
@@ -46,6 +46,7 @@ export default class SystemPackagesList extends Mixins(BaseMixin) {
         this.showDialog = false
     }
 }
+export default toNative(SystemPackagesList)
 </script>
 
 <style scoped>

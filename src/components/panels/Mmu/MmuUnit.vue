@@ -31,12 +31,12 @@
     </div>
 </template>
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin, { TOOL_GATE_BYPASS } from '@/components/mixins/mmu'
 
-@Component
-export default class MmuUnit extends Mixins(BaseMixin, MmuMixin) {
+@Component({ emits: ['edit-filament', 'select-gate'] })
+class MmuUnit extends mixins(BaseMixin, MmuMixin) {
     TOOL_GATE_BYPASS = TOOL_GATE_BYPASS
 
     @Prop({ required: true }) readonly selectedGate!: number
@@ -83,6 +83,7 @@ export default class MmuUnit extends Mixins(BaseMixin, MmuMixin) {
         this.$emit('select-gate', gateIndex)
     }
 }
+export default toNative(MmuUnit)
 </script>
 
 <style scoped>

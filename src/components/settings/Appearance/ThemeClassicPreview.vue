@@ -24,8 +24,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import {
     chartPaletteColors,
@@ -39,12 +38,12 @@ const PREVIEW_RADIUS_SCALE = 0.6
 const CHART_LINES = ['M0 22 C 20 20, 30 8, 50 10 S 80 18, 100 6', 'M0 12 C 25 14, 35 24, 55 20 S 85 10, 100 16']
 
 @Component
-export default class ThemeClassicPreview extends Mixins(BaseMixin) {
+class ThemeClassicPreview extends mixins(BaseMixin) {
     @Prop({ type: Object, required: true }) declare readonly preset: ThemePreset
     @Prop({ type: String, required: true }) declare readonly accent: string
 
     get dark(): boolean {
-        return this.$vuetify.theme.dark
+        return this.$vuetify.theme.global.current.dark
     }
 
     get colors(): ThemeSurfaceColors {
@@ -106,6 +105,7 @@ export default class ThemeClassicPreview extends Mixins(BaseMixin) {
         ]
     }
 }
+export default toNative(ThemeClassicPreview)
 </script>
 
 <style scoped>
@@ -127,12 +127,6 @@ export default class ThemeClassicPreview extends Mixins(BaseMixin) {
     box-sizing: content-box;
 }
 
-@supports not (inset: 0) {
-    .theme-classic-preview__toolbar > * + * {
-        margin-left: 5px;
-    }
-}
-
 .theme-classic-preview__dot {
     width: 6px;
     height: 6px;
@@ -149,12 +143,6 @@ export default class ThemeClassicPreview extends Mixins(BaseMixin) {
     display: flex;
     align-items: flex-end;
     gap: 8px;
-}
-
-@supports not (inset: 0) {
-    .theme-classic-preview__body > * + * {
-        margin-left: 8px;
-    }
 }
 
 .theme-classic-preview__chart {

@@ -7,8 +7,8 @@
 </template>
 
 <script lang="ts">
-import Vue from 'vue'
-import { Component, Watch } from 'vue-property-decorator'
+import type { VNode } from 'vue'
+import { Component, Watch, toNative, Vue } from 'vue-facing-decorator'
 
 type Status = 'pending' | 'loading' | 'loaded' | 'failed'
 
@@ -16,16 +16,27 @@ type Status = 'pending' | 'loading' | 'loaded' | 'failed'
  * Preloads the image rendered by the #image slot and shows #preloader while loading
  * and #error when it failed. The #image slot must contain an element with a src (or data-src) attribute.
  */
-@Component
-export default class LoadImage extends Vue {
+@Component({ emits: ['onLoad', 'onError'] })
+class LoadImage extends Vue {
     status: Status = 'pending'
     src: string | null = null
     crossOrigin: string | undefined = undefined
     private loader: HTMLImageElement | null = null
 
     getImageAttrs(): Record<string, string> {
-        const vnode = this.$slots.image?.find((node) => node.data?.attrs)
-        return (vnode?.data?.attrs ?? {}) as Record<string, string>
+        // Vue 3: a slot is a function returning vnodes, and element attributes live in `props`
+        const find = (nodes: VNode[]): VNode | undefined => {
+            for (const node of nodes) {
+                if (node.props?.src || node.props?.['data-src']) return node
+                if (Array.isArray(node.children)) {
+                    const found = find(node.children as VNode[])
+                    if (found) return found
+                }
+            }
+            return undefined
+        }
+        const vnode = find(this.$slots.image?.() ?? [])
+        return (vnode?.props ?? {}) as Record<string, string>
     }
 
     created() {
@@ -42,7 +53,7 @@ export default class LoadImage extends Vue {
         if (this.src !== received) this.readSource()
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         this.destroyLoader()
     }
 
@@ -91,4 +102,5 @@ export default class LoadImage extends Vue {
         }
     }
 }
+export default toNative(LoadImage)
 </script>

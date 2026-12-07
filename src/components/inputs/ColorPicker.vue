@@ -5,14 +5,16 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop, Ref, Watch } from 'vue-property-decorator'
+import { markRaw } from 'vue'
+import { Component, Prop, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import iro from '@jaames/iro'
 import { IroColor } from '@irojs/iro-core'
 import { ColorPickerProps, IroColorPicker as IroCP } from '@jaames/iro/dist/ColorPicker.d'
 
-@Component
-export default class ColorPicker extends Mixins(BaseMixin) {
+// declared so Vue 3 does not also bind the listeners to the root element as native events
+@Component({ emits: ['change', 'update:color'] })
+class ColorPicker extends mixins(BaseMixin) {
     colorPicker: IroCP | null = null
 
     @Ref('picker')
@@ -50,14 +52,15 @@ export default class ColorPicker extends Mixins(BaseMixin) {
     }
 
     mounted() {
-        this.colorPicker = iro.ColorPicker(this.picker, this.internalOptions)
+        this.colorPicker = markRaw(iro.ColorPicker(this.picker, this.internalOptions))
         this.colorPicker.on('color:change', this.onColorChange)
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         this.colorPicker?.off('color:change', this.onColorChange)
     }
 }
+export default toNative(ColorPicker)
 </script>
 
 <style scoped></style>

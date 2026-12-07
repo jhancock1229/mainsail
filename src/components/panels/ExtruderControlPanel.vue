@@ -7,18 +7,18 @@
         card-class="extruder-control-panel">
         <!-- PANEL-HEADER 3-DOT-MENU -->
         <template #buttons>
-            <v-menu v-if="showFilamentMacros" :offset-y="true" :close-on-content-click="false" left>
-                <template #activator="{ on, attrs }">
-                    <v-btn icon tile v-bind="attrs" v-on="on">
+            <v-menu v-if="showFilamentMacros" :close-on-content-click="false" location="left">
+                <template #activator="{ props }">
+                    <v-btn icon rounded="0" v-bind="props">
                         <v-icon>{{ mdiDotsVertical }}</v-icon>
                     </v-btn>
                 </template>
-                <v-list dense>
+                <v-list density="compact">
                     <!-- FILAMENT UNLOAD -->
                     <v-list-item v-if="unloadFilamentMacro">
-                        <v-tooltip top :disabled="canExecuteUnloadMacro" color="secondary">
-                            <template #activator="{ on }">
-                                <div v-on="on">
+                        <v-tooltip location="top" :disabled="canExecuteUnloadMacro" color="secondary">
+                            <template #activator="{ props }">
+                                <div v-bind="props">
                                     <macro-button
                                         :macro="unloadFilamentMacro"
                                         :alias="$t('Panels.ExtruderControlPanel.UnloadFilament')"
@@ -34,9 +34,9 @@
                     </v-list-item>
                     <!-- FILAMENT LOAD -->
                     <v-list-item v-if="loadFilamentMacro">
-                        <v-tooltip top :disabled="canExecuteLoadMacro" color="secondary">
-                            <template #activator="{ on }">
-                                <div v-on="on">
+                        <v-tooltip location="top" :disabled="canExecuteLoadMacro" color="secondary">
+                            <template #activator="{ props }">
+                                <div v-bind="props">
                                     <macro-button
                                         :macro="loadFilamentMacro"
                                         :alias="$t('Panels.ExtruderControlPanel.LoadFilament')"
@@ -52,9 +52,9 @@
                     </v-list-item>
                     <!-- FILAMENT PURGE -->
                     <v-list-item v-if="purgeFilamentMacro">
-                        <v-tooltip top :disabled="canExecutePurgeMacro" color="secondary">
-                            <template #activator="{ on }">
-                                <div v-on="on">
+                        <v-tooltip location="top" :disabled="canExecutePurgeMacro" color="secondary">
+                            <template #activator="{ props }">
+                                <div v-bind="props">
                                     <macro-button
                                         :macro="purgeFilamentMacro"
                                         :alias="$t('Panels.ExtruderControlPanel.PurgeFilament')"
@@ -114,14 +114,14 @@
 
 <script lang="ts">
 import { mdiPrinter3dNozzle, mdiDotsVertical } from '@mdi/js'
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import { PrinterStateMacro } from '@/store/printer/types'
 import BaseMixin from '@/components/mixins/base'
 import ControlMixin from '@/components/mixins/control'
 import ExtruderMixin from '@/components/mixins/extruder'
 
 @Component
-export default class ExtruderControlPanel extends Mixins(BaseMixin, ControlMixin, ExtruderMixin) {
+class ExtruderControlPanel extends mixins(BaseMixin, ControlMixin, ExtruderMixin) {
     mdiPrinter3dNozzle = mdiPrinter3dNozzle
     mdiDotsVertical = mdiDotsVertical
 
@@ -166,19 +166,19 @@ export default class ExtruderControlPanel extends Mixins(BaseMixin, ControlMixin
     get canExecuteLoadMacro(): boolean {
         if (this.extrudePossible) return true
 
-        return this.heatWaitGcodes.some((gcode) => this.loadFilamentMacro?.prop.gcode.includes(gcode))
+        return this.heatWaitGcodes.some((gcode) => this.loadFilamentMacro?.prop.gcode?.includes(gcode))
     }
 
     get canExecuteUnloadMacro(): boolean {
         if (this.extrudePossible) return true
 
-        return this.heatWaitGcodes.some((gcode) => this.unloadFilamentMacro?.prop.gcode.includes(gcode))
+        return this.heatWaitGcodes.some((gcode) => this.unloadFilamentMacro?.prop.gcode?.includes(gcode))
     }
 
     get canExecutePurgeMacro(): boolean {
         if (this.extrudePossible) return true
 
-        return this.heatWaitGcodes.some((gcode) => this.purgeFilamentMacro?.prop.gcode.includes(gcode))
+        return this.heatWaitGcodes.some((gcode) => this.purgeFilamentMacro?.prop.gcode?.includes(gcode))
     }
 
     get showFilamentMacros(): boolean {
@@ -220,4 +220,5 @@ export default class ExtruderControlPanel extends Mixins(BaseMixin, ControlMixin
         return this.$store.state.gui.view.extruder.showExtruderControl ?? true
     }
 }
+export default toNative(ExtruderControlPanel)
 </script>

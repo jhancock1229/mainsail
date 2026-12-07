@@ -14,7 +14,7 @@
                     :rotate="-90"
                     :size="30"
                     :width="5"
-                    :value="printPercent"
+                    :model-value="printPercent"
                     color="primary"
                     class="mr-3" />
             </template>
@@ -25,27 +25,28 @@
                     :color="button.color"
                     :loading="loadings.includes(button.loadingName)"
                     icon
-                    tile
+                    variant="text"
+                    rounded="0"
                     @click="button.click">
-                    <v-tooltip top>
-                        <template #activator="{ on, attrs }">
-                            <v-icon v-bind="attrs" v-on="on">{{ button.icon }}</v-icon>
+                    <v-tooltip location="top">
+                        <template #activator="{ props }">
+                            <v-icon v-bind="props">{{ button.icon }}</v-icon>
                         </template>
                         <span>{{ button.text }}</span>
                     </v-tooltip>
                 </v-btn>
-                <v-menu v-if="multiFunctionButton" left offset-y :close-on-content-click="false" class="pa-0">
-                    <template #activator="{ on, attrs }">
-                        <v-btn icon tile v-bind="attrs" v-on="on">
+                <v-menu v-if="multiFunctionButton" location="left" :close-on-content-click="false" class="pa-0">
+                    <template #activator="{ props }">
+                        <v-btn icon variant="text" rounded="0" v-bind="props">
                             <v-icon>{{ mdiDotsVertical }}</v-icon>
                         </v-btn>
                     </template>
-                    <v-list dense>
+                    <v-list density="compact">
                         <v-list-item
                             v-for="(entry, index) in multiFunctionMenuButtonsFiltered"
                             :key="'multiFunction_' + index">
-                            <v-btn small style="width: 100%" @click="entry.click()">
-                                <v-icon left small>{{ entry.icon }}</v-icon>
+                            <v-btn size="small" style="width: 100%" @click="entry.click()">
+                                <v-icon start size="small">{{ entry.icon }}</v-icon>
                                 {{ entry.text }}
                             </v-btn>
                         </v-list-item>
@@ -53,10 +54,10 @@
                 </v-menu>
             </template>
             <status-panel-printstatus-thumbnail :compact="simplifiedByPrintHero" />
-            <status-panel-exclude-object :show-dialog="boolShowObjects" @update:showDialog="updateShowDialog" />
+            <status-panel-exclude-object :show-dialog="boolShowObjects" @update:show-dialog="updateShowDialog" />
             <status-panel-pause-at-layer-dialog
                 :show-dialog="boolShowPauseAtLayer"
-                @update:showDialog="boolShowPauseAtLayer = $event" />
+                @update:show-dialog="boolShowPauseAtLayer = $event" />
             <template v-if="print_stats_message">
                 <v-container>
                     <v-row>
@@ -67,8 +68,8 @@
                                 color="warning" />
                         </v-col>
                         <v-col v-else class="py-2">
-                            <span class="subtitle-2 px-0 text--disabled">
-                                <v-icon class="mr-2 mt-1 float-left" color="warning" small>
+                            <span class="text-subtitle-2 px-0 text-disabled">
+                                <v-icon class="mr-2 mt-1 float-left" color="warning" size="small">
                                     {{ mdiAlertOutline }}
                                 </v-icon>
                                 {{ print_stats_message }}
@@ -95,13 +96,15 @@
                 <v-container>
                     <v-row class="flex-nowrap">
                         <v-col class="py-2" style="min-width: 0">
-                            <span class="subtitle-2 px-0 text--disabled">
-                                <v-icon class="mr-2 mt-1 float-left" small>{{ mdiMessageProcessingOutline }}</v-icon>
+                            <span class="text-subtitle-2 px-0 text-disabled">
+                                <v-icon class="mr-2 mt-1 float-left" size="small">
+                                    {{ mdiMessageProcessingOutline }}
+                                </v-icon>
                                 {{ display_message }}
                             </span>
                         </v-col>
-                        <v-col class="col-auto py-2">
-                            <v-icon class="text--disabled cursor-pointer" small @click="clearDisplayMessage">
+                        <v-col cols="auto" class="py-2">
+                            <v-icon class="text-disabled cursor-pointer" size="small" @click="clearDisplayMessage">
                                 {{ mdiCloseCircle }}
                             </v-icon>
                         </v-col>
@@ -110,36 +113,36 @@
                 <v-divider class="mt-0 mb-0" />
             </template>
             <v-tabs v-model="visibleTab" fixed-tabs>
-                <v-tab v-if="showStatusTab" href="#status" data-tab="status">
+                <v-tab v-if="showStatusTab" value="status" data-tab="status">
                     <v-icon>{{ mdiSpeedometer }}</v-icon>
                 </v-tab>
-                <v-tab v-if="displayFilesTab" href="#files" data-tab="files">
+                <v-tab v-if="displayFilesTab" value="files" data-tab="files">
                     <v-icon>{{ mdiFileDocumentMultipleOutline }}</v-icon>
                 </v-tab>
-                <v-tab v-if="displayHistoryTab" href="#history" data-tab="history">
+                <v-tab v-if="displayHistoryTab" value="history" data-tab="history">
                     <v-icon>{{ mdiHistory }}</v-icon>
                 </v-tab>
-                <v-tab href="#jobqueue" data-tab="jobqueue">
+                <v-tab value="jobqueue" data-tab="jobqueue">
                     <v-badge :color="jobQueueBadgeColor" :content="jobsCount.toString()" :inline="true">
                         <v-icon color="disabled">{{ mdiTrayFull }}</v-icon>
                     </v-badge>
                 </v-tab>
             </v-tabs>
             <v-divider class="my-0" />
-            <v-tabs-items v-model="visibleTab" class="_border-radius">
-                <v-tab-item v-if="showStatusTab" value="status">
+            <v-tabs-window v-model="visibleTab" class="_border-radius">
+                <v-tabs-window-item v-if="showStatusTab" value="status">
                     <status-panel-printstatus />
-                </v-tab-item>
-                <v-tab-item v-if="displayFilesTab" value="files">
+                </v-tabs-window-item>
+                <v-tabs-window-item v-if="displayFilesTab" value="files">
                     <status-panel-gcodefiles />
-                </v-tab-item>
-                <v-tab-item v-if="displayHistoryTab" value="history">
+                </v-tabs-window-item>
+                <v-tabs-window-item v-if="displayHistoryTab" value="history">
                     <status-panel-history />
-                </v-tab-item>
-                <v-tab-item value="jobqueue">
+                </v-tabs-window-item>
+                <v-tabs-window-item value="jobqueue">
                     <status-panel-jobqueue />
-                </v-tab-item>
-            </v-tabs-items>
+                </v-tabs-window-item>
+            </v-tabs-window>
         </panel>
         <confirmation-dialog
             v-model="showCancelJobDialog"
@@ -153,8 +156,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Watch } from 'vue-property-decorator'
+import { Component, Watch, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import PrintHeroStatusMixin from '@/components/mixins/printHeroStatus'
 import MinSettingsPanel from '@/components/panels/MinSettingsPanel.vue'
@@ -209,7 +211,7 @@ import { buildPrinterSnapshot, explainMissingFilament } from '@/plugins/printerE
         StatusPanelPauseAtLayerDialog,
     },
 })
-export default class StatusPanel extends Mixins(BaseMixin, PrintHeroStatusMixin) {
+class StatusPanel extends mixins(BaseMixin, PrintHeroStatusMixin) {
     mdiAlertOutline = mdiAlertOutline
     mdiCloseCircle = mdiCloseCircle
     mdiDotsVertical = mdiDotsVertical
@@ -237,7 +239,7 @@ export default class StatusPanel extends Mixins(BaseMixin, PrintHeroStatusMixin)
     }
 
     get jobQueueBadgeColor() {
-        return this.jobsCount > 0 ? 'primary darken-2' : 'grey darken-2'
+        return this.jobsCount > 0 ? 'primary-darken-2' : 'grey-darken-2'
     }
 
     get current_filename() {
@@ -510,6 +512,7 @@ export default class StatusPanel extends Mixins(BaseMixin, PrintHeroStatusMixin)
         this.$socket.emit('printer.print.start', { filename: this.current_filename }, { loading: 'statusPrintReprint' })
     }
 }
+export default toNative(StatusPanel)
 </script>
 
 <style scoped>
@@ -518,7 +521,7 @@ export default class StatusPanel extends Mixins(BaseMixin, PrintHeroStatusMixin)
     border-bottom-right-radius: inherit;
 }
 
-.theme--dark.v-tabs > .v-tabs-bar .v-tab:not(.v-tab--active) > .v-badge > .v-icon {
+.v-theme--dark .v-tabs .v-tab:not(.v-tab--selected) .v-badge .v-icon {
     color: rgba(255, 255, 255, 0.6);
 }
 </style>

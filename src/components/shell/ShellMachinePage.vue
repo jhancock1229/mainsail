@@ -4,9 +4,9 @@
         <shell-tabs
             class="sh-page__tabs"
             :tabs="tabs"
-            :value="tab"
+            :model-value="tab"
             :label="$t('Shell.Pages.machine')"
-            @input="goTo('machine', $event)" />
+            @update:model-value="goTo('machine', $event)" />
         <div class="sh-columns sh-columns--1">
             <div class="sh-host" :data-section="tab" :class="'shell-machine__' + tab">
                 <config-files-panel v-if="tab === 'config'" />
@@ -27,8 +27,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import ShellMixin from '@/components/mixins/shell'
 import ShellHeader from '@/components/shell/ShellHeader.vue'
 import ShellTabs, { ShellTabItem } from '@/components/shell/ShellTabs.vue'
@@ -57,7 +56,7 @@ import FarmPage from '@/pages/Farm.vue'
         WebcamPanel,
     },
 })
-export default class ShellMachinePage extends Mixins(ShellMixin) {
+class ShellMachinePage extends mixins(ShellMixin) {
     @Prop({ type: String, default: 'config' }) declare readonly tab: string
 
     get tabs(): ShellTabItem[] {
@@ -67,4 +66,5 @@ export default class ShellMachinePage extends Mixins(ShellMixin) {
         }))
     }
 }
+export default toNative(ShellMachinePage)
 </script>

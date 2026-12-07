@@ -2,15 +2,12 @@
     <v-menu
         v-model="showContextMenu"
         transition="slide-y-transition"
-        :position-x="menuX"
-        :position-y="menuY"
-        :close-on-content-click="false"
-        absolute
-        offset-y>
-        <v-list dense @mouseleave="closeContextMenu">
-            <v-subheader class="d-block text-subtitle-2 text-center mb-0 h-auto pb-2">
+        :target="[menuX, menuY]"
+        :close-on-content-click="false">
+        <v-list density="compact" @mouseleave="closeContextMenu">
+            <v-list-subheader class="d-block text-subtitle-2 text-center mb-0 h-auto pb-2">
                 {{ contextMenuHeader }}
-            </v-subheader>
+            </v-list-subheader>
             <v-divider class="mb-2" />
             <mmu-unit-gate-menu-item
                 v-for="(item, index) in contextMenuItems"
@@ -23,7 +20,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop, VModel } from 'vue-property-decorator'
+import { Component, Prop, VModel, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin, {
     MmuMachineUnit,
@@ -35,9 +32,10 @@ import { mdiSwapHorizontal, mdiDownloadOutline, mdiEject, mdiAxisArrow, mdiDatab
 import MmuUnitGateMenuItem from '@/components/panels/Mmu/MmuUnitGateMenuItem.vue'
 
 @Component({
+    emits: ['edit-filament', 'select-gate'],
     components: { MmuUnitGateMenuItem },
 })
-export default class MmuUnitGateMenu extends Mixins(BaseMixin, MmuMixin) {
+class MmuUnitGateMenu extends mixins(BaseMixin, MmuMixin) {
     @VModel({ type: Boolean }) showContextMenu!: boolean
     @Prop({ type: Number, required: true }) readonly gateIndex!: number
     @Prop({ required: true }) readonly mmuMachineUnit!: MmuMachineUnit | undefined
@@ -126,4 +124,5 @@ export default class MmuUnitGateMenu extends Mixins(BaseMixin, MmuMixin) {
         this.$emit('select-gate', this.gateIndex)
     }
 }
+export default toNative(MmuUnitGateMenu)
 </script>

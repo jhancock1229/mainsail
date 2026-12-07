@@ -16,8 +16,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import DashboardLayoutsMixin from '@/components/mixins/dashboardLayouts'
 import SettingsDashboardSortable from '@/components/settings/Dashboard/Sortable.vue'
 import { DashboardLayoutState } from '@/plugins/dashboardLayoutState'
@@ -27,13 +26,14 @@ import { DashboardLayoutState } from '@/plugins/dashboardLayoutState'
         SettingsDashboardSortable,
     },
 })
-export default class SettingsDashboardTabMobile extends Mixins(DashboardLayoutsMixin) {
+class SettingsDashboardTabMobile extends mixins(DashboardLayoutsMixin) {
     @Prop({ type: String, required: false, default: 'idle' }) declare readonly layoutState: DashboardLayoutState
 
     resetLayout() {
         this.editDashboardLayout('resetStateLayout', { layoutState: this.layoutState, viewport: 'mobile' })
     }
 }
+export default toNative(SettingsDashboardTabMobile)
 </script>
 
 <style scoped></style>

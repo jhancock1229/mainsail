@@ -27,7 +27,14 @@
                     :title="$t('Settings.EditorTab.TabSize')"
                     :sub-title="$t('Settings.EditorTab.TabSizeDescription')"
                     :dynamic-slot-width="true">
-                    <v-select v-model="tabSize" :items="tabSizes" hide-details outlined dense attached />
+                    <v-select
+                        v-model="tabSize"
+                        :items="tabSizes"
+                        item-title="text"
+                        hide-details
+                        variant="outlined"
+                        density="compact"
+                        attached />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row
@@ -36,9 +43,10 @@
                     <v-select
                         v-model="klipperRestartMethod"
                         :items="klipperRestartMethods"
+                        item-title="text"
                         hide-details
-                        outlined
-                        dense
+                        variant="outlined"
+                        density="compact"
                         attached />
                 </settings-row>
             </v-card-text>
@@ -47,15 +55,14 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
 @Component({
     components: { SettingsRow },
 })
-export default class SettingsEditorTab extends Mixins(BaseMixin) {
-    private klipperRestartMethods = [
+class SettingsEditorTab extends mixins(BaseMixin) {
+    klipperRestartMethods = [
         {
             text: 'FIRMWARE_RESTART',
             value: 'FIRMWARE_RESTART',
@@ -114,4 +121,5 @@ export default class SettingsEditorTab extends Mixins(BaseMixin) {
         this.$store.dispatch('gui/saveSetting', { name: 'editor.klipperRestartMethod', value: newVal })
     }
 }
+export default toNative(SettingsEditorTab)
 </script>

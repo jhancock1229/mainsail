@@ -1,5 +1,4 @@
-import Component from 'vue-class-component'
-import Vue from 'vue'
+import { Component, Vue } from 'vue-facing-decorator'
 
 @Component
 export default class TimelapseMixin extends Vue {

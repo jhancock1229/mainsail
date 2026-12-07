@@ -9,13 +9,13 @@
     </td>
 </template>
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { FileStateGcodefile, FileStateGcodefileFilament } from '@/store/files/types'
 import { convertStringToArray, getFileFilamentColors } from '@/plugins/helpers'
 
 @Component
-export default class GcodefilesPanelTableRowFileMetadataFilaments extends Mixins(BaseMixin) {
+class GcodefilesPanelTableRowFileMetadataFilaments extends mixins(BaseMixin) {
     @Prop({ type: Object, required: true }) readonly item!: FileStateGcodefile
 
     get filament_colors() {
@@ -62,4 +62,5 @@ export default class GcodefilesPanelTableRowFileMetadataFilaments extends Mixins
             .filter((filament) => filament.weight > 0)
     }
 }
+export default toNative(GcodefilesPanelTableRowFileMetadataFilaments)
 </script>

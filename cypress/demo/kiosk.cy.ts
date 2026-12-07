@@ -78,7 +78,7 @@ describe('Touch and kiosk mode', () => {
         cy.get('.kiosk-dashboard').should('not.exist')
         cy.get(sel.navigationDrawer).should('exist')
         cy.get(sel.appBarNavIcon).should('be.visible')
-        cy.get(`${sel.main} .row`).first().children().should('have.length', 2)
+        cy.get(`${sel.main} ${sel.row}`).first().children().should('have.length', 2)
     })
 
     it('starts in touch mode with the url parameter and stays in it after a reload', () => {
@@ -123,7 +123,7 @@ describe('Touch and kiosk mode', () => {
         visiblePanelTitles((titles) => expect(titles).to.deep.equal(['Standby']))
 
         swipe('.kiosk-dashboard__panel:visible .panel-toolbar', 320, 80)
-        cy.get('.kiosk-dashboard__tab').eq(1).should('have.class', 'v-tab--active')
+        cy.get('.kiosk-dashboard__tab').eq(1).should('match', sel.activeTab)
         visiblePanelTitles((titles) => expect(titles).to.have.length(1).and.not.to.include('Standby'))
         cy.get('.kiosk-dashboard__tab[data-panel="print-hero"]').should('not.exist')
 
@@ -132,7 +132,7 @@ describe('Touch and kiosk mode', () => {
 
         cy.get('.kiosk-dashboard__tab[data-panel="toolhead-control"]').click()
         swipe(`.kiosk-dashboard__panel:visible ${sel.slider}`, 320, 80)
-        cy.get('.kiosk-dashboard__tab[data-panel="toolhead-control"]').should('have.class', 'v-tab--active')
+        cy.get('.kiosk-dashboard__tab[data-panel="toolhead-control"]').should('match', sel.activeTab)
     })
 
     it('follows the printer state: the print progress opens when a print starts', () => {
@@ -140,7 +140,7 @@ describe('Touch and kiosk mode', () => {
         cy.get('.kiosk-dashboard__tab[data-panel="temperature"]').click()
 
         demo('print')
-        cy.get('.kiosk-dashboard__tab[data-panel="print-hero"]').should('have.class', 'v-tab--active')
+        cy.get('.kiosk-dashboard__tab[data-panel="print-hero"]').should('match', sel.activeTab)
         cy.get('.kiosk-dashboard__tab').should(($tabs) => {
             const names = $tabs.toArray().map((tab) => tab.dataset.panel)
             expect(names.slice(0, 2)).to.deep.equal(['status', 'print-hero'])
@@ -272,17 +272,17 @@ describe('Touch and kiosk mode', () => {
         enterPin('1111')
         cy.contains('.kiosk-pin-dialog', 'Wrong PIN')
         cy.get('.kiosk-pin-dialog__cancel').click()
-        cy.get(`.kiosk-pin-dialog${sel.activeDialog}`).should('not.exist')
+        cy.get(`${sel.activeDialog}.kiosk-pin-dialog`).should('not.exist')
         demo('status').its('body').should('contain', 'klipper: ready')
 
         cy.get('.emergency-button').click()
-        cy.get(`.kiosk-pin-dialog${sel.activeDialog}`).should('not.exist')
+        cy.get(`${sel.activeDialog}.kiosk-pin-dialog`).should('not.exist')
         cy.contains('.kiosk-dashboard__panel:visible', 'Shutdown', { timeout: 10000 })
 
         cy.get('.topbar-corner-menu button').click()
         cy.contains(`${sel.menuContent} ${sel.listItem}`, 'Firmware Restart').click()
         enterPin(PIN)
-        cy.get(`.kiosk-pin-dialog${sel.activeDialog}`).should('not.exist')
+        cy.get(`${sel.activeDialog}.kiosk-pin-dialog`).should('not.exist')
         visiblePanelTitles((titles) => expect(titles).to.deep.equal(['Standby']))
     })
 
@@ -358,7 +358,7 @@ describe('Touch and kiosk mode', () => {
         cy.get('.kiosk-bottom-bar__more').click()
         cy.get('.kiosk-more-sheet__exit').click()
 
-        cy.get(`.kiosk-pin-dialog${sel.activeDialog}`).should('not.exist')
+        cy.get(`${sel.activeDialog}.kiosk-pin-dialog`).should('not.exist')
         cy.get(sel.application).should('not.have.class', 'kiosk-mode')
     })
 
@@ -393,7 +393,7 @@ describe('Touch and kiosk mode', () => {
         openKiosk()
         cy.get('.kiosk-bottom-bar__more').click()
         cy.get('.kiosk-more-sheet__exit').click()
-        cy.get(`.kiosk-pin-dialog${sel.activeDialog}`).should('not.exist')
+        cy.get(`${sel.activeDialog}.kiosk-pin-dialog`).should('not.exist')
         cy.get(sel.application).should('not.have.class', 'kiosk-mode')
     })
 })
@@ -420,10 +420,10 @@ describe('Emergency stop under the PIN prompt', () => {
     }
 
     const openPinPromptFromCompactRail = () => {
-        cy.get(`.kiosk-pin-dialog${sel.activeDialog}`).should('not.exist')
+        cy.get(`${sel.activeDialog}.kiosk-pin-dialog`).should('not.exist')
         cy.get('.shell-fix [data-action="firmware-restart"]').click()
         cy.contains(`${sel.activeDialog} button`, 'Yes').click()
-        cy.get(`.kiosk-pin-dialog${sel.activeDialog}`).should('be.visible')
+        cy.get(`${sel.activeDialog}.kiosk-pin-dialog`).should('be.visible')
         cy.get('body').should('have.class', 'kiosk-pin-open')
     }
 
@@ -449,7 +449,7 @@ describe('Emergency stop under the PIN prompt', () => {
 
         cy.get('.topbar-corner-menu button').click()
         cy.contains(`${sel.menuContent} ${sel.listItem}`, 'Firmware Restart').click()
-        cy.get(`.kiosk-pin-dialog${sel.activeDialog}`).should('be.visible')
+        cy.get(`${sel.activeDialog}.kiosk-pin-dialog`).should('be.visible')
         cy.get('body').should('have.class', 'kiosk-pin-open')
         expectStopIsHit('.topbar .emergency-button')
     })

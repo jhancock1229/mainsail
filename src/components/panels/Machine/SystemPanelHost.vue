@@ -9,9 +9,9 @@
         <v-row class="py-0 pr-4">
             <v-col class="pl-6">
                 <strong style="cursor: pointer" @click="hostDetailsDialog = true">Host</strong>
-                <v-tooltip top>
-                    <template #activator="{ on, attrs }">
-                        <small v-if="hostStats.cpuName" class="ml-2" v-bind="attrs" v-on="on">({{ cpuName }})</small>
+                <v-tooltip location="top">
+                    <template #activator="{ props }">
+                        <small v-if="hostStats.cpuName" class="ml-2" v-bind="props">({{ cpuName }})</small>
                     </template>
                     <span>{{ cpuDesc }}</span>
                 </v-tooltip>
@@ -48,9 +48,9 @@
                                         hostStats.tempSensor.measured_min_temp !== null &&
                                         hostStats.tempSensor.measured_max_temp !== null
                                     ">
-                                    <v-tooltip top>
-                                        <template #activator="{ on, attrs }">
-                                            <span v-bind="attrs" v-on="on">
+                                    <v-tooltip location="top">
+                                        <template #activator="{ props }">
+                                            <span v-bind="props">
                                                 ,
                                                 {{
                                                     $t('Machine.SystemPanel.Values.Temp', {
@@ -121,18 +121,18 @@
                     </template>
                 </div>
             </v-col>
-            <v-col v-if="cpuUsage !== null" class="px-2 col-auto d-flex flex-column justify-center align-center">
-                <v-progress-circular :rotate="-90" :size="55" :width="7" :value="cpuUsage" :color="cpuUsageColor">
+            <v-col v-if="cpuUsage !== null" class="px-2 v-col-auto d-flex flex-column justify-center align-center">
+                <v-progress-circular :rotate="-90" :size="55" :width="7" :model-value="cpuUsage" :color="cpuUsageColor">
                     {{ cpuUsage }}
                 </v-progress-circular>
                 <span class="mt-2">{{ $t('Machine.SystemPanel.Cpu') }}</span>
             </v-col>
-            <v-col v-else class="px-2 col-auto d-flex flex-column justify-center align-center">
+            <v-col v-else class="px-2 v-col-auto d-flex flex-column justify-center align-center">
                 <v-progress-circular
                     :rotate="-90"
                     :size="55"
                     :width="7"
-                    :value="hostStats.loadPercent"
+                    :model-value="hostStats.loadPercent"
                     :color="hostStats.loadProgressColor">
                     {{ hostStats.loadPercent }}
                 </v-progress-circular>
@@ -140,12 +140,12 @@
             </v-col>
             <v-col
                 v-if="hostStats.memUsage !== null"
-                class="px-2 col-auto d-flex flex-column justify-center align-center">
+                class="px-2 v-col-auto d-flex flex-column justify-center align-center">
                 <v-progress-circular
                     :rotate="-90"
                     :size="55"
                     :width="7"
-                    :value="hostStats.memUsage"
+                    :model-value="hostStats.memUsage"
                     :color="hostStats.memUsageColor">
                     {{ hostStats.memUsage }}
                 </v-progress-circular>
@@ -159,7 +159,7 @@
                 card-class="machine-systemload-host-details-dialog"
                 :margin-bottom="false">
                 <template #buttons>
-                    <v-btn icon tile @click="hostDetailsDialog = false">
+                    <v-btn icon rounded="0" @click="hostDetailsDialog = false">
                         <v-icon>{{ mdiCloseThick }}</v-icon>
                     </v-btn>
                 </template>
@@ -170,7 +170,7 @@
                                 <template v-if="key !== 'available_services'">
                                     <v-row :class="index ? 'mt-5' : ''">
                                         <v-col>
-                                            <span class="headline">{{ key }}</span>
+                                            <span class="text-h5">{{ key }}</span>
                                         </v-col>
                                     </v-row>
                                     <div v-for="(value, key2, index2) in infoGroup" :key="key2">
@@ -198,7 +198,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '../../mixins/base'
 import Panel from '@/components/ui/Panel.vue'
 import { formatFilesize } from '@/plugins/helpers'
@@ -206,12 +206,12 @@ import { mdiTextBoxSearchOutline, mdiCloseThick } from '@mdi/js'
 @Component({
     components: { Panel },
 })
-export default class SystemPanelHost extends Mixins(BaseMixin) {
+class SystemPanelHost extends mixins(BaseMixin) {
     formatFilesize = formatFilesize
     mdiCloseThick = mdiCloseThick
     mdiTextBoxSearchOutline = mdiTextBoxSearchOutline
 
-    private hostDetailsDialog = false
+    hostDetailsDialog = false
 
     get hostStats() {
         return this.$store.getters['server/getHostStats'] ?? null
@@ -280,4 +280,5 @@ export default class SystemPanelHost extends Mixins(BaseMixin) {
         return output
     }
 }
+export default toNative(SystemPanelHost)
 </script>

@@ -1,17 +1,15 @@
-import vue from '@pedrolamas/plugin-vue2'
+import vue from '@vitejs/plugin-vue'
+import vuetify from 'vite-plugin-vuetify'
 import version from 'vite-plugin-package-version'
 import { defineConfig } from 'vitest/config'
 
 import Components from 'unplugin-vue-components/vite'
-import { VuetifyResolver } from 'unplugin-vue-components/resolvers'
-import { checker } from 'vite-plugin-checker'
 
 import path from 'path'
 import buildVersion from './src/plugins/build-version.ts'
 import buildReleaseInfo from './src/plugins/build-release_info.ts'
 import { VitePWA, type VitePWAOptions } from 'vite-plugin-pwa'
 import postcssNesting from 'postcss-nesting'
-import legacy from '@vitejs/plugin-legacy'
 
 const PWAConfig: Partial<VitePWAOptions> = {
     registerType: 'autoUpdate',
@@ -78,25 +76,16 @@ const PWAConfig: Partial<VitePWAOptions> = {
 export default defineConfig({
     plugins: [
         VitePWA(PWAConfig),
-        // Browser floor is Safari 13 / iOS 13: adds a usage-based core-js polyfill chunk for the modern build only.
-        legacy({
-            renderLegacyChunks: false,
-            modernPolyfills: true,
-            modernTargets: ['safari >= 13', 'ios_saf >= 13'],
-        }),
         buildVersion(),
         buildReleaseInfo(),
         vue(),
+        // Vuetify 3 components and directives used in templates are imported on demand
+        vuetify({ autoImport: true }),
         version(),
-        checker({
-            typescript: {
-                root: path.resolve(import.meta.dirname),
-                buildMode: false,
-            },
-        }),
+        // local components only; Vuetify is handled by vite-plugin-vuetify. Type checking of .vue files
+        // runs through vue-tsc in `npm run typecheck` (vite-plugin-checker could only run plain tsc).
         Components({
-            dts: true, // enabled by default if `typescript` is installed
-            resolvers: [VuetifyResolver()],
+            dts: true,
         }),
     ],
 
@@ -117,7 +106,9 @@ export default defineConfig({
     },
 
     build: {
-        target: 'safari13',
+        // Browser floor: Safari 15.4 / iOS 15.4 (Vuetify 3's documented minimum). Oxc lowers newer syntax for it and
+        // lightningcss lowers CSS for it. The browserslist in package.json (autoprefixer, doiuse) names the same floor.
+        target: 'safari15.4',
         rolldownOptions: {
             output: {
                 manualChunks: (id: string) => {
@@ -137,11 +128,14 @@ export default defineConfig({
 
     envPrefix: 'VUE_',
     resolve: {
-        alias: {
-            '@': path.resolve(import.meta.dirname, './src'),
-            stream: 'stream-browserify',
-            events: 'events',
-        },
+        alias: [
+            { find: '@', replacement: path.resolve(import.meta.dirname, './src') },
+            // vue-toast-notification 3 ships only a UMD build whose require('vue') resolves to vue.cjs.prod.js,
+            // which drags the template compiler into the bundle (+32.6 kB gzip). Pin `vue` to the runtime build.
+            { find: /^vue$/, replacement: 'vue/dist/vue.runtime.esm-bundler.js' },
+            { find: 'stream', replacement: 'stream-browserify' },
+            { find: 'events', replacement: 'events' },
+        ],
     },
 
     // 'global' is required by node polyfills (stream-browserify, events) at runtime
@@ -151,7 +145,7 @@ export default defineConfig({
 
     // Vite 8 transforms TS via Oxc, which (unlike the build) does not auto-detect
     // experimentalDecorators from tsconfig in per-file transforms (e.g. Vitest).
-    // Vue 2 class components rely on legacy decorators, so enable them explicitly.
+    // vue-facing-decorator class components use legacy (stage-2) decorators, so enable them explicitly.
     oxc: {
         decorator: {
             legacy: true,
@@ -170,5 +164,7 @@ export default defineConfig({
     test: {
         environment: 'node',
         include: ['tests/**/*.spec.ts'],
+        // Vuetify 3 imports its own .css files, which Node cannot load; let Vite transform them
+        server: { deps: { inline: ['vuetify'] } },
     },
 })

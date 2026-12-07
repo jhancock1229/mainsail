@@ -13,12 +13,11 @@
 
 <script lang="ts">
 import { convertName } from '@/plugins/helpers'
-import Component from 'vue-class-component'
-import { Mixins, Ref, Watch } from 'vue-property-decorator'
+import { Component, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '../mixins/base'
 import { PrinterTempHistoryStateSerie, PrinterTempHistoryStateSourceEntry } from '@/store/printer/tempHistory/types'
 import type { ECharts } from 'echarts/core'
-import type { ECBasicOption, TopLevelFormatterParams, TooltipPositionCallback } from 'echarts/types/dist/shared.d'
+import type { ECBasicOption, TopLevelFormatterParams, TooltipPositionCallback } from 'echarts/types/dist/shared'
 import type { EChartRef } from '@/types/echarts'
 import { mdiClock } from '@mdi/js'
 import { datasetTypesInPercents } from '@/store/variables'
@@ -32,7 +31,7 @@ interface TempChartTooltipPosition {
 }
 
 @Component
-export default class TempChart extends Mixins(BaseMixin, ThemeMixin, DashboardPanelDensityMixin) {
+class TempChart extends mixins(BaseMixin, ThemeMixin, DashboardPanelDensityMixin) {
     @Ref('tempchart') readonly tempchart!: EChartRef | undefined
 
     hoverChart = false
@@ -260,7 +259,7 @@ export default class TempChart extends Mixins(BaseMixin, ThemeMixin, DashboardPa
         return 15
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         if (typeof window === 'undefined') return
 
         this.chart?.dispose()
@@ -310,9 +309,9 @@ export default class TempChart extends Mixins(BaseMixin, ThemeMixin, DashboardPa
             let displayName = baseSeriesName
             if (displayName.indexOf(' ') !== -1) displayName = displayName.substring(displayName.indexOf(' ') + 1)
 
-            outputRows += '<div class="row">'
-            outputRows += `<div class="col-auto py-0">${entry.marker}<span class='ml-2'>${convertName(displayName)}:</span></div>`
-            outputRows += '<div class="col text-right py-0 font-weight-bold">'
+            outputRows += '<div class="v-row">'
+            outputRows += `<div class="v-col-auto py-0">${entry.marker}<span class='ml-2'>${convertName(displayName)}:</span></div>`
+            outputRows += '<div class="v-col text-right py-0 font-weight-bold">'
 
             const seriesNameTemperature = `${baseSeriesName}-temperature`
             const seriesNameTarget = `${baseSeriesName}-target`
@@ -341,11 +340,11 @@ export default class TempChart extends Mixins(BaseMixin, ThemeMixin, DashboardPa
 
         if (!outputRows) return ''
 
-        const theme = this.$vuetify.theme.dark ? 'theme-dark' : ''
+        const theme = this.$vuetify.theme.global.current.dark ? 'theme-dark' : ''
 
         const header =
-            '<div class="row">' +
-            '<div class="col py-1" style=\'border-bottom: 1px solid rgba(255, 255, 255, 0.24);\'>' +
+            '<div class="v-row">' +
+            '<div class="v-col py-1" style=\'border-bottom: 1px solid rgba(255, 255, 255, 0.24);\'>' +
             `<span class="v-icon mdi ${theme}" style="margin-right: 5px;">` +
             '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true" viewBox="0 0 24 24" class="v-icon__svg" style="font-size: 12px; width: 12px; height: 12px;">' +
             `<path d="${mdiClock}"></path>` +
@@ -391,4 +390,5 @@ export default class TempChart extends Mixins(BaseMixin, ThemeMixin, DashboardPa
         }
     }
 }
+export default toNative(TempChart)
 </script>

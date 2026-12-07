@@ -226,7 +226,7 @@ describe('Error explainer', () => {
 
     it('shows the raw messages as before when the explanations are switched off', () => {
         openNotificationSettings()
-        cy.get(`${sel.activeDialog} [data-setting=explainErrors]`).click({ force: true })
+        cy.get(`${sel.activeDialog} [data-setting=explainErrors] input`).click()
         closeSettings()
 
         startPrint()
@@ -415,7 +415,7 @@ describe('Printer event notifications', () => {
     it('sends nothing when the master switch is off', () => {
         open()
         openNotificationSettings()
-        cy.get(`${sel.activeDialog} [data-setting=notifyEnabled]`).click({ force: true })
+        cy.get(`${sel.activeDialog} [data-setting=notifyEnabled] input`).click()
         channel('printStarted', 'toast').should('be.disabled')
         cy.get('[data-event=printStarted] [data-action=test]').should('be.disabled')
         closeSettings()

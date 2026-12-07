@@ -7,14 +7,14 @@
             :margin-bottom="false">
             <template #buttons>
                 <v-btn
-                    text
-                    tile
+                    variant="text"
+                    rounded="0"
                     href="https://www.armoredturtle.xyz/docs/afc-klipper-add-on/toolhead/calculation.html"
                     target="_blank">
-                    <v-icon left>{{ mdiLifebuoy }}</v-icon>
+                    <v-icon start>{{ mdiLifebuoy }}</v-icon>
                     {{ $t('Panels.AfcPanel.SettingsDialog.Help') }}
                 </v-btn>
-                <v-btn icon tile @click="closeDialog">
+                <v-btn icon rounded="0" @click="closeDialog">
                     <v-icon>{{ mdiCloseThick }}</v-icon>
                 </v-btn>
             </template>
@@ -30,7 +30,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, VModel } from 'vue-property-decorator'
+import { Component, VModel, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import Panel from '@/components/ui/Panel.vue'
 import { mdiCloseThick, mdiLifebuoy } from '@mdi/js'
@@ -40,7 +40,7 @@ import { afcIconLogo } from '@/plugins/afcIcons'
 @Component({
     components: { Panel },
 })
-export default class AfcSettingsDialog extends Mixins(BaseMixin, AfcMixin) {
+class AfcSettingsDialog extends mixins(BaseMixin, AfcMixin) {
     afcIconLogo = afcIconLogo
     mdiCloseThick = mdiCloseThick
     mdiLifebuoy = mdiLifebuoy
@@ -51,17 +51,12 @@ export default class AfcSettingsDialog extends Mixins(BaseMixin, AfcMixin) {
         this.showDialog = false
     }
 }
+export default toNative(AfcSettingsDialog)
 </script>
 
 <style scoped>
 .gap-3 {
     gap: 12px;
-}
-
-@supports not (inset: 0) {
-    .gap-3 > * + * {
-        margin-top: 12px;
-    }
 }
 
 .height500 {

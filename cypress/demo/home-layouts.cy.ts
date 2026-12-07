@@ -1,4 +1,4 @@
-import { openShell } from './support'
+import { menusClosed, openShell } from './support'
 import {
     HomeArrangement,
     HomeBlockId,
@@ -39,21 +39,26 @@ const tabsIn = (number: number, check: (ids: string[]) => void) =>
         )
     )
 const startEdit = () => {
+    menusClosed()
     menu().click()
     cy.get(`${sel.activeMenu} .shell-home-menu__edit`).click()
     cy.get('.shell-home-editor')
+    menusClosed()
 }
 const finishEdit = () => cy.get('.shell-home-editor__done').click()
 const editState = (name: string) => cy.contains('.shell-home-editor__bar [role="tab"]', name).click()
 const addBlock = (number: number, id: string) => {
     column(number).find('.shell-edit-col__add').click()
     cy.get(`${sel.activeMenu} [data-block="${id}"]`).click()
+    menusClosed()
 }
 const editedBlocks = (number: number, check: (ids: string[]) => void) => blocksIn(number, check)
 const switchTo = (name: string) => {
+    menusClosed()
     menu().click()
     cy.contains(`${sel.activeMenu} .shell-home-menu__layout`, name).click()
     menu().should('contain', name)
+    menusClosed()
 }
 const layoutRow = (name: string) => cy.contains('.layout-list__item', name)
 const layoutNames = (check: (names: string[]) => void) =>
@@ -251,6 +256,7 @@ describe('Home layouts: edit mode', () => {
             ])
         )
         cy.get('body').type('{esc}')
+        menusClosed()
 
         editState('Printing')
         column(1).find('.shell-edit-col__add').click()
@@ -263,6 +269,7 @@ describe('Home layouts: edit mode', () => {
         startEdit()
         column(2).find('.shell-edit-block__name').click()
         cy.get(`${sel.activeMenu} [data-block="macros"]`).click()
+        menusClosed()
         editedBlocks(2, (ids) => expect(ids).to.deep.equal(['macros']))
         column(2).find('.shell-edit-block__remove').should('be.disabled')
 
@@ -332,10 +339,13 @@ describe('Home layouts: edit mode', () => {
         // A third tab does not fit this column, so the console tab is swapped for macros
         column(2).find('.shell-edit-block[data-block="console"] .shell-edit-block__name').click()
         cy.get(`${sel.activeMenu} [data-block="macros"]`).click()
+        menusClosed()
         cy.get('.shell-edit-actions__action[data-position="1"]').click()
         cy.get(`${sel.activeMenu} [data-action="macros"]`).click()
+        menusClosed()
         cy.get('.shell-edit-actions__action[data-position="3"]').click()
         cy.get(`${sel.activeMenu} [data-action="queue"]`).click()
+        menusClosed()
         cy.get('.shell-edit-actions__action').should(($buttons) =>
             expect($buttons.toArray().map((button) => button.innerText.trim())).to.deep.equal([
                 'Run a macro',
@@ -394,6 +404,7 @@ describe('Home layouts: named layouts', () => {
         switchTo('Workshop')
         blocksIn(1, (ids) => expect(ids).to.deep.equal(['start', 'heat']))
 
+        menusClosed()
         menu().click()
         cy.get(`${sel.activeMenu} .shell-home-menu__manage`).click()
         cy.location('pathname').should('eq', '/settings/home')
@@ -478,6 +489,7 @@ describe('Home layouts: named layouts', () => {
         cy.get(`${sel.activeDialog}.command-palette .command-palette__input`).type('At a glance')
         cy.contains(`${sel.activeDialog}.command-palette .command-palette-row--selected`, 'Home layout: At a glance')
         cy.get(`${sel.activeDialog}.command-palette .command-palette__input`).type('{enter}')
+        cy.get(`${sel.activeDialog}.command-palette`).should('not.exist')
         cy.location('pathname').should('eq', '/')
         menu().should('contain', 'At a glance')
         blocksIn(1, (ids) => expect(ids).to.deep.equal(['camera']))
@@ -487,6 +499,7 @@ describe('Home layouts: named layouts', () => {
         cy.get(`${sel.activeDialog}.command-palette .command-palette__input`).type('Edit Home')
         cy.contains(`${sel.activeDialog}.command-palette .command-palette-row--selected`, 'Edit Home')
         cy.get(`${sel.activeDialog}.command-palette .command-palette__input`).type('{enter}')
+        cy.get(`${sel.activeDialog}.command-palette`).should('not.exist')
         cy.get('.shell-home-editor__title').should('contain', 'At a glance')
 
         cy.get('body').type(`${mod}k`)
@@ -498,6 +511,7 @@ describe('Home layouts: named layouts', () => {
         openShell('/settings/home', ['spool', 'print'])
         cy.get('.home-settings__action').eq(1).find(sel.selectSlot).click()
         cy.contains(`${sel.activeMenu} ${sel.listItem}`, 'Open the console').click()
+        menusClosed()
         cy.get(`.home-settings__show-menu ${sel.selectionRipple}`).click()
 
         cy.get('.shell-rail [data-page="home"]').click()

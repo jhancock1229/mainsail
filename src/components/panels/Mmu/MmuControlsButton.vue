@@ -1,18 +1,16 @@
 <template>
-    <v-tooltip top :disabled="!showTooltip">
-        <template #activator="{ on, attrs }">
+    <v-tooltip location="top" :disabled="!showTooltip">
+        <template #activator="{ props }">
             <v-btn
                 ref="button"
                 block
-                :small="btnSizeSmall"
-                :large="btnSizeLarge"
+                :size="btnSizeSmall ? 'small' : btnSizeLarge ? 'large' : undefined"
                 color="secondary"
                 :disabled="disabled"
                 :loading="btnLoading"
-                v-bind="attrs"
-                v-on="on"
+                v-bind="props"
                 @click="sendCommand">
-                <v-icon :left="!showTooltip">{{ icon }}</v-icon>
+                <v-icon :start="!showTooltip">{{ icon }}</v-icon>
                 <template v-if="!showTooltip">{{ text }}</template>
             </v-btn>
         </template>
@@ -21,13 +19,13 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop, Ref, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin from '@/components/mixins/mmu'
-import Vue from 'vue'
+import type { ComponentPublicInstance as Vue } from 'vue'
 
 @Component
-export default class MmuControlsButton extends Mixins(BaseMixin, MmuMixin) {
+class MmuControlsButton extends mixins(BaseMixin, MmuMixin) {
     @Prop({ required: true }) readonly disabled!: boolean
     @Prop({ required: true }) readonly icon!: string
     @Prop({ required: true }) readonly text!: string
@@ -69,7 +67,7 @@ export default class MmuControlsButton extends Mixins(BaseMixin, MmuMixin) {
         window.addEventListener('resize', this.calcBtnSize)
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         window.removeEventListener('resize', this.calcBtnSize)
     }
 
@@ -82,4 +80,5 @@ export default class MmuControlsButton extends Mixins(BaseMixin, MmuMixin) {
         this.calcBtnSize()
     }
 }
+export default toNative(MmuControlsButton)
 </script>

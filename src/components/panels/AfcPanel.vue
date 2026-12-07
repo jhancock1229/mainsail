@@ -18,13 +18,13 @@
     </panel>
 </template>
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import AfcMixin from '@/components/mixins/afc'
 import { afcIconLogo } from '@/plugins/afcIcons'
 
 @Component
-export default class AfcPanel extends Mixins(BaseMixin, AfcMixin) {
+class AfcPanel extends mixins(BaseMixin, AfcMixin) {
     afcIconLogo = afcIconLogo
 
     get filteredExtruders() {
@@ -35,4 +35,5 @@ export default class AfcPanel extends Mixins(BaseMixin, AfcMixin) {
         return this.afcUnits.filter((unit) => !this.afcHiddenUnits.includes(unit))
     }
 }
+export default toNative(AfcPanel)
 </script>

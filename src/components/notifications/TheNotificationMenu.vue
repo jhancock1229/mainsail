@@ -1,34 +1,29 @@
 <template>
     <v-menu
         v-model="boolMenu"
-        bottom
-        :left="!isMobile"
-        offset-y
-        :close-on-click="true"
+        :location="!isMobile ? 'bottom end' : 'bottom'"
         :close-on-content-click="false"
         origin="center center"
         transition="slide-y-transition"
-        :min-width="isMobile ? '100%' : null">
-        <template #activator="{ on, attrs }">
-            <v-btn icon tile class="minwidth-0" v-bind="attrs" v-on="on">
+        :min-width="isMobile ? '100%' : undefined">
+        <template #activator="{ props }">
+            <v-btn icon variant="text" rounded="0" class="minwidth-0" v-bind="props">
                 <v-badge
                     :content="notifications.length <= 9 ? notifications.length : '9+'"
-                    :value="notifications.length > 0"
-                    :color="colorBadge"
-                    overlap>
-                    <v-icon>{{ attrs['aria-expanded'] === 'false' ? mdiBellOutline : mdiBell }}</v-icon>
+                    :model-value="notifications.length > 0"
+                    :color="colorBadge">
+                    <v-icon>{{ !boolMenu ? mdiBellOutline : mdiBell }}</v-icon>
                 </v-badge>
             </v-btn>
         </template>
-        <v-card flat :min-width="300" :max-width="isMobile ? null : 400">
+        <v-card flat :min-width="300" :max-width="isMobile ? undefined : 400">
             <template v-if="notifications.length">
                 <overlay-scrollbars class="announcement-menu__scrollbar">
                     <v-card-text>
-                        <template v-for="(entry, index) in notifications">
+                        <template v-for="(entry, index) in notifications" :key="entry.id">
                             <notification-menu-entry
-                                :key="entry.id"
                                 :entry="entry"
-                                :class="index < notifications.length - 1 ? '' : 'mb-0'"
+                                :class="index < notifications.length - 1 ? 'mb-4' : 'mb-0'"
                                 :parent-state="boolMenu" />
                         </template>
                     </v-card-text>
@@ -37,8 +32,8 @@
                     <v-divider />
                     <v-card-actions>
                         <v-spacer />
-                        <v-btn text color="primary" class="mr-2" @click="dismissAll">
-                            <v-icon left>{{ mdiCloseBoxMultipleOutline }}</v-icon>
+                        <v-btn variant="text" color="primary" class="mr-2" @click="dismissAll">
+                            <v-icon start>{{ mdiCloseBoxMultipleOutline }}</v-icon>
                             {{ $t('App.Notifications.DismissAll') }}
                         </v-btn>
                     </v-card-actions>
@@ -53,7 +48,7 @@
 
 <script lang="ts">
 import BaseMixin from '@/components/mixins/base'
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import NotificationMenuEntry from '@/components/notifications/NotificationMenuEntry.vue'
 import { mdiBell, mdiBellOutline, mdiCloseBoxMultipleOutline } from '@mdi/js'
 import { GuiNotificationStateEntry } from '@/store/gui/notifications/types'
@@ -61,14 +56,14 @@ import { GuiNotificationStateEntry } from '@/store/gui/notifications/types'
 @Component({
     components: { NotificationMenuEntry },
 })
-export default class TheNotificationMenu extends Mixins(BaseMixin) {
+class TheNotificationMenu extends mixins(BaseMixin) {
     mdiBell = mdiBell
     mdiBellOutline = mdiBellOutline
     mdiCloseBoxMultipleOutline = mdiCloseBoxMultipleOutline
 
     boolMenu = false
 
-    get notifications() {
+    get notifications(): GuiNotificationStateEntry[] {
         return this.$store.getters['gui/notifications/getNotifications'] ?? []
     }
 
@@ -101,6 +96,7 @@ export default class TheNotificationMenu extends Mixins(BaseMixin) {
         })
     }
 }
+export default toNative(TheNotificationMenu)
 </script>
 
 <style scoped>

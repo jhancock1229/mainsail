@@ -124,17 +124,19 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Ref, Watch } from 'vue-property-decorator'
+import { Component, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin from '@/components/mixins/mmu'
 
 @Component
-export default class MmuFlowguardMeter extends Mixins(BaseMixin, MmuMixin) {
+class MmuFlowguardMeter extends mixins(BaseMixin, MmuMixin) {
     @Ref('dialCircle') dialCircle!: SVGCircleElement
 
     ROTATION_TIME = 1
     CIRCUMFERENCE = 2 * Math.PI * 50
-    DIAL_ARC = this.CIRCUMFERENCE * (60 / 360)
+    get DIAL_ARC() {
+        return this.CIRCUMFERENCE * (60 / 360)
+    }
     X1_TANGLE = 70 + 63 * Math.cos((120 * Math.PI) / 180)
     Y1_TANGLE = 70 + 63 * Math.sin((120 * Math.PI) / 180)
     X1_CLOG = 70 + 63 * Math.cos((60 * Math.PI) / 180)
@@ -266,6 +268,7 @@ export default class MmuFlowguardMeter extends Mixins(BaseMixin, MmuMixin) {
         this.dialCircle.style.transition = `stroke-dashoffset ${duration}s ease-out`
     }
 }
+export default toNative(MmuFlowguardMeter)
 </script>
 
 <style scoped>
@@ -274,15 +277,15 @@ export default class MmuFlowguardMeter extends Mixins(BaseMixin, MmuMixin) {
     cursor: not-allowed;
 }
 .primary-color {
-    stroke: var(--v-primary-lighten1, #2ca9bc);
+    stroke: rgb(var(--v-theme-primary-lighten-1));
 }
 .warning-color {
-    stroke: var(--v-error-base, #ff0000);
+    stroke: rgb(var(--v-theme-error));
 }
 .small-text-color {
-    fill: var(--v-primary-lighten1, #2ca9bc);
+    fill: rgb(var(--v-theme-primary-lighten-1));
 }
 .small-text-warning {
-    fill: var(--v-error-base, #ff0000);
+    fill: rgb(var(--v-theme-error));
 }
 </style>

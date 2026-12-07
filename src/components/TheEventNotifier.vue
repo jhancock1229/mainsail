@@ -1,7 +1,6 @@
 <script lang="ts">
-import { CreateElement, VNode } from 'vue'
-import Component from 'vue-class-component'
-import { Mixins, Watch } from 'vue-property-decorator'
+import { Comment, h, VNode } from 'vue'
+import { Component, Watch, mixins, toNative } from 'vue-facing-decorator'
 import EventNotificationsMixin from '@/components/mixins/eventNotifications'
 import { explainError, isKlipperFault, settledKlipperMessage } from '@/plugins/errorExplainer'
 import {
@@ -27,7 +26,7 @@ const KLIPPER_MESSAGE_POLL_MS = 250
 const KLIPPER_MESSAGE_MAX_WAIT_MS = 5000
 
 @Component
-export default class TheEventNotifier extends Mixins(EventNotificationsMixin) {
+class TheEventNotifier extends mixins(EventNotificationsMixin) {
     previousSnapshot: PrinterSnapshot | null = null
     lastFired: Partial<Record<PrinterEventName, number>> = {}
     timers: number[] = []
@@ -66,12 +65,12 @@ export default class TheEventNotifier extends Mixins(EventNotificationsMixin) {
         })
     }
 
-    beforeDestroy(): void {
+    beforeUnmount(): void {
         this.timers.forEach((timer) => window.clearTimeout(timer))
     }
 
-    render(h: CreateElement): VNode {
-        return h()
+    render(): VNode {
+        return h(Comment)
     }
 
     delayEvent(event: PrinterEvent): void {
@@ -146,4 +145,5 @@ export default class TheEventNotifier extends Mixins(EventNotificationsMixin) {
         return timer
     }
 }
+export default toNative(TheEventNotifier)
 </script>

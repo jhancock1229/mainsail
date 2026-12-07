@@ -3,7 +3,7 @@
         <template #buttons>
             <v-btn
                 icon
-                tile
+                rounded="0"
                 class="d-none d-sm-flex"
                 :disabled="printerIsPrinting"
                 :color="homedAxes.includes('xyz') ? 'primary' : 'warning'"
@@ -15,8 +15,8 @@
             </v-btn>
             <v-btn
                 v-if="is_active"
-                text
-                tile
+                variant="text"
+                rounded="0"
                 class="d-none d-sm-flex"
                 :loading="loadings.includes('bedMeshClear')"
                 :title="$t('Heightmap.TitleClear')"
@@ -24,8 +24,8 @@
                 {{ $t('Heightmap.Clear') }}
             </v-btn>
             <v-btn
-                text
-                tile
+                variant="text"
+                rounded="0"
                 class="d-none d-sm-flex"
                 :loading="loadings.includes('bedMeshCalibrate')"
                 :disabled="printerIsPrinting"
@@ -35,24 +35,24 @@
             </v-btn>
         </template>
         <v-card-text class="d-sm-none text-center pb-0">
-            <v-item-group tile class="v-btn-toggle" name="controllers">
+            <v-item-group rounded="0" class="v-btn-toggle" name="controllers">
                 <v-btn
-                    text
-                    small
+                    variant="text"
+                    size="small"
                     class="px-2 minwidth-0"
                     :disabled="printerIsPrinting"
                     :color="homedAxes.includes('xyz') ? 'primary' : 'warning'"
                     :loading="loadings.includes('homeAll')"
                     :title="$t('Heightmap.TitleHomeAll')"
                     @click="homePrinter">
-                    <v-icon :color="homedAxes.includes('xyz') ? 'primary' : 'warning'" small>
+                    <v-icon :color="homedAxes.includes('xyz') ? 'primary' : 'warning'" size="small">
                         {{ mdiHome }}
                     </v-icon>
                 </v-btn>
                 <v-btn
                     v-if="bed_mesh"
-                    text
-                    small
+                    variant="text"
+                    size="small"
                     class="px-2 minwidth-0"
                     color="primary"
                     :loading="loadings.includes('bedMeshClear')"
@@ -61,8 +61,8 @@
                     {{ $t('Heightmap.Clear') }}
                 </v-btn>
                 <v-btn
-                    text
-                    small
+                    variant="text"
+                    size="small"
                     class="px-2 minwidth-0"
                     color="primary"
                     :loading="loadings.includes('bedMeshCalibrate')"
@@ -92,7 +92,7 @@
                     </v-col>
                 </v-row>
                 <v-row>
-                    <v-col class="col-12 col-sm-auto pt-0 pb-0 pl-lg-6 d-flex justify-center justify-sm-start">
+                    <v-col class="v-col-12 v-col-sm-auto pt-0 pb-0 pl-lg-6 d-flex justify-center justify-sm-start">
                         <v-switch v-model="scaleGradient" :label="$t('Heightmap.ScaleGradient')" class="mt-0 ml-5" />
                     </v-col>
                     <v-col class="d-flex justify-center pt-0 pb-6 pb-lg-3">
@@ -132,7 +132,7 @@
     </panel>
 </template>
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { mdiGrid, mdiHome } from '@mdi/js'
 import ControlMixin from '@/components/mixins/control'
@@ -142,7 +142,7 @@ import HeightmapCalibrateMeshDialog from '@/components/dialogs/HeightmapCalibrat
 @Component({
     components: { HeightmapCalibrateMeshDialog },
 })
-export default class HeightmapChartPanel extends Mixins(BaseMixin, ControlMixin, BedmeshMixin) {
+class HeightmapChartPanel extends mixins(BaseMixin, ControlMixin, BedmeshMixin) {
     mdiGrid = mdiGrid
     mdiHome = mdiHome
 
@@ -217,4 +217,5 @@ export default class HeightmapChartPanel extends Mixins(BaseMixin, ControlMixin,
         this.$socket.emit('printer.gcode.script', { script: gcode }, { loading: 'bedMeshClear' })
     }
 }
+export default toNative(HeightmapChartPanel)
 </script>

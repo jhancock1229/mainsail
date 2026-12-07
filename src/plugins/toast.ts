@@ -1,17 +1,22 @@
-import Vue from 'vue'
-import type { ToastApi } from 'vue-toast-notification'
+import { useToast, type ToastPluginApi } from 'vue-toast-notification'
 
 type ToastMethod = 'success' | 'error' | 'info' | 'warning'
 
+let api: ToastPluginApi | null = null
+
 /**
- * Toasts for code outside components (store actions, plugins), in place of the static `Vue.$toast`,
- * which Vue 3 does not have. On Vue 2 each call forwards to the `Vue.$toast` that the plugin installs in
- * main.ts. It is looked up at call time, because this module can be imported before the plugin is installed.
- * In B1 the body becomes `useToast()` and the call sites stay as they are.
+ * Toasts for code outside components (store actions, plugins), in place of the static `Vue.$toast` of Vue 2.
+ * `useToast()` mounts its own container and needs no app instance. It is created on first use, so importing
+ * this module has no side effect.
  */
-export const toast: Pick<ToastApi, ToastMethod> = {
-    success: (message, options) => Vue.$toast.success(message, options),
-    error: (message, options) => Vue.$toast.error(message, options),
-    info: (message, options) => Vue.$toast.info(message, options),
-    warning: (message, options) => Vue.$toast.warning(message, options),
+function get(): ToastPluginApi {
+    if (!api) api = useToast({ duration: 3000 })
+    return api
+}
+
+export const toast: Pick<ToastPluginApi, ToastMethod> = {
+    success: (message, options) => get().success(message, options),
+    error: (message, options) => get().error(message, options),
+    info: (message, options) => get().info(message, options),
+    warning: (message, options) => get().warning(message, options),
 }

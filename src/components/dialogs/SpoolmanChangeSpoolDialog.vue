@@ -6,7 +6,7 @@
             card-class="spoolman-change-spool-dialog"
             :margin-bottom="false">
             <template #buttons>
-                <v-btn icon tile @click="close">
+                <v-btn icon rounded="0" @click="close">
                     <v-icon>{{ mdiCloseThick }}</v-icon>
                 </v-btn>
             </template>
@@ -15,8 +15,8 @@
                     v-model="search"
                     :append-icon="mdiMagnify"
                     :label="$t('Panels.SpoolmanPanel.Search')"
-                    outlined
-                    dense
+                    variant="outlined"
+                    density="compact"
                     hide-details
                     style="max-width: 300px" />
                 <v-spacer />
@@ -45,18 +45,16 @@
             </v-card-title>
             <v-card-text class="px-0 pb-0">
                 <v-data-table
+                    v-model:sort-by="sortBy"
                     :headers="headers"
                     :items="spools"
-                    item-key="id"
+                    item-value="id"
                     :search="search"
-                    sort-by="last_used"
-                    :sort-desc="true"
                     :custom-filter="customFilter">
                     <template #no-data>
-                        <div class="text-center">{{ $t('Panels.SpoolmanPanel.NoSpools') }}</div>
-                    </template>
-                    <template #no-results>
-                        <div class="text-center">{{ $t('Panels.SpoolmanPanel.NoResults') }}</div>
+                        <div class="text-center">
+                            {{ search ? $t('Panels.SpoolmanPanel.NoResults') : $t('Panels.SpoolmanPanel.NoSpools') }}
+                        </div>
                     </template>
 
                     <template #item="{ item }">
@@ -73,17 +71,17 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop, VModel, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, VModel, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import Panel from '@/components/ui/Panel.vue'
 import { mdiCloseThick, mdiAdjust, mdiDatabase, mdiMagnify, mdiRefresh, mdiEject } from '@mdi/js'
 import { ServerSpoolmanStateSpool } from '@/store/server/spoolman/types'
 import SpoolmanChangeSpoolDialogRow from '@/components/dialogs/SpoolmanChangeSpoolDialogRow.vue'
 @Component({
+    emits: ['select-spool'],
     components: { SpoolmanChangeSpoolDialogRow, Panel },
 })
-export default class SpoolmanChangeSpoolDialog extends Mixins(BaseMixin) {
+class SpoolmanChangeSpoolDialog extends mixins(BaseMixin) {
     mdiAdjust = mdiAdjust
     mdiCloseThick = mdiCloseThick
     mdiDatabase = mdiDatabase
@@ -97,6 +95,7 @@ export default class SpoolmanChangeSpoolDialog extends Mixins(BaseMixin) {
     @Prop({ required: false, default: true }) declare readonly setActiveSpool?: boolean
 
     search = ''
+    sortBy: { key: string; order: 'asc' | 'desc' }[] = [{ key: 'last_used', order: 'desc' }]
 
     get spools(): ServerSpoolmanStateSpool[] {
         return this.$store.state.server.spoolman.spools ?? []
@@ -114,30 +113,31 @@ export default class SpoolmanChangeSpoolDialog extends Mixins(BaseMixin) {
     get headers() {
         return [
             {
-                text: ' ',
-                align: 'start',
+                title: ' ',
+                align: 'start' as const,
+                key: 'icon',
                 sortable: false,
             },
             {
-                text: this.$t('Panels.SpoolmanPanel.Filament'),
-                align: 'start',
-                value: 'filament.name',
+                title: this.$t('Panels.SpoolmanPanel.Filament'),
+                align: 'start' as const,
+                key: 'filament.name',
                 sortable: false,
             },
             {
-                text: this.$t('Panels.SpoolmanPanel.Material'),
-                align: 'center',
-                value: 'filament.material',
+                title: this.$t('Panels.SpoolmanPanel.Material'),
+                align: 'center' as const,
+                key: 'filament.material',
             },
             {
-                text: this.$t('Panels.SpoolmanPanel.LastUsed'),
-                align: 'end',
-                value: 'last_used',
+                title: this.$t('Panels.SpoolmanPanel.LastUsed'),
+                align: 'end' as const,
+                key: 'last_used',
             },
             {
-                text: this.$t('Panels.SpoolmanPanel.Weight'),
-                align: 'end',
-                value: 'remaining_weight',
+                title: this.$t('Panels.SpoolmanPanel.Weight'),
+                align: 'end' as const,
+                key: 'remaining_weight',
             },
         ]
     }
@@ -164,7 +164,10 @@ export default class SpoolmanChangeSpoolDialog extends Mixins(BaseMixin) {
         this.$store.dispatch('server/spoolman/refreshSpools')
     }
 
-    customFilter(_value: unknown, search: string, item: ServerSpoolmanStateSpool): boolean {
+    customFilter(_value: unknown, search: string, internalItem?: { raw: ServerSpoolmanStateSpool }): boolean {
+        const item = internalItem?.raw
+        if (!item) return false
+
         if (search.trim().startsWith('web+spoolman:s-')) {
             const spoolId = parseInt(search.split('-')[1] ?? -1)
             return item.id === spoolId
@@ -266,4 +269,5 @@ export default class SpoolmanChangeSpoolDialog extends Mixins(BaseMixin) {
         this.search = ''
     }
 }
+export default toNative(SpoolmanChangeSpoolDialog)
 </script>

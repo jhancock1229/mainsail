@@ -5,13 +5,10 @@
             <router-link to="/tune/heater-tuning" class="shell-heat__adjust">{{ $t('Shell.Heat.Adjust') }}</router-link>
         </div>
         <div class="shell-heat__grid">
-            <template v-for="row in rows">
-                <div :key="row.name + '-label'" class="shell-heat__label text-truncate">{{ row.label }}</div>
-                <div :key="row.name + '-value'" class="shell-heat__value">{{ row.value }}</div>
-                <div
-                    :key="row.name + '-status'"
-                    class="shell-heat__status"
-                    :class="'shell-heat__status--' + row.status">
+            <template v-for="row in rows" :key="row.name + '-label'">
+                <div class="shell-heat__label text-truncate">{{ row.label }}</div>
+                <div class="shell-heat__value">{{ row.value }}</div>
+                <div class="shell-heat__status" :class="'shell-heat__status--' + row.status">
                     {{ row.statusText }}
                 </div>
             </template>
@@ -20,8 +17,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import TemperatureCardsMixin from '@/components/mixins/temperatureCards'
 import { formatShellTemperature, resolveHeatStatus, resolveSensorTrend } from '@/plugins/shellStatus'
@@ -38,7 +34,7 @@ interface HeatRow {
 }
 
 @Component
-export default class ShellHeat extends Mixins(BaseMixin, TemperatureCardsMixin) {
+class ShellHeat extends mixins(BaseMixin, TemperatureCardsMixin) {
     @Prop({ type: Number, default: 4 }) declare readonly max: number
 
     samples: Record<string, number>[] = []
@@ -70,7 +66,7 @@ export default class ShellHeat extends Mixins(BaseMixin, TemperatureCardsMixin) 
         this.sampleTimer = window.setInterval(this.sample, TREND_SAMPLE_MS)
     }
 
-    beforeDestroy(): void {
+    beforeUnmount(): void {
         if (this.sampleTimer !== null) window.clearInterval(this.sampleTimer)
     }
 
@@ -95,6 +91,7 @@ export default class ShellHeat extends Mixins(BaseMixin, TemperatureCardsMixin) 
         return words.charAt(0).toUpperCase() + words.slice(1)
     }
 }
+export default toNative(ShellHeat)
 </script>
 
 <style scoped>
@@ -102,12 +99,6 @@ export default class ShellHeat extends Mixins(BaseMixin, TemperatureCardsMixin) 
     display: flex;
     flex-direction: column;
     gap: 16px;
-}
-
-@supports not (inset: 0) {
-    .shell-heat > * + * {
-        margin-top: 16px;
-    }
 }
 
 .shell-heat__adjust {

@@ -25,7 +25,7 @@ const klipperDocsBaseTheme = EditorView.baseTheme({
         color: '#e6e6e6',
     },
     '.cm-tooltip-klipper-docs a': {
-        color: 'var(--v-primary-base, #1976d2)',
+        color: 'rgb(var(--v-theme-primary))',
         textDecoration: 'none',
         fontWeight: 'bold',
         cursor: 'pointer',
@@ -86,7 +86,7 @@ export function KlipperDocsTooltip(baseUrl: string) {
                 const div = document.createElement('div')
                 div.className = 'cm-tooltip-klipper-docs'
 
-                div.innerHTML = i18n
+                div.innerHTML = i18n.global
                     .t('Editor.ViewModuleDocumentation', {
                         module: `<a href="${url}" rel="noopener" target="_blank">${escapedWord}</a>`,
                     })

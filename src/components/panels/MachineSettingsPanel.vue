@@ -7,13 +7,13 @@
         card-class="machine-settings-panel">
         <responsive
             :breakpoints="{
-                small: (el) => el.width < 375,
-                medium: (el) => el.width >= 375,
+                small: (el: { width: number }) => el.width < 375,
+                medium: (el: { width: number }) => el.width >= 375,
             }">
             <template #default="{ el }">
                 <v-card-text class="pt-5">
                     <v-row>
-                        <v-col :class="{ 'col-12': el.is.small, 'col-6': el.is.medium }">
+                        <v-col :class="{ 'v-col-12': el.is.small, 'v-col-6': el.is.medium }">
                             <number-input
                                 :label="$t('Panels.MachineSettingsPanel.MotionSettings.Velocity')"
                                 param="VELOCITY"
@@ -29,7 +29,7 @@
                                 unit="mm/s"
                                 @submit="sendCmd" />
                         </v-col>
-                        <v-col :class="{ 'col-12': el.is.small, 'col-6': el.is.medium }">
+                        <v-col :class="{ 'v-col-12': el.is.small, 'v-col-6': el.is.medium }">
                             <number-input
                                 :label="$t('Panels.MachineSettingsPanel.MotionSettings.SquareCornerVelocity')"
                                 param="SQUARE_CORNER_VELOCITY"
@@ -46,7 +46,7 @@
                         </v-col>
                     </v-row>
                     <v-row>
-                        <v-col :class="{ 'col-12': el.is.small, 'col-6': el.is.medium }">
+                        <v-col :class="{ 'v-col-12': el.is.small, 'v-col-6': el.is.medium }">
                             <number-input
                                 :label="$t('Panels.MachineSettingsPanel.MotionSettings.Acceleration')"
                                 param="ACCEL"
@@ -62,7 +62,7 @@
                                 unit="mm/s²"
                                 @submit="sendCmd" />
                         </v-col>
-                        <v-col :class="{ 'col-12': el.is.small, 'col-6': el.is.medium }">
+                        <v-col :class="{ 'v-col-12': el.is.small, 'v-col-6': el.is.medium }">
                             <number-input
                                 v-if="minimumCruiseRatio === null"
                                 :label="$t('Panels.MachineSettingsPanel.MotionSettings.MaxAccelToDecel')"
@@ -102,7 +102,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import Panel from '@/components/ui/Panel.vue'
 import { mdiEngine } from '@mdi/js'
@@ -117,7 +117,7 @@ import Responsive from '@/components/ui/Responsive.vue'
         Responsive,
     },
 })
-export default class MachineSettingsPanel extends Mixins(BaseMixin) {
+class MachineSettingsPanel extends mixins(BaseMixin) {
     mdiEngine = mdiEngine
 
     get toolhead() {
@@ -190,4 +190,5 @@ export default class MachineSettingsPanel extends Mixins(BaseMixin) {
         this.$socket.emit('printer.gcode.script', { script: gcode })
     }
 }
+export default toNative(MachineSettingsPanel)
 </script>

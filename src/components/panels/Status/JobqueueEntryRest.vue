@@ -1,6 +1,6 @@
 <template>
     <v-row class="d-flex flex-row flex-nowrap">
-        <v-col class="col-auto d-flex flex-column justify-center pr-0 py-0">
+        <v-col cols="auto" class="d-flex flex-column justify-center pr-0 py-0">
             <v-icon style="width: 32px">{{ mdiFileMultiple }}</v-icon>
         </v-col>
         <v-col class="py-2" style="min-width: 0; font-size: 0.875em">
@@ -11,13 +11,12 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { ServerJobQueueStateJob } from '@/store/server/jobQueue/types'
 import { mdiFileMultiple } from '@mdi/js'
 @Component
-export default class StatusPanelJobqueueEntryRest extends Mixins(BaseMixin) {
+class StatusPanelJobqueueEntryRest extends mixins(BaseMixin) {
     mdiFileMultiple = mdiFileMultiple
 
     @Prop({ type: Array, required: true }) jobs!: ServerJobQueueStateJob[]
@@ -51,9 +50,7 @@ export default class StatusPanelJobqueueEntryRest extends Mixins(BaseMixin) {
     }
 
     get headline() {
-        return this.$tc('Panels.StatusPanel.JobqueueMoreFiles', this.count, {
-            count: this.count,
-        })
+        return this.$t('Panels.StatusPanel.JobqueueMoreFiles', { count: this.count }, this.count)
     }
 
     get description() {
@@ -117,4 +114,5 @@ export default class StatusPanelJobqueueEntryRest extends Mixins(BaseMixin) {
         return output.join(' ')
     }
 }
+export default toNative(StatusPanelJobqueueEntryRest)
 </script>

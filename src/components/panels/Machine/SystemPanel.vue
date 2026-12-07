@@ -6,8 +6,8 @@
         card-class="machine-systemload-panel"
         :collapsible="true">
         <template #buttons>
-            <v-btn text tile class="d-none d-md-flex" @click="dialogDevices = true">
-                <v-icon small class="mr-1">{{ mdiUsb }}</v-icon>
+            <v-btn variant="text" rounded="0" class="d-none d-md-flex" @click="dialogDevices = true">
+                <v-icon size="small" class="mr-1">{{ mdiUsb }}</v-icon>
                 {{ $t('Editor.DeviceDialog') }}
             </v-btn>
         </template>
@@ -26,7 +26,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '../../mixins/base'
 import Panel from '@/components/ui/Panel.vue'
 import { caseInsensitiveSort } from '@/plugins/helpers'
@@ -36,7 +36,7 @@ import SystemPanelMcu from '@/components/panels/Machine/SystemPanelMcu.vue'
 @Component({
     components: { SystemPanelMcu, SystemPanelHost, Panel },
 })
-export default class SystemPanel extends Mixins(BaseMixin) {
+class SystemPanel extends mixins(BaseMixin) {
     mdiCloseThick = mdiCloseThick
     mdiMemory = mdiMemory
     mdiUsb = mdiUsb
@@ -59,6 +59,7 @@ export default class SystemPanel extends Mixins(BaseMixin) {
         return this.mcus.length > 0 || this.hostStats
     }
 }
+export default toNative(SystemPanel)
 </script>
 
 <style scoped>

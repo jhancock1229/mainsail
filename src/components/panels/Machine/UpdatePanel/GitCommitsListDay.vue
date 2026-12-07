@@ -1,9 +1,9 @@
 <template>
     <div>
-        <v-timeline-item small class="git-commit-list-day">
+        <v-timeline-item size="small" class="git-commit-list-day">
             <v-row class="pt-0">
                 <v-col class="pr-12">
-                    <h3 class="caption">
+                    <h3 class="text-caption">
                         {{ $t('Machine.UpdatePanel.CommitsOnDate', { date: groupedCommitsDate }) }}
                     </h3>
                     <ul class="commits mt-3 pl-0">
@@ -20,7 +20,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import {
     ServerUpdateManagerStateGitRepo,
@@ -32,7 +32,7 @@ import GitCommitsListDayCommit from '@/components/panels/Machine/UpdatePanel/Git
 @Component({
     components: { Panel, GitCommitsListDayCommit },
 })
-export default class GitCommitsListDay extends Mixins(BaseMixin) {
+class GitCommitsListDay extends mixins(BaseMixin) {
     @Prop({ required: true }) readonly groupedCommits!: ServerUpdateManagerStateGitRepoGroupedCommits
     @Prop({ required: true }) readonly repo!: ServerUpdateManagerStateGitRepo
 
@@ -44,6 +44,7 @@ export default class GitCommitsListDay extends Mixins(BaseMixin) {
         })
     }
 }
+export default toNative(GitCommitsListDay)
 </script>
 
 <style scoped>

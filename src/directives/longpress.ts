@@ -1,4 +1,4 @@
-import Vue, { DirectiveBinding, VNode } from 'vue'
+import type { Directive, DirectiveBinding } from 'vue'
 
 export type LongpressEvent = Partial<Touch> & { preventDefault: () => void }
 
@@ -14,14 +14,17 @@ function resolveHandler(value: LongpressBinding): (e: LongpressEvent) => void {
     return (e: LongpressEvent) => value.handler(e, ...value.args)
 }
 
-Vue.directive('longpress', {
-    bind: function (el: HTMLElement, binding: DirectiveBinding<LongpressBinding>, vNode: VNode) {
+/**
+ * v-longpress[:delayMs]="handler" or "{ handler, args }". Registered in main.ts.
+ */
+export const Longpress: Directive<HTMLElement, LongpressBinding> = {
+    beforeMount(el: HTMLElement, binding: DirectiveBinding<LongpressBinding>) {
         // Make sure expression provided is a function or { handler, args } object
         if (typeof binding.value !== 'function' && typeof binding.value?.handler !== 'function') {
             // Fetch name of component
-            const compName = vNode.context?.$options.name
+            const compName = binding.instance?.$options.name
             // pass warning to console
-            let warn = `[longpress:] provided expression '${binding.expression}' is not a function or { handler, args } object`
+            let warn = `[longpress:] provided value is not a function or { handler, args } object`
             if (compName) {
                 warn += ` Found in component '${compName}' `
             }
@@ -124,4 +127,4 @@ Vue.directive('longpress', {
 
         document.addEventListener('scroll', cancel, { passive: true })
     },
-})
+}

@@ -7,12 +7,13 @@
 <script lang="ts">
 // Inspired by this repo: https://github.com/surmon-china/vue-codemirror
 
-import { Component, Mixins, Prop, Ref, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import ThemeMixin from '@/components/mixins/theme'
 import { basicSetup } from 'codemirror'
 import { EditorView, keymap } from '@codemirror/view'
 import { EditorState, Prec } from '@codemirror/state'
+import { markRaw } from 'vue'
 import { vscodeDark, vscodeLight } from '@uiw/codemirror-theme-vscode'
 import { indentUnit, syntaxHighlighting } from '@codemirror/language'
 import { klipperConfig, gcode } from '@/plugins/codemirror/lezer'
@@ -30,8 +31,8 @@ import {
     yamlLightHighlightStyle,
 } from '@/plugins/codemirror/highlightStyles'
 
-@Component
-export default class Codemirror extends Mixins(BaseMixin, ThemeMixin) {
+@Component({ emits: ['ready', 'lineChange', 'update:modelValue'] })
+class Codemirror extends mixins(BaseMixin, ThemeMixin) {
     private content = ''
     private codemirror: null | EditorView = null
     private cminstance: null | EditorView = null
@@ -41,8 +42,9 @@ export default class Codemirror extends Mixins(BaseMixin, ThemeMixin) {
     @Prop({ required: false, default: '' })
     declare readonly code: string
 
+    // `v-model` in Vue 3: `modelValue` / `update:modelValue` (Vue 2: `value` / `input`)
     @Prop({ required: false, default: '' })
-    declare value: string
+    declare modelValue: string
 
     @Prop({ required: false, default: 'codemirror' })
     declare readonly name: string
@@ -50,7 +52,7 @@ export default class Codemirror extends Mixins(BaseMixin, ThemeMixin) {
     @Prop({ required: false, default: '' })
     declare readonly fileExtension: string
 
-    @Watch('value')
+    @Watch('modelValue')
     valueChanged(newVal: string) {
         const cm_value = this.cminstance?.state?.doc.toString()
         if (newVal !== cm_value) {
@@ -62,7 +64,7 @@ export default class Codemirror extends Mixins(BaseMixin, ThemeMixin) {
         this.initialize()
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         this.destroy()
     }
 
@@ -71,13 +73,17 @@ export default class Codemirror extends Mixins(BaseMixin, ThemeMixin) {
     }
 
     initialize() {
-        this.codemirror = new EditorView({
-            parent: this.editor,
-        })
+        // markRaw: a reactive proxy around the view breaks CodeMirror's identity checks (no syntax highlighting) and
+        // slows every access down
+        this.codemirror = markRaw(
+            new EditorView({
+                parent: this.editor,
+            })
+        )
         this.cminstance = this.codemirror
 
         this.$nextTick(() => {
-            this.setCmValue(this.code || this.value || this.content)
+            this.setCmValue(this.code || this.modelValue || this.content)
 
             this.$emit('ready', this.codemirror)
         })
@@ -104,7 +110,7 @@ export default class Codemirror extends Mixins(BaseMixin, ThemeMixin) {
                 }
                 this.content = update.state?.doc.toString()
                 if (this.$emit) {
-                    this.$emit('input', this.content)
+                    this.$emit('update:modelValue', this.content)
                 }
             }),
         ]
@@ -159,4 +165,5 @@ export default class Codemirror extends Mixins(BaseMixin, ThemeMixin) {
         return this.$store.state.gui.editor.klipperDocsTooltips ?? true
     }
 }
+export default toNative(Codemirror)
 </script>

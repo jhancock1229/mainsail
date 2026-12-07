@@ -19,7 +19,8 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop, Ref, Watch } from 'vue-property-decorator'
+import { markRaw } from 'vue'
+import { Component, Prop, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { GuiWebcamStateWebcam } from '@/store/gui/webcams/types'
 import WebcamMixin from '@/components/mixins/webcam'
@@ -36,7 +37,7 @@ interface RTCIceServerWithCredentialType extends RTCIceServer {
 }
 
 @Component
-export default class WebrtcMediaMTX extends Mixins(BaseMixin, WebcamMixin) {
+class WebrtcMediaMTX extends mixins(BaseMixin, WebcamMixin) {
     capitalize = capitalize
 
     @Prop({ required: true }) readonly camSettings!: GuiWebcamStateWebcam
@@ -59,7 +60,7 @@ export default class WebrtcMediaMTX extends Mixins(BaseMixin, WebcamMixin) {
     aspectRatio: number | null = null
 
     // stop the video and close the streams if the component is going to be destroyed so we don't leave hanging streams
-    beforeDestroy() {
+    beforeUnmount() {
         this.terminate()
 
         // clear any potentially open restart timeout
@@ -239,10 +240,12 @@ export default class WebrtcMediaMTX extends Mixins(BaseMixin, WebcamMixin) {
         this.log('ice servers:', iceServers)
 
         // https://webrtc.org/getting-started/unified-plan-transition-guide
-        this.pc = new RTCPeerConnection({
-            iceServers,
-            sdpSemantics: 'unified-plan',
-        } as RTCConfiguration & { sdpSemantics?: string })
+        this.pc = markRaw(
+            new RTCPeerConnection({
+                iceServers,
+                sdpSemantics: 'unified-plan',
+            } as RTCConfiguration & { sdpSemantics?: string })
+        )
 
         const direction = 'sendrecv'
         this.pc.addTransceiver('video', { direction })
@@ -404,16 +407,11 @@ export default class WebrtcMediaMTX extends Mixins(BaseMixin, WebcamMixin) {
         this.aspectRatio = this.updateAspectRatioFromVideo(this.video)
     }
 }
+export default toNative(WebrtcMediaMTX)
 </script>
 
 <style scoped>
 ._webcam_webrtc_output {
     aspect-ratio: calc(3 / 2);
-}
-
-@supports not (aspect-ratio: 1) {
-    ._webcam_webrtc_output {
-        min-height: 12rem;
-    }
 }
 </style>

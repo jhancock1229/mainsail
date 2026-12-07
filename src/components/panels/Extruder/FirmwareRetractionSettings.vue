@@ -3,11 +3,11 @@
         <v-container>
             <responsive
                 :breakpoints="{
-                    small: (el) => el.width <= 350,
+                    small: (el: { width: number }) => el.width <= 350,
                 }">
                 <template #default="{ el }">
                     <v-row>
-                        <v-col :class="{ 'col-12': el.is.small }">
+                        <v-col :class="{ 'v-col-12': el.is.small }">
                             <number-input
                                 :label="$t('Panels.ExtruderControlPanel.FirmwareRetractionSettings.RetractLength')"
                                 param="RETRACT_LENGTH"
@@ -23,7 +23,7 @@
                                 unit="mm"
                                 @submit="sendCmd" />
                         </v-col>
-                        <v-col :class="{ 'col-12': el.is.small }">
+                        <v-col :class="{ 'v-col-12': el.is.small }">
                             <number-input
                                 :label="$t('Panels.ExtruderControlPanel.FirmwareRetractionSettings.RetractSpeed')"
                                 param="RETRACT_SPEED"
@@ -41,7 +41,7 @@
                         </v-col>
                     </v-row>
                     <v-row>
-                        <v-col :class="{ 'col-12': el.is.small }">
+                        <v-col :class="{ 'v-col-12': el.is.small }">
                             <number-input
                                 :label="
                                     $t('Panels.ExtruderControlPanel.FirmwareRetractionSettings.UnretractExtraLength')
@@ -59,7 +59,7 @@
                                 unit="mm"
                                 @submit="sendCmd" />
                         </v-col>
-                        <v-col :class="{ 'col-12': el.is.small }">
+                        <v-col :class="{ 'v-col-12': el.is.small }">
                             <number-input
                                 :label="$t('Panels.ExtruderControlPanel.FirmwareRetractionSettings.UnretractSpeed')"
                                 param="UNRETRACT_SPEED"
@@ -83,7 +83,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import { Debounce } from '@/plugins/debounce'
 import BaseMixin from '@/components/mixins/base'
 import Panel from '@/components/ui/Panel.vue'
@@ -94,7 +94,7 @@ import ControlMixin from '@/components/mixins/control'
 @Component({
     components: { Panel, NumberInput, Responsive },
 })
-export default class FirmwareRetractionSettings extends Mixins(BaseMixin, ControlMixin) {
+class FirmwareRetractionSettings extends mixins(BaseMixin, ControlMixin) {
     get retractLength(): number {
         return Math.floor((this.$store.state.printer?.firmware_retraction?.retract_length ?? 0) * 100) / 100
     }
@@ -144,4 +144,5 @@ export default class FirmwareRetractionSettings extends Mixins(BaseMixin, Contro
         this.$socket.emit('printer.gcode.script', { script: gcode })
     }
 }
+export default toNative(FirmwareRetractionSettings)
 </script>

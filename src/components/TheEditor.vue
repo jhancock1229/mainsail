@@ -4,7 +4,7 @@
             v-model="show"
             persistent
             fullscreen
-            hide-overlay
+            :scrim="false"
             :transition="false"
             @close="close"
             @keydown.esc="escClose"
@@ -14,44 +14,58 @@
             @keydown.meta.s.prevent="save(null)">
             <panel card-class="editor-dialog" :icon="editorIcon" :title="title">
                 <template #buttons>
-                    <v-btn v-if="!markdownPreview" text tile class="d-none d-md-flex" @click="dialogDevices = true">
-                        <v-icon small class="mr-1">{{ mdiUsb }}</v-icon>
+                    <v-btn
+                        v-if="!markdownPreview"
+                        variant="text"
+                        rounded="0"
+                        class="d-none d-md-flex"
+                        @click="dialogDevices = true">
+                        <v-icon size="small" class="mr-1">{{ mdiUsb }}</v-icon>
                         {{ $t('Editor.DeviceDialog') }}
                     </v-btn>
-                    <v-btn v-if="isMarkdown && isWriteable" text tile @click="markdownEditing = !markdownEditing">
-                        <v-icon small class="mr-1">
+                    <v-btn
+                        v-if="isMarkdown && isWriteable"
+                        variant="text"
+                        rounded="0"
+                        @click="markdownEditing = !markdownEditing">
+                        <v-icon size="small" class="mr-1">
                             {{ markdownToggleIcon }}
                         </v-icon>
                         {{ markdownToggleLabel }}
                     </v-btn>
                     <v-btn
                         v-if="restartServiceName === 'klipper'"
-                        text
-                        tile
+                        variant="text"
+                        rounded="0"
                         :href="klipperConfigReference"
                         target="_blank"
                         class="d-none d-md-flex">
-                        <v-icon small class="mr-1">{{ mdiHelp }}</v-icon>
+                        <v-icon size="small" class="mr-1">{{ mdiHelp }}</v-icon>
                         {{ $t('Editor.ConfigReference') }}
                     </v-btn>
-                    <v-btn v-if="existsFileStructure" text tile class="d-none d-md-flex" @click="toggleFileStructure">
-                        <v-icon small class="mr-1">{{ mdiFormatListCheckbox }}</v-icon>
+                    <v-btn
+                        v-if="existsFileStructure"
+                        variant="text"
+                        rounded="0"
+                        class="d-none d-md-flex"
+                        @click="toggleFileStructure">
+                        <v-icon size="small" class="mr-1">{{ mdiFormatListCheckbox }}</v-icon>
                         {{ $t('Editor.FileStructure') }}
                     </v-btn>
                     <v-btn
                         v-if="restartServiceNameExists"
                         color="primary"
-                        text
-                        tile
+                        variant="text"
+                        rounded="0"
                         class="d-none d-sm-flex"
                         @click="save(restartServiceName)">
-                        <v-icon small class="mr-1">{{ mdiRestart }}</v-icon>
+                        <v-icon size="small" class="mr-1">{{ mdiRestart }}</v-icon>
                         {{ $t('Editor.SaveRestart') }}
                     </v-btn>
-                    <v-btn v-if="isWriteable && !markdownPreview" icon tile @click="save(null)">
+                    <v-btn v-if="isWriteable && !markdownPreview" icon variant="text" rounded="0" @click="save(null)">
                         <v-icon>{{ mdiContentSave }}</v-icon>
                     </v-btn>
-                    <v-btn icon tile @click="close">
+                    <v-btn icon variant="text" rounded="0" @click="close">
                         <v-icon>{{ mdiCloseThick }}</v-icon>
                     </v-btn>
                 </template>
@@ -66,47 +80,21 @@
                             class="codemirror"
                             :class="{ withSidebar: existsFileStructure && fileStructureSidebar }"
                             @ready="restorePosition"
-                            @lineChange="lineChanges" />
+                            @line-change="lineChanges" />
                         <markdown-preview-async v-else :source="sourcecode" :source-url="sourceUrl" />
                     </keep-alive>
                     <div v-if="existsFileStructure && fileStructureSidebar" class="d-none d-md-flex structure-sidebar">
-                        <v-treeview
-                            activatable
-                            dense
-                            :active="structureActive"
-                            :open="structureOpen"
-                            :item-key="treeviewItemKeyProp"
+                        <editor-file-structure
+                            v-model:opened="structureOpen"
                             :items="configFileStructure"
-                            class="w-100"
-                            @update:active="activeChanges">
-                            <template #label="{ item }">
-                                <div
-                                    class="cursor-pointer _structure-sidebar-item"
-                                    :class="
-                                        item.type == 'item' ? '_structure-sidebar-key' : '_structure-sidebar-section'
-                                    "
-                                    @click="activeChangesItemClick">
-                                    {{ item.name }}
-                                </div>
-                            </template>
-                            <template v-if="restartServiceName === 'klipper'" #append="{ item }">
-                                <v-btn
-                                    v-if="item.type == 'section'"
-                                    icon
-                                    small
-                                    plain
-                                    color="grey darken-2"
-                                    :href="klipperConfigReference + '#' + item.name.split(' ')[0]"
-                                    target="_blank">
-                                    <v-icon small class="mr-1">{{ mdiHelpCircle }}</v-icon>
-                                </v-btn>
-                            </template>
-                        </v-treeview>
+                            :activated="structureActive"
+                            :docs-links="restartServiceName === 'klipper'"
+                            @select-line="gotoLine" />
                     </div>
                 </v-card-text>
             </panel>
         </v-dialog>
-        <v-snackbar v-model="loaderBool" :timeout="-1" fixed right bottom>
+        <v-snackbar v-model="loaderBool" :timeout="-1" location="bottom right">
             <div>
                 {{ snackbarHeadline }}
                 <br />
@@ -120,14 +108,14 @@
                 <br />
                 <v-progress-linear
                     class="mt-2"
-                    :value="(100 * loaderProgress.loaded) / loaderProgress.total"></v-progress-linear>
+                    :model-value="(100 * loaderProgress.loaded) / loaderProgress.total"></v-progress-linear>
             </template>
             <template v-else>
                 <v-progress-linear class="mt-2" indeterminate></v-progress-linear>
             </template>
-            <template #action="{ attrs }">
-                <v-btn color="red" text v-bind="attrs" style="min-width: auto" tile @click="cancelDownload">
-                    <v-icon class="0">{{ mdiClose }}</v-icon>
+            <template #actions>
+                <v-btn color="red" variant="text" style="min-width: auto" rounded="0" @click="cancelDownload">
+                    <v-icon>{{ mdiClose }}</v-icon>
                 </v-btn>
             </template>
         </v-snackbar>
@@ -138,28 +126,30 @@
                 :title="$t('Editor.UnsavedChanges')"
                 :margin-bottom="false">
                 <template #buttons>
-                    <v-btn icon tile @click="dialogConfirmChange = false">
+                    <v-btn icon variant="text" rounded="0" @click="dialogConfirmChange = false">
                         <v-icon>{{ mdiCloseThick }}</v-icon>
                     </v-btn>
                 </template>
                 <v-card-text class="pt-3">
                     <v-row>
                         <v-col>
-                            <p class="body-1 mb-2">{{ $t('Editor.UnsavedChangesMessage', { filename: filename }) }}</p>
-                            <p class="body-2">{{ $t('Editor.UnsavedChangesSubMessage') }}</p>
+                            <p class="text-body-1 mb-2">
+                                {{ $t('Editor.UnsavedChangesMessage', { filename: filename }) }}
+                            </p>
+                            <p class="text-body-2">{{ $t('Editor.UnsavedChangesSubMessage') }}</p>
                         </v-col>
                     </v-row>
                 </v-card-text>
                 <v-card-actions>
                     <v-spacer />
-                    <v-btn text @click="discardChanges">
+                    <v-btn variant="text" @click="discardChanges">
                         {{ $t('Editor.DontSave') }}
                     </v-btn>
-                    <v-btn text color="primary" @click="save">
+                    <v-btn variant="text" color="primary" @click="save">
                         {{ $t('Editor.SaveClose') }}
                     </v-btn>
                     <template v-if="restartServiceNameExists">
-                        <v-btn text color="primary" @click="save(restartServiceName)">
+                        <v-btn variant="text" color="primary" @click="save(restartServiceName)">
                             {{ $t('Editor.SaveRestart') }}
                         </v-btn>
                     </template>
@@ -171,7 +161,8 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Ref, Watch } from 'vue-property-decorator'
+import { defineAsyncComponent, markRaw } from 'vue'
+import { Component, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { capitalize, escapePath, formatFilesize, windowBeforeUnloadFunction } from '@/plugins/helpers'
 import Panel from '@/components/ui/Panel.vue'
@@ -190,9 +181,12 @@ import {
     mdiFormatListCheckbox,
 } from '@mdi/js'
 import DevicesDialog from '@/components/dialogs/DevicesDialog.vue'
+import EditorFileStructure from '@/components/inputs/EditorFileStructure.vue'
 import { ConfigFileSection } from '@/store/files/types'
 import type { EditorView } from '@codemirror/view'
 import { EditorPositionMemory } from '@/plugins/codemirror/EditorPositionMemory'
+import { configFileStructureKey, parseConfigFileStructure } from '@/plugins/configFileStructure'
+import { Debounce } from '@/plugins/debounce'
 
 const editorPositions = new EditorPositionMemory()
 
@@ -201,17 +195,20 @@ const editorPositions = new EditorPositionMemory()
         DevicesDialog,
         Panel,
         CodemirrorAsync,
-        MarkdownPreviewAsync: () => import('@/components/inputs/MarkdownPreview.vue'),
+        EditorFileStructure,
+        MarkdownPreviewAsync: defineAsyncComponent(() => import('@/components/inputs/MarkdownPreview.vue')),
     },
 })
-export default class TheEditor extends Mixins(BaseMixin) {
+class TheEditor extends mixins(BaseMixin) {
     dialogConfirmChange = false
     dialogDevices = false
     markdownEditing = false
-    treeviewItemKeyProp = 'line' as const
     structureActive: number[] = []
     structureOpen: number[] = []
-    structureActiveChangedBySidebar: boolean = false
+    // kept in data and replaced only when the structure changes: rebuilding it on every keystroke made the tree view
+    // re-render and typing slow
+    configFileStructure: ConfigFileSection[] = []
+    structureKey = ''
 
     formatFilesize = formatFilesize
 
@@ -229,7 +226,7 @@ export default class TheEditor extends Mixins(BaseMixin) {
     mdiUsb = mdiUsb
     mdiFormatListCheckbox = mdiFormatListCheckbox
 
-    @Ref() readonly editor!: typeof Codemirror
+    @Ref() readonly editor!: InstanceType<typeof Codemirror>
 
     get changed() {
         return this.$store.state.editor.changed ?? false
@@ -390,46 +387,22 @@ export default class TheEditor extends Mixins(BaseMixin) {
         this.$store.dispatch('gui/saveSetting', { name: 'editor.fileStructureSidebar', value: newVal })
     }
 
-    get configFileStructure(): ConfigFileSection[] {
-        if (!['conf', 'cfg'].includes(this.fileExtension)) return []
-
-        const lines = this.sourcecode.split(/\n/gi)
-        const regex = /^[^#\S]*?(\[(?<section>.*?)]|(?<name>\w+)\s*?[:=])/gim
-        const structure: ConfigFileSection[] = []
-
-        for (let i = 0; i < lines.length; i++) {
-            const line = lines[i]
-            const matches = [...line.matchAll(regex)]
-
-            // break if no matches were found
-            if (matches.length === 0) continue
-
-            const match = matches[0]
-            if (match['groups']['section']) {
-                structure.push({
-                    name: match['groups']['section'],
-                    type: 'section',
-                    line: i + 1,
-                    children: [],
-                })
-
-                continue
-            }
-
-            if (structure.length && match['groups']['name']) {
-                structure[structure.length - 1]['children'].push({
-                    name: match['groups']['name'],
-                    type: 'item',
-                    line: i + 1,
-                })
-            }
-        }
-
-        return structure
-    }
-
     get existsFileStructure() {
         return this.configFileStructure.length > 0
+    }
+
+    updateFileStructure() {
+        const structure = ['conf', 'cfg'].includes(this.fileExtension) ? parseConfigFileStructure(this.sourcecode) : []
+        const key = configFileStructureKey(structure)
+        if (key === this.structureKey) return
+
+        this.structureKey = key
+        this.configFileStructure = markRaw(structure)
+    }
+
+    @Debounce(300)
+    updateFileStructureDebounced() {
+        this.updateFileStructure()
     }
 
     toggleFileStructure() {
@@ -477,38 +450,31 @@ export default class TheEditor extends Mixins(BaseMixin) {
         })
     }
 
-    // Relies on event bubbling to flip the flag before treeview active change is handled
-    activeChangesItemClick() {
-        this.structureActiveChangedBySidebar = true
-    }
-
-    activeChanges(activeItems: Array<ConfigFileSection[typeof this.treeviewItemKeyProp]>) {
-        if (!this.structureActiveChangedBySidebar) {
-            return
-        }
-
-        this.structureActiveChangedBySidebar = false
-
-        if (!activeItems.length) {
-            return
-        }
-
-        this.editor?.gotoLine(activeItems[0])
+    gotoLine(line: number) {
+        this.editor?.gotoLine(line)
     }
 
     lineChanges(line: number) {
-        this.configFileStructure?.map((item) => {
-            if (item.line == line) {
-                this.structureActive = [line]
-            } else {
-                item.children?.map((child) => {
-                    if (child.line == line) {
-                        this.structureActive = [line]
-                        if (!this.structureOpen.includes(item.line)) this.structureOpen.push(item.line)
-                    }
-                })
-            }
-        })
+        // called for every selection change (each keystroke): only touch the tree view when its state changes
+        const section = this.configFileStructure.find(
+            (item) => item.line === line || item.children.some((child) => child.line === line)
+        )
+        if (!section) return
+
+        if (this.structureActive.length !== 1 || this.structureActive[0] !== line) this.structureActive = [line]
+        if (section.line !== line && !this.structureOpen.includes(section.line)) this.structureOpen.push(section.line)
+    }
+
+    @Watch('filename', { immediate: true })
+    filenameChanged() {
+        this.updateFileStructure()
+    }
+
+    @Watch('sourcecode')
+    sourcecodeChanged() {
+        // a file that was just opened gets its structure at once, edits after a pause in typing
+        if (this.configFileStructure.length === 0) this.updateFileStructure()
+        else this.updateFileStructureDebounced()
     }
 
     @Watch('changed')
@@ -528,13 +494,14 @@ export default class TheEditor extends Mixins(BaseMixin) {
         this.markdownEditing = false
     }
 }
+export default toNative(TheEditor)
 </script>
 <style scoped>
-::v-deep .ͼ1 .cm-panel.cm-search *:focus:not(.focus-visible) {
+:deep(.ͼ1 .cm-panel.cm-search *:focus:not(.focus-visible)) {
     outline: none;
 }
 
-::v-deep .ͼ1 .cm-panel.cm-search input[type='checkbox'] {
+:deep(.ͼ1 .cm-panel.cm-search input[type='checkbox']) {
     width: 2.2em;
     height: 2.2em;
     color: dodgerblue;
@@ -544,7 +511,7 @@ export default class TheEditor extends Mixins(BaseMixin) {
     outline: 0;
     flex-grow: 0;
     border-radius: 4px;
-    background: var(--v-toolbar-base);
+    background: var(--ms-toolbar-base);
     transition: background 300ms;
     cursor: pointer;
     margin-right: 0.5em;
@@ -552,7 +519,7 @@ export default class TheEditor extends Mixins(BaseMixin) {
 
 /* Pseudo element for check styling */
 
-::v-deep .ͼ1 .cm-panel.cm-search input[type='checkbox']::before {
+:deep(.ͼ1 .cm-panel.cm-search input[type='checkbox']::before) {
     content: '';
     color: transparent;
     display: block;
@@ -568,11 +535,11 @@ export default class TheEditor extends Mixins(BaseMixin) {
 
 /* Checked */
 
-::v-deep .ͼ1 .cm-panel.cm-search input[type='checkbox']:checked {
+:deep(.ͼ1 .cm-panel.cm-search input[type='checkbox']:checked) {
     background-color: var(--color-primary);
 }
 
-::v-deep .ͼ1 .cm-panel.cm-search input[type='checkbox']:checked::before {
+:deep(.ͼ1 .cm-panel.cm-search input[type='checkbox']:checked::before) {
     box-shadow: none;
     background-color: var(--color-primary);
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E %3Cpath d='M15.88 8.29L10 14.17l-1.88-1.88a.996.996 0 1 0-1.41 1.41l2.59 2.59c.39.39 1.02.39 1.41 0L17.3 9.7a.996.996 0 0 0 0-1.41c-.39-.39-1.03-.39-1.42 0z' fill='%23fffff'/%3E %3C/svg%3E");
@@ -603,29 +570,7 @@ html.theme--light .structure-sidebar {
     box-shadow: -4px 0 8px rgba(0, 0, 0, 0.12);
 }
 
-._structure-sidebar-item {
-    text-overflow: ellipsis;
-    overflow: hidden;
-    white-space: nowrap;
-}
-
-._structure-sidebar-section {
-    color: #4ec9b0;
-}
-
-._structure-sidebar-key {
-    color: #569cd6;
-}
-
-html.theme--light ._structure-sidebar-section {
-    color: #267f99;
-}
-
-html.theme--light ._structure-sidebar-key {
-    color: #0000ff;
-}
-
-::v-deep .v-treeview-node__level + .v-treeview-node__level {
-    width: 12px;
+.structure-sidebar :deep(.v-list-group) {
+    --list-indent-size: 12px;
 }
 </style>

@@ -1,5 +1,4 @@
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { hasPin, KioskAction, KioskSettings } from '@/plugins/kiosk'
 import { askKioskPin, authorizeKiosk } from '@/plugins/kioskGuard'
@@ -13,7 +12,7 @@ export interface KioskPage {
 }
 
 @Component
-export default class KioskMixin extends Mixins(BaseMixin) {
+export default class KioskMixin extends mixins(BaseMixin) {
     get kioskSettings(): KioskSettings {
         return this.$store.getters['gui/getKioskSettings']
     }

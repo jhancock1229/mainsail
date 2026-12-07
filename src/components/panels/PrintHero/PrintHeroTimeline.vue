@@ -15,7 +15,7 @@
                 :style="marker.style" />
         </div>
         <ul class="print-hero-timeline__events pl-0 mt-3 mb-0">
-            <li v-if="hiddenEventsCount > 0" class="print-hero-timeline__event text--disabled">
+            <li v-if="hiddenEventsCount > 0" class="print-hero-timeline__event text-disabled">
                 {{ $t('Panels.PrintHeroPanel.Timeline.Earlier', { count: hiddenEventsCount }) }}
             </li>
             <li
@@ -24,7 +24,7 @@
                 class="print-hero-timeline__event"
                 :class="{ 'print-hero-timeline__event--latest': index === visibleEvents.length - 1 }">
                 <span class="print-hero-timeline__dot" :class="'print-hero-timeline__dot--' + event.type" />
-                <span v-if="event.time" class="print-hero-timeline__time text--secondary">{{ event.time }}</span>
+                <span v-if="event.time" class="print-hero-timeline__time text-medium-emphasis">{{ event.time }}</span>
                 <span>{{ event.label }}</span>
             </li>
         </ul>
@@ -32,9 +32,8 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
-import { DateTimeFormatOptions } from 'vue-i18n'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
+type DateTimeFormatOptions = Intl.DateTimeFormatOptions
 import BaseMixin from '@/components/mixins/base'
 import {
     formatPrintTimelineOffset,
@@ -59,7 +58,7 @@ interface TimelineListItem {
 }
 
 @Component
-export default class PrintHeroTimeline extends Mixins(BaseMixin) {
+class PrintHeroTimeline extends mixins(BaseMixin) {
     @Prop({ type: Object, default: null }) readonly timeline!: PrintTimeline | null
     @Prop({ type: Number, default: 0 }) readonly remaining!: number
 
@@ -161,6 +160,7 @@ export default class PrintHeroTimeline extends Mixins(BaseMixin) {
         }
     }
 }
+export default toNative(PrintHeroTimeline)
 </script>
 
 <style scoped>
@@ -181,7 +181,7 @@ export default class PrintHeroTimeline extends Mixins(BaseMixin) {
     position: absolute;
     top: 0;
     bottom: 0;
-    background: var(--v-primary-base);
+    background: rgb(var(--v-theme-primary));
     transition: width 0.5s linear;
 }
 
@@ -205,7 +205,7 @@ export default class PrintHeroTimeline extends Mixins(BaseMixin) {
     height: 10px;
     margin: -5px 0 0 -5px;
     border-radius: 50%;
-    border: 2px solid var(--v-primary-base);
+    border: 2px solid rgb(var(--v-theme-primary));
     background: #fff;
     box-sizing: border-box;
 }
@@ -219,28 +219,11 @@ export default class PrintHeroTimeline extends Mixins(BaseMixin) {
     line-height: 1.5;
 }
 
-@supports not (inset: 0) {
-    .print-hero-timeline__events > * {
-        margin-right: 16px;
-        margin-bottom: 4px;
-    }
-
-    .print-hero-timeline__events {
-        margin-bottom: -4px;
-    }
-}
-
 .print-hero-timeline__event {
     display: flex;
     align-items: center;
     gap: 6px;
     white-space: nowrap;
-}
-
-@supports not (inset: 0) {
-    .print-hero-timeline__event > * + * {
-        margin-left: 6px;
-    }
 }
 
 .print-hero-timeline__event--latest {
@@ -255,7 +238,7 @@ export default class PrintHeroTimeline extends Mixins(BaseMixin) {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: var(--v-primary-base);
+    background: rgb(var(--v-theme-primary));
     flex: none;
 }
 
@@ -271,14 +254,14 @@ export default class PrintHeroTimeline extends Mixins(BaseMixin) {
 
 .print-hero-timeline__dot--complete,
 .print-hero-timeline__marker--complete {
-    background: var(--v-success-base);
-    border-color: var(--v-success-base);
+    background: rgb(var(--v-theme-success));
+    border-color: rgb(var(--v-theme-success));
 }
 
 .print-hero-timeline__dot--error,
 .print-hero-timeline__marker--error {
-    background: var(--v-error-base);
-    border-color: var(--v-error-base);
+    background: rgb(var(--v-theme-error));
+    border-color: rgb(var(--v-theme-error));
 }
 
 .print-hero-timeline__dot--cancelled,

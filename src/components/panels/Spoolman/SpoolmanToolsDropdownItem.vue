@@ -1,6 +1,6 @@
 <template>
     <v-list-item>
-        <v-btn small @click="showChangeSpoolDialog = true">
+        <v-btn size="small" @click="showChangeSpoolDialog = true">
             <span v-if="color != null" class="_extruderColorState mr-2" :style="dotStyle" />
             {{ name }}
             <span v-if="spoolId === null" class="font-italic ml-1">({{ $t('Panels.SpoolmanPanel.NoSpool') }})</span>
@@ -11,14 +11,14 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { ServerSpoolmanStateSpool } from '@/store/server/spoolman/types'
 
 @Component({
     components: {},
 })
-export default class SpoolmanToolsDropdownItem extends Mixins(BaseMixin) {
+class SpoolmanToolsDropdownItem extends mixins(BaseMixin) {
     @Prop({ required: false, default: false }) readonly objectName!: string
 
     showChangeSpoolDialog = false
@@ -51,6 +51,7 @@ export default class SpoolmanToolsDropdownItem extends Mixins(BaseMixin) {
         return this.$store.state.server.spoolman.spools ?? []
     }
 }
+export default toNative(SpoolmanToolsDropdownItem)
 </script>
 
 <style scoped>

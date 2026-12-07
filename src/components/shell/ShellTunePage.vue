@@ -4,9 +4,9 @@
         <shell-tabs
             class="sh-page__tabs"
             :tabs="tabs"
-            :value="tab"
+            :model-value="tab"
             :label="$t('Shell.Pages.tune')"
-            @input="goTo('tune', $event)" />
+            @update:model-value="goTo('tune', $event)" />
 
         <shell-tune-move v-if="tab === 'move'" />
 
@@ -76,7 +76,7 @@
                                 :value="heater.value"
                                 :aria-invalid="heater.target === null ? 'true' : 'false'"
                                 :aria-label="$t('Shell.Tune.Pid.Target', { heater: heater.label })"
-                                @input="setPidInput(heater.name, $event.target.value)" />
+                                @input="setPidInput(heater.name, ($event.target as HTMLInputElement).value)" />
                             <button
                                 type="button"
                                 class="sh-btn sh-btn--44"
@@ -169,8 +169,8 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { defineAsyncComponent } from 'vue'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import { mdiSpeedometer } from '@mdi/js'
 import ShellMixin from '@/components/mixins/shell'
 import ShellHeader from '@/components/shell/ShellHeader.vue'
@@ -210,7 +210,9 @@ interface PidHeater {
     components: {
         AfcPanel,
         ExtruderControlPanel,
-        HeightmapChartPanel: () => import('@/components/panels/Heightmap/HeightmapChartPanel.vue'),
+        HeightmapChartPanel: defineAsyncComponent(
+            () => import('@/components/panels/Heightmap/HeightmapChartPanel.vue')
+        ),
         HeightmapCurrentProfilePanel,
         HeightmapProfilesPanel,
         MachineSettingsPanel,
@@ -225,7 +227,7 @@ interface PidHeater {
         ToolSlider,
     },
 })
-export default class ShellTunePage extends Mixins(ShellMixin) {
+class ShellTunePage extends mixins(ShellMixin) {
     @Prop({ type: String, default: 'move' }) declare readonly tab: string
 
     mdiSpeedometer = mdiSpeedometer
@@ -352,6 +354,7 @@ export default class ShellTunePage extends Mixins(ShellMixin) {
         this.$toast.info(this.$t('Shell.Tune.Pid.Started').toString())
     }
 }
+export default toNative(ShellTunePage)
 </script>
 
 <style scoped>
@@ -362,22 +365,10 @@ export default class ShellTunePage extends Mixins(ShellMixin) {
     margin-bottom: 20px;
 }
 
-@supports not (inset: 0) {
-    .shell-tune__tools > * + * {
-        margin-top: 12px;
-    }
-}
-
 .shell-tune__pid {
     display: flex;
     flex-direction: column;
     gap: 6px;
-}
-
-@supports not (inset: 0) {
-    .shell-tune__pid > * + * {
-        margin-top: 6px;
-    }
 }
 
 .shell-tune__pid-error {
@@ -396,7 +387,7 @@ export default class ShellTunePage extends Mixins(ShellMixin) {
     column-gap: 16px;
 }
 
-.shell-tune__macros ::v-deep .panel {
+.shell-tune__macros :deep(.panel) {
     break-inside: avoid;
 }
 </style>

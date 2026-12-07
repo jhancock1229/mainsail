@@ -6,7 +6,7 @@
             :margin-bottom="false"
             card-class="machine-update-hint-dialog">
             <template #buttons>
-                <v-btn icon tile @click="closeDialog">
+                <v-btn icon rounded="0" @click="closeDialog">
                     <v-icon>{{ mdiCloseThick }}</v-icon>
                 </v-btn>
             </template>
@@ -31,8 +31,8 @@
             <v-divider />
             <v-card-actions>
                 <v-spacer />
-                <v-btn text @click="closeDialog">{{ $t('Machine.UpdatePanel.Abort') }}</v-btn>
-                <v-btn text color="primary" :disabled="!checkboxUpdateQuestion" @click="updateAll">
+                <v-btn variant="text" @click="closeDialog">{{ $t('Machine.UpdatePanel.Abort') }}</v-btn>
+                <v-btn variant="text" color="primary" :disabled="!checkboxUpdateQuestion" @click="updateAll">
                     {{ $t('Machine.UpdatePanel.StartUpdate') }}
                 </v-btn>
             </v-card-actions>
@@ -42,7 +42,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, VModel } from 'vue-property-decorator'
+import { Component, VModel, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { ServerUpdateManagerStateGitRepo, ServerUpdateManagerStateGuiList } from '@/store/server/updateManager/types'
 import { mdiProgressQuestion, mdiCloseThick } from '@mdi/js'
@@ -52,9 +52,10 @@ import UpdateHintAlert from '@/components/panels/Machine/UpdatePanel/UpdateHintA
 import semver from 'semver'
 
 @Component({
+    emits: ['update-all'],
     components: { GitCommitsListDay, Panel, UpdateHintAlert },
 })
-export default class UpdateHintAll extends Mixins(BaseMixin) {
+class UpdateHintAll extends mixins(BaseMixin) {
     mdiCloseThick = mdiCloseThick
     mdiProgressQuestion = mdiProgressQuestion
 
@@ -99,4 +100,5 @@ export default class UpdateHintAll extends Mixins(BaseMixin) {
         this.$emit('update-all')
     }
 }
+export default toNative(UpdateHintAll)
 </script>

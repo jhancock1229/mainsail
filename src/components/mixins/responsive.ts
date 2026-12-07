@@ -1,6 +1,6 @@
-import Component from 'vue-class-component'
+import { markRaw } from 'vue'
+import { Component, Prop } from 'vue-facing-decorator'
 import BaseMixin from './base'
-import { Prop } from 'vue-property-decorator'
 import throttle from 'lodash.throttle'
 import { set } from '@/plugins/reactivity'
 
@@ -13,7 +13,7 @@ export type ResponsiveElement = {
 @Component
 export default class ResponsiveMixin extends BaseMixin {
     @Prop() declare protected breakpoints: {
-        [key: string]: (el: DOMRect) => boolean
+        [key: string]: (el: { width: number; height: number }) => boolean
     }
 
     observer?: ResizeObserver
@@ -25,7 +25,7 @@ export default class ResponsiveMixin extends BaseMixin {
     mounted() {
         if (this.breakpoints) {
             this.$nextTick(() => {
-                this.observer = new ResizeObserver(throttle(this.onResize, 50))
+                this.observer = markRaw(new ResizeObserver(throttle(this.onResize, 50)))
                 if (this.$el instanceof Element) {
                     this.observer.observe(this.$el)
                 }
@@ -33,7 +33,7 @@ export default class ResponsiveMixin extends BaseMixin {
         }
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         if (this.$el instanceof Element) {
             this.observer?.unobserve(this.$el)
         }

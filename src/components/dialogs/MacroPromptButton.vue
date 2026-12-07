@@ -3,13 +3,13 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import { TinyColor } from '@ctrl/tinycolor'
 import BaseMixin from '@/components/mixins/base'
 import { ServerStateEventPrompt } from '@/store/server/types'
 
 @Component({})
-export default class MacroPromptButton extends Mixins(BaseMixin) {
+class MacroPromptButton extends mixins(BaseMixin) {
     @Prop({ type: Object, required: true }) readonly event!: ServerStateEventPrompt
 
     get splits() {
@@ -65,4 +65,5 @@ export default class MacroPromptButton extends Mixins(BaseMixin) {
         this.$socket.emit('printer.gcode.script', { script: this.command })
     }
 }
+export default toNative(MacroPromptButton)
 </script>

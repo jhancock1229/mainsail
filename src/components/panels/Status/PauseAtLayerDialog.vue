@@ -9,14 +9,14 @@
                 card-class="pause-at-layer-dialog"
                 :margin-bottom="false">
                 <template #buttons>
-                    <v-btn icon tile @click="hideDialog">
+                    <v-btn icon variant="text" rounded="0" @click="hideDialog">
                         <v-icon>{{ mdiCloseThick }}</v-icon>
                     </v-btn>
                 </template>
                 <v-card-text>
                     <v-row v-if="type === 'atLayer' && macroSettingsPauseAtLayerEnable">
                         <v-col>
-                            <v-alert text type="warning" border="left">
+                            <v-alert variant="tonal" type="warning" border="start">
                                 {{
                                     $t('Panels.StatusPanel.PauseAtLayer.DescriptionPauseAtLayerActive', {
                                         layer: macroSettingsPauseAtLayerLayer,
@@ -28,7 +28,7 @@
                     </v-row>
                     <v-row v-if="type === 'nextLayer' && macroSettingsPauseNextLayerEnable">
                         <v-col>
-                            <v-alert text type="warning" border="left">
+                            <v-alert variant="tonal" type="warning" border="start">
                                 {{
                                     $t('Panels.StatusPanel.PauseAtLayer.DescriptionPauseNextLayerActive', {
                                         call: macroSettingsPauseAtLayerCall,
@@ -43,14 +43,14 @@
                                 v-model="type"
                                 :items="itemsFiltered"
                                 :label="$t('Panels.StatusPanel.PauseAtLayer.Type')"
-                                outlined
+                                variant="outlined"
                                 hide-details />
                         </v-col>
                         <v-col v-if="type === 'atLayer'">
                             <v-text-field
                                 v-model="layer"
                                 :label="$t('Panels.StatusPanel.PauseAtLayer.Layer')"
-                                outlined
+                                variant="outlined"
                                 hide-details />
                         </v-col>
                     </v-row>
@@ -60,15 +60,15 @@
                                 v-model="call"
                                 :items="itemsCall"
                                 :label="$t('Panels.StatusPanel.PauseAtLayer.Call')"
-                                outlined
+                                variant="outlined"
                                 hide-details />
                         </v-col>
                     </v-row>
                 </v-card-text>
                 <v-card-actions>
                     <v-spacer />
-                    <v-btn text @click="hideDialog">{{ $t('Panels.StatusPanel.PauseAtLayer.Abort') }}</v-btn>
-                    <v-btn color="primary" text @click="sendCommand">
+                    <v-btn variant="text" @click="hideDialog">{{ $t('Panels.StatusPanel.PauseAtLayer.Abort') }}</v-btn>
+                    <v-btn color="primary" variant="text" @click="sendCommand">
                         {{ $t('Panels.StatusPanel.PauseAtLayer.Accept') }}
                     </v-btn>
                 </v-card-actions>
@@ -78,8 +78,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import StatusPanelExcludeObjectDialogMap from '@/components/panels/Status/ExcludeObjectDialogMap.vue'
 import StatusPanelExcludeObjectDialogList from '@/components/panels/Status/ExcludeObjectDialogList.vue'
@@ -87,17 +86,18 @@ import Panel from '@/components/ui/Panel.vue'
 import { mdiCloseThick, mdiLayersPlus } from '@mdi/js'
 import { PrinterStateMacro } from '@/store/printer/types'
 @Component({
+    emits: ['update:showDialog'],
     components: { Panel, StatusPanelExcludeObjectDialogList, StatusPanelExcludeObjectDialogMap },
 })
-export default class StatusPanelPauseAtLayerDialog extends Mixins(BaseMixin) {
+class StatusPanelPauseAtLayerDialog extends mixins(BaseMixin) {
     mdiLayersPlus = mdiLayersPlus
     mdiCloseThick = mdiCloseThick
 
     @Prop({ required: true }) declare readonly showDialog: boolean
 
-    private type: 'nextLayer' | 'atLayer' = 'atLayer'
-    private layer: number = 0
-    private call: 'PAUSE' | 'M600' = 'PAUSE'
+    type: 'nextLayer' | 'atLayer' = 'atLayer'
+    layer: number = 0
+    call: 'PAUSE' | 'M600' = 'PAUSE'
 
     hideDialog() {
         this.$emit('update:showDialog', false)
@@ -106,12 +106,12 @@ export default class StatusPanelPauseAtLayerDialog extends Mixins(BaseMixin) {
     get items() {
         return [
             {
-                text: this.$t('Panels.StatusPanel.PauseAtLayer.AtLayer'),
+                title: this.$t('Panels.StatusPanel.PauseAtLayer.AtLayer'),
                 value: 'atLayer',
                 status: this.existsSetPauseAtLayer,
             },
             {
-                text: this.$t('Panels.StatusPanel.PauseAtLayer.NextLayer'),
+                title: this.$t('Panels.StatusPanel.PauseAtLayer.NextLayer'),
                 value: 'nextLayer',
                 status: this.existsSetPauseNextLayer,
             },
@@ -125,11 +125,11 @@ export default class StatusPanelPauseAtLayerDialog extends Mixins(BaseMixin) {
     get itemsCall() {
         return [
             {
-                text: 'PAUSE',
+                title: 'PAUSE',
                 value: 'PAUSE',
             },
             {
-                text: 'M600',
+                title: 'M600',
                 value: 'M600',
             },
         ]
@@ -222,4 +222,5 @@ export default class StatusPanelPauseAtLayerDialog extends Mixins(BaseMixin) {
         }
     }
 }
+export default toNative(StatusPanelPauseAtLayerDialog)
 </script>

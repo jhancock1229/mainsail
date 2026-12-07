@@ -7,9 +7,13 @@
                         {{ $t('Settings.AppearanceTab.PresetsTitle') }}
                     </span>
                     <v-spacer />
-                    <v-chip small outlined class="appearance-current-theme">{{ currentThemeName }}</v-chip>
+                    <v-chip size="small" variant="outlined" class="appearance-current-theme">
+                        {{ currentThemeName }}
+                    </v-chip>
                 </div>
-                <p class="text-body-2 text--secondary mb-3">{{ $t('Settings.AppearanceTab.PresetsDescription') }}</p>
+                <p class="text-body-2 text-medium-emphasis mb-3">
+                    {{ $t('Settings.AppearanceTab.PresetsDescription') }}
+                </p>
                 <div class="appearance-presets">
                     <theme-preset-card
                         v-for="preset in presetCards"
@@ -29,7 +33,9 @@
                 <div class="text-subtitle-1 font-weight-medium mt-5">
                     {{ $t('Settings.AppearanceTab.CustomizeTitle') }}
                 </div>
-                <p class="text-body-2 text--secondary mb-1">{{ $t('Settings.AppearanceTab.CustomizeDescription') }}</p>
+                <p class="text-body-2 text-medium-emphasis mb-1">
+                    {{ $t('Settings.AppearanceTab.CustomizeDescription') }}
+                </p>
 
                 <div class="appearance-tokens">
                     <div class="appearance-token">
@@ -39,36 +45,34 @@
                             :dynamic-slot-width="true">
                             <v-btn
                                 v-if="!isDefault('accent')"
-                                small
-                                text
+                                size="small"
+                                variant="text"
                                 class="minwidth-0 appearance-reset"
                                 data-token="accent"
                                 :aria-label="$t('Settings.AppearanceTab.ResetToken')"
                                 @click="resetToken('accent')">
-                                <v-icon small>{{ mdiRestart }}</v-icon>
+                                <v-icon size="small">{{ mdiRestart }}</v-icon>
                             </v-btn>
-                            <v-menu bottom left offset-y :close-on-content-click="false">
-                                <template #activator="{ on, attrs }">
+                            <v-menu location="bottom left" :close-on-content-click="false">
+                                <template #activator="{ props }">
                                     <v-btn
-                                        v-bind="attrs"
+                                        v-bind="props"
                                         :color="accentColor"
                                         class="minwidth-0 px-5 appearance-accent"
                                         :aria-label="$t('Settings.AppearanceTab.Accent')"
-                                        small
-                                        v-on="on" />
+                                        size="small" />
                                 </template>
-                                <v-color-picker
-                                    :value="accentColor"
-                                    hide-mode-switch
+                                <settings-color-picker
+                                    :color="accentColor"
                                     mode="hexa"
                                     class="appearance-accent-picker"
-                                    @update:color="updateAccent" />
+                                    @change="updateAccent" />
                             </v-menu>
                         </settings-row>
                         <v-alert
                             v-if="accentNotes.length"
-                            dense
-                            text
+                            density="compact"
+                            variant="tonal"
                             :type="isShell ? 'info' : 'warning'"
                             class="mt-1 mb-2 text-body-2 appearance-contrast-warning">
                             <div v-for="note in accentNotes" :key="note">{{ note }}</div>
@@ -80,24 +84,30 @@
                             :sub-title="$t('Settings.AppearanceTab.RadiusDescription')">
                             <v-btn
                                 v-if="!isDefault('radius')"
-                                small
-                                text
+                                size="small"
+                                variant="text"
                                 class="minwidth-0 appearance-reset"
                                 data-token="radius"
                                 :aria-label="$t('Settings.AppearanceTab.ResetToken')"
                                 @click="resetToken('radius')">
-                                <v-icon small>{{ mdiRestart }}</v-icon>
+                                <v-icon size="small">{{ mdiRestart }}</v-icon>
                             </v-btn>
                             <v-slider
-                                :value="tokens.radius"
+                                :model-value="tokens.radius"
                                 hide-details
                                 class="appearance-radius"
                                 :min="minRadius"
                                 :max="maxRadius"
                                 :step="1"
                                 :label="tokens.radius + 'px'"
-                                @input="previewRadius"
-                                @change="saveRadius" />
+                                @update:model-value="
+                                    (value: number) => {
+                                        previewRadius(value)
+                                        radiusCommit.update(value)
+                                    }
+                                "
+                                @start="radiusCommit.start"
+                                @end="radiusCommit.end" />
                         </settings-row>
                     </div>
                     <div class="appearance-token">
@@ -107,21 +117,25 @@
                             :mobile-second-row="true">
                             <v-btn
                                 v-if="!isDefault('density')"
-                                small
-                                text
+                                size="small"
+                                variant="text"
                                 class="minwidth-0 appearance-reset"
                                 data-token="density"
                                 :aria-label="$t('Settings.AppearanceTab.ResetToken')"
                                 @click="resetToken('density')">
-                                <v-icon small>{{ mdiRestart }}</v-icon>
+                                <v-icon size="small">{{ mdiRestart }}</v-icon>
                             </v-btn>
                             <v-btn-toggle
-                                :value="tokens.density"
+                                :model-value="tokens.density"
                                 mandatory
-                                dense
+                                density="compact"
                                 class="appearance-density"
-                                @change="setToken('density', $event)">
-                                <v-btn v-for="option in densityOptions" :key="option.value" small :value="option.value">
+                                @update:model-value="setToken('density', $event)">
+                                <v-btn
+                                    v-for="option in densityOptions"
+                                    :key="option.value"
+                                    size="small"
+                                    :value="option.value">
                                     {{ option.text }}
                                 </v-btn>
                             </v-btn-toggle>
@@ -133,29 +147,30 @@
                             :sub-title="$t('Settings.AppearanceTab.ToneDescription')">
                             <v-btn
                                 v-if="!isDefault('tone')"
-                                small
-                                text
+                                size="small"
+                                variant="text"
                                 class="minwidth-0 appearance-reset"
                                 data-token="tone"
                                 :aria-label="$t('Settings.AppearanceTab.ResetToken')"
                                 @click="resetToken('tone')">
-                                <v-icon small>{{ mdiRestart }}</v-icon>
+                                <v-icon size="small">{{ mdiRestart }}</v-icon>
                             </v-btn>
                             <v-select
-                                :value="tokens.tone"
+                                :model-value="tokens.tone"
                                 :items="toneOptions"
                                 class="mt-0 appearance-tone"
                                 hide-details
-                                outlined
-                                dense
-                                @change="setToken('tone', $event)">
-                                <template #item="{ item }">
-                                    <div class="d-flex align-center justify-space-between" style="width: 100%">
-                                        <span>{{ item.text }}</span>
-                                        <span class="appearance-swatches appearance-swatches--tone ml-3">
-                                            <span :style="{ background: item.color }" />
-                                        </span>
-                                    </div>
+                                variant="outlined"
+                                density="compact"
+                                @update:model-value="setToken('tone', $event)">
+                                <template #item="{ item, props }">
+                                    <v-list-item v-bind="props">
+                                        <template #append>
+                                            <span class="appearance-swatches appearance-swatches--tone ml-3">
+                                                <span :style="{ background: item.raw.color }" />
+                                            </span>
+                                        </template>
+                                    </v-list-item>
                                 </template>
                             </v-select>
                         </settings-row>
@@ -167,22 +182,22 @@
                                 :sub-title="$t('Settings.AppearanceTab.SurfaceDescription')">
                                 <v-btn
                                     v-if="!isDefault('surface')"
-                                    small
-                                    text
+                                    size="small"
+                                    variant="text"
                                     class="minwidth-0 appearance-reset"
                                     data-token="surface"
                                     :aria-label="$t('Settings.AppearanceTab.ResetToken')"
                                     @click="resetToken('surface')">
-                                    <v-icon small>{{ mdiRestart }}</v-icon>
+                                    <v-icon size="small">{{ mdiRestart }}</v-icon>
                                 </v-btn>
                                 <v-select
-                                    :value="tokens.surface"
+                                    :model-value="tokens.surface"
                                     :items="surfaceOptions"
                                     class="mt-0 appearance-surface"
                                     hide-details
-                                    outlined
-                                    dense
-                                    @change="setToken('surface', $event)" />
+                                    variant="outlined"
+                                    density="compact"
+                                    @update:model-value="setToken('surface', $event)" />
                             </settings-row>
                         </div>
                         <div class="appearance-token">
@@ -192,24 +207,24 @@
                                 :mobile-second-row="true">
                                 <v-btn
                                     v-if="!isDefault('tint')"
-                                    small
-                                    text
+                                    size="small"
+                                    variant="text"
                                     class="minwidth-0 appearance-reset"
                                     data-token="tint"
                                     :aria-label="$t('Settings.AppearanceTab.ResetToken')"
                                     @click="resetToken('tint')">
-                                    <v-icon small>{{ mdiRestart }}</v-icon>
+                                    <v-icon size="small">{{ mdiRestart }}</v-icon>
                                 </v-btn>
                                 <v-btn-toggle
-                                    :value="tokens.tint"
+                                    :model-value="tokens.tint"
                                     mandatory
-                                    dense
+                                    density="compact"
                                     class="appearance-tint"
-                                    @change="setToken('tint', $event)">
+                                    @update:model-value="setToken('tint', $event)">
                                     <v-btn
                                         v-for="option in tintOptions"
                                         :key="option.value"
-                                        small
+                                        size="small"
                                         :value="option.value">
                                         {{ option.text }}
                                     </v-btn>
@@ -223,24 +238,28 @@
                             :sub-title="$t('Settings.AppearanceTab.FontDescription')">
                             <v-btn
                                 v-if="!isDefault('font')"
-                                small
-                                text
+                                size="small"
+                                variant="text"
                                 class="minwidth-0 appearance-reset"
                                 data-token="font"
                                 :aria-label="$t('Settings.AppearanceTab.ResetToken')"
                                 @click="resetToken('font')">
-                                <v-icon small>{{ mdiRestart }}</v-icon>
+                                <v-icon size="small">{{ mdiRestart }}</v-icon>
                             </v-btn>
                             <v-select
-                                :value="tokens.font"
+                                :model-value="tokens.font"
                                 :items="fontOptions"
                                 class="mt-0 appearance-font"
                                 hide-details
-                                outlined
-                                dense
-                                @change="setToken('font', $event)">
-                                <template #item="{ item }">
-                                    <span :style="{ fontFamily: item.family }">{{ item.text }}</span>
+                                variant="outlined"
+                                density="compact"
+                                @update:model-value="setToken('font', $event)">
+                                <template #item="{ item, props }">
+                                    <v-list-item v-bind="props">
+                                        <template #title>
+                                            <span :style="{ fontFamily: item.raw.family }">{{ item.title }}</span>
+                                        </template>
+                                    </v-list-item>
                                 </template>
                             </v-select>
                         </settings-row>
@@ -251,33 +270,34 @@
                             :sub-title="$t('Settings.AppearanceTab.ChartPaletteDescription')">
                             <v-btn
                                 v-if="!isDefault('chartPalette')"
-                                small
-                                text
+                                size="small"
+                                variant="text"
                                 class="minwidth-0 appearance-reset"
                                 data-token="chartPalette"
                                 :aria-label="$t('Settings.AppearanceTab.ResetToken')"
                                 @click="resetToken('chartPalette')">
-                                <v-icon small>{{ mdiRestart }}</v-icon>
+                                <v-icon size="small">{{ mdiRestart }}</v-icon>
                             </v-btn>
                             <div class="appearance-chart">
                                 <v-select
-                                    :value="tokens.chartPalette"
+                                    :model-value="tokens.chartPalette"
                                     :items="chartPaletteOptions"
                                     class="mt-0 appearance-chart-palette"
                                     hide-details
-                                    outlined
-                                    dense
-                                    @change="setToken('chartPalette', $event)">
-                                    <template #item="{ item }">
-                                        <div class="d-flex align-center justify-space-between" style="width: 100%">
-                                            <span>{{ item.text }}</span>
-                                            <span class="appearance-swatches ml-3">
-                                                <span
-                                                    v-for="color in item.colors"
-                                                    :key="color"
-                                                    :style="{ background: color }" />
-                                            </span>
-                                        </div>
+                                    variant="outlined"
+                                    density="compact"
+                                    @update:model-value="setToken('chartPalette', $event)">
+                                    <template #item="{ item, props }">
+                                        <v-list-item v-bind="props">
+                                            <template #append>
+                                                <span class="appearance-swatches ml-3">
+                                                    <span
+                                                        v-for="color in item.raw.colors"
+                                                        :key="color"
+                                                        :style="{ background: color }" />
+                                                </span>
+                                            </template>
+                                        </v-list-item>
                                     </template>
                                 </v-select>
                                 <div class="appearance-swatches appearance-swatches--current mt-1">
@@ -300,23 +320,23 @@
                                 accept=".json,application/json"
                                 class="d-none appearance-import-input"
                                 @change="importSelectedFile" />
-                            <v-btn small outlined class="mr-2 appearance-export" @click="exportTheme">
-                                <v-icon small left>{{ mdiDownload }}</v-icon>
+                            <v-btn size="small" variant="outlined" class="mr-2 appearance-export" @click="exportTheme">
+                                <v-icon size="small" start>{{ mdiDownload }}</v-icon>
                                 {{ $t('Settings.AppearanceTab.Export') }}
                             </v-btn>
-                            <v-btn small outlined class="appearance-import" @click="openImportDialog">
-                                <v-icon small left>{{ mdiUpload }}</v-icon>
+                            <v-btn size="small" variant="outlined" class="appearance-import" @click="openImportDialog">
+                                <v-icon size="small" start>{{ mdiUpload }}</v-icon>
                                 {{ $t('Settings.AppearanceTab.Import') }}
                             </v-btn>
                         </settings-row>
                         <v-alert
                             v-if="importMessage"
-                            dense
-                            text
-                            dismissible
+                            density="compact"
+                            variant="tonal"
+                            closable
                             :type="importFailed ? 'error' : 'success'"
                             class="mt-1 mb-2 text-body-2 appearance-import-message"
-                            @input="importMessage = ''">
+                            @update:model-value="importMessage = ''">
                             {{ importMessage }}
                         </v-alert>
                     </div>
@@ -326,13 +346,13 @@
                             :sub-title="resetDescription"
                             :dynamic-slot-width="true">
                             <v-btn
-                                small
-                                outlined
+                                size="small"
+                                variant="outlined"
                                 color="primary"
                                 class="appearance-reset-all"
                                 :disabled="activePreset === defaultPresetId"
                                 @click="applyPreset(defaultPresetId)">
-                                <v-icon small left>{{ mdiRestart }}</v-icon>
+                                <v-icon size="small" start>{{ mdiRestart }}</v-icon>
                                 {{ $t('Settings.AppearanceTab.ResetThemeButton') }}
                             </v-btn>
                         </settings-row>
@@ -344,17 +364,18 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Inject, Mixins, Ref } from 'vue-property-decorator'
+import { Component, Ref, Inject, mixins, toNative } from 'vue-facing-decorator'
 import { Debounce } from '@/plugins/debounce'
 import { mdiDownload, mdiRestart, mdiUpload } from '@mdi/js'
 import BaseMixin from '@/components/mixins/base'
 import ThemeMixin from '@/components/mixins/theme'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
+import SettingsColorPicker from '@/components/settings/SettingsColorPicker.vue'
 import ThemePresetCard from '@/components/settings/Appearance/ThemePresetCard.vue'
 import ThemeClassicPreview from '@/components/settings/Appearance/ThemeClassicPreview.vue'
 import ThemeShellPreview from '@/components/settings/Appearance/ThemeShellPreview.vue'
-import { clearColorObject, ColorPickerValue } from '@/plugins/helpers'
+import { clearColorObject } from '@/plugins/helpers'
+import { SliderCommit } from '@/plugins/sliderCommit'
 import { InterfaceShell } from '@/plugins/shellNavigation'
 import { defaultPrimaryColor } from '@/store/variables'
 import {
@@ -425,9 +446,9 @@ interface PresetCard {
 }
 
 @Component({
-    components: { SettingsRow, ThemePresetCard, ThemeClassicPreview, ThemeShellPreview },
+    components: { SettingsRow, SettingsColorPicker, ThemePresetCard, ThemeClassicPreview, ThemeShellPreview },
 })
-export default class SettingsAppearanceTab extends Mixins(BaseMixin, ThemeMixin) {
+class SettingsAppearanceTab extends mixins(BaseMixin, ThemeMixin) {
     @Inject({ from: 'settingsInterface', default: 'classic' }) readonly settingsInterface!: InterfaceShell
 
     @Ref() readonly importInput!: HTMLInputElement
@@ -438,6 +459,8 @@ export default class SettingsAppearanceTab extends Mixins(BaseMixin, ThemeMixin)
 
     importMessage = ''
     importFailed = false
+    // created() sets it: not reactive, and one per instance
+    declare radiusCommit: SliderCommit
 
     get isShell(): boolean {
         return this.settingsInterface === 'new'
@@ -448,7 +471,7 @@ export default class SettingsAppearanceTab extends Mixins(BaseMixin, ThemeMixin)
     }
 
     get dark(): boolean {
-        return this.$vuetify.theme.dark
+        return this.$vuetify.theme.global.current.dark
     }
 
     get tokensSetting(): string {
@@ -542,33 +565,34 @@ export default class SettingsAppearanceTab extends Mixins(BaseMixin, ThemeMixin)
         return themeDensities.map((value) => ({ text: this.optionText('Densities', value), value }))
     }
 
-    get surfaceOptions(): { text: string; value: ThemeSurface }[] {
-        return themeSurfaces.map((value) => ({ text: this.optionText('Surfaces', value), value }))
+    // the items of a v-select: Vuetify 3 reads the label from `title`
+    get surfaceOptions(): { title: string; value: ThemeSurface }[] {
+        return themeSurfaces.map((value) => ({ title: this.optionText('Surfaces', value), value }))
     }
 
     get tintOptions(): { text: string; value: ThemeTint }[] {
         return themeTints.map((value) => ({ text: this.optionText('Tints', value), value }))
     }
 
-    get toneOptions(): { text: string; value: ShellTone; color: string }[] {
+    get toneOptions(): { title: string; value: ShellTone; color: string }[] {
         return shellTones.map((value) => ({
-            text: this.optionText('Tones', value),
+            title: this.optionText('Tones', value),
             value,
             color: shellPalette(value, this.dark).bg,
         }))
     }
 
-    get fontOptions(): { text: string; value: ThemeFont; family: string }[] {
+    get fontOptions(): { title: string; value: ThemeFont; family: string }[] {
         return themeFontNames.map((value) => ({
-            text: this.optionText('Fonts', value),
+            title: this.optionText('Fonts', value),
             value,
             family: themeFonts[value],
         }))
     }
 
-    get chartPaletteOptions(): { text: string; value: ThemeChartPalette; colors: string[] }[] {
+    get chartPaletteOptions(): { title: string; value: ThemeChartPalette; colors: string[] }[] {
         return themeChartPaletteNames.map((value) => ({
-            text: this.optionText('ChartPalettes', value),
+            title: this.optionText('ChartPalettes', value),
             value,
             colors: this.swatches(value),
         }))
@@ -622,6 +646,14 @@ export default class SettingsAppearanceTab extends Mixins(BaseMixin, ThemeMixin)
             )
 
         return warnings
+    }
+
+    created() {
+        this.radiusCommit = new SliderCommit((value) => this.saveRadius(value))
+    }
+
+    beforeUnmount() {
+        this.radiusCommit.cancel()
     }
 
     presetAccent(preset: ThemePreset | ShellThemePreset): string {
@@ -700,7 +732,7 @@ export default class SettingsAppearanceTab extends Mixins(BaseMixin, ThemeMixin)
         this.setToken('radius', value)
     }
 
-    updateAccent(value: ColorPickerValue): void {
+    updateAccent(value: string): void {
         const accent = clearColorObject(value).toLowerCase()
         if (!this.isValidToken('accent', accent) || accent === this.tokens.accent.toLowerCase()) return
 
@@ -764,6 +796,7 @@ export default class SettingsAppearanceTab extends Mixins(BaseMixin, ThemeMixin)
         }).toString()
     }
 }
+export default toNative(SettingsAppearanceTab)
 </script>
 
 <style scoped>
@@ -814,12 +847,6 @@ export default class SettingsAppearanceTab extends Mixins(BaseMixin, ThemeMixin)
 .appearance-swatches {
     display: inline-flex;
     gap: 4px;
-}
-
-@supports not (inset: 0) {
-    .appearance-swatches > * + * {
-        margin-left: 4px;
-    }
 }
 
 .appearance-swatches > span {

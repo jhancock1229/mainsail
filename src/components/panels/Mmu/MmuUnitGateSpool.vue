@@ -1,14 +1,13 @@
 <template>
-    <v-tooltip :disabled="!showDetails" :open-delay="500" top>
-        <template #activator="{ on, attrs }">
+    <v-tooltip :disabled="!showDetails" :open-delay="500" location="top">
+        <template #activator="{ props }">
             <svg
                 ref="mmuSpoolSvg"
                 viewBox="0 0 248 500"
                 preserveAspectRatio="xMidYMid meet"
                 :width="spoolWidth"
-                v-bind="attrs"
-                :class="svgClasses"
-                v-on="on">
+                v-bind="props"
+                :class="svgClasses">
                 <defs>
                     <path
                         id="oval"
@@ -106,8 +105,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin, {
     FILAMENT_POS_LOADED,
@@ -120,7 +118,7 @@ import { filamentTextColor } from '@/plugins/helpers'
 import { ServerSpoolmanStateSpool } from '@/store/server/spoolman/types'
 
 @Component
-export default class MmuUnitGateSpool extends Mixins(BaseMixin, MmuMixin) {
+class MmuUnitGateSpool extends mixins(BaseMixin, MmuMixin) {
     GATE_EMPTY = GATE_EMPTY
 
     @Prop({ default: '#AD8762' }) readonly spoolWheelColor!: string
@@ -276,6 +274,7 @@ export default class MmuUnitGateSpool extends Mixins(BaseMixin, MmuMixin) {
         return classes
     }
 }
+export default toNative(MmuUnitGateSpool)
 </script>
 
 <style scoped>

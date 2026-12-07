@@ -14,12 +14,11 @@
 </template>
 
 <script lang="ts">
-import Vue from 'vue'
-import Component from 'vue-class-component'
-import { Watch } from 'vue-property-decorator'
+import { markRaw } from 'vue'
+import { Component, Watch, toNative, Vue } from 'vue-facing-decorator'
 
 const COLUMN_SELECTOR = '.sh-columns > *'
-const HEADING_SELECTOR = 'h2, h3, .sh-h2, .subheading, .v-toolbar__title'
+const HEADING_SELECTOR = 'h2, h3, .sh-h2, .subheading, .v-toolbar-title'
 const SWIPE_DISTANCE = 60
 const SWIPE_TILT = 40
 
@@ -29,7 +28,7 @@ const SWIPE_TILT = 40
  * so a re-render of the page cannot undo it.
  */
 @Component
-export default class HelmSections extends Vue {
+class HelmSections extends Vue {
     labels: string[] = []
     active = 0
 
@@ -45,7 +44,7 @@ export default class HelmSections extends Vue {
         const main = this.main
         if (main === null) return
 
-        this.observer = new MutationObserver(this.scheduleScan)
+        this.observer = markRaw(new MutationObserver(this.scheduleScan))
         this.observer.observe(main, {
             childList: true,
             subtree: true,
@@ -57,7 +56,7 @@ export default class HelmSections extends Vue {
         this.scan()
     }
 
-    beforeDestroy(): void {
+    beforeUnmount(): void {
         this.observer?.disconnect()
         cancelAnimationFrame(this.frame)
         this.columns().forEach((column) => column.removeAttribute('data-helm-hidden'))
@@ -136,6 +135,7 @@ export default class HelmSections extends Vue {
         if (next >= 0 && next < this.labels.length) this.active = next
     }
 }
+export default toNative(HelmSections)
 </script>
 
 <style scoped>
@@ -145,12 +145,6 @@ export default class HelmSections extends Vue {
     padding: 0 var(--shell-pad-x) 10px;
     overflow-x: auto;
     scrollbar-width: none;
-}
-
-@supports not (inset: 0) {
-    .helm-sections > * + * {
-        margin-left: 4px;
-    }
 }
 
 .helm-sections::-webkit-scrollbar {

@@ -172,16 +172,11 @@ function update(el: HTMLElement, binding: DirectiveBinding<ObserveVisibilityValu
 /**
  * v-observe-visibility="(isVisible, entry) => void", or an options object
  * { callback, intersection, once, throttle, throttleOptions }.
- * Registered in main.ts with Vue.directive('observe-visibility', ObserveVisibility).
+ * Registered in main.ts with app.directive('observe-visibility', ObserveVisibility).
  *
- * It carries the hook names of Vue 2 (bind, update, unbind) and of Vue 3 (beforeMount, updated, unmounted).
- * Each Vue version calls only its own names, so the same object works on both. No inserted/mounted hook is
- * needed, because the observer starts on the next tick, once the element is in the document.
+ * No mounted hook is needed, because the observer starts on the next tick, once the element is in the document.
  */
 export const ObserveVisibility = {
-    bind,
-    update,
-    unbind: unbindObserver,
     beforeMount: bind,
     updated: update,
     unmounted: unbindObserver,

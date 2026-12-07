@@ -7,8 +7,8 @@
                     v-model="groupname"
                     hide-details="auto"
                     :rules="[rules.required, rules.groupUnique]"
-                    dense
-                    outlined />
+                    density="compact"
+                    variant="outlined" />
             </settings-row>
             <v-divider class="my-2" />
             <settings-row
@@ -20,8 +20,8 @@
                     type="number"
                     :step="1"
                     :rules="[rules.required, rules.minStart, rules.max]"
-                    dense
-                    outlined
+                    density="compact"
+                    variant="outlined"
                     @keyup="revalidateForm" />
             </settings-row>
             <v-divider class="my-2" />
@@ -34,18 +34,18 @@
                     type="number"
                     :step="1"
                     :rules="[rules.required, rules.minEnd, rules.max]"
-                    dense
-                    outlined
+                    density="compact"
+                    variant="outlined"
                     @keyup="revalidateForm" />
             </settings-row>
         </v-card-text>
         <v-card-actions>
             <v-spacer />
-            <v-btn text @click="close">{{ $t('Buttons.Cancel') }}</v-btn>
-            <v-btn v-if="groupId !== null" text color="primary" :disabled="!formValid" @click="updateGroup">
+            <v-btn variant="text" @click="close">{{ $t('Buttons.Cancel') }}</v-btn>
+            <v-btn v-if="groupId !== null" variant="text" color="primary" :disabled="!formValid" @click="updateGroup">
                 {{ $t('Settings.Update') }}
             </v-btn>
-            <v-btn v-else text color="primary" :disabled="!formValid" @click="storeGroup">
+            <v-btn v-else variant="text" color="primary" :disabled="!formValid" @click="storeGroup">
                 {{ $t('Settings.Store') }}
             </v-btn>
         </v-card-actions>
@@ -53,17 +53,17 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop, Ref, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
 import { caseInsensitiveSort } from '@/plugins/helpers'
-import { GuiMacrosStateMacrogroup } from '@/store/gui/macros/types'
 import { GuiMiscellaneousStateEntry, GuiMiscellaneousStateEntryLightgroup } from '@/store/gui/miscellaneous/types'
 
 @Component({
+    emits: ['close'],
     components: { SettingsRow },
 })
-export default class SettingsMiscellaneousTabLightGroupsForm extends Mixins(BaseMixin) {
+class SettingsMiscellaneousTabLightGroupsForm extends mixins(BaseMixin) {
     formValid = false
     groupname = ''
     start = 1
@@ -195,9 +195,10 @@ export default class SettingsMiscellaneousTabLightGroupsForm extends Mixins(Base
     existsGroupName(name: string) {
         return (
             this.groups.findIndex(
-                (group: GuiMacrosStateMacrogroup) => group.name === name && group.id !== this.groupId
+                (group: GuiMiscellaneousStateEntryLightgroup) => group.name === name && group.id !== this.groupId
             ) >= 0
         )
     }
 }
+export default toNative(SettingsMiscellaneousTabLightGroupsForm)
 </script>

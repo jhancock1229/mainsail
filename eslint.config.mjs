@@ -3,6 +3,7 @@ import pluginVue from 'eslint-plugin-vue'
 import { defineConfigWithVueTs, vueTsConfigs } from '@vue/eslint-config-typescript'
 import eslintConfigPrettier from 'eslint-config-prettier'
 import pluginJsonc from 'eslint-plugin-jsonc'
+import pluginVuetify from 'eslint-plugin-vuetify'
 import globals from 'globals'
 
 export default defineConfigWithVueTs(
@@ -20,7 +21,7 @@ export default defineConfigWithVueTs(
     },
 
     eslint.configs.recommended,
-    ...pluginVue.configs['flat/vue2-recommended'],
+    ...pluginVue.configs['flat/recommended'],
 
     // TypeScript setup
     // base = parser setup for .ts and .vue files
@@ -54,6 +55,12 @@ export default defineConfigWithVueTs(
             'vue/valid-v-slot': ['error', { allowModifiers: true }],
         },
     },
+
+    // Vuetify 3: report Vuetify 2 components, props, events, slots and classes anywhere in src
+    ...pluginVuetify.configs['flat/recommended'].map((config) => ({
+        ...config,
+        files: ['src/**/*.vue'],
+    })),
 
     ...pluginJsonc.configs['flat/base'],
     {

@@ -23,7 +23,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '../mixins/base'
 import Panel from '@/components/ui/Panel.vue'
 import MacroButton from '@/components/inputs/MacroButton.vue'
@@ -33,7 +33,7 @@ import { mdiCodeTags } from '@mdi/js'
 @Component({
     components: { MacroButton, Panel },
 })
-export default class MacrogroupPanel extends Mixins(BaseMixin) {
+class MacrogroupPanel extends mixins(BaseMixin) {
     mdiCodeTags = mdiCodeTags
 
     @Prop({ required: true }) declare panelId: string
@@ -85,4 +85,5 @@ export default class MacrogroupPanel extends Mixins(BaseMixin) {
         return macro.color
     }
 }
+export default toNative(MacrogroupPanel)
 </script>

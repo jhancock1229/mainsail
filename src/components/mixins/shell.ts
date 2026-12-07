@@ -1,5 +1,4 @@
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import {
     offeredShellTabs,
@@ -22,7 +21,7 @@ import { hiddenShellTabs, KioskSettings } from '@/plugins/kiosk'
 import { kioskModeFor } from '@/plugins/kioskSession'
 
 @Component
-export default class ShellMixin extends Mixins(BaseMixin) {
+export default class ShellMixin extends mixins(BaseMixin) {
     get shellLocation(): ShellLocation {
         return resolveShellLocation(this.$route.path, this.shellAvailability)
     }
@@ -47,7 +46,7 @@ export default class ShellMixin extends Mixins(BaseMixin) {
     }
 
     get shellCompact(): boolean {
-        const layout = resolveShellLayout({ width: this.$vuetify.breakpoint.width, touchMode: this.shellTouchMode })
+        const layout = resolveShellLayout({ width: this.$vuetify.display.width, touchMode: this.shellTouchMode })
 
         return layout === 'compact'
     }
@@ -134,7 +133,7 @@ export default class ShellMixin extends Mixins(BaseMixin) {
     }
 
     formatDuration(seconds: number): string {
-        return formatShellDuration(seconds, (key, values) => this.$t(key, values).toString())
+        return formatShellDuration(seconds, (key, values) => this.$t(key, values ?? {}))
     }
 
     sendGcode(script: string, loading?: string): void {

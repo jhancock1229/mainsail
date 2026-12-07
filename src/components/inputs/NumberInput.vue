@@ -13,32 +13,32 @@
             :dec="dec"
             hide-spin-buttons
             hide-details="auto"
-            outlined
-            dense
+            variant="outlined"
+            density="compact"
             class="d-flex align-top"
             @blur="value = target.toString()"
             @focus="$event.target.select()"
             @keydown="checkInvalidChars">
-            <template v-if="defaultValue !== null" #append>
+            <template v-if="defaultValue !== null" #append-inner>
                 <v-icon @click="resetToDefault">{{ value !== defaultValue.toString() ? mdiRestart : '' }}</v-icon>
             </template>
-            <template v-if="hasSpinner" #append-outer>
+            <template v-if="hasSpinner" #append>
                 <div class="_spin_button_group">
                     <v-btn
-                        :disabled="(value >= max && max !== null) || error || disabled"
+                        :disabled="(max !== null && inputValue >= max) || error || disabled"
                         class="mt-n3"
                         icon
-                        plain
-                        small
+                        variant="plain"
+                        size="small"
                         @click="incrementValue">
                         <v-icon>{{ mdiChevronUp }}</v-icon>
                     </v-btn>
                     <v-btn
-                        :disabled="value <= min || error || disabled"
+                        :disabled="inputValue <= min || error || disabled"
                         class="mb-n3"
                         icon
-                        plain
-                        small
+                        variant="plain"
+                        size="small"
                         @click="decrementValue">
                         <v-icon>{{ mdiChevronDown }}</v-icon>
                     </v-btn>
@@ -49,20 +49,19 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { mdiChevronDown, mdiChevronUp, mdiRestart } from '@mdi/js'
 import { TranslateResult } from 'vue-i18n'
 
-@Component
-export default class NumberInput extends Mixins(BaseMixin) {
+@Component({ emits: ['submit'] })
+class NumberInput extends mixins(BaseMixin) {
     mdiRestart = mdiRestart
     mdiChevronUp = mdiChevronUp
     mdiChevronDown = mdiChevronDown
 
-    private value: string = '0'
-    private error: boolean = false
+    value: string = '0'
+    error: boolean = false
     private invalidChars: string[] = ['e', 'E', '+']
 
     // input field name and identifier
@@ -159,6 +158,7 @@ export default class NumberInput extends Mixins(BaseMixin) {
         return errors
     }
 }
+export default toNative(NumberInput)
 </script>
 
 <style scoped>
@@ -169,7 +169,8 @@ export default class NumberInput extends Mixins(BaseMixin) {
     margin-bottom: -6px;
 }
 
-.v-input--has-state {
+/* Vuetify 2 `.v-input--has-state` */
+.v-input--error {
     margin-bottom: -18px !important;
 }
 </style>

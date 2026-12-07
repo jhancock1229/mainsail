@@ -1,37 +1,36 @@
 <template>
     <v-list-item>
         <v-row>
-            <v-col class="col-auto px-0">
+            <v-col cols="auto" class="px-0">
                 <v-icon class="handle pr-2">{{ mdiDragVertical }}</v-icon>
                 <v-icon>{{ icon }}</v-icon>
             </v-col>
             <v-col class="pr-0 text-truncate">
                 {{ panelname }}
             </v-col>
-            <v-col class="col-auto pl-2">
+            <v-col cols="auto" class="pl-2">
                 <v-btn
                     class="sortable-item__density mr-1"
                     icon
-                    x-small
+                    variant="text"
+                    size="x-small"
                     :title="densityTitle"
                     @click.stop="cyclePanelDensity(name)">
-                    <v-icon small :color="density === 'normal' ? 'grey lighten-1' : 'primary'">
+                    <v-icon size="small" :color="density === 'normal' ? 'grey-lighten-1' : 'primary'">
                         {{ densityIcon }}
                     </v-icon>
                 </v-btn>
                 <v-icon
                     :color="checkboxColor"
-                    @click.stop="$emit('change-visible', name, !visible)"
-                    v-html="checkboxIcon" />
+                    :icon="checkboxIcon"
+                    @click.stop="$emit('change-visible', name, !visible)" />
             </v-col>
         </v-row>
     </v-list-item>
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
-import draggable from 'vuedraggable'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import {
     mdiArrowCollapseVertical,
     mdiArrowExpandVertical,
@@ -44,10 +43,8 @@ import {
 import DashboardLayoutsMixin from '@/components/mixins/dashboardLayouts'
 import { PanelDensity } from '@/plugins/dashboardNamedLayouts'
 
-@Component({
-    components: { draggable },
-})
-export default class SettingsDashboardSortableItem extends Mixins(DashboardLayoutsMixin) {
+@Component({ emits: ['change-visible'] })
+class SettingsDashboardSortableItem extends mixins(DashboardLayoutsMixin) {
     /**
      * Icons
      */
@@ -85,7 +82,7 @@ export default class SettingsDashboardSortableItem extends Mixins(DashboardLayou
     get checkboxColor() {
         if (this.visible) return 'primary'
 
-        return 'grey lighten-1'
+        return 'grey-lighten-1'
     }
 
     get checkboxIcon() {
@@ -94,6 +91,7 @@ export default class SettingsDashboardSortableItem extends Mixins(DashboardLayou
         return mdiCheckboxBlankOutline
     }
 }
+export default toNative(SettingsDashboardSortableItem)
 </script>
 
 <style scoped>

@@ -1,11 +1,11 @@
 <template>
-    <v-menu :offset-y="true" :close-on-content-click="false" :title="$t('Panels.AfcPanel.Functions')" left>
-        <template #activator="{ on, attrs }">
-            <v-btn icon tile v-bind="attrs" v-on="on">
+    <v-menu :close-on-content-click="false" :title="$t('Panels.AfcPanel.Functions')" location="left">
+        <template #activator="{ props }">
+            <v-btn icon rounded="0" v-bind="props">
                 <v-icon>{{ mdiDotsVertical }}</v-icon>
             </v-btn>
         </template>
-        <v-list dense>
+        <v-list density="compact">
             <v-list-item v-for="macro in macros" :key="macro.macroName">
                 <macro-button
                     :macro="macro.macro"
@@ -16,15 +16,15 @@
                     class="w-100" />
             </v-list-item>
             <v-list-item>
-                <v-btn class="w-100" small @click="showAfcSettings = true">
-                    <v-icon small left>{{ mdiVariable }}</v-icon>
+                <v-btn class="w-100" size="small" @click="showAfcSettings = true">
+                    <v-icon size="small" start>{{ mdiVariable }}</v-icon>
                     {{ $t('Panels.AfcPanel.AfcSettings') }}
                 </v-btn>
                 <afc-settings-dialog v-model="showAfcSettings" />
             </v-list-item>
             <v-list-item>
-                <v-btn class="w-100" small @click="downloadDebugJson">
-                    <v-icon small left>{{ mdiArrowDownBold }}</v-icon>
+                <v-btn class="w-100" size="small" @click="downloadDebugJson">
+                    <v-icon size="small" start>{{ mdiArrowDownBold }}</v-icon>
                     {{ $t('Panels.AfcPanel.DebugJson') }}
                 </v-btn>
             </v-list-item>
@@ -32,7 +32,7 @@
     </v-menu>
 </template>
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import AfcMixin from '@/components/mixins/afc'
 import {
@@ -47,7 +47,7 @@ import { PrinterStateMacro } from '@/store/printer/types'
 import { TranslateResult } from 'vue-i18n'
 
 @Component
-export default class AfcPanelButtons extends Mixins(BaseMixin, AfcMixin) {
+class AfcPanelButtons extends mixins(BaseMixin, AfcMixin) {
     mdiDotsVertical = mdiDotsVertical
     mdiArrowDownBold = mdiArrowDownBold
     mdiVariable = mdiVariable
@@ -171,4 +171,5 @@ export default class AfcPanelButtons extends Mixins(BaseMixin, AfcMixin) {
         URL.revokeObjectURL(url)
     }
 }
+export default toNative(AfcPanelButtons)
 </script>

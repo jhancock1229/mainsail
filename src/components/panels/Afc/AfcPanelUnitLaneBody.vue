@@ -2,9 +2,9 @@
     <div>
         <v-row class="my-3">
             <v-col class="pl-6 pr-0 pt-0 pb-0 d-flex flex-column">
-                <v-tooltip top>
-                    <template #activator="{ on, attr }">
-                        <span class="d-flex align-center justify-center" v-bind="attr" v-on="on">
+                <v-tooltip location="top">
+                    <template #activator="{ props }">
+                        <span class="d-flex align-center justify-center" v-bind="props">
                             <afc-filament-reel
                                 :percent="spoolPercent"
                                 :color="spoolColor"
@@ -23,16 +23,16 @@
                 <afc-unit-lane-filament-dialog v-model="showFilamentDialog" :name="name" />
             </v-col>
             <v-col class="pr-6 pl-2 pt-0 pb-0 d-flex flex-column justify-space-between align-end">
-                <v-btn v-if="afcShowLaneInfinite" x-small @click="showInfintiyDialog = true">
-                    <v-icon v-if="runoutLane === 'NONE'" color="error" small>{{ afcIconInfintiy }}</v-icon>
+                <v-btn v-if="afcShowLaneInfinite" size="x-small" @click="showInfintiyDialog = true">
+                    <v-icon v-if="runoutLane === 'NONE'" color="error" size="small">{{ afcIconInfintiy }}</v-icon>
                     <template v-else>{{ runoutLane }}</template>
                 </v-btn>
                 <afc-unit-lane-infinite-dialog v-model="showInfintiyDialog" :name="name" />
                 <span class="font-weight-bold">{{ spoolMaterialOutput }}</span>
-                <span class="text--disabled">{{ spoolRemainingWeightOutput }}</span>
-                <v-tooltip v-if="hasTd" top>
-                    <template #activator="{ on, attr }">
-                        <span class="d-flex align-center justify-center text--disabled" v-bind="attr" v-on="on">
+                <span class="text-disabled">{{ spoolRemainingWeightOutput }}</span>
+                <v-tooltip v-if="hasTd" location="top">
+                    <template #activator="{ props }">
+                        <span class="d-flex align-center justify-center text-disabled" v-bind="props">
                             TD: {{ tdValue }}
                         </span>
                     </template>
@@ -60,7 +60,7 @@
     </div>
 </template>
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import AfcMixin from '@/components/mixins/afc'
 import { ServerSpoolmanStateSpool } from '@/store/server/spoolman/types'
@@ -74,7 +74,7 @@ import AfcUnitLaneFilamentDialog from '@/components/dialogs/AfcUnitLaneFilamentD
         AfcUnitLaneInfiniteDialog,
     },
 })
-export default class AfcPanelUnitLaneBody extends Mixins(BaseMixin, AfcMixin) {
+class AfcPanelUnitLaneBody extends mixins(BaseMixin, AfcMixin) {
     afcIconInfintiy = afcIconInfintiy
 
     @Prop({ type: String, required: true }) readonly name!: string
@@ -226,6 +226,7 @@ export default class AfcPanelUnitLaneBody extends Mixins(BaseMixin, AfcMixin) {
         this.showFilamentDialog = true
     }
 }
+export default toNative(AfcPanelUnitLaneBody)
 </script>
 
 <style scoped>

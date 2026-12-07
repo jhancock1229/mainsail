@@ -1,17 +1,17 @@
 <template>
     <div>
-        <input ref="uploadBackupFile" type="file" :accept="['.json']" class="d-none" @change="uploadRestore" />
-        <v-btn small :loading="loadings.includes('restoreUploadButton')" class="ml-3" @click="restoreDb">
+        <input ref="uploadBackupFile" type="file" accept=".json" class="d-none" @change="uploadRestore" />
+        <v-btn size="small" :loading="loadings.includes('restoreUploadButton')" class="ml-3" @click="restoreDb">
             {{ $t('Settings.GeneralTab.Restore') }}
         </v-btn>
-        <v-dialog :value="showDialog" persistent :width="360">
+        <v-dialog :model-value="showDialog" persistent :width="360">
             <panel
                 :title="$t('Settings.GeneralTab.Restore')"
                 card-class="mainsail-restore-dialog"
                 :margin-bottom="false"
                 :icon="mdiHelpCircle">
                 <template #buttons>
-                    <v-btn icon tile @click="closeDialog">
+                    <v-btn icon rounded="0" @click="closeDialog">
                         <v-icon>{{ mdiCloseThick }}</v-icon>
                     </v-btn>
                 </template>
@@ -25,7 +25,7 @@
                         <checkbox-list
                             :options="restoreableNamespaces"
                             select-all
-                            @update:selectedCheckboxes="onSelectRestoreCheckboxes" />
+                            @update:selected-checkboxes="onSelectRestoreCheckboxes" />
                     </v-row>
                     <v-row>
                         <v-col class="text-center">
@@ -41,8 +41,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Ref } from 'vue-property-decorator'
+import { Component, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
 import Panel from '@/components/ui/Panel.vue'
@@ -56,7 +55,7 @@ import { toast } from '@/plugins/toast'
 @Component({
     components: { SettingsGeneralTabBackupDatabase, Panel, SettingsRow, CheckboxList },
 })
-export default class SettingsGeneralTabRestoreDatabase extends Mixins(BaseMixin, SettingsGeneralDatabase) {
+class SettingsGeneralTabRestoreDatabase extends mixins(BaseMixin, SettingsGeneralDatabase) {
     mdiHelpCircle = mdiHelpCircle
     mdiCloseThick = mdiCloseThick
 
@@ -130,4 +129,5 @@ export default class SettingsGeneralTabRestoreDatabase extends Mixins(BaseMixin,
         })
     }
 }
+export default toNative(SettingsGeneralTabRestoreDatabase)
 </script>

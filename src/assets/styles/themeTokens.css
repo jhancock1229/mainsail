@@ -1,9 +1,17 @@
-html[data-theme-radius] .v-application .v-card,
-html[data-theme-radius] .v-application .v-dialog:not(.v-dialog--fullscreen) {
+/* Vuetify 3 teleports overlays (dialogs, menus, snackbars) out of .v-application into a .v-overlay-container on the
+   body, so their rules are keyed on the html attribute alone. A dialog's box is the .v-overlay__content child of the
+   .v-dialog overlay, with the card inside it. The token variables are set on .v-application, which the teleported
+   overlays are not inside, so their rules fall back to Vuetify's own 4px until the variables reach the html element. */
+html[data-theme-radius] .v-application .v-card {
     border-radius: var(--theme-radius);
 }
 
-html[data-theme-radius] .v-application .v-dialog--fullscreen > .v-card {
+html[data-theme-radius] .v-dialog:not(.v-dialog--fullscreen) > .v-overlay__content,
+html[data-theme-radius] .v-dialog:not(.v-dialog--fullscreen) > .v-overlay__content > .v-card {
+    border-radius: var(--theme-radius, 4px);
+}
+
+html[data-theme-radius] .v-dialog--fullscreen > .v-overlay__content > .v-card {
     border-radius: 0;
 }
 
@@ -20,25 +28,31 @@ html[data-theme-radius] .v-application .command-palette__card {
     border-radius: var(--theme-radius) !important;
 }
 
+/* Vuetify 3 has no fab and no tile button: rounded="0" (tile) and named roundings are rounded-<value> classes, and
+   rounded="true" is .v-btn--rounded. Buttons inside a group take the group's corners. */
 html[data-theme-radius]
     .v-application
-    .v-btn:not(.v-btn--round):not(.v-btn--fab):not(.v-btn--tile):not(.v-btn--icon):not(.v-btn--rounded):not(
-        :is(._btn-group, .v-item-group, .v-btn-toggle) .v-btn
+    .v-btn:not(.v-btn--icon):not(.v-btn--rounded):not([class*='rounded-']):not(
+        :is(._btn-group, .v-btn-group, .v-item-group, .v-btn-toggle) .v-btn
     ) {
     border-radius: var(--theme-radius-control);
 }
 
+/* An outlined or solo field draws its outline from the .v-field's own radius, which the outline parts inherit. */
 html[data-theme-radius] .v-application ._btn-group,
+html[data-theme-radius] .v-application .v-btn-group,
 html[data-theme-radius] .v-application .v-btn-toggle,
-html[data-theme-radius] .v-application .v-menu__content,
 html[data-theme-radius] .v-application .v-alert,
-html[data-theme-radius] .v-application .v-snack__wrapper,
-html[data-theme-radius] .v-application .v-text-field--outlined,
-html[data-theme-radius] .v-application .v-text-field--outlined fieldset,
-html[data-theme-radius] .v-application .v-text-field--solo > .v-input__control > .v-input__slot,
+html[data-theme-radius] .v-application .v-field--variant-outlined,
+html[data-theme-radius] .v-application .v-field--variant-solo,
 html[data-theme-radius] .v-application .temperature-card,
 html[data-theme-radius] .v-application .theme-preset-card {
     border-radius: var(--theme-radius-control);
+}
+
+html[data-theme-radius] .v-menu > .v-overlay__content,
+html[data-theme-radius] .v-snackbar__wrapper {
+    border-radius: var(--theme-radius-control, 4px);
 }
 
 html[data-theme-density='compact'] .v-application .panel-toolbar,
@@ -46,21 +60,21 @@ html[data-theme-density='compact'] .v-application .panel-toolbar > .v-toolbar__c
     height: var(--theme-panel-toolbar-height) !important;
 }
 
-html[data-theme-density='compact'] .v-application .panel-toolbar .v-toolbar__title {
+html[data-theme-density='compact'] .v-application .panel-toolbar .v-toolbar-title {
     font-size: 1.1rem;
 }
 
-html[data-theme-density='compact'] .v-application .panel .v-card__text {
+html[data-theme-density='compact'] .v-application .panel .v-card-text {
     padding: 12px;
 }
 
-html[data-theme-density='compact'] .v-application #page-container > .row,
-html[data-theme-density='compact'] .v-application #page-container > * > .row {
+html[data-theme-density='compact'] .v-application #page-container > .v-row,
+html[data-theme-density='compact'] .v-application #page-container > * > .v-row {
     margin: calc(var(--theme-gap) / -2);
 }
 
-html[data-theme-density='compact'] .v-application #page-container > .row > [class*='col'],
-html[data-theme-density='compact'] .v-application #page-container > * > .row > [class*='col'] {
+html[data-theme-density='compact'] .v-application #page-container > .v-row > [class*='col'],
+html[data-theme-density='compact'] .v-application #page-container > * > .v-row > [class*='col'] {
     padding: calc(var(--theme-gap) / 2);
 }
 
@@ -122,15 +136,15 @@ html.theme--light[data-theme-surface='outlined'] .v-application .v-card.panel {
 
 html[data-theme-tint] .v-application .v-card,
 html[data-theme-tint] .v-application .v-list,
-html[data-theme-tint] .v-application .v-tabs > .v-tabs-bar,
-html[data-theme-tint] .v-application .v-tabs-items,
-html[data-theme-tint] .v-application .v-data-table,
+html[data-theme-tint] .v-application .v-tabs,
+html[data-theme-tint] .v-application .v-window,
+html[data-theme-tint] .v-application .v-table,
 html[data-theme-tint] .v-application .v-expansion-panels .v-expansion-panel,
-html[data-theme-tint] .v-application .v-picker__body {
+html[data-theme-tint] .v-application .v-picker {
     background-color: var(--theme-panel);
 }
 
-html[data-theme-tint] .v-application .v-app-bar.v-toolbar.v-sheet,
+html[data-theme-tint] .v-application .v-app-bar.v-toolbar,
 html[data-theme-tint] .v-application .v-navigation-drawer {
     background-color: var(--theme-bar);
 }
@@ -139,7 +153,7 @@ html[data-theme-tint] .v-application .v-navigation-drawer .v-list {
     background-color: transparent;
 }
 
-html[data-theme-tint] .v-application .v-navigation-drawer__image {
+html[data-theme-tint] .v-application .v-navigation-drawer__img {
     mix-blend-mode: luminosity;
 }
 
@@ -156,18 +170,6 @@ html[data-theme-font] .v-application .text-body-1,
 html[data-theme-font] .v-application .text-body-2,
 html[data-theme-font] .v-application .text-button,
 html[data-theme-font] .v-application .text-caption,
-html[data-theme-font] .v-application .text-overline,
-html[data-theme-font] .v-application .display-4,
-html[data-theme-font] .v-application .display-3,
-html[data-theme-font] .v-application .display-2,
-html[data-theme-font] .v-application .display-1,
-html[data-theme-font] .v-application .headline,
-html[data-theme-font] .v-application .title,
-html[data-theme-font] .v-application .subtitle-1,
-html[data-theme-font] .v-application .subtitle-2,
-html[data-theme-font] .v-application .body-1,
-html[data-theme-font] .v-application .body-2,
-html[data-theme-font] .v-application .caption,
-html[data-theme-font] .v-application .overline {
+html[data-theme-font] .v-application .text-overline {
     font-family: var(--theme-font) !important;
 }

@@ -2,12 +2,12 @@
     <td class="text-no-wrap">{{ values.join(', ') }}</td>
 </template>
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { FileStateGcodefile } from '@/store/files/types'
 
 @Component
-export default class GcodefilesPanelTableRowFileMetadataFilamentStrings extends Mixins(BaseMixin) {
+class GcodefilesPanelTableRowFileMetadataFilamentStrings extends mixins(BaseMixin) {
     @Prop({ type: Object, required: true }) readonly item!: FileStateGcodefile
     @Prop({ type: String, required: true }) readonly column!: string
 
@@ -19,4 +19,5 @@ export default class GcodefilesPanelTableRowFileMetadataFilamentStrings extends 
         return (this.value ?? '').replace(/"/g, '').split(';')
     }
 }
+export default toNative(GcodefilesPanelTableRowFileMetadataFilamentStrings)
 </script>

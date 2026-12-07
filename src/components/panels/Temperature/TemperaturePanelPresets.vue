@@ -1,46 +1,45 @@
 <template>
     <div style="height: 100%">
-        <v-menu v-if="presets.length" :offset-y="true" left>
-            <template #activator="{ on, attrs }">
+        <v-menu v-if="presets.length" location="left">
+            <template #activator="{ props }">
                 <v-btn
-                    text
-                    tile
+                    variant="text"
+                    rounded="0"
                     color="primary"
-                    v-bind="attrs"
+                    v-bind="props"
                     :disabled="['printing', 'paused'].includes(printer_state)"
-                    class="pa-1"
-                    v-on="on">
+                    class="pa-1">
                     <span class="d-none ml-1 d-md-block">{{ $t('Panels.TemperaturePanel.Presets') }}</span>
                     <v-icon class="d-md-none">{{ mdiFire }}</v-icon>
                     <v-icon>{{ mdiMenuDown }}</v-icon>
                 </v-btn>
             </template>
-            <v-list dense class="py-0">
+            <v-list density="compact" class="py-0">
                 <v-list-item v-for="(preset, index) of presets" :key="index" link @click="preheat(preset)">
                     <div class="d-flex align-center _preset-title">
-                        <v-icon small class="mr-1">{{ mdiFire }}</v-icon>
+                        <v-icon size="small" class="mr-1">{{ mdiFire }}</v-icon>
                         <span style="padding-top: 2px">{{ preset.name }}</span>
                     </div>
                 </v-list-item>
             </v-list>
             <v-divider class="_fix_transparency" />
-            <v-list dense class="py-0">
+            <v-list density="compact" class="py-0">
                 <v-list-item link @click="btnCoolDown">
                     <div class="d-flex align-center _preset-title">
-                        <v-icon small color="primary" class="mr-1">{{ mdiSnowflake }}</v-icon>
-                        <span class="primary--text">{{ $t('Panels.TemperaturePanel.Cooldown') }}</span>
+                        <v-icon size="small" color="primary" class="mr-1">{{ mdiSnowflake }}</v-icon>
+                        <span class="text-primary">{{ $t('Panels.TemperaturePanel.Cooldown') }}</span>
                     </div>
                 </v-list-item>
             </v-list>
         </v-menu>
         <v-btn
             v-else
-            :icon="$vuetify.breakpoint.smAndDown"
-            :text="$vuetify.breakpoint.mdAndUp"
-            tile
+            :icon="$vuetify.display.smAndDown"
+            :variant="$vuetify.display.mdAndUp ? 'text' : undefined"
+            rounded="0"
             color="primary"
             @click="btnCoolDown">
-            <v-icon small>{{ mdiSnowflake }}</v-icon>
+            <v-icon size="small">{{ mdiSnowflake }}</v-icon>
             <span class="d-none ml-1 d-md-inline">{{ $t('Panels.TemperaturePanel.Cooldown') }}</span>
         </v-btn>
         <confirmation-dialog
@@ -56,8 +55,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { GuiPresetsStatePreset } from '@/store/gui/presets/types'
 import { mdiFire, mdiMenuDown, mdiSnowflake } from '@mdi/js'
@@ -66,7 +64,7 @@ import ConfirmationDialog from '@/components/dialogs/ConfirmationDialog.vue'
 @Component({
     components: { ConfirmationDialog },
 })
-export default class TemperaturePanelPresets extends Mixins(BaseMixin) {
+class TemperaturePanelPresets extends mixins(BaseMixin) {
     mdiFire = mdiFire
     mdiMenuDown = mdiMenuDown
     mdiSnowflake = mdiSnowflake
@@ -132,6 +130,7 @@ export default class TemperaturePanelPresets extends Mixins(BaseMixin) {
         this.$socket.emit('printer.gcode.script', { script: this.cooldownGcode })
     }
 }
+export default toNative(TemperaturePanelPresets)
 </script>
 
 <style scoped>

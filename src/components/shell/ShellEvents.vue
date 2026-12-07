@@ -12,14 +12,13 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import ShellMixin from '@/components/mixins/shell'
 import { recordedPrintTimeline } from '@/plugins/printTimeline'
 import { describePrintEvents } from '@/plugins/shellStatus'
 
 @Component
-export default class ShellEvents extends Mixins(ShellMixin) {
+class ShellEvents extends mixins(ShellMixin) {
     get lines(): { time: string; text: string }[] {
         return describePrintEvents(recordedPrintTimeline.timeline).map((line) => ({
             time: line.at === null ? '' : this.formatTime(line.at),
@@ -30,6 +29,7 @@ export default class ShellEvents extends Mixins(ShellMixin) {
         }))
     }
 }
+export default toNative(ShellEvents)
 </script>
 
 <style scoped>
@@ -39,12 +39,6 @@ export default class ShellEvents extends Mixins(ShellMixin) {
     gap: 16px;
     min-height: 0;
     flex: 1 1 0;
-}
-
-@supports not (inset: 0) {
-    .shell-events > * + * {
-        margin-top: 16px;
-    }
 }
 
 .shell-events__list {

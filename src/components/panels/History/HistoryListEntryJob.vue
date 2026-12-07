@@ -6,24 +6,18 @@
         @contextmenu="showContextMenu($event)"
         @click="detailsDialogBool = true">
         <td class="pr-0">
-            <v-simple-checkbox v-ripple :value="isSelected" class="pa-0 mr-0" @click.stop="select(!isSelected)" />
+            <v-checkbox-btn :model-value="isSelected" class="pa-0 mr-0" @click.stop="toggleSelect" />
         </td>
         <td class="px-0 text-center" style="width: 32px">
             <template v-if="!item.exists">
-                <v-icon class="text--disabled">{{ mdiFileCancel }}</v-icon>
+                <v-icon class="text-disabled">{{ mdiFileCancel }}</v-icon>
             </template>
             <template v-else-if="smallThumbnail && bigThumbnail">
-                <v-tooltip top>
-                    <template #activator="{ on, attrs }">
+                <v-tooltip location="top">
+                    <template #activator="{ props }">
                         <load-image>
                             <template #image>
-                                <img
-                                    :alt="item.filename"
-                                    :src="smallThumbnail"
-                                    width="32"
-                                    height="32"
-                                    v-bind="attrs"
-                                    v-on="on" />
+                                <img :alt="item.filename" :src="smallThumbnail" width="32" height="32" v-bind="props" />
                             </template>
                             <template #preloader>
                                 <div>
@@ -64,19 +58,19 @@
         <td>{{ item.filename }}</td>
         <td class="text-right text-no-wrap">
             <template v-if="'note' in item && item.note">
-                <v-tooltip top>
-                    <template #activator="{ on, attrs }">
-                        <v-icon small class="mr-2" v-bind="attrs" v-on="on">
+                <v-tooltip location="top">
+                    <template #activator="{ props }">
+                        <v-icon size="small" class="mr-2" v-bind="props">
                             {{ mdiNoteTextOutline }}
                         </v-icon>
                     </template>
                     <span v-html="item.note.replaceAll('\n', '<br />')" />
                 </v-tooltip>
             </template>
-            <v-tooltip top>
-                <template #activator="{ on, attrs }">
-                    <span v-bind="attrs" v-on="on">
-                        <v-icon small :color="statusColor" :disabled="!item.exists">
+            <v-tooltip location="top">
+                <template #activator="{ props }">
+                    <span v-bind="props">
+                        <v-icon size="small" :color="statusColor" :disabled="!item.exists">
                             {{ statusIcon }}
                         </v-icon>
                     </span>
@@ -86,7 +80,7 @@
         </td>
         <td v-for="col in tableFields" :key="col.value" class="text-no-wrap" v-html="outputValue(col, item)" />
         <!-- Context menu -->
-        <v-menu v-model="contextMenuBool" :position-x="contextMenuX" :position-y="contextMenuY" absolute offset-y>
+        <v-menu v-model="contextMenuBool" :target="[contextMenuX, contextMenuY]">
             <v-list>
                 <v-list-item @click="detailsDialogBool = true">
                     <v-icon class="mr-1">{{ mdiTextBoxSearch }}</v-icon>
@@ -115,7 +109,7 @@
                     <v-icon class="mr-1">{{ mdiPlaylistPlus }}</v-icon>
                     {{ $t('Files.AddBatchToQueue') }}
                 </v-list-item>
-                <v-list-item class="red--text" @click="deleteJob">
+                <v-list-item class="text-red" @click="deleteJob">
                     <v-icon class="mr-1" color="error">{{ mdiDelete }}</v-icon>
                     {{ $t('Buttons.Delete') }}
                 </v-list-item>
@@ -132,7 +126,7 @@
     </tr>
 </template>
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import type { LongpressEvent } from '@/directives/longpress'
 import HistoryListPanelDetailsDialog from '@/components/dialogs/HistoryListPanelDetailsDialog.vue'
 import Panel from '@/components/ui/Panel.vue'
@@ -174,7 +168,7 @@ import AddBatchToQueueDialog from '@/components/dialogs/AddBatchToQueueDialog.vu
         StartPrintDialog,
     },
 })
-export default class HistoryListPanel extends Mixins(BaseMixin) {
+class HistoryListPanel extends mixins(BaseMixin) {
     mdiCloseThick = mdiCloseThick
     mdiDelete = mdiDelete
     mdiFile = mdiFile
@@ -201,6 +195,7 @@ export default class HistoryListPanel extends Mixins(BaseMixin) {
     @Prop({ type: Object, required: true }) readonly item!: ServerHistoryStateJob
     @Prop({ type: Array, required: true }) readonly tableFields!: HistoryListPanelCol[]
     @Prop({ type: Boolean, required: true }) readonly isSelected!: boolean
+    @Prop({ type: Function, required: true }) readonly toggleSelect!: (event: MouseEvent) => void
 
     get file(): FileStateGcodefile | undefined {
         return this.$store.getters['files/getFile']('gcodes/' + this.item.filename) ?? undefined
@@ -251,17 +246,13 @@ export default class HistoryListPanel extends Mixins(BaseMixin) {
     get cssClasses() {
         const output = ['file-list-cursor', 'user-select-none']
 
-        if (!this.item.exists) output.push('text--disabled')
+        if (!this.item.exists) output.push('text-disabled')
 
         return output
     }
 
     get isJobQueueAvailable() {
         return this.moonrakerComponents.includes('job_queue')
-    }
-
-    select(newVal: boolean) {
-        this.$emit('select', newVal)
     }
 
     showContextMenu(e: MouseEvent | LongpressEvent) {
@@ -362,8 +353,9 @@ export default class HistoryListPanel extends Mixins(BaseMixin) {
         EventBus.on(CLOSE_CONTEXT_MENU, this.closeContextMenu)
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         EventBus.off(CLOSE_CONTEXT_MENU, this.closeContextMenu)
     }
 }
+export default toNative(HistoryListPanel)
 </script>

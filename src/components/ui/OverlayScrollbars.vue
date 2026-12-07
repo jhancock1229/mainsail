@@ -7,8 +7,8 @@
 </template>
 
 <script lang="ts">
-import Vue from 'vue'
-import { Component, Prop, Watch } from 'vue-property-decorator'
+import { markRaw } from 'vue'
+import { Component, Prop, Watch, toNative, Vue } from 'vue-facing-decorator'
 import { OverlayScrollbars, type PartialOptions } from 'overlayscrollbars'
 import {
     mapOverlayScrollbarsOptions,
@@ -22,7 +22,7 @@ import {
  * It keeps the defaults and the `:options` shape of the former overlayscrollbars-vue plugin.
  */
 @Component
-export default class OverlayScrollbarsWrapper extends Vue {
+class OverlayScrollbarsWrapper extends Vue {
     @Prop({ type: Object, default: () => ({}) }) readonly options!: OverlayScrollbarsInput
 
     private instance: ReturnType<typeof OverlayScrollbars> | null = null
@@ -34,13 +34,12 @@ export default class OverlayScrollbarsWrapper extends Vue {
     mounted() {
         const viewport = this.$refs.viewport as HTMLElement
         // the viewport is ours, so Vue keeps patching the slot content inside it
-        this.instance = OverlayScrollbars(
-            { target: this.$el as HTMLElement, elements: { viewport } },
-            this.mappedOptions
+        this.instance = markRaw(
+            OverlayScrollbars({ target: this.$el as HTMLElement, elements: { viewport } }, this.mappedOptions)
         )
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         this.instance?.destroy()
         this.instance = null
     }
@@ -67,4 +66,5 @@ export default class OverlayScrollbarsWrapper extends Vue {
         }
     }
 }
+export default toNative(OverlayScrollbarsWrapper)
 </script>

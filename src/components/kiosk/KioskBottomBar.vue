@@ -1,28 +1,27 @@
 <template>
-    <v-bottom-navigation app fixed grow :height="barHeight" class="kiosk-bottom-bar">
+    <v-bottom-navigation grow :height="barHeight" class="kiosk-bottom-bar">
         <v-btn
             v-for="page in kioskBottomPages"
             :key="page.name"
             :to="page.path"
-            active-class=""
-            exact-active-class=""
+            selected-class=""
+            :active="false"
             class="kiosk-bottom-bar__item"
             :class="{ 'kiosk-bottom-bar__item--current': page.name === $route.name }"
             :aria-current="page.name === $route.name ? 'page' : null"
             :data-page="page.name">
-            <span class="kiosk-bottom-bar__label">{{ page.title }}</span>
             <v-icon>{{ page.icon }}</v-icon>
+            <span class="kiosk-bottom-bar__label">{{ page.title }}</span>
         </v-btn>
-        <v-btn class="kiosk-bottom-bar__more" :input-value="false" @click="$emit('more')">
-            <span class="kiosk-bottom-bar__label">{{ $t('Kiosk.More') }}</span>
+        <v-btn class="kiosk-bottom-bar__more" :active="false" @click="$emit('more')">
             <v-icon>{{ mdiDotsHorizontal }}</v-icon>
+            <span class="kiosk-bottom-bar__label">{{ $t('Kiosk.More') }}</span>
         </v-btn>
     </v-bottom-navigation>
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import { mdiDotsHorizontal } from '@mdi/js'
 import KioskNavigationMixin from '@/components/mixins/kioskNavigation'
 import { kioskSession } from '@/plugins/kioskSession'
@@ -31,14 +30,15 @@ const BAR_HEIGHT = 64
 const BAR_HEIGHT_LOW_SCREEN = 56
 const LOW_SCREEN_HEIGHT = 520
 
-@Component
-export default class KioskBottomBar extends Mixins(KioskNavigationMixin) {
+@Component({ emits: ['more'] })
+class KioskBottomBar extends mixins(KioskNavigationMixin) {
     mdiDotsHorizontal = mdiDotsHorizontal
 
     get barHeight(): number {
         return kioskSession.height <= LOW_SCREEN_HEIGHT ? BAR_HEIGHT_LOW_SCREEN : BAR_HEIGHT
     }
 }
+export default toNative(KioskBottomBar)
 </script>
 
 <style scoped>
@@ -47,7 +47,13 @@ export default class KioskBottomBar extends Mixins(KioskNavigationMixin) {
     box-sizing: content-box;
 }
 
-.kiosk-bottom-bar ::v-deep .v-btn {
+/* only the bar grows by the safe area: Vuetify 3's reset makes every element inherit box-sizing, and content-box
+   buttons with a side padding overflowed the bar by that padding */
+.kiosk-bottom-bar :deep(.v-bottom-navigation__content) {
+    box-sizing: border-box;
+}
+
+.kiosk-bottom-bar :deep(.v-btn) {
     height: 100% !important;
     min-width: 0 !important;
     max-width: none !important;
@@ -64,11 +70,11 @@ export default class KioskBottomBar extends Mixins(KioskNavigationMixin) {
     white-space: nowrap;
 }
 
-.kiosk-bottom-bar ::v-deep .v-btn.kiosk-bottom-bar__item--current {
+.kiosk-bottom-bar :deep(.v-btn.kiosk-bottom-bar__item--current) {
     color: var(--color-primary) !important;
 }
 
-.kiosk-bottom-bar ::v-deep .v-btn.kiosk-bottom-bar__item--current::before {
+.kiosk-bottom-bar :deep(.v-btn.kiosk-bottom-bar__item--current > .v-btn__overlay) {
     opacity: 0.08;
 }
 </style>

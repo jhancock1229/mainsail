@@ -1,5 +1,4 @@
-import Component from 'vue-class-component'
-import Vue from 'vue'
+import { Component, Vue } from 'vue-facing-decorator'
 import {
     TemperatureCardSettings,
     getTemperatureCardObjects,

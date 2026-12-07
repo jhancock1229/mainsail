@@ -1,30 +1,30 @@
 <template>
     <div>
-        <v-timeline-item class="pb-2" small hide-dot>
+        <v-timeline-item class="pb-2" size="small" hide-dot>
             <div>
                 <span v-if="restFilamentText" :class="restFilamentClass">
-                    <v-icon small>{{ mdiAdjust }}</v-icon>
+                    <v-icon size="small">{{ mdiAdjust }}</v-icon>
                     {{ restFilamentText }}
                 </span>
                 <span v-if="restPrinttimeText" :class="restPrinttimeClass">
-                    <v-icon small>{{ mdiAlarm }}</v-icon>
+                    <v-icon size="small">{{ mdiAlarm }}</v-icon>
                     {{ restPrinttimeText }}
                 </span>
                 <span v-if="restDaysText" :class="restDaysClass">
-                    <v-icon small>{{ mdiCalendar }}</v-icon>
+                    <v-icon size="small">{{ mdiCalendar }}</v-icon>
                     {{ restDaysText }}
                 </span>
             </div>
             <p v-if="note" class="mt-2 mb-0" v-html="note" />
         </v-timeline-item>
-        <v-timeline-item :class="classDateItem" small>
+        <v-timeline-item :class="classDateItem" size="small">
             <strong>{{ dateText }}</strong>
         </v-timeline-item>
     </div>
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import Panel from '@/components/ui/Panel.vue'
 import { mdiAdjust, mdiAlarm, mdiCalendar, mdiCloseThick } from '@mdi/js'
@@ -33,7 +33,7 @@ import { GuiMaintenanceStateEntry } from '@/store/gui/maintenance/types'
 @Component({
     components: { Panel },
 })
-export default class HistoryListPanelDetailMaintenanceHistoryEntry extends Mixins(BaseMixin) {
+class HistoryListPanelDetailMaintenanceHistoryEntry extends mixins(BaseMixin) {
     mdiAdjust = mdiAdjust
     mdiAlarm = mdiAlarm
     mdiCalendar = mdiCalendar
@@ -89,7 +89,7 @@ export default class HistoryListPanelDetailMaintenanceHistoryEntry extends Mixin
         if (!this.showGoals || !this.item.reminder.filament.bool) return output
 
         const value = this.item.reminder.filament?.value ?? 0
-        if (this.restFilament > value) return [...output, 'error--text', 'font-weight-bold']
+        if (this.restFilament > value) return [...output, 'text-error', 'font-weight-bold']
 
         return output
     }
@@ -124,7 +124,7 @@ export default class HistoryListPanelDetailMaintenanceHistoryEntry extends Mixin
         if (!this.showGoals || !this.item.reminder.printtime.bool) return output
 
         const value = this.item.reminder.printtime?.value ?? 0
-        if (this.restPrinttime > value) return [...output, 'error--text', 'font-weight-bold']
+        if (this.restPrinttime > value) return [...output, 'text-error', 'font-weight-bold']
 
         return output
     }
@@ -157,7 +157,7 @@ export default class HistoryListPanelDetailMaintenanceHistoryEntry extends Mixin
         if (!this.showGoals || !this.item.reminder.date.bool) return output
 
         const value = this.item.reminder.date?.value ?? 0
-        if (this.restDays > value) return [...output, 'error--text', 'font-weight-bold']
+        if (this.restDays > value) return [...output, 'text-error', 'font-weight-bold']
 
         return output
     }
@@ -173,4 +173,5 @@ export default class HistoryListPanelDetailMaintenanceHistoryEntry extends Mixin
         return this.item.perform_note?.replaceAll('\n', '<br>')
     }
 }
+export default toNative(HistoryListPanelDetailMaintenanceHistoryEntry)
 </script>

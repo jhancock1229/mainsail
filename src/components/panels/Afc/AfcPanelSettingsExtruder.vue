@@ -4,12 +4,12 @@
     </v-list-item>
 </template>
 <script lang="ts">
-import { Component, Mixins, Prop, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import AfcMixin from '@/components/mixins/afc'
 
 @Component
-export default class AfcPanelSettingsExtruder extends Mixins(BaseMixin, AfcMixin) {
+class AfcPanelSettingsExtruder extends mixins(BaseMixin, AfcMixin) {
     @Prop({ type: String, required: true }) readonly name!: string
 
     value = true
@@ -47,4 +47,5 @@ export default class AfcPanelSettingsExtruder extends Mixins(BaseMixin, AfcMixin
         this.$store.dispatch('gui/saveSetting', { name: 'view.afc.hiddenExtruders', value: hiddenExtruders })
     }
 }
+export default toNative(AfcPanelSettingsExtruder)
 </script>

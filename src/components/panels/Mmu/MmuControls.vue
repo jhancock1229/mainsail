@@ -63,7 +63,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin, {
     TOOL_GATE_BYPASS,
@@ -79,7 +79,7 @@ import MmuControlsButton from '@/components/panels/Mmu/MmuControlsButton.vue'
 @Component({
     components: { MmuControlsButton },
 })
-export default class MmuControls extends Mixins(BaseMixin, MmuMixin) {
+class MmuControls extends mixins(BaseMixin, MmuMixin) {
     mdiDownloadOutline = mdiDownloadOutline
     mdiEject = mdiEject
     mdiCheck = mdiCheck
@@ -126,4 +126,5 @@ export default class MmuControls extends Mixins(BaseMixin, MmuMixin) {
             : this.$t('Panels.MmuPanel.ButtonLoad')
     }
 }
+export default toNative(MmuControls)
 </script>

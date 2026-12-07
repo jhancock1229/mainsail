@@ -5,83 +5,80 @@
                 <strong>{{ name }}</strong>
                 <br />
                 <template v-if="type === 'git_repo' && commitsBehind.length">
-                    <a class="info--text cursor--pointer" @click="boolShowCommitList = true">
-                        <v-icon small color="info" class="mr-1">{{ mdiUpdate }}</v-icon>
+                    <a class="text-info cursor--pointer" @click="boolShowCommitList = true">
+                        <v-icon size="small" color="info" class="mr-1">{{ mdiUpdate }}</v-icon>
                         {{ versionOutput }}
                     </a>
                 </template>
                 <template v-else-if="type === 'python' && semverUpdatable">
-                    <a class="info--text text-decoration-none" :href="pythonChangelog" target="_blank">
-                        <v-icon small color="info" class="mr-1">{{ mdiUpdate }}</v-icon>
+                    <a class="text-info text-decoration-none" :href="pythonChangelog" target="_blank">
+                        <v-icon size="small" color="info" class="mr-1">{{ mdiUpdate }}</v-icon>
                         {{ versionOutput }}
                     </a>
                 </template>
                 <template v-else-if="isSemverType && semverUpdatable">
-                    <a class="info--text text-decoration-none" :href="webLinkRelease" target="_blank">
-                        <v-icon small color="info" class="mr-1">{{ mdiUpdate }}</v-icon>
+                    <a class="text-info text-decoration-none" :href="webLinkRelease" target="_blank">
+                        <v-icon size="small" color="info" class="mr-1">{{ mdiUpdate }}</v-icon>
                         {{ versionOutput }}
                     </a>
                 </template>
                 <span v-else>{{ versionOutput }}</span>
             </v-col>
-            <v-col class="col-auto pr-6 text-right" align-self="center">
+            <v-col class="v-col-auto pr-6 text-right" align-self="center">
                 <v-chip
                     v-if="anomalies.length > 0"
-                    small
+                    size="small"
                     label
-                    :outlined="!toggleAnomalies"
+                    :variant="!toggleAnomalies ? 'outlined' : undefined"
                     color="grey"
                     class="minwidth-0 px-1 mr-2"
                     @click="toggleAnomalies = !toggleAnomalies">
-                    <v-icon small>{{ toggleAnomalies ? mdiInformationOutline : mdiInformation }}</v-icon>
+                    <v-icon size="small">{{ toggleAnomalies ? mdiInformationOutline : mdiInformation }}</v-icon>
                 </v-chip>
                 <template v-if="!isValid">
-                    <v-menu :offset-y="true">
-                        <template #activator="{ on, attrs }">
+                    <v-menu>
+                        <template #activator="{ props }">
                             <v-chip
-                                small
+                                size="small"
                                 label
-                                outlined
+                                variant="outlined"
                                 :color="btnColor"
                                 :disabled="btnDisabled"
                                 class="minwidth-0 px-2 text-uppercase"
-                                v-bind="attrs"
-                                v-on="on">
-                                <v-icon small class="mr-1">{{ btnIcon }}</v-icon>
+                                v-bind="props">
+                                <v-icon size="small" class="mr-1">{{ btnIcon }}</v-icon>
                                 {{ btnText }}
-                                <v-icon small>{{ mdiMenuDown }}</v-icon>
+                                <v-icon size="small">{{ mdiMenuDown }}</v-icon>
                             </v-chip>
                         </template>
-                        <v-list dense class="py-0">
+                        <v-list density="compact" class="py-0">
                             <v-list-item v-if="!isCorrupt" @click="doRecovery(false)">
-                                <v-list-item-icon class="mr-0 pt-1">
-                                    <v-icon small>{{ mdiReload }}</v-icon>
-                                </v-list-item-icon>
-                                <v-list-item-content>
-                                    <v-list-item-title>{{ $t('Machine.UpdatePanel.SoftRecovery') }}</v-list-item-title>
-                                </v-list-item-content>
+                                <template #prepend>
+                                    <v-icon size="small" class="mr-2 pt-1">{{ mdiReload }}</v-icon>
+                                </template>
+
+                                <v-list-item-title>{{ $t('Machine.UpdatePanel.SoftRecovery') }}</v-list-item-title>
                             </v-list-item>
                             <v-list-item :disabled="!existsRecoveryUrl" @click="doRecovery(true)">
-                                <v-list-item-icon class="mr-0 pt-1">
-                                    <v-icon small>{{ mdiReload }}</v-icon>
-                                </v-list-item-icon>
-                                <v-list-item-content>
-                                    <v-list-item-title>{{ $t('Machine.UpdatePanel.HardRecovery') }}</v-list-item-title>
-                                </v-list-item-content>
+                                <template #prepend>
+                                    <v-icon size="small" class="mr-2 pt-1">{{ mdiReload }}</v-icon>
+                                </template>
+
+                                <v-list-item-title>{{ $t('Machine.UpdatePanel.HardRecovery') }}</v-list-item-title>
                             </v-list-item>
                         </v-list>
                     </v-menu>
                 </template>
                 <v-chip
                     v-else
-                    small
+                    size="small"
                     label
-                    outlined
+                    variant="outlined"
                     :color="btnColor"
                     :disabled="btnDisabled"
                     class="minwidth-0 px-2 text-uppercase"
                     @click="clickUpdate">
-                    <v-icon small class="mr-1">{{ btnIcon }}</v-icon>
+                    <v-icon size="small" class="mr-1">{{ btnIcon }}</v-icon>
                     {{ btnText }}
                 </v-chip>
             </v-col>
@@ -91,12 +88,12 @@
                 <v-alert
                     v-for="(message, index) in warnings"
                     :key="'warnings_' + index"
-                    dense
-                    text
+                    density="compact"
+                    variant="tonal"
                     color="orange"
-                    border="left"
+                    border="start"
                     :icon="mdiCloseCircle">
-                    <p class="text--disabled mb-0">{{ message }}</p>
+                    <p class="text-disabled mb-0">{{ message }}</p>
                 </v-alert>
             </v-col>
         </v-row>
@@ -105,10 +102,10 @@
                 <v-alert
                     v-for="(message, index) in anomalies"
                     :key="'anomalies_' + index"
-                    dense
-                    text
+                    density="compact"
+                    variant="tonal"
                     color="grey"
-                    border="left"
+                    border="start"
                     :icon="mdiInformation">
                     {{ message }}
                 </v-alert>
@@ -124,7 +121,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { ServerUpdateManagerStateGitRepo } from '@/store/server/updateManager/types'
 import {
@@ -144,7 +141,7 @@ import UpdateHint from '@/components/panels/Machine/UpdatePanel/UpdateHint.vue'
 @Component({
     components: { GitCommitsList, UpdateHint },
 })
-export default class UpdatePanelEntry extends Mixins(BaseMixin) {
+class UpdatePanelEntry extends mixins(BaseMixin) {
     mdiInformation = mdiInformation
     mdiMenuDown = mdiMenuDown
     mdiReload = mdiReload
@@ -221,9 +218,11 @@ export default class UpdatePanelEntry extends Mixins(BaseMixin) {
         }
 
         if (this.commitsBehind.length) {
-            const tmp = this.$tc('Machine.UpdatePanel.CommitsAvailable', this.commitsBehind.length, {
-                count: this.commitsBehind.length,
-            }).toString()
+            const tmp = this.$t(
+                'Machine.UpdatePanel.CommitsAvailable',
+                { count: this.commitsBehind.length },
+                this.commitsBehind.length
+            )
 
             if (this.localVersion) return `${output}${this.localVersion} > ${tmp}`
 
@@ -389,6 +388,7 @@ export default class UpdatePanelEntry extends Mixins(BaseMixin) {
         this.boolShowUpdateHint = false
     }
 }
+export default toNative(UpdatePanelEntry)
 </script>
 
 <style scoped></style>

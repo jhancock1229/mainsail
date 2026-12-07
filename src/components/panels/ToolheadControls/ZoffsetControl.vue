@@ -1,56 +1,54 @@
 <template>
     <responsive
         :breakpoints="{
-            xsmall: (el) => el.width <= 285,
-            medium: (el) => el.width <= 510,
+            xsmall: (el: { width: number }) => el.width <= 285,
+            medium: (el: { width: number }) => el.width <= 510,
         }">
         <template #default="{ el }">
             <v-container class="pa-0">
                 <v-row>
-                    <v-col class="v-subheader text--secondary pr-0">
-                        <v-icon small class="mr-2">
+                    <v-col class="subheader text-medium-emphasis pr-0">
+                        <v-icon size="small" class="mr-2">
                             {{ mdiLayersOutline }}
                         </v-icon>
                         <span>{{ $t('Panels.ZoffsetPanel.Headline') }}: {{ zOffset }}</span>
                     </v-col>
-                    <v-col class="v-subheader justify-end pl-0">
+                    <v-col class="subheader justify-end pl-0">
                         <div class="d-flex align-center">
                             <v-btn
                                 v-if="z_gcode_offset !== 0"
                                 :loading="loadings.includes('babySteppingClear')"
-                                text
-                                small
-                                plain
+                                variant="text"
+                                size="small"
                                 class="px-2 mr-1"
                                 @click="clearZOffset()">
-                                <v-icon small>{{ mdiBroom }}</v-icon>
+                                <v-icon size="small">{{ mdiBroom }}</v-icon>
                                 <span v-if="!el.is.xsmall" class="ml-1">{{ $t('Panels.ZoffsetPanel.Clear') }}</span>
                             </v-btn>
                             <v-btn
                                 v-if="showSaveButton"
                                 color="primary"
-                                text
-                                small
-                                plain
+                                variant="text"
+                                size="small"
                                 class="px-2"
                                 @click="saveZOffset">
-                                <v-icon small>{{ mdiContentSave }}</v-icon>
+                                <v-icon size="small">{{ mdiContentSave }}</v-icon>
                                 <span v-if="!el.is.xsmall" class="ml-1">{{ $t('Buttons.Save') }}</span>
                             </v-btn>
                         </div>
                     </v-col>
                 </v-row>
                 <v-row dense>
-                    <v-col :class="!el.is.medium ? 'order-1 col-6' : 'col-12'">
+                    <v-col :class="!el.is.medium ? 'order-1 v-col-6' : 'v-col-12'">
                         <div class="d-flex align-center">
                             <v-item-group class="_btn-group">
                                 <v-btn
                                     v-for="(offset, index) in offsetsZ"
                                     :key="`offsetsUp-${index}`"
-                                    small
+                                    size="small"
                                     class="_btn-qs flex-grow-1 px-1"
                                     @click="sendBabyStepUp(offset)">
-                                    <v-icon v-if="index === 0 && !el.is.xsmall" left small class="mr-1 ml-n1">
+                                    <v-icon v-if="index === 0 && !el.is.xsmall" start size="small" class="mr-1 ml-n1">
                                         {{ mdiArrowExpandUp }}
                                     </v-icon>
                                     <span>&plus;{{ offset }}</span>
@@ -58,19 +56,19 @@
                             </v-item-group>
                         </div>
                     </v-col>
-                    <v-col :class="!el.is.medium ? 'order-0 col-6' : 'col-12'">
+                    <v-col :class="!el.is.medium ? 'order-0 v-col-6' : 'v-col-12'">
                         <v-item-group v-if="!el.is.medium" class="_btn-group">
                             <v-btn
                                 v-for="(offset, index) in offsetsZ.slice().reverse()"
                                 :key="`offsetsDown-${index}`"
-                                small
+                                size="small"
                                 class="_btn-qs flex-grow-1 px-1"
                                 @click="sendBabyStepDown(offset)">
                                 <span>&minus;{{ offset }}</span>
                                 <v-icon
                                     v-if="index === offsetsZ.length - 1 && !el.is.xsmall"
-                                    left
-                                    small
+                                    start
+                                    size="small"
                                     class="mr-n1 ml-1">
                                     {{ mdiArrowCollapseDown }}
                                 </v-icon>
@@ -80,10 +78,10 @@
                             <v-btn
                                 v-for="(offset, index) in offsetsZ"
                                 :key="`offsetsDown-${index}`"
-                                small
+                                size="small"
                                 class="_btn-qs flex-grow-1 px-1"
                                 @click="sendBabyStepDown(offset)">
-                                <v-icon v-if="index === 0 && !el.is.xsmall" left small class="mr-1 ml-n1">
+                                <v-icon v-if="index === 0 && !el.is.xsmall" start size="small" class="mr-1 ml-n1">
                                     {{ mdiArrowCollapseDown }}
                                 </v-icon>
                                 <span>&minus;{{ offset }}</span>
@@ -106,14 +104,18 @@
                         </v-card-text>
                         <v-card-actions v-if="printerIsPrinting">
                             <v-spacer></v-spacer>
-                            <v-btn text @click="saveOffsetDialog = false">{{ $t('Panels.ZoffsetPanel.Ok') }}</v-btn>
+                            <v-btn variant="text" @click="saveOffsetDialog = false">
+                                {{ $t('Panels.ZoffsetPanel.Ok') }}
+                            </v-btn>
                         </v-card-actions>
                         <v-card-actions v-else>
                             <v-spacer></v-spacer>
-                            <v-btn color="primary" text @click="saveConfig">
+                            <v-btn color="primary" variant="text" @click="saveConfig">
                                 {{ $t('Panels.ZoffsetPanel.SaveConfig') }}
                             </v-btn>
-                            <v-btn text @click="saveOffsetDialog = false">{{ $t('Panels.ZoffsetPanel.Later') }}</v-btn>
+                            <v-btn variant="text" @click="saveOffsetDialog = false">
+                                {{ $t('Panels.ZoffsetPanel.Later') }}
+                            </v-btn>
                         </v-card-actions>
                     </panel>
                 </v-dialog>
@@ -123,7 +125,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import Panel from '@/components/ui/Panel.vue'
 import Responsive from '@/components/ui/Responsive.vue'
@@ -140,7 +142,7 @@ import ZoffsetMixin from '@/components/mixins/zoffset'
 @Component({
     components: { Panel, Responsive },
 })
-export default class ZoffsetControl extends Mixins(BaseMixin, ZoffsetMixin) {
+class ZoffsetControl extends mixins(BaseMixin, ZoffsetMixin) {
     mdiBroom = mdiBroom
     mdiContentSave = mdiContentSave
     mdiArrowCollapseDown = mdiArrowCollapseDown
@@ -196,9 +198,18 @@ export default class ZoffsetControl extends Mixins(BaseMixin, ZoffsetMixin) {
         this.saveOffsetDialog = false
     }
 }
+export default toNative(ZoffsetControl)
 </script>
 
 <style scoped>
+.subheader {
+    align-items: center;
+    display: flex;
+    font-size: 0.875rem;
+    font-weight: 400;
+    height: 48px;
+}
+
 .v-btn-toggle {
     width: 100%;
 }

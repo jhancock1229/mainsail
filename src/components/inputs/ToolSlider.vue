@@ -1,14 +1,15 @@
 <template>
     <v-row dense>
         <v-col class="pa-0">
-            <v-subheader class="_tool-slider-subheader px-1">
-                <v-icon small class="mr-2">
+            <!-- a plain row with the subheader styles: VListSubheader wraps its content in a nowrap, overflow-hidden box -->
+            <div class="v-list-subheader _tool-slider-subheader px-1">
+                <v-icon size="small" class="mr-2">
                     {{ icon }}
                 </v-icon>
                 <span>{{ label }}</span>
                 <v-btn
                     v-if="value !== defaultValue && !hasInputField"
-                    x-small
+                    size="x-small"
                     icon
                     class="ml-2"
                     :disabled="isLocked"
@@ -26,18 +27,18 @@
                         type="number"
                         hide-spin-buttons
                         hide-details
-                        outlined
-                        dense
+                        variant="outlined"
+                        density="compact"
                         class="_slider-input d-flex align-center pt-1"
                         @blur="numInput = value"
                         @focus="$event.target.select()"
                         @keydown="checkInvalidChars">
-                        <template v-if="value !== defaultValue || value !== numInput" #append>
-                            <v-icon small @click="resetSlider">{{ mdiRestart }}</v-icon>
+                        <template v-if="value !== defaultValue || value !== numInput" #append-inner>
+                            <v-icon size="small" @click="resetSlider">{{ mdiRestart }}</v-icon>
                         </template>
                     </v-text-field>
                 </form>
-            </v-subheader>
+            </div>
             <transition name="fade">
                 <!-- display errors-->
                 <div v-show="errors().length > 0" class="_error-msg d-flex justify-end">
@@ -47,12 +48,12 @@
             <v-card-text class="pa-0 d-flex align-center">
                 <v-btn
                     v-if="lockSliders && isTouchDevice"
-                    plain
-                    small
+                    variant="plain"
+                    size="small"
                     icon
                     class="_lock-button"
                     @click="isLocked = !isLocked">
-                    <v-icon small :color="isLocked ? 'red' : ''">
+                    <v-icon size="small" :color="isLocked ? 'red' : ''">
                         {{ isLocked ? mdiLockOutline : mdiLockOpenVariantOutline }}
                     </v-icon>
                 </v-btn>
@@ -62,9 +63,12 @@
                     :disabled="isLocked"
                     :min="min"
                     :max="processedMax"
+                    :step="1"
                     :color="colorBar"
                     hide-details
-                    @change="changeSlider">
+                    @update:model-value="sliderCommit.update"
+                    @start="sliderCommit.start"
+                    @end="sliderCommit.end">
                     <template #prepend>
                         <v-icon :disabled="isLocked || value <= min" @click="decrement">{{ mdiMinus }}</v-icon>
                     </template>
@@ -81,14 +85,15 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, mixins, toNative } from 'vue-facing-decorator'
 import { Debounce } from '@/plugins/debounce'
+import { SliderCommit } from '@/plugins/sliderCommit'
 import BaseMixin from '@/components/mixins/base'
 import { mdiLockOpenVariantOutline, mdiLockOutline, mdiMinus, mdiPlus, mdiRestart } from '@mdi/js'
 import { TranslateResult } from 'vue-i18n'
 
 @Component
-export default class ToolSlider extends Mixins(BaseMixin) {
+class ToolSlider extends mixins(BaseMixin) {
     mdiRestart = mdiRestart
     mdiLockOutline = mdiLockOutline
     mdiLockOpenVariantOutline = mdiLockOpenVariantOutline
@@ -96,13 +101,15 @@ export default class ToolSlider extends Mixins(BaseMixin) {
     mdiPlus = mdiPlus
 
     declare private timeout: ReturnType<typeof setTimeout>
-    private isLocked: boolean = false
+    // created() sets it: not reactive, and one per instance
+    declare sliderCommit: SliderCommit
+    isLocked: boolean = false
     private invalidChars: string[] = ['e', 'E', '+']
 
-    private value = 0
-    private numInput = 0
+    value = 0
+    numInput = 0
     private startValue = 0
-    private processedMax = 100
+    processedMax = 100
     private dynamicStep = 50
 
     @Prop({ type: Number, required: true }) declare readonly target: number
@@ -121,6 +128,7 @@ export default class ToolSlider extends Mixins(BaseMixin) {
     @Prop({ type: Number, default: 1 }) declare readonly multi: number
 
     created(): void {
+        this.sliderCommit = new SliderCommit(() => this.changeSlider())
         this.value = this.target * this.multi
         this.numInput = this.value
         this.startValue = this.target * this.multi
@@ -129,6 +137,10 @@ export default class ToolSlider extends Mixins(BaseMixin) {
         if (this.value >= this.processedMax) {
             this.processedMax = (Math.ceil(this.value / this.dynamicStep) + 1) * this.dynamicStep
         }
+    }
+
+    beforeUnmount(): void {
+        this.sliderCommit.cancel()
     }
 
     @Watch('lockSliders', { immediate: true })
@@ -251,6 +263,7 @@ export default class ToolSlider extends Mixins(BaseMixin) {
         this.sendCmd()
     }
 }
+export default toNative(ToolSlider)
 </script>
 
 <style scoped>
@@ -290,16 +303,17 @@ export default class ToolSlider extends Mixins(BaseMixin) {
     margin-left: 12px;
 }
 
-._slider-input >>> .v-input__slot {
-    min-height: 1rem !important;
+/* Vuetify 2 `.v-input__slot { min-height: 1rem }` and 4px input padding */
+._slider-input :deep(.v-field) {
+    --v-input-control-height: 1rem;
+    --v-input-padding-top: 0px;
+    --v-field-padding-top: 4px;
+    --v-field-padding-bottom: 4px;
 }
 
-._slider-input >>> .v-text-field__slot input {
-    padding-top: 4px;
-    padding-bottom: 4px;
-}
-
-._slider-input >>> .v-input__append-inner {
-    margin: auto -5px auto 0 !important;
+._slider-input :deep(.v-field__append-inner) {
+    align-items: center;
+    padding-top: 0;
+    margin-right: -5px;
 }
 </style>

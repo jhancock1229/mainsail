@@ -1,40 +1,38 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import Vue from 'vue'
-import type { ToastApi } from 'vue-toast-notification'
-import { toast } from '@/plugins/toast'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-type Target = { $toast?: Partial<ToastApi> }
+const api = { success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn() }
+const useToast = vi.fn(() => api)
+vi.mock('vue-toast-notification', () => ({ useToast }))
 
 describe('toast seam', () => {
-    afterEach(() => {
-        delete (Vue as unknown as Target).$toast
+    beforeEach(() => {
+        vi.resetModules()
+        useToast.mockClear()
+        Object.values(api).forEach((fn) => fn.mockClear())
     })
 
-    it('forwards each call to the toast plugin with its options', () => {
-        const api = { success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn() }
-        ;(Vue as unknown as Target).$toast = api
+    it('forwards each call to the toast plugin with its options', async () => {
+        const { toast } = await import('@/plugins/toast')
 
         toast.success('saved')
-        toast.error('failed', { message: '', duration: 1000 })
+        toast.error('failed', { duration: 1000 })
         toast.info('note')
         toast.warning('careful')
 
         expect(api.success).toHaveBeenCalledWith('saved', undefined)
-        expect(api.error).toHaveBeenCalledWith('failed', { message: '', duration: 1000 })
+        expect(api.error).toHaveBeenCalledWith('failed', { duration: 1000 })
         expect(api.info).toHaveBeenCalledWith('note', undefined)
         expect(api.warning).toHaveBeenCalledWith('careful', undefined)
     })
 
-    it('resolves the plugin at call time, so it can be imported before the plugin is installed', () => {
-        const first = { error: vi.fn() }
-        const second = { error: vi.fn() }
+    it('creates the toast instance on first use, once, with the app duration', async () => {
+        const { toast } = await import('@/plugins/toast')
+        expect(useToast).not.toHaveBeenCalled()
 
-        ;(Vue as unknown as Target).$toast = first
         toast.error('one')
-        ;(Vue as unknown as Target).$toast = second
         toast.error('two')
 
-        expect(first.error).toHaveBeenCalledWith('one', undefined)
-        expect(second.error).toHaveBeenCalledWith('two', undefined)
+        expect(useToast).toHaveBeenCalledTimes(1)
+        expect(useToast).toHaveBeenCalledWith({ duration: 3000 })
     })
 })

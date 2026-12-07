@@ -6,8 +6,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { HistoryStatsValueNames, ServerHistoryStateAllPrintStatusEntry } from '@/store/server/history/types'
 import { formatPrintTime } from '@/plugins/helpers'
@@ -15,7 +14,7 @@ import { formatPrintTime } from '@/plugins/helpers'
 @Component({
     components: {},
 })
-export default class HistoryAllPrintStatusTableItem extends Mixins(BaseMixin) {
+class HistoryAllPrintStatusTableItem extends mixins(BaseMixin) {
     @Prop({ type: Object }) item!: ServerHistoryStateAllPrintStatusEntry
     @Prop({ type: String, default: 'amount' }) valueName!: HistoryStatsValueNames
 
@@ -33,4 +32,5 @@ export default class HistoryAllPrintStatusTableItem extends Mixins(BaseMixin) {
         return this.item.value.toString()
     }
 }
+export default toNative(HistoryAllPrintStatusTableItem)
 </script>

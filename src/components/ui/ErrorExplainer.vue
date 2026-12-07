@@ -4,20 +4,20 @@
             <v-icon v-if="icon" :color="color" class="mr-2">{{ icon }}</v-icon>
             <span>{{ title }}</span>
         </div>
-        <p class="error-explainer__cause text-body-2 text--secondary mb-2">{{ cause }}</p>
-        <pre v-if="!explanation.known" class="error-explainer__raw text-body-2 text--secondary mb-2">{{
+        <p class="error-explainer__cause text-body-2 text-medium-emphasis mb-2">{{ cause }}</p>
+        <pre v-if="!explanation.known" class="error-explainer__raw text-body-2 text-medium-emphasis mb-2">{{
             explanation.raw
         }}</pre>
-        <p class="error-explainer__fix text-body-2 text--primary d-flex align-start mb-3">
-            <v-icon small :color="color" class="mr-2 mt-1">{{ mdiLightbulbOnOutline }}</v-icon>
+        <p class="error-explainer__fix text-body-2 text-high-emphasis d-flex align-start mb-3">
+            <v-icon size="small" :color="color" class="mr-2 mt-1">{{ mdiLightbulbOnOutline }}</v-icon>
             <span>{{ fix }}</span>
         </p>
         <div v-if="actions.length" class="error-explainer__actions d-flex flex-wrap mb-1">
             <v-btn
                 v-for="action in actions"
                 :key="action.id"
-                small
-                depressed
+                size="small"
+                variant="flat"
                 :color="color"
                 :href="action.href"
                 :target="action.href ? '_blank' : undefined"
@@ -25,25 +25,25 @@
                 :data-action="action.id"
                 class="mr-2 mb-2"
                 @click="action.click">
-                <v-icon small left>{{ action.icon }}</v-icon>
+                <v-icon size="small" start>{{ action.icon }}</v-icon>
                 {{ action.text }}
             </v-btn>
         </div>
         <template v-if="explanation.known && explanation.raw !== ''">
             <v-btn
-                text
-                small
+                variant="text"
+                size="small"
                 :color="color"
                 class="error-explainer__toggle px-1 ml-n1"
                 :aria-expanded="showRaw ? 'true' : 'false'"
                 @click="showRaw = !showRaw">
-                <v-icon small left :class="{ 'error-explainer__chevron--open': showRaw }">
+                <v-icon size="small" start :class="{ 'error-explainer__chevron--open': showRaw }">
                     {{ mdiChevronRight }}
                 </v-icon>
                 {{ showRaw ? $t('ErrorExplainer.HideOriginalMessage') : $t('ErrorExplainer.ShowOriginalMessage') }}
             </v-btn>
             <v-expand-transition>
-                <pre v-show="showRaw" class="error-explainer__raw text-body-2 text--secondary mt-2">{{
+                <pre v-show="showRaw" class="error-explainer__raw text-body-2 text-medium-emphasis mt-2">{{
                     explanation.raw
                 }}</pre>
             </v-expand-transition>
@@ -52,8 +52,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { ErrorActionId, ErrorExplanation, resolveReheatTarget } from '@/plugins/errorExplainer'
 import {
@@ -76,7 +75,7 @@ interface ErrorExplainerAction {
 }
 
 @Component
-export default class ErrorExplainer extends Mixins(BaseMixin) {
+class ErrorExplainer extends mixins(BaseMixin) {
     @Prop({ type: Object, required: true }) declare readonly explanation: ErrorExplanation
     @Prop({ type: String, required: false, default: 'warning' }) declare readonly color: string
     @Prop({ type: String, required: false, default: '' }) declare readonly icon: string
@@ -186,6 +185,7 @@ export default class ErrorExplainer extends Mixins(BaseMixin) {
         this.$socket.emit('printer.gcode.script', { script }, loading === undefined ? {} : { loading })
     }
 }
+export default toNative(ErrorExplainer)
 </script>
 
 <style scoped>

@@ -2,69 +2,63 @@
     <panel :icon="mdiFileDocumentMultipleOutline" :title="$t('History.PrintHistory')" card-class="history-list-panel">
         <v-card-text>
             <v-row>
-                <v-col class="col-4 d-flex align-center">
+                <v-col cols="4" class="d-flex align-center">
                     <v-text-field
                         v-model="search"
                         :append-icon="mdiMagnify"
                         :label="$t('History.Search')"
                         single-line
-                        outlined
+                        variant="outlined"
                         clearable
                         hide-details
-                        dense />
+                        density="compact" />
                 </v-col>
-                <v-col class="offset-4 col-4 d-flex align-center justify-end">
-                    <v-tooltip v-if="selectedJobsTable.length" top>
-                        <template #activator="{ on, attrs }">
+                <v-col cols="4" offset="4" class="d-flex align-center justify-end">
+                    <v-tooltip v-if="selectedJobsTable.length" location="top">
+                        <template #activator="{ props }">
                             <v-btn
                                 color="error"
                                 class="px-2 minwidth-0 ml-3"
-                                v-bind="attrs"
-                                v-on="on"
+                                v-bind="props"
                                 @click="deleteSelectedDialog = true">
                                 <v-icon>{{ mdiDelete }}</v-icon>
                             </v-btn>
                         </template>
                         <span>{{ $t('Buttons.Delete') }}</span>
                     </v-tooltip>
-                    <v-tooltip top>
-                        <template #activator="{ on, attrs }">
-                            <v-btn
-                                class="px-2 minwidth-0 ml-3"
-                                v-bind="attrs"
-                                v-on="on"
-                                @click="addMaintenanceDialog = true">
+                    <v-tooltip location="top">
+                        <template #activator="{ props }">
+                            <v-btn class="px-2 minwidth-0 ml-3" v-bind="props" @click="addMaintenanceDialog = true">
                                 <v-icon>{{ mdiNotebookPlus }}</v-icon>
                             </v-btn>
                         </template>
                         <span>{{ $t('History.AddMaintenance') }}</span>
                     </v-tooltip>
-                    <v-tooltip v-if="!allLoaded" top>
-                        <template #activator="{ on, attrs }">
+                    <v-tooltip v-if="!allLoaded" location="top">
+                        <template #activator="{ props }">
                             <v-btn
                                 :loading="loadings.includes('historyLoadAll')"
                                 class="px-2 minwidth-0 ml-3"
-                                v-bind="attrs"
-                                v-on="on"
+                                v-bind="props"
                                 @click="refreshHistory">
                                 <v-icon>{{ mdiDatabaseArrowDownOutline }}</v-icon>
                             </v-btn>
                         </template>
                         <span>{{ $t('History.LoadCompleteHistory') }}</span>
                     </v-tooltip>
-                    <v-tooltip top>
-                        <template #activator="{ on, attrs }">
-                            <v-btn class="px-2 minwidth-0 ml-3" v-bind="attrs" v-on="on" @click="exportHistory">
+                    <v-tooltip location="top">
+                        <template #activator="{ props }">
+                            <v-btn class="px-2 minwidth-0 ml-3" v-bind="props" @click="exportHistory">
                                 <v-icon>{{ mdiDatabaseExportOutline }}</v-icon>
                             </v-btn>
                         </template>
                         <span>{{ $t('History.TitleExportHistory') }}</span>
                     </v-tooltip>
-                    <v-menu :offset-y="true" :close-on-content-click="false">
-                        <template #activator="{ on, attrs }">
-                            <v-tooltip top>
-                                <template #activator="{ on: onToolTip }">
-                                    <v-btn class="px-2 minwidth-0 ml-3" v-bind="attrs" v-on="{ ...on, ...onToolTip }">
+                    <v-menu :close-on-content-click="false">
+                        <template #activator="{ props: menuProps }">
+                            <v-tooltip location="top">
+                                <template #activator="{ props: toolTipProps }">
+                                    <v-btn class="px-2 minwidth-0 ml-3" v-bind="{ ...menuProps, ...toolTipProps }">
                                         <v-icon>{{ mdiCog }}</v-icon>
                                     </v-btn>
                                 </template>
@@ -76,17 +70,17 @@
                                 <v-checkbox
                                     class="mt-0"
                                     hide-details
-                                    :input-value="showMaintenanceEntries"
+                                    :model-value="showMaintenanceEntries"
                                     :label="$t('History.MaintenanceEntries')"
-                                    @change="showMaintenanceEntries = !showMaintenanceEntries" />
+                                    @update:model-value="showMaintenanceEntries = !showMaintenanceEntries" />
                             </v-list-item>
                             <v-list-item class="minHeight36">
                                 <v-checkbox
                                     class="mt-0"
                                     hide-details
-                                    :input-value="showPrintJobs"
+                                    :model-value="showPrintJobs"
                                     :label="$t('History.PrintJobs')"
-                                    @change="showPrintJobs = !showPrintJobs" />
+                                    @update:model-value="showPrintJobs = !showPrintJobs" />
                             </v-list-item>
                             <v-divider />
                             <template v-if="printStatusArray.length">
@@ -94,9 +88,9 @@
                                     <v-checkbox
                                         class="mt-0"
                                         hide-details
-                                        :input-value="status.showInTable"
+                                        :model-value="status.showInTable"
                                         :label="`${status.displayName} (${status.value})`"
-                                        @change="changeStatusVisible(status)" />
+                                        @update:model-value="changeStatusVisible(status)" />
                                 </v-list-item>
                                 <v-divider />
                             </template>
@@ -109,7 +103,7 @@
                                     class="mt-0"
                                     hide-details
                                     :label="header.text"
-                                    @change="changeColumnVisible(header.value)" />
+                                    @update:model-value="changeColumnVisible(header.value)" />
                             </v-list-item>
                         </v-list>
                     </v-menu>
@@ -117,49 +111,45 @@
             </v-row>
         </v-card-text>
         <v-divider class="mb-3" />
-        <v-data-table
+        <!-- a server table: the panel filters, sorts and pages the entries itself, see sortedEntries -->
+        <v-data-table-server
             v-model="selectedJobsTable"
-            :items="entries"
+            v-model:page="page"
+            :items="pageEntries"
+            :items-length="sortedEntries.length"
             class="history-jobs-table"
-            :headers="filteredHeaders"
-            :custom-sort="sortFiles"
-            :sort-by="sortBy"
-            :sort-desc="sortDesc"
+            :headers="tableHeaders"
+            :sort-by="tableSortBy"
             :items-per-page="countPerPage"
-            :footer-props="{
-                itemsPerPageText: $t('History.Jobs'),
-                itemsPerPageAllText: $t('History.AllJobs'),
-                itemsPerPageOptions: [10, 25, 50, 100, -1],
-            }"
-            item-key="select_id"
-            :search="search"
-            :custom-filter="advancedSearch"
-            mobile-breakpoint="0"
+            :items-per-page-text="$t('History.Jobs')"
+            :items-per-page-options="itemsPerPageOptions"
+            item-value="select_id"
+            return-object
+            :value-comparator="sameEntry"
             show-select
-            @update:sort-by="sortBy = $event"
-            @update:sort-desc="sortDesc = $event"
+            @update:sort-by="updateSortBy"
             @update:items-per-page="countPerPage = $event">
             <template #no-data>
                 <div class="text-center">{{ $t('History.Empty') }}</div>
             </template>
 
-            <template #item="{ item, isSelected, select }">
+            <template #item="{ index, item, internalItem, isSelected, toggleSelect }">
                 <history-list-entry-job
                     v-if="item.type === 'job'"
                     :key="item.select_id"
-                    :is-selected="isSelected"
+                    :is-selected="isSelected(internalItem)"
+                    :toggle-select="(event: MouseEvent) => toggleSelect(internalItem, index, event)"
                     :item="item"
-                    :table-fields="tableFields"
-                    @select="select" />
+                    :table-fields="tableFields" />
                 <history-list-entry-maintenance
                     v-else-if="item.type === 'maintenance'"
                     :key="item.select_id"
-                    :is-selected="isSelected"
+                    :is-selected="isSelected(internalItem)"
+                    :toggle-select="(event: MouseEvent) => toggleSelect(internalItem, index, event)"
                     :item="item"
-                    :table-fields="tableFields"
-                    @select="select" />
+                    :table-fields="tableFields" />
             </template>
-        </v-data-table>
+        </v-data-table-server>
         <confirmation-dialog
             v-model="deleteSelectedDialog"
             :title="$t('History.Delete')"
@@ -172,7 +162,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, Watch, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import {
     HistoryListPanelCol,
@@ -203,6 +193,8 @@ import HistoryStatsMixin from '@/components/mixins/historyStats'
 
 export type HistoryListPanelRow = HistoryListRowJob | HistoryListRowMaintenance
 
+type SortItem = { key: string; order?: boolean | 'asc' | 'desc' }
+
 @Component({
     components: {
         ConfirmationDialog,
@@ -213,7 +205,7 @@ export type HistoryListPanelRow = HistoryListRowJob | HistoryListRowMaintenance
         Panel,
     },
 })
-export default class HistoryListPanel extends Mixins(BaseMixin, HistoryMixin, HistoryStatsMixin) {
+class HistoryListPanel extends mixins(BaseMixin, HistoryMixin, HistoryStatsMixin) {
     mdiCloseThick = mdiCloseThick
     mdiCog = mdiCog
     mdiDatabaseArrowDownOutline = mdiDatabaseArrowDownOutline
@@ -228,6 +220,7 @@ export default class HistoryListPanel extends Mixins(BaseMixin, HistoryMixin, Hi
     search = ''
     sortBy = 'start_time'
     sortDesc = true
+    page = 1
 
     addMaintenanceDialog = false
     deleteSelectedDialog = false
@@ -436,6 +429,59 @@ export default class HistoryListPanel extends Mixins(BaseMixin, HistoryMixin, Hi
         )
     }
 
+    get tableHeaders() {
+        return this.filteredHeaders.map((header) => ({
+            // the thumbnail column has no value; a data table column needs a key
+            key: header.value || 'thumbnail',
+            title: header.text,
+            align: 'start' as const,
+            sortable: header.value !== '',
+        }))
+    }
+
+    get tableSortBy() {
+        if (!this.sortBy) return []
+
+        return [{ key: this.sortBy, order: this.sortDesc ? ('desc' as const) : ('asc' as const) }]
+    }
+
+    get itemsPerPageOptions() {
+        return [
+            ...[10, 25, 50, 100].map((value) => ({ value, title: value.toString() })),
+            { value: -1, title: this.$t('History.AllJobs') },
+        ]
+    }
+
+    // an entry matches when one of the visible searchable columns contains the search (Vuetify 2 custom-filter)
+    get filteredEntries(): HistoryListPanelRow[] {
+        const search = this.search?.trim()
+        if (!search) return this.entries
+
+        const keys = this.filteredHeaders
+            .filter((header) => header.filterable !== false && header.value !== '')
+            .map((header) => header.value as keyof HistoryListPanelRow)
+
+        return this.entries.filter((entry) => keys.some((key) => this.advancedSearch(entry[key], search)))
+    }
+
+    get sortedEntries(): HistoryListPanelRow[] {
+        return this.sortFiles([...this.filteredEntries], this.sortBy ? [this.sortBy] : [], [this.sortDesc])
+    }
+
+    get pageCount() {
+        if (this.countPerPage <= 0) return 1
+
+        return Math.max(1, Math.ceil(this.sortedEntries.length / this.countPerPage))
+    }
+
+    get pageEntries(): HistoryListPanelRow[] {
+        if (this.countPerPage <= 0) return this.sortedEntries
+
+        const start = (this.page - 1) * this.countPerPage
+
+        return this.sortedEntries.slice(start, start + this.countPerPage)
+    }
+
     get configHeaders(): HistoryListPanelCol[] {
         return this.headers.filter((header: HistoryListPanelCol) => header.configable)
     }
@@ -493,6 +539,25 @@ export default class HistoryListPanel extends Mixins(BaseMixin, HistoryMixin, Hi
         this.$store.dispatch('gui/saveSetting', { name: 'view.history.selectedJobs', value: newVal })
     }
 
+    @Watch('search')
+    searchChanged() {
+        this.page = 1
+    }
+
+    @Watch('pageCount')
+    pageCountChanged(newVal: number) {
+        if (this.page > newVal) this.page = newVal
+    }
+
+    updateSortBy(sortBy: SortItem[]) {
+        this.sortBy = sortBy[0]?.key ?? ''
+        this.sortDesc = sortBy[0]?.order === 'desc'
+    }
+
+    sameEntry(a: HistoryListPanelRow | null, b: HistoryListPanelRow | null) {
+        return a?.select_id === b?.select_id
+    }
+
     refreshHistory() {
         this.$store.dispatch('socket/addLoading', { name: 'historyLoadAll' })
 
@@ -535,8 +600,8 @@ export default class HistoryListPanel extends Mixins(BaseMixin, HistoryMixin, Hi
         return items
     }
 
-    advancedSearch(value: string, search: string) {
-        return value != null && search != null && value.toString().toLowerCase().indexOf(search.toLowerCase()) !== -1
+    advancedSearch(value: unknown, search: string) {
+        return value != null && value.toString().toLowerCase().includes(search.toLowerCase())
     }
 
     changeColumnVisible(name: string) {
@@ -731,14 +796,15 @@ export default class HistoryListPanel extends Mixins(BaseMixin, HistoryMixin, Hi
         this.selectedJobsTable = []
     }
 }
+export default toNative(HistoryListPanel)
 </script>
 
 <style scoped>
-.history-jobs-table ::v-deep th {
+.history-jobs-table :deep(th) {
     white-space: nowrap;
 }
 
-.history-jobs-table ::v-deep th.text-start {
+.history-jobs-table :deep(th.v-data-table-column--align-start) {
     padding-right: 0 !important;
 }
 </style>

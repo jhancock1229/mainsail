@@ -1,7 +1,7 @@
 <template>
     <div ref="strip" class="column-widths" :class="{ 'column-widths--dragging': dragIndex !== null }">
-        <template v-for="(width, index) in shownWidths">
-            <div :key="'segment-' + index" class="column-widths__segment" :style="{ flexGrow: width }">
+        <template v-for="(width, index) in shownWidths" :key="'segment-' + index">
+            <div class="column-widths__segment" :style="{ flexGrow: width }">
                 {{ percent(width) }}
             </div>
             <div
@@ -22,8 +22,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop, Ref, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import {
     COLUMN_WIDTH_UNITS,
@@ -32,8 +31,8 @@ import {
     moveColumnDivider,
 } from '@/plugins/dashboardNamedLayouts'
 
-@Component
-export default class DashboardColumnWidths extends Mixins(BaseMixin) {
+@Component({ emits: ['change', 'preview'] })
+class DashboardColumnWidths extends mixins(BaseMixin) {
     @Prop({ type: Array, required: true }) declare readonly widths: number[]
 
     @Ref() readonly strip!: HTMLElement
@@ -56,7 +55,7 @@ export default class DashboardColumnWidths extends Mixins(BaseMixin) {
         this.pendingWidths = null
     }
 
-    beforeDestroy(): void {
+    beforeUnmount(): void {
         this.removeListeners()
     }
 
@@ -107,6 +106,7 @@ export default class DashboardColumnWidths extends Mixins(BaseMixin) {
         window.removeEventListener('pointercancel', this.endDrag)
     }
 }
+export default toNative(DashboardColumnWidths)
 </script>
 
 <style scoped>
@@ -131,7 +131,7 @@ export default class DashboardColumnWidths extends Mixins(BaseMixin) {
     font-variant-numeric: tabular-nums;
     border-radius: 4px;
     background: rgba(128, 128, 128, 0.2);
-    background: color-mix(in srgb, var(--v-primary-base) 18%, transparent);
+    background: color-mix(in srgb, rgb(var(--v-theme-primary)) 18%, transparent);
 }
 
 .column-widths__divider {

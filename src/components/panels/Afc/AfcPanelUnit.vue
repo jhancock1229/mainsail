@@ -3,7 +3,7 @@
         <v-row>
             <v-col class="pb-0 d-flex flex-row justify-space-between align-center">
                 <h3 class="text-h6">
-                    <v-icon v-if="modulIcon" left>{{ modulIcon }}</v-icon>
+                    <v-icon v-if="modulIcon" start>{{ modulIcon }}</v-icon>
                     {{ unitNameOutput }}
                 </h3>
                 <v-spacer />
@@ -18,14 +18,14 @@
     </div>
 </template>
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import AfcMixin from '@/components/mixins/afc'
 import { afcIconBoxTurtle, afcIconHtlf, afcIconNightOwl, afcIconQuattroBox } from '@/plugins/afcIcons'
 import { convertName } from '@/plugins/helpers'
 
 @Component
-export default class AfcPanelUnit extends Mixins(BaseMixin, AfcMixin) {
+class AfcPanelUnit extends mixins(BaseMixin, AfcMixin) {
     @Prop({ type: String, required: true }) readonly name!: string
 
     get unitName() {
@@ -76,21 +76,11 @@ export default class AfcPanelUnit extends Mixins(BaseMixin, AfcMixin) {
         }
     }
 }
+export default toNative(AfcPanelUnit)
 </script>
 
 <style scoped>
 .afc-unit-container {
     gap: 16px;
-}
-
-@supports not (inset: 0) {
-    .afc-unit-container > * {
-        margin-right: 16px;
-        margin-bottom: 16px;
-    }
-
-    .afc-unit-container {
-        margin-bottom: -16px;
-    }
 }
 </style>

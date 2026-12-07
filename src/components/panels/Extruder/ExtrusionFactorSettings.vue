@@ -15,13 +15,14 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { mdiPrinter3dNozzleOutline } from '@mdi/js'
 import ExtruderMixin from '@/components/mixins/extruder'
 
 @Component({})
-export default class PressureAdvanceSettings extends Mixins(BaseMixin, ExtruderMixin) {
+class PressureAdvanceSettings extends mixins(BaseMixin, ExtruderMixin) {
     mdiPrinter3dNozzleOutline = mdiPrinter3dNozzleOutline
 }
+export default toNative(PressureAdvanceSettings)
 </script>

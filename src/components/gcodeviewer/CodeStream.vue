@@ -3,13 +3,16 @@
 </template>
 
 <script lang="ts">
-import { Component, PropSync, Prop, Vue, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, toNative, Vue } from 'vue-facing-decorator'
 import { EditorView, basicSetup } from 'codemirror'
 import { EditorState } from '@codemirror/state'
+import { markRaw } from 'vue'
 
-@Component({})
-export default class CodeStream extends Vue {
-    @PropSync('currentline') currentLineNumber!: number
+@Component({
+    emits: ['update:currentline', 'got-focus'],
+})
+class CodeStream extends Vue {
+    @Prop({ type: Number, default: 0 }) declare currentline: number
     @Prop({ type: String, default: '' }) declare document: string
     @Prop({ type: Boolean, default: false }) declare isSimulating: boolean
     @Prop({ type: Boolean, default: false }) declare shown: boolean
@@ -17,11 +20,18 @@ export default class CodeStream extends Vue {
     view: EditorView | undefined = undefined
 
     private mounted() {
-        this.view = new EditorView({
-            doc: this.document,
-            extensions: [basicSetup, EditorState.readOnly.of(true)],
-            parent: this.$refs['view'] as HTMLElement,
-        })
+        // markRaw: CodeMirror must not run through a reactive proxy
+        this.view = markRaw(
+            new EditorView({
+                doc: this.document,
+                extensions: [basicSetup, EditorState.readOnly.of(true)],
+                parent: this.$refs['view'] as HTMLElement,
+            })
+        )
+    }
+
+    beforeUnmount() {
+        this.view?.destroy()
     }
 
     mouseUp() {
@@ -54,7 +64,7 @@ export default class CodeStream extends Vue {
         }
     }
 
-    @Watch('currentLineNumber')
+    @Watch('currentline')
     currentlineUpdated(to: number) {
         if (this.view && this.shown) {
             const line = this.view.state.doc.lineAt(to)
@@ -68,10 +78,11 @@ export default class CodeStream extends Vue {
         }
     }
 }
+export default toNative(CodeStream)
 </script>
 
 <style scoped>
-/deep/ .cm-activeLine {
+:deep(.cm-activeLine) {
     background-color: #333 !important;
 }
 

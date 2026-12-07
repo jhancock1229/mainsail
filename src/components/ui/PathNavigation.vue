@@ -2,7 +2,7 @@
     <span>
         <span v-for="({ directoryName, location }, index) in pathSegments" :key="location" class="navigation-container">
             <template v-if="index !== 0">
-                <span class="navigation-divider text--disabled">{{ segmentSeparator }}</span>
+                <span class="navigation-divider text-disabled">{{ segmentSeparator }}</span>
             </template>
             <template v-if="index !== pathSegments.length - 1">
                 <span
@@ -26,8 +26,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 
 interface pathSegment {
@@ -36,7 +35,7 @@ interface pathSegment {
 }
 
 @Component
-export default class PathNavigation extends Mixins(BaseMixin) {
+class PathNavigation extends mixins(BaseMixin) {
     /**
      * Current path to be displayed in the breadcrumbs.
      */
@@ -56,7 +55,7 @@ export default class PathNavigation extends Mixins(BaseMixin) {
      */
     @Prop({ default: false }) declare readonly onSegmentClick: (segment: { location: string }) => void
 
-    private readonly segmentSeparator = '/'
+    readonly segmentSeparator = '/'
 
     get pathSegments(): pathSegment[] {
         const [firstSegment, ...restOfSegments] = (this.path || '').split(this.segmentSeparator)
@@ -84,6 +83,7 @@ export default class PathNavigation extends Mixins(BaseMixin) {
         )
     }
 }
+export default toNative(PathNavigation)
 </script>
 
 <style scoped>

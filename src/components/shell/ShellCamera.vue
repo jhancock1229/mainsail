@@ -9,14 +9,13 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import WebcamWrapperItem from '@/components/webcams/WebcamWrapperItem.vue'
 import { GuiWebcamStateWebcam } from '@/store/gui/webcams/types'
 
 @Component({ components: { WebcamWrapperItem } })
-export default class ShellCamera extends Mixins(BaseMixin) {
+class ShellCamera extends mixins(BaseMixin) {
     get webcam(): GuiWebcamStateWebcam | null {
         const webcams: GuiWebcamStateWebcam[] = this.$store.getters['gui/webcams/getWebcams'] ?? []
         const selected = this.$store.state.gui.view.webcam?.currentCam?.dashboard ?? 'all'
@@ -24,6 +23,7 @@ export default class ShellCamera extends Mixins(BaseMixin) {
         return webcams.find((webcam) => webcam.name === selected) ?? webcams[0] ?? null
     }
 }
+export default toNative(ShellCamera)
 </script>
 
 <style scoped>
@@ -34,7 +34,7 @@ export default class ShellCamera extends Mixins(BaseMixin) {
 }
 
 .shell-camera > div,
-.shell-camera ::v-deep .webcamBackground {
+.shell-camera :deep(.webcamBackground) {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -43,10 +43,10 @@ export default class ShellCamera extends Mixins(BaseMixin) {
     background: transparent !important;
 }
 
-.shell-camera ::v-deep .webcamImage,
-.shell-camera ::v-deep video,
-.shell-camera ::v-deep canvas,
-.shell-camera ::v-deep iframe {
+.shell-camera :deep(.webcamImage),
+.shell-camera :deep(video),
+.shell-camera :deep(canvas),
+.shell-camera :deep(iframe) {
     width: 100%;
     height: 100%;
     object-fit: contain;

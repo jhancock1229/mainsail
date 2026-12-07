@@ -1,26 +1,27 @@
 <template>
     <settings-row :title="preset.name" :sub-title="subTitle" :dynamic-slot-width="true">
-        <v-btn small outlined class="ml-3" @click="editPreset">
-            <v-icon left small>{{ mdiPencil }}</v-icon>
+        <v-btn size="small" variant="outlined" class="ml-3" @click="editPreset">
+            <v-icon start size="small">{{ mdiPencil }}</v-icon>
             {{ $t('Settings.Edit') }}
         </v-btn>
-        <v-btn small outlined class="ml-3 minwidth-0 px-2" color="error" @click="deletePreset">
-            <v-icon small>{{ mdiDelete }}</v-icon>
+        <v-btn size="small" variant="outlined" class="ml-3 minwidth-0 px-2" color="error" @click="deletePreset">
+            <v-icon size="small">{{ mdiDelete }}</v-icon>
         </v-btn>
     </settings-row>
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
 import { mdiDelete, mdiPencil } from '@mdi/js'
 import { GuiMiscellaneousStateEntryPreset } from '@/store/gui/miscellaneous/types'
 
 @Component({
+    emits: ['edit-preset'],
     components: { SettingsRow },
 })
-export default class SettingsMiscellaneousTabLightPresetsListEntry extends Mixins(BaseMixin) {
+class SettingsMiscellaneousTabLightPresetsListEntry extends mixins(BaseMixin) {
     mdiDelete = mdiDelete
     mdiPencil = mdiPencil
 
@@ -77,4 +78,5 @@ export default class SettingsMiscellaneousTabLightPresetsListEntry extends Mixin
         })
     }
 }
+export default toNative(SettingsMiscellaneousTabLightPresetsListEntry)
 </script>

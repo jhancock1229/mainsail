@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import Vue from 'vue'
 import OverlayScrollbars from '@/components/ui/OverlayScrollbars.vue'
+import { mountComponent } from '../setup/mount'
 import {
     mapOverlayScrollbarsOptions,
     overlayScrollbarsDefaults,
@@ -49,11 +49,16 @@ describe('OverlayScrollbars component', () => {
     const mount = () => {
         const host = document.createElement('div')
         document.body.appendChild(host)
-        const vm = new Vue({
-            render: (h) => h(OverlayScrollbars, { ref: 'os' }, [h('p', { class: 'content' }, 'hello')]),
-        }).$mount(host)
+        const wrapper = mountComponent(OverlayScrollbars, {
+            slots: { default: '<p class="content">hello</p>' },
+            attachTo: host,
+        })
 
-        return vm.$refs.os as Vue & { viewport(): HTMLElement | null; scrollTo(t: { y?: string | number }): void }
+        return wrapper.vm as unknown as {
+            $el: HTMLElement
+            viewport(): HTMLElement | null
+            scrollTo(t: { y?: string | number }): void
+        }
     }
 
     it('initialises overlayscrollbars on the host and exposes the viewport', () => {

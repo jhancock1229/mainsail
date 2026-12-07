@@ -1,15 +1,14 @@
-import Component from 'vue-class-component'
+import { Component, mixins } from 'vue-facing-decorator'
 import {
     HistoryStatsValueNames,
     ServerHistoryStateAllPrintStatusEntry,
     ServerHistoryStateJob,
 } from '@/store/server/history/types'
 import i18n from '@/plugins/i18n'
-import { Mixins } from 'vue-property-decorator'
 import HistoryMixin from '@/components/mixins/history'
 
 @Component
-export default class HistoryStatsMixin extends Mixins(HistoryMixin) {
+export default class HistoryStatsMixin extends mixins(HistoryMixin) {
     valueName!: HistoryStatsValueNames
 
     private getStatusColor(status: string) {
@@ -24,8 +23,8 @@ export default class HistoryStatsMixin extends Mixins(HistoryMixin) {
     }
 
     private getLocalizedStatusName(status: string) {
-        return i18n.te(`History.StatusValues.${status}`, 'en')
-            ? i18n.t(`History.StatusValues.${status}`).toString()
+        return i18n.global.te(`History.StatusValues.${status}`, 'en')
+            ? i18n.global.t(`History.StatusValues.${status}`).toString()
             : status
     }
 
@@ -41,14 +40,12 @@ export default class HistoryStatsMixin extends Mixins(HistoryMixin) {
 
         const value = others.reduce((acc, cur) => acc + cur.value, 0)
         const remaining = entries.filter((entry) => entry.value >= otherLimit)
-        const displayName = i18n.t(`History.StatusValues.Others`).toString() + ` (${others.length})`
+        const displayName = i18n.global.t(`History.StatusValues.Others`).toString() + ` (${others.length})`
 
         remaining.push({
             name: displayName,
             displayName,
             value,
-            valueFilament: 0,
-            valueTime: 0,
             itemStyle: {
                 opacity: 0.9,
                 color: '#616161',

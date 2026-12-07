@@ -1,34 +1,37 @@
 <template>
-    <v-list-item three-line>
-        <v-list-item-content :class="listItemContentClass">
+    <v-list-item lines="three">
+        <div :class="['flex-grow-1 overflow-hidden', listItemContentClass]">
             <div :class="overlineClass">#{{ id }} | {{ vendor }}</div>
             <v-list-item-title :class="listItemTitleClass">
                 <span class="cursor-pointer" @click="clickSpool">{{ name }}</span>
             </v-list-item-title>
             <v-list-item-subtitle>{{ subtitle }}</v-list-item-subtitle>
-        </v-list-item-content>
+        </div>
 
-        <v-list-item-avatar tile :size="avatarSize">
-            <spool-icon
-                :color="color"
-                :multi-color-hexes="multi_color_hexes"
-                :multi-color-direction="multi_color_direction"
-                @click-spool="clickSpool" />
-        </v-list-item-avatar>
+        <template #append>
+            <v-avatar rounded="0" :size="avatarSize">
+                <spool-icon
+                    :color="color"
+                    :multi-color-hexes="multi_color_hexes"
+                    :multi-color-direction="multi_color_direction"
+                    @click-spool="clickSpool" />
+            </v-avatar>
+        </template>
     </v-list-item>
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import Panel from '@/components/ui/Panel.vue'
 import SpoolmanChangeSpoolDialog from '@/components/dialogs/SpoolmanChangeSpoolDialog.vue'
 import { ServerSpoolmanStateSpool } from '@/store/server/spoolman/types'
 
 @Component({
+    emits: ['change-spool'],
     components: { Panel, SpoolmanChangeSpoolDialog },
 })
-export default class SpoolmanPanelActiveSpool extends Mixins(BaseMixin) {
+class SpoolmanPanelActiveSpool extends mixins(BaseMixin) {
     @Prop({ required: false, default: false }) readonly small!: boolean
 
     get listItemContentClass() {
@@ -130,6 +133,7 @@ export default class SpoolmanPanelActiveSpool extends Mixins(BaseMixin) {
         this.$emit('change-spool')
     }
 }
+export default toNative(SpoolmanPanelActiveSpool)
 </script>
 
 <style scoped>

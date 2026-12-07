@@ -10,16 +10,15 @@
         <shell-sections v-if="compactShell" />
         <start-print-dialog
             v-if="uploadedFile"
-            :value="true"
+            :model-value="true"
             :file="uploadedFile"
             current-path=""
-            @input="closeUploadPrompt" />
+            @update:model-value="closeUploadPrompt" />
     </div>
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, mixins, toNative } from 'vue-facing-decorator'
 import ShellMixin from '@/components/mixins/shell'
 import SpoolTrackerMixin from '@/components/mixins/spoolTracker'
 import StartPrintDialog from '@/components/dialogs/StartPrintDialog.vue'
@@ -58,7 +57,7 @@ import { SHELL_MIN_WIDTH, shellPath } from '@/plugins/shellNavigation'
         StartPrintDialog,
     },
 })
-export default class TheShell extends Mixins(ShellMixin, SpoolTrackerMixin) {
+class TheShell extends mixins(ShellMixin, SpoolTrackerMixin) {
     @Prop({ type: Boolean, default: false }) declare readonly helm: boolean
 
     compact = false
@@ -149,7 +148,7 @@ export default class TheShell extends Mixins(ShellMixin, SpoolTrackerMixin) {
         ]
     }
 
-    beforeDestroy(): void {
+    beforeUnmount(): void {
         EventBus.off(OPEN_SETTINGS_TAB, this.openSettingsTab)
         document.documentElement.classList.remove('shell-compact')
         this.stopListening.forEach((stop) => stop())
@@ -164,4 +163,5 @@ export default class TheShell extends Mixins(ShellMixin, SpoolTrackerMixin) {
         if (this.$route.path !== path) this.$router.push(path)
     }
 }
+export default toNative(TheShell)
 </script>

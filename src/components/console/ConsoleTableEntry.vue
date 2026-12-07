@@ -1,6 +1,6 @@
 <template>
     <v-row :class="entryStyle">
-        <v-col class="col-auto pr-0 text--disabled console-time">{{ entryFormatTime }}</v-col>
+        <v-col cols="auto" class="pr-0 text-disabled console-cell console-time">{{ entryFormatTime }}</v-col>
         <v-col
             v-if="!rawOutput"
             :class="messageClass"
@@ -12,19 +12,18 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import { ServerStateEvent } from '@/store/server/types'
 import BaseMixin from '@/components/mixins/base'
 
-@Component
-export default class ConsoleTableEntry extends Mixins(BaseMixin) {
+@Component({ emits: ['command-click'] })
+class ConsoleTableEntry extends mixins(BaseMixin) {
     @Prop({ required: true }) readonly event!: ServerStateEvent
 
     get entryStyle() {
         const classes = ['ma-0', 'flex-nowrap']
         classes.push(this.$store.state.gui.console.entryStyle ?? 'default')
-        if (['action', 'debug'].includes(this.event.type)) classes.push('text--disabled')
+        if (['action', 'debug'].includes(this.event.type)) classes.push('text-disabled')
 
         return classes
     }
@@ -34,11 +33,11 @@ export default class ConsoleTableEntry extends Mixins(BaseMixin) {
     }
 
     get messageClass() {
-        const classes = ['console-message']
+        const classes = ['console-cell', 'console-message']
 
-        if (['action', 'debug'].includes(this.event.type)) classes.push('text--disabled')
-        else if (this.event.message.startsWith('!! ')) classes.push('error--text')
-        else classes.push('text--primary')
+        if (['action', 'debug'].includes(this.event.type)) classes.push('text-disabled')
+        else if (this.event.message.startsWith('!! ')) classes.push('text-error')
+        else classes.push('text-high-emphasis')
 
         return classes
     }
@@ -56,6 +55,7 @@ export default class ConsoleTableEntry extends Mixins(BaseMixin) {
         }
     }
 }
+export default toNative(ConsoleTableEntry)
 </script>
 
 <style scoped>
@@ -67,25 +67,25 @@ export default class ConsoleTableEntry extends Mixins(BaseMixin) {
     contain-intrinsic-size: auto 36px;
 
     &.default {
-        .col {
+        .console-cell {
             padding-top: 8px !important;
             padding-bottom: 8px !important;
         }
 
-        & + .consoleTableRow .col {
+        & + .consoleTableRow .console-cell {
             border-top: 1px solid rgba(255, 255, 255, 0.12);
         }
     }
 
     &.compact {
-        .col {
+        .console-cell {
             padding-top: 2px !important;
             padding-bottom: 2px !important;
         }
     }
 }
 
-html.theme--light .consoleTableRow.default + .consoleTableRow .col {
+html.theme--light .consoleTableRow.default + .consoleTableRow .console-cell {
     border-top: 1px solid rgba(0, 0, 0, 0.12);
 }
 </style>

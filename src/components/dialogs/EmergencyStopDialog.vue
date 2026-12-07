@@ -7,22 +7,22 @@
             :icon="mdiAlertOctagonOutline"
             :margin-bottom="false">
             <template #buttons>
-                <v-btn icon tile @click="closePrompt">
+                <v-btn icon rounded="0" @click="closePrompt">
                     <v-icon>{{ mdiCloseThick }}</v-icon>
                 </v-btn>
             </template>
             <v-card-text>{{ $t('EmergencyStopDialog.AreYouSure') }}</v-card-text>
             <v-card-actions>
                 <v-spacer />
-                <v-btn text @click="closePrompt">{{ $t('Buttons.No') }}</v-btn>
-                <v-btn color="error" text @click="emergencyStop">{{ $t('Buttons.Yes') }}</v-btn>
+                <v-btn variant="text" @click="closePrompt">{{ $t('Buttons.No') }}</v-btn>
+                <v-btn color="error" variant="text" @click="emergencyStop">{{ $t('Buttons.Yes') }}</v-btn>
             </v-card-actions>
         </panel>
     </v-dialog>
 </template>
 
 <script lang="ts">
-import { Component, Mixins, VModel } from 'vue-property-decorator'
+import { Component, VModel, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import Panel from '@/components/ui/Panel.vue'
 
@@ -31,7 +31,7 @@ import { mdiAlertOctagonOutline, mdiCloseThick } from '@mdi/js'
 @Component({
     components: { Panel },
 })
-export default class EmergencyStopDialog extends Mixins(BaseMixin) {
+class EmergencyStopDialog extends mixins(BaseMixin) {
     mdiAlertOctagonOutline = mdiAlertOctagonOutline
     mdiCloseThick = mdiCloseThick
 
@@ -47,6 +47,7 @@ export default class EmergencyStopDialog extends Mixins(BaseMixin) {
         this.showDialog = false
     }
 }
+export default toNative(EmergencyStopDialog)
 </script>
 
 <style scoped></style>

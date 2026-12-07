@@ -13,23 +13,23 @@
                 :class="{ 'shell-rail__link--active': page.id === shellLocation.page }"
                 :data-page="page.id"
                 :aria-label="page.title"
-                :aria-current="page.id === shellLocation.page ? 'page' : null">
+                :aria-current="page.id === shellLocation.page ? 'page' : undefined">
                 {{ compact ? page.short : page.title }}
             </router-link>
         </div>
         <div class="sh-spacer" />
         <div class="shell-rail__tools">
             <the-notification-menu />
-            <v-tooltip v-if="showModeToggle" top>
-                <template #activator="{ on, attrs }">
+            <v-tooltip v-if="showModeToggle" location="top">
+                <template #activator="{ props }">
                     <v-btn
                         icon
+                        variant="text"
                         class="mode-toggle-button"
                         :aria-label="modeToggleLabel"
-                        v-bind="attrs"
-                        v-on="on"
+                        v-bind="props"
                         @click="toggleMode">
-                        <v-icon>{{ $vuetify.theme.dark ? mdiWeatherSunny : mdiWeatherNight }}</v-icon>
+                        <v-icon>{{ $vuetify.theme.global.current.dark ? mdiWeatherSunny : mdiWeatherNight }}</v-icon>
                     </v-btn>
                 </template>
                 <span>{{ modeToggleLabel }}</span>
@@ -39,6 +39,7 @@
             <v-btn
                 v-if="compact && showSearch"
                 icon
+                variant="text"
                 class="shell-rail__search-icon"
                 :aria-label="$t('Shell.Rail.Search')"
                 @click="openPalette">
@@ -47,6 +48,7 @@
             <v-btn
                 v-if="shellTouchMode"
                 icon
+                variant="text"
                 class="shell-rail__leave"
                 :aria-label="$t('Kiosk.Exit')"
                 :title="$t('Kiosk.Exit')"
@@ -73,8 +75,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop, Ref } from 'vue-property-decorator'
+import { Component, Prop, Ref, mixins, toNative } from 'vue-facing-decorator'
 import { mdiExitToApp, mdiLockOutline, mdiMagnify, mdiWeatherNight, mdiWeatherSunny } from '@mdi/js'
 import ShellMixin from '@/components/mixins/shell'
 import KioskMixin from '@/components/mixins/kiosk'
@@ -99,7 +100,7 @@ import { exposedShellPages } from '@/plugins/kiosk'
         TheTopCornerMenu,
     },
 })
-export default class ShellRail extends Mixins(ShellMixin, CommandPaletteMixin, KioskMixin) {
+class ShellRail extends mixins(ShellMixin, CommandPaletteMixin, KioskMixin) {
     @Prop({ type: Boolean, default: false }) declare readonly compact: boolean
 
     mdiExitToApp = mdiExitToApp
@@ -110,7 +111,7 @@ export default class ShellRail extends Mixins(ShellMixin, CommandPaletteMixin, K
 
     showEmergencyStopDialog = false
 
-    @Ref() readonly palette!: TheCommandPalette
+    @Ref() readonly palette!: InstanceType<typeof TheCommandPalette>
 
     get pages(): { id: string; path: string; title: string; short: string }[] {
         const landing = shellPages.map((page) => resolveShellLocation(page.path, this.shellAvailability))
@@ -145,7 +146,9 @@ export default class ShellRail extends Mixins(ShellMixin, CommandPaletteMixin, K
     }
 
     get modeToggleLabel(): string {
-        const key = this.$vuetify.theme.dark ? 'App.TopBar.SwitchToLightMode' : 'App.TopBar.SwitchToDarkMode'
+        const key = this.$vuetify.theme.global.current.dark
+            ? 'App.TopBar.SwitchToLightMode'
+            : 'App.TopBar.SwitchToDarkMode'
 
         return this.$t(key).toString()
     }
@@ -174,6 +177,7 @@ export default class ShellRail extends Mixins(ShellMixin, CommandPaletteMixin, K
         this.$socket.emit('printer.emergency_stop', {}, { loading: 'topbarEmergencyStop' })
     }
 }
+export default toNative(ShellRail)
 </script>
 
 <style scoped>
@@ -187,12 +191,6 @@ export default class ShellRail extends Mixins(ShellMixin, CommandPaletteMixin, K
     min-width: 0;
 }
 
-@supports not (inset: 0) {
-    .shell-rail > * + * {
-        margin-top: 4px;
-    }
-}
-
 .shell-rail__name {
     display: flex;
     align-items: center;
@@ -202,12 +200,6 @@ export default class ShellRail extends Mixins(ShellMixin, CommandPaletteMixin, K
     line-height: 1.5;
     min-height: 43px;
     padding: 4px 12px 16px;
-}
-
-@supports not (inset: 0) {
-    .shell-rail__name > * + * {
-        margin-left: 4px;
-    }
 }
 
 .shell-rail__name-text {
@@ -220,13 +212,6 @@ export default class ShellRail extends Mixins(ShellMixin, CommandPaletteMixin, K
     display: flex;
     flex-direction: column;
     gap: 4px;
-}
-
-@supports not (inset: 0) {
-    .shell-rail__links > * + * {
-        margin-top: 4px;
-        margin-left: 0;
-    }
 }
 
 .shell-rail__link {
@@ -257,20 +242,20 @@ export default class ShellRail extends Mixins(ShellMixin, CommandPaletteMixin, K
     padding: 0 2px 6px;
 }
 
-.shell-rail__tools ::v-deep .v-btn {
+.shell-rail__tools :deep(.v-btn) {
     width: 40px !important;
     height: 40px !important;
     border-radius: var(--shell-radius);
     color: var(--shell-muted);
 }
 
-.shell-rail__tools ::v-deep .v-btn .v-icon {
+.shell-rail__tools :deep(.v-btn .v-icon) {
     font-size: 20px;
     height: 20px;
     width: 20px;
 }
 
-.shell-rail__tools ::v-deep .v-btn .v-icon svg {
+.shell-rail__tools :deep(.v-btn .v-icon svg) {
     height: 20px;
     width: 20px;
 }
@@ -283,17 +268,17 @@ export default class ShellRail extends Mixins(ShellMixin, CommandPaletteMixin, K
     justify-content: center;
 }
 
-.shell-rail__about ::v-deep .v-icon {
+.shell-rail__about :deep(.v-icon) {
     color: var(--shell-muted);
 }
 
-.shell-rail__about ::v-deep .v-icon svg {
+.shell-rail__about :deep(.v-icon svg) {
     height: 20px;
     width: 20px;
 }
 
-.shell-rail__palette ::v-deep .command-palette-trigger,
-.shell-rail__palette ::v-deep .command-palette-trigger-icon {
+.shell-rail__palette :deep(.command-palette-trigger),
+.shell-rail__palette :deep(.command-palette-trigger-icon) {
     display: none !important;
 }
 
@@ -310,12 +295,6 @@ export default class ShellRail extends Mixins(ShellMixin, CommandPaletteMixin, K
     align-items: center;
     gap: 8px;
     cursor: pointer;
-}
-
-@supports not (inset: 0) {
-    .shell-rail__search > * + * {
-        margin-left: 8px;
-    }
 }
 
 .shell-rail__search:hover {

@@ -1,7 +1,7 @@
 <template>
     <v-container>
         <v-row>
-            <v-col class="pt-0 text-subtitle-2 text--secondary">
+            <v-col class="pt-0 text-subtitle-2 text-medium-emphasis">
                 {{ spoolmanSupportOutput }}
             </v-col>
         </v-row>
@@ -16,7 +16,7 @@
                             :label="$t('Panels.MmuPanel.GateMapDialog.Spoolman')"
                             hide-details
                             class="pt-0 mt-0"
-                            @change="resetSpoolId" />
+                            @update:model-value="resetSpoolId" />
                     </v-col>
                     <v-col :cols="hideSpoolmanSwitch ? 12 : 6">
                         <v-text-field
@@ -26,8 +26,8 @@
                             :rules="spoolIdRules"
                             :disabled="disableSpoolId"
                             hide-spin-buttons
-                            outlined
-                            dense
+                            variant="outlined"
+                            density="compact"
                             hide-details />
                     </v-col>
                 </v-row>
@@ -37,8 +37,8 @@
                             v-model.trim="filamentName"
                             :label="$t('Panels.MmuPanel.GateMapDialog.FilamentName')"
                             :disabled="disableFilamentFields"
-                            outlined
-                            dense
+                            variant="outlined"
+                            density="compact"
                             clearable
                             hide-details />
                     </v-col>
@@ -49,8 +49,8 @@
                             v-model.trim="filamentMaterial"
                             :label="$t('Panels.MmuPanel.GateMapDialog.Material')"
                             :disabled="disableFilamentFields"
-                            outlined
-                            dense
+                            variant="outlined"
+                            density="compact"
                             clearable
                             hide-details />
                     </v-col>
@@ -63,8 +63,8 @@
                             :hide-spin-buttons="disableFilamentFields"
                             suffix="°C"
                             :rules="temperatureRules"
-                            outlined
-                            dense
+                            variant="outlined"
+                            density="compact"
                             hide-details />
                     </v-col>
                 </v-row>
@@ -77,8 +77,8 @@
 
                 <v-row>
                     <v-col>
-                        <v-subheader class="px-0 height-auto">
-                            <v-icon small class="mr-2">{{ mdiSpeedometer }}</v-icon>
+                        <v-list-subheader class="px-0 height-auto">
+                            <v-icon size="small" class="mr-2">{{ mdiSpeedometer }}</v-icon>
                             <span>{{ $t('Panels.MmuPanel.GateMapDialog.LoadSpeed') }}</span>
                             <v-spacer />
                             <v-text-field
@@ -87,21 +87,22 @@
                                 suffix="%"
                                 hide-spin-buttons
                                 hide-details
-                                outlined
-                                dense
+                                variant="outlined"
+                                density="compact"
                                 readonly
                                 class="_slider-input d-flex align-center pt-1">
                                 <template v-if="speedOverride !== 100" #append>
-                                    <v-icon small @click="resetSpeed">{{ mdiRestart }}</v-icon>
+                                    <v-icon size="small" @click="resetSpeed">{{ mdiRestart }}</v-icon>
                                 </template>
                             </v-text-field>
-                        </v-subheader>
+                        </v-list-subheader>
 
                         <v-slider
                             v-model="speedOverride"
                             class="px-0 pt-2 pb-0"
                             :min="FILAMENT_SPEED_OVERRIDE_MIN"
                             :max="FILAMENT_SPEED_OVERRIDE_MAX"
+                            :step="1"
                             hide-details>
                             <template #prepend>
                                 <v-icon
@@ -125,14 +126,12 @@
             <v-col cols="12" md="6" class="d-flex justify-center align-center">
                 <v-color-picker
                     v-if="!useSpoolman"
-                    :value="filamentColor"
+                    :model-value="filamentColor"
                     hide-inputs
                     swatches-max-height="120px"
                     show-swatches
                     mode="hexa"
-                    show-alpha
-                    hide-opacity="false"
-                    @update:color="selectFilamentColor" />
+                    @update:model-value="selectFilamentColor" />
                 <div v-else>
                     <div :class="!spoolIdExists ? 'no-spool' : ''">
                         <spool-icon
@@ -150,7 +149,7 @@
                     </div>
                     <div class="mt-3">
                         <v-btn color="secondary" @click="showSpoolmanSpoolChooserDialog = true">
-                            <v-icon left>{{ mdiAdjust }}</v-icon>
+                            <v-icon start>{{ mdiAdjust }}</v-icon>
                             {{ $t('Panels.MmuPanel.GateMapDialog.ChooseSpool') }}
                         </v-btn>
                     </div>
@@ -167,8 +166,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin, {
     GATE_EMPTY,
@@ -181,10 +179,9 @@ import MmuMixin, {
 import type { ServerSpoolmanStateSpool } from '@/store/server/spoolman/types'
 import { mdiSpeedometer, mdiRestart, mdiMinus, mdiPlus, mdiAdjust } from '@mdi/js'
 import { Debounce } from '@/plugins/debounce'
-import { VColorPickerColor } from '@/types/vuetify'
 
 @Component
-export default class MmuEditGateMapDialogGateDetails extends Mixins(BaseMixin, MmuMixin) {
+class MmuEditGateMapDialogGateDetails extends mixins(BaseMixin, MmuMixin) {
     FILAMENT_SPEED_OVERRIDE_MIN = FILAMENT_SPEED_OVERRIDE_MIN
     FILAMENT_SPEED_OVERRIDE_MAX = FILAMENT_SPEED_OVERRIDE_MAX
 
@@ -201,7 +198,7 @@ export default class MmuEditGateMapDialogGateDetails extends Mixins(BaseMixin, M
 
     @Watch('selectedGate', { immediate: true })
     onSelectedGateChanged() {
-        this.useSpoolman = this.spoolId === null || this.spoolId > 0
+        this.useSpoolman = this.spoolId === null || Number(this.spoolId) > 0
     }
 
     get extruderSettings() {
@@ -418,9 +415,10 @@ export default class MmuEditGateMapDialogGateDetails extends Mixins(BaseMixin, M
         return date.toLocaleDateString()
     }
 
+    // the picker emits `#RRGGBB` while the alpha is 1; the gate map stores `RRGGBBAA` (see formColorString)
     @Debounce(500)
-    selectFilamentColor(newColor: VColorPickerColor) {
-        this.filamentColor = newColor.hexa
+    selectFilamentColor(newColor: string) {
+        this.filamentColor = newColor.length === 7 ? `${newColor}FF` : newColor
     }
 
     selectSpoolmanSpool(newSpool: ServerSpoolmanStateSpool) {
@@ -462,6 +460,7 @@ export default class MmuEditGateMapDialogGateDetails extends Mixins(BaseMixin, M
         this.setMmuGateMap(attribute, value)
     }
 }
+export default toNative(MmuEditGateMapDialogGateDetails)
 </script>
 
 <style scoped>
@@ -479,16 +478,16 @@ export default class MmuEditGateMapDialogGateDetails extends Mixins(BaseMixin, M
     margin-left: 12px;
 }
 
-._slider-input >>> .v-input__slot {
+._slider-input :deep(.v-field) {
     min-height: 1rem !important;
 }
 
-._slider-input >>> .v-text-field__slot input {
+._slider-input :deep(.v-field__input) {
     padding-top: 4px;
     padding-bottom: 4px;
 }
 
-._slider-input >>> .v-input__append-inner {
+._slider-input :deep(.v-field__append-inner) {
     margin: auto -5px auto 0 !important;
 }
 </style>

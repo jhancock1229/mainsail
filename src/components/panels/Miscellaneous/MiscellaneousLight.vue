@@ -12,14 +12,14 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MiscellaneousLightNeopixel from '@/components/panels/Miscellaneous/MiscellaneousLightNeopixel.vue'
 
 @Component({
     components: { MiscellaneousLightNeopixel },
 })
-export default class MiscellaneousLight extends Mixins(BaseMixin) {
+class MiscellaneousLight extends mixins(BaseMixin) {
     @Prop({ type: String, required: true }) declare readonly type: string
     @Prop({ type: String, required: true }) declare readonly name: string
 
@@ -84,4 +84,5 @@ export default class MiscellaneousLight extends Mixins(BaseMixin) {
         return 0
     }
 }
+export default toNative(MiscellaneousLight)
 </script>

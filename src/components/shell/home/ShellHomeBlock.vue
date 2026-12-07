@@ -31,8 +31,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import ShellHomeLayoutsMixin from '@/components/mixins/shellHomeLayouts'
 import ShellHomeIdle from '@/components/shell/ShellHomeIdle.vue'
 import ShellHomePrint from '@/components/shell/ShellHomePrint.vue'
@@ -59,7 +58,7 @@ import { resolveSpoolSource, resolveSpoolTrackerSettings } from '@/plugins/spool
         ShellSpool,
     },
 })
-export default class ShellHomeBlock extends Mixins(ShellHomeLayoutsMixin) {
+class ShellHomeBlock extends mixins(ShellHomeLayoutsMixin) {
     @Prop({ type: String, required: true }) declare readonly id: HomeBlockId
     @Prop({ type: String, required: true }) declare readonly state: HomeLayoutState
     @Prop({ type: Boolean, default: false }) declare readonly tabbed: boolean
@@ -99,6 +98,7 @@ export default class ShellHomeBlock extends Mixins(ShellHomeLayoutsMixin) {
         return { minHeight: `${block.height}px` }
     }
 }
+export default toNative(ShellHomeBlock)
 </script>
 
 <style scoped>
@@ -111,18 +111,12 @@ export default class ShellHomeBlock extends Mixins(ShellHomeLayoutsMixin) {
     min-width: 0;
 }
 
-@supports not (inset: 0) {
-    .shell-block > * + * {
-        margin-top: 14px;
-    }
-}
-
 .shell-block--grows {
     flex: 1 1 0;
     overflow: hidden;
 }
 
-.shell-block--tabbed ::v-deep .sh-h2 {
+.shell-block--tabbed :deep(.sh-h2) {
     display: none;
 }
 
@@ -130,11 +124,11 @@ export default class ShellHomeBlock extends Mixins(ShellHomeLayoutsMixin) {
     overflow-y: auto;
 }
 
-.shell-block ::v-deep .sh-block-host {
+.shell-block :deep(.sh-block-host) {
     display: contents;
 }
 
-.shell-block ::v-deep .sh-block-host > .sh-col {
+.shell-block :deep(.sh-block-host > .sh-col) {
     flex: 1 1 auto;
     padding: 0;
     background: transparent;

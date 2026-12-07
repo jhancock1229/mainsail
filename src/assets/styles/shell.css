@@ -144,20 +144,13 @@ html.shell-new.theme--light ::-webkit-scrollbar-thumb {
 .shell-new .v-application .text-h4,
 .shell-new .v-application .text-h5,
 .shell-new .v-application .text-h6,
-.shell-new .v-application .headline,
-.shell-new .v-application .title,
 .shell-new .v-application .text-subtitle-1,
 .shell-new .v-application .text-subtitle-2,
 .shell-new .v-application .text-body-1,
 .shell-new .v-application .text-body-2,
 .shell-new .v-application .text-button,
 .shell-new .v-application .text-caption,
-.shell-new .v-application .text-overline,
-.shell-new .v-application .body-1,
-.shell-new .v-application .body-2,
-.shell-new .v-application .caption,
-.shell-new .v-application .subtitle-1,
-.shell-new .v-application .subtitle-2 {
+.shell-new .v-application .text-overline {
     font-family: var(--shell-font) !important;
     font-variant-numeric: tabular-nums;
 }
@@ -174,42 +167,41 @@ html.shell-new.theme--light ::-webkit-scrollbar-thumb {
     border-radius: var(--shell-radius);
 }
 
-.shell-new .theme--dark.v-card,
-.shell-new .theme--dark.v-sheet,
-.shell-new .theme--dark.v-list,
-.shell-new .theme--dark.v-data-table,
-.shell-new .theme--dark.v-tabs > .v-tabs-bar,
-.shell-new .theme--dark.v-tabs-items,
-.shell-new .theme--dark.v-toolbar.v-sheet,
-.shell-new .theme--dark.v-expansion-panels .v-expansion-panel,
-.shell-new .theme--dark.v-picker__body,
-.shell-new .theme--dark.v-stepper,
-.shell-new .theme--dark.v-menu__content {
+/* Vuetify 3: the tab bar is the .v-tabs element itself, tab content is a .v-window, and a menu's surface is the
+   .v-overlay__content child of the .v-menu overlay (teleported to the body, so it is reached from html.shell-new). */
+.shell-new .v-theme--dark.v-card,
+.shell-new .v-theme--dark.v-sheet,
+.shell-new .v-theme--dark.v-list,
+.shell-new .v-theme--dark.v-table,
+.shell-new .v-theme--dark.v-tabs,
+.shell-new .v-theme--dark.v-window,
+.shell-new .v-theme--dark.v-toolbar,
+.shell-new .v-theme--dark.v-expansion-panels .v-expansion-panel,
+.shell-new .v-theme--dark.v-picker,
+.shell-new .v-theme--dark.v-stepper,
+.shell-new .v-menu.v-theme--dark > .v-overlay__content {
     background-color: var(--shell-raised);
     color: var(--shell-text);
 }
 
-.shell-new .theme--dark.v-btn.v-btn--has-bg {
+.shell-new .v-theme--dark.v-btn.v-btn--variant-elevated:not([class*='bg-']),
+.shell-new .v-theme--dark.v-btn.v-btn--variant-flat:not([class*='bg-']) {
     background-color: #3a4250;
 }
 
-.shell-new
-    .theme--dark.v-data-table
-    > .v-data-table__wrapper
-    > table
-    > tbody
-    > tr:hover:not(.v-data-table__expanded__content):not(.v-data-table__empty-wrapper) {
+.shell-new .v-theme--dark.v-table > .v-table__wrapper > table > tbody > tr:hover {
     background: var(--shell-active);
 }
 
-.shell-new .v-dialog,
-.shell-new .v-menu__content,
+.shell-new .v-dialog > .v-overlay__content,
+.shell-new .v-dialog > .v-overlay__content > .v-card,
+.shell-new .v-menu > .v-overlay__content,
 .shell-new .v-card {
     border-radius: var(--shell-radius);
 }
 
-.shell-new .v-dialog > .v-card,
-.shell-new .v-menu__content {
+.shell-new .v-dialog:not(.v-dialog--fullscreen) > .v-overlay__content > .v-card,
+.shell-new .v-menu > .v-overlay__content {
     border: 1px solid var(--shell-line);
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28) !important;
 }
@@ -303,12 +295,6 @@ html.shell-new.theme--light ::-webkit-scrollbar-thumb {
         padding-bottom: 10px;
     }
 
-    @supports not (inset: 0) {
-        .shell.shell--helm .shell-header > * + * {
-            margin-left: 16px;
-        }
-    }
-
     .shell.shell--helm .shell-header__title {
         font-size: 22px;
     }
@@ -334,13 +320,6 @@ html.shell-new.theme--light ::-webkit-scrollbar-thumb {
         overflow-x: auto;
         overflow-y: hidden;
         padding: 8px 12px;
-    }
-
-    @supports not (inset: 0) {
-        .shell.shell--helm .shell-settings__tabs > * + * {
-            margin-top: 0;
-            margin-left: 2px;
-        }
     }
 
     .shell.shell--helm .shell-settings__tab {
@@ -458,30 +437,12 @@ html.shell-new.theme--light ::-webkit-scrollbar-thumb {
     min-width: 0;
 }
 
-@supports not (inset: 0) {
-    .sh-col > * + * {
-        margin-top: var(--shell-gap);
-    }
-}
-
 .sh-col--gap-16 {
     gap: 16px;
 }
 
-@supports not (inset: 0) {
-    .sh-col--gap-16 > * + * {
-        margin-top: 16px;
-    }
-}
-
 .sh-col--gap-12 {
     gap: 12px;
-}
-
-@supports not (inset: 0) {
-    .sh-col--gap-12 > * + * {
-        margin-top: 12px;
-    }
 }
 
 .sh-col--scroll {
@@ -519,12 +480,6 @@ html.shell-new.theme--light ::-webkit-scrollbar-thumb {
     justify-content: space-between;
     align-items: baseline;
     gap: 12px;
-}
-
-@supports not (inset: 0) {
-    .sh-row > * + * {
-        margin-left: 12px;
-    }
 }
 
 .sh-btn {
@@ -614,12 +569,6 @@ html.shell-new.theme--light ::-webkit-scrollbar-thumb {
     min-width: 0;
 }
 
-@supports not (inset: 0) {
-    .sh-tabs > * + * {
-        margin-left: 4px;
-    }
-}
-
 .sh-tab {
     min-height: 44px;
     padding: 0 16px;
@@ -695,12 +644,6 @@ html.shell-new.theme--light ::-webkit-scrollbar-thumb {
     padding: 16px;
 }
 
-@supports not (inset: 0) {
-    .sh-box--dashed > * + * {
-        margin-top: 4px;
-    }
-}
-
 .sh-host {
     min-height: 0;
     min-width: 0;
@@ -741,8 +684,8 @@ html.shell-new.theme--light ::-webkit-scrollbar-thumb {
     color: var(--shell-muted);
 }
 
-.sh-host .panel .panel-toolbar .v-toolbar__title > .v-icon,
-.sh-col .panel .panel-toolbar .v-toolbar__title > .v-icon,
+.sh-host .panel .panel-toolbar .v-toolbar-title__placeholder > .v-icon,
+.sh-col .panel .panel-toolbar .v-toolbar-title__placeholder > .v-icon,
 .sh-host .panel .btn-collapsible,
 .sh-col .panel .btn-collapsible {
     display: none;
@@ -756,13 +699,13 @@ html.shell-new.theme--light ::-webkit-scrollbar-thumb {
 .sh-host .panel .v-card,
 .sh-host .panel .v-sheet,
 .sh-host .panel .v-list,
-.sh-host .panel .v-data-table,
-.sh-host .panel .v-tabs > .v-tabs-bar,
-.sh-host .panel .v-tabs-items,
+.sh-host .panel .v-table,
+.sh-host .panel .v-tabs,
+.sh-host .panel .v-window,
 .sh-col .panel .v-card,
 .sh-col .panel .v-sheet,
 .sh-col .panel .v-list,
-.sh-col .panel .v-data-table {
+.sh-col .panel .v-table {
     background-color: transparent !important;
 }
 
@@ -827,40 +770,42 @@ html.shell-new.theme--light ::-webkit-scrollbar-thumb {
     outline-offset: 1px;
 }
 
-.shell-new .theme--dark.v-text-field--solo > .v-input__control > .v-input__slot,
-.shell-new .theme--dark.v-text-field--solo-inverted > .v-input__control > .v-input__slot {
+.shell-new .v-theme--dark.v-field--variant-solo,
+.shell-new .v-theme--dark.v-field--variant-solo-inverted {
     background: var(--shell-raised);
 }
 
-.shell .v-alert.v-alert--text {
+/* Vuetify 3: the Vuetify 2 text alert is the tonal variant, whose tint is the .v-alert__underlay layer; text colours
+   are .text-<color> and a filled button in a colour is .bg-<color>. */
+.shell .v-alert.v-alert--variant-tonal {
     background: transparent !important;
     border: 1px solid var(--shell-line) !important;
     padding: 16px 18px;
 }
 
-.shell .v-alert.v-alert--text::before,
+.shell .v-alert.v-alert--variant-tonal > .v-alert__underlay,
 .shell .v-alert .v-alert__border {
     display: none;
 }
 
-.shell .v-alert.warning--text,
-.shell .v-alert .warning--text,
-.shell .v-alert.error--text,
-.shell .v-alert .error--text,
-.shell .error-explainer .error--text {
+.shell .v-alert.text-warning,
+.shell .v-alert .text-warning,
+.shell .v-alert.text-error,
+.shell .v-alert .text-error,
+.shell .error-explainer .text-error {
     color: var(--shell-danger) !important;
     caret-color: var(--shell-danger) !important;
 }
 
-.shell .v-alert .v-btn.v-btn--has-bg.warning,
-.shell .v-alert .v-btn.v-btn--has-bg.error,
-.shell .error-explainer .v-btn.v-btn--has-bg.warning,
-.shell .error-explainer .v-btn.v-btn--has-bg.error {
+.shell .v-alert .v-btn.bg-warning,
+.shell .v-alert .v-btn.bg-error,
+.shell .error-explainer .v-btn.bg-warning,
+.shell .error-explainer .v-btn.bg-error {
     background-color: var(--shell-strong-bg) !important;
     color: var(--shell-strong-text) !important;
 }
 
-.shell .v-alert .v-btn.v-btn--outlined {
+.shell .v-alert .v-btn.v-btn--variant-outlined {
     color: var(--shell-text-2) !important;
     border-color: var(--shell-border);
 }

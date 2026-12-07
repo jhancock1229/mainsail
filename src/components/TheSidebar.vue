@@ -2,21 +2,18 @@
     <v-navigation-drawer
         :key="navigationStyle"
         v-model="naviDrawer"
-        :mini-variant="navigationStyle === 'iconsOnly'"
+        :rail="navigationStyle === 'iconsOnly'"
         :width="navigationWidth"
-        :temporary="boolNaviTemp"
-        clipped
-        app
-        :style="sidebarCssVars">
-        <template #img>
+        :temporary="boolNaviTemp">
+        <template #image>
             <v-img :src="sidebarBackground" height="100%" />
         </template>
 
         <overlay-scrollbars class="nav-scrollbar">
             <v-list class="pr-0 pt-0 ml-0">
+                <!-- the top bar hides its logo below 600px (logoClasses in TheTopbar), so the drawer shows it there -->
                 <v-list-item
-                    v-if="isMobile"
-                    router
+                    v-if="$vuetify.display.xs"
                     to="/"
                     :class="mobileLogoClass"
                     :style="`height: ${topbarHeight}px`"
@@ -32,19 +29,19 @@
         </overlay-scrollbars>
         <template #append>
             <v-list-item class="small-list-item mb-2">
-                <v-list-item-icon class="menu-item-icon">
-                    <about-dialog />
-                </v-list-item-icon>
+                <template #prepend>
+                    <span class="menu-item-icon">
+                        <about-dialog />
+                    </span>
+                </template>
             </v-list-item>
         </template>
     </v-navigation-drawer>
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
-import TheSelectPrinterDialog from '@/components/TheSelectPrinterDialog.vue'
 import AboutDialog from '@/components/dialogs/AboutDialog.vue'
 import { navigationWidth, topbarHeight } from '@/store/variables'
 import MainsailLogo from '@/components/ui/MainsailLogo.vue'
@@ -55,12 +52,11 @@ import ThemeMixin from '@/components/mixins/theme'
 @Component({
     components: {
         SidebarItem,
-        TheSelectPrinterDialog,
         AboutDialog,
         MainsailLogo,
     },
 })
-export default class TheSidebar extends Mixins(NavigationMixin, BaseMixin, ThemeMixin) {
+class TheSidebar extends mixins(NavigationMixin, BaseMixin, ThemeMixin) {
     navigationWidth = navigationWidth
     topbarHeight = topbarHeight
 
@@ -81,16 +77,7 @@ export default class TheSidebar extends Mixins(NavigationMixin, BaseMixin, Theme
     }
 
     get boolNaviTemp(): boolean {
-        return !this.isMobile && this.$vuetify.breakpoint.mdAndDown
-    }
-
-    get sidebarCssVars(): Record<string, string> {
-        if (!this.boolNaviTemp) return {}
-
-        return {
-            top: `${topbarHeight}px !important`,
-            'padding-bottom': `${topbarHeight}px`,
-        }
+        return !this.isMobile && this.$vuetify.display.mdAndDown
     }
 
     get sidebarLogo(): string {
@@ -124,6 +111,7 @@ export default class TheSidebar extends Mixins(NavigationMixin, BaseMixin, Theme
         }
     }
 }
+export default toNative(TheSidebar)
 </script>
 
 <style scoped>

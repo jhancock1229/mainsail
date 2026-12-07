@@ -5,18 +5,17 @@
                 <console-textarea ref="gcodeCommandField" />
             </v-col>
 
-            <v-col class="col-auto d-flex align-center">
+            <v-col cols="auto" class="d-flex align-center">
                 <v-btn class="mr-3 px-2 minwidth-0" color="lightgray" @click="clearConsole">
                     <v-icon>{{ mdiTrashCan }}</v-icon>
                 </v-btn>
-                <command-help-modal @onCommand="commandClick($event)" />
+                <command-help-modal @on-command="commandClick($event)" />
                 <v-menu
-                    offset-y
-                    :top="consoleDirection === 'shell'"
+                    :location="consoleDirection === 'shell' ? 'top' : undefined"
                     :close-on-content-click="false"
                     :title="$t('Console.SetupConsole')">
-                    <template #activator="{ on, attrs }">
-                        <v-btn class="ml-3 px-2 minwidth-0" color="lightgray" v-bind="attrs" v-on="on">
+                    <template #activator="{ props }">
+                        <v-btn class="ml-3 px-2 minwidth-0" color="lightgray" v-bind="props">
                             <v-icon>{{ mdiCog }}</v-icon>
                         </v-btn>
                     </template>
@@ -48,7 +47,7 @@
                                 class="mt-0"
                                 hide-details
                                 :label="filter.name"
-                                @change="toggleFilter(index, filter)" />
+                                @update:model-value="toggleFilter(index, filter)" />
                         </v-list-item>
                         <v-list-item class="minHeight36">
                             <v-checkbox
@@ -62,7 +61,7 @@
             </v-col>
         </v-row>
         <v-row :class="consoleDirection === 'table' ? 'order-1' : 'order-0 mt-0'">
-            <v-col :class="consoleDirection === 'table' ? 'col' : 'col pt-0'">
+            <v-col :class="consoleDirection === 'table' ? '' : 'pt-0'">
                 <v-card>
                     <v-card-text class="pa-0">
                         <overlay-scrollbars ref="consoleScroll" class="consoleScrollContainer d-flex flex-column">
@@ -80,7 +79,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Ref, Watch } from 'vue-property-decorator'
+import { Component, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import ConsoleTable from '@/components/console/ConsoleTable.vue'
 import CommandHelpModal from '@/components/console/CommandHelpModal.vue'
@@ -95,12 +94,12 @@ import OverlayScrollbars from '@/components/ui/OverlayScrollbars.vue'
         ConsoleTable,
     },
 })
-export default class PageConsole extends Mixins(BaseMixin, ConsoleMixin) {
+class PageConsole extends mixins(BaseMixin, ConsoleMixin) {
     mdiCog = mdiCog
     mdiTrashCan = mdiTrashCan
 
-    @Ref() readonly consoleScroll!: OverlayScrollbars
-    @Ref() readonly gcodeCommandField!: ConsoleTextarea
+    @Ref() readonly consoleScroll!: InstanceType<typeof OverlayScrollbars>
+    @Ref() readonly gcodeCommandField!: InstanceType<typeof ConsoleTextarea>
 
     get events() {
         return this.$store.getters['server/getConsoleEvents'](this.consoleDirection === 'table')
@@ -136,6 +135,7 @@ export default class PageConsole extends Mixins(BaseMixin, ConsoleMixin) {
         })
     }
 }
+export default toNative(PageConsole)
 </script>
 
 <style scoped>

@@ -1,25 +1,23 @@
 <template>
-    <div class="rounded-lg grey border-1" :class="containerClasses">
+    <div class="rounded-lg border-1" :class="containerClasses">
         <v-row>
             <v-col class="pl-6 py-4 text-no-wrap">
-                <v-tooltip top>
-                    <template #activator="{ on, attr }">
+                <v-tooltip location="top">
+                    <template #activator="{ props }">
                         <span
-                            v-bind="attr"
+                            v-bind="props"
                             class="sensor-status rounded-circle d-inline-block mr-2"
-                            :class="preSensorClasses"
-                            v-on="on" />
+                            :class="preSensorClasses" />
                     </template>
                     <span>{{ preSensorOutput }}</span>
                 </v-tooltip>
                 <span>{{ name }}</span>
-                <v-tooltip v-if="hasPostSensor" top>
-                    <template #activator="{ on, attr }">
+                <v-tooltip v-if="hasPostSensor" location="top">
+                    <template #activator="{ props }">
                         <span
-                            v-bind="attr"
+                            v-bind="props"
                             class="sensor-status rounded-circle d-inline-block ml-2"
-                            :class="postSensorClasses"
-                            v-on="on" />
+                            :class="postSensorClasses" />
                     </template>
                     <span>{{ postSensorOutput }}</span>
                 </v-tooltip>
@@ -33,12 +31,12 @@
     </div>
 </template>
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import AfcMixin from '@/components/mixins/afc'
 
 @Component
-export default class AfcPanelExtruder extends Mixins(BaseMixin, AfcMixin) {
+class AfcPanelExtruder extends mixins(BaseMixin, AfcMixin) {
     @Prop({ type: String, required: true }) readonly name!: string
 
     get afcExtruder() {
@@ -66,8 +64,8 @@ export default class AfcPanelExtruder extends Mixins(BaseMixin, AfcMixin) {
         return {
             'border-primary': this.hasActiveLane,
             'border-error': this.hasActiveLane && this.afcErrorState,
-            'darken-3': this.$vuetify.theme.dark,
-            'lighten-2': !this.$vuetify.theme.dark,
+            'bg-grey-darken-3': this.$vuetify.theme.global.current.dark,
+            'bg-grey-lighten-2': !this.$vuetify.theme.global.current.dark,
         }
     }
 
@@ -91,15 +89,15 @@ export default class AfcPanelExtruder extends Mixins(BaseMixin, AfcMixin) {
     get preSensorClasses() {
         if (this.useRamming) {
             return {
-                success: !this.laneLoaded && this.rammingState,
-                error: !this.laneLoaded && !this.rammingState,
-                'grey lighten4': this.laneLoaded,
+                'bg-success': !this.laneLoaded && this.rammingState,
+                'bg-error': !this.laneLoaded && !this.rammingState,
+                'bg-grey': this.laneLoaded,
             }
         }
 
         return {
-            success: this.preSensorStatus,
-            error: !this.preSensorStatus,
+            'bg-success': this.preSensorStatus,
+            'bg-error': !this.preSensorStatus,
         }
     }
 
@@ -126,8 +124,8 @@ export default class AfcPanelExtruder extends Mixins(BaseMixin, AfcMixin) {
 
     get postSensorClasses() {
         return {
-            success: this.postSensorStatus,
-            error: !this.postSensorStatus,
+            'bg-success': this.postSensorStatus,
+            'bg-error': !this.postSensorStatus,
         }
     }
 
@@ -164,11 +162,13 @@ export default class AfcPanelExtruder extends Mixins(BaseMixin, AfcMixin) {
 
     get stateLaneClasses() {
         return {
-            'primary--text': this.hasActiveLane,
-            'error--text': this.hasActiveLane && this.afcErrorState,
+            // Vuetify 2 let error--text win over primary--text; make the precedence explicit
+            'text-primary': this.hasActiveLane && !this.afcErrorState,
+            'text-error': this.hasActiveLane && this.afcErrorState,
         }
     }
 }
+export default toNative(AfcPanelExtruder)
 </script>
 
 <style scoped>
@@ -183,10 +183,10 @@ export default class AfcPanelExtruder extends Mixins(BaseMixin, AfcMixin) {
 }
 
 .v-application .border-primary {
-    border-color: var(--v-primary-base) !important;
+    border-color: rgb(var(--v-theme-primary)) !important;
 }
 
 .v-application .border-error {
-    border-color: var(--v-error-base) !important;
+    border-color: rgb(var(--v-theme-error)) !important;
 }
 </style>

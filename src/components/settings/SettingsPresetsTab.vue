@@ -16,14 +16,16 @@
                 <presets-entry-cooldown @edit="boolFormCooldown = true" />
             </v-card-text>
             <v-card-actions class="d-flex justify-end">
-                <v-btn text color="primary" @click="createPreset">{{ $t('Settings.PresetsTab.AddPreset') }}</v-btn>
+                <v-btn variant="text" color="primary" @click="createPreset">
+                    {{ $t('Settings.PresetsTab.AddPreset') }}
+                </v-btn>
             </v-card-actions>
         </v-card>
     </div>
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '../mixins/base'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
 import { GuiPresetsStatePreset } from '@/store/gui/presets/types'
@@ -31,11 +33,12 @@ import { mdiDelete, mdiPencil } from '@mdi/js'
 import PresetsEntry from '@/components/settings/Presets/PresetsEntry.vue'
 import PresetsEntryCooldown from '@/components/settings/Presets/PresetsEntryCooldown.vue'
 import PresetsForm from '@/components/settings/Presets/PresetsForm.vue'
+import { cloneState } from '@/plugins/reactivity'
 
 @Component({
     components: { PresetsForm, PresetsEntryCooldown, PresetsEntry, SettingsRow },
 })
-export default class SettingsPresetsTab extends Mixins(BaseMixin) {
+class SettingsPresetsTab extends mixins(BaseMixin) {
     mdiPencil = mdiPencil
     mdiDelete = mdiDelete
 
@@ -62,8 +65,9 @@ export default class SettingsPresetsTab extends Mixins(BaseMixin) {
     }
 
     edit(preset: GuiPresetsStatePreset) {
-        this.formPreset = structuredClone(preset)
+        this.formPreset = cloneState(preset)
         this.boolForm = true
     }
 }
+export default toNative(SettingsPresetsTab)
 </script>

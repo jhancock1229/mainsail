@@ -5,11 +5,11 @@
             :small="true"
             class="my-0"
             @change-spool="showChangeSpoolDialog = true" />
-        <v-alert v-for="alert in alerts" :key="alert.text" text :color="alert.color" class="mx-3">
+        <v-alert v-for="alert in alerts" :key="alert.text" variant="tonal" :color="alert.color" class="mx-3">
             {{ alert.text }}
         </v-alert>
         <div class="text-center">
-            <v-btn color="primary" small class="mx-auto" @click="showChangeSpoolDialog = true">
+            <v-btn color="primary" size="small" class="mx-auto" @click="showChangeSpoolDialog = true">
                 {{ buttonText }}
             </v-btn>
         </div>
@@ -18,7 +18,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import SpoolmanPanelActiveSpool from '@/components/panels/Spoolman/SpoolmanPanelActiveSpool.vue'
 import { FileStateGcodefile } from '@/store/files/types'
@@ -27,7 +27,7 @@ import { convertStringToArray } from '@/plugins/helpers'
 @Component({
     components: { SpoolmanPanelActiveSpool },
 })
-export default class StartPrintDialogSpoolman extends Mixins(BaseMixin) {
+class StartPrintDialogSpoolman extends mixins(BaseMixin) {
     @Prop({ required: true }) readonly file!: FileStateGcodefile
 
     showChangeSpoolDialog = false
@@ -99,4 +99,5 @@ export default class StartPrintDialogSpoolman extends Mixins(BaseMixin) {
         return alerts
     }
 }
+export default toNative(StartPrintDialogSpoolman)
 </script>

@@ -1,7 +1,7 @@
 <template>
-    <v-tooltip top>
-        <template #activator="{ on, attrs }">
-            <v-btn class="px-2 minwidth-0 ml-3" v-bind="attrs" v-on="on" @click="exportHistory">
+    <v-tooltip location="top">
+        <template #activator="{ props }">
+            <v-btn class="px-2 minwidth-0 ml-3" v-bind="props" @click="exportHistory">
                 <v-icon>{{ mdiDatabaseExportOutline }}</v-icon>
             </v-btn>
         </template>
@@ -10,7 +10,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { ServerHistoryStateJob } from '@/store/server/history/types'
 import { formatFilesize } from '@/plugins/helpers'
@@ -19,7 +19,7 @@ import { HistoryListPanelCol } from '@/store/server/history/types'
 import HistoryMixin from '@/components/mixins/history'
 
 @Component
-export default class HistoryListPanelExportCsv extends Mixins(BaseMixin, HistoryMixin) {
+class HistoryListPanelExportCsv extends mixins(BaseMixin, HistoryMixin) {
     formatFilesize = formatFilesize
     mdiDatabaseExportOutline = mdiDatabaseExportOutline
 
@@ -143,4 +143,5 @@ export default class HistoryListPanelExportCsv extends Mixins(BaseMixin, History
         }
     }
 }
+export default toNative(HistoryListPanelExportCsv)
 </script>

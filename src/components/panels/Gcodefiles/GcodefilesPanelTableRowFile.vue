@@ -8,20 +8,20 @@
         @dragstart="onDragStart"
         @drag="onDrag">
         <td class="file-list__select-td pr-0">
-            <v-simple-checkbox v-ripple :value="isSelected" class="pa-0 mr-0" @click.stop="select(!isSelected)" />
+            <v-checkbox-btn :model-value="isSelected" class="pa-0 mr-0" @click.stop="toggleSelect" />
         </td>
         <td class="px-0 text-center" style="width: 32px">
             <gcodefiles-thumbnail :item="item" />
         </td>
         <td class=" ">{{ item.filename }}</td>
         <td class="text-right text-no-wrap">
-            <v-tooltip v-if="item.last_status" top>
-                <template #activator="{ on, attrs }">
-                    <span v-bind="attrs" v-on="on">
+            <v-tooltip v-if="item.last_status" location="top">
+                <template #activator="{ props }">
+                    <span v-bind="props">
                         <span v-if="item.count_printed > 0" :class="`file-list__count_printed ${printStatusTextColor}`">
                             {{ item.count_printed }}
                         </span>
-                        <v-icon small :color="printStatusIconColor">{{ printStatusIcon }}</v-icon>
+                        <v-icon size="small" :color="printStatusIconColor">{{ printStatusIcon }}</v-icon>
                     </span>
                 </template>
                 <span>{{ item.last_status.replace(/_/g, ' ') }}</span>
@@ -43,12 +43,7 @@
                 :column="col.value" />
             <gcodefiles-panel-table-row-file-metadata v-else :key="col.value" :col="col" :item="item" />
         </template>
-        <v-menu
-            v-model="showContextMenu"
-            :position-x="showContextMenuX"
-            :position-y="showContextMenuY"
-            absolute
-            offset-y>
+        <v-menu v-model="showContextMenu" :target="[showContextMenuX, showContextMenuY]">
             <v-list>
                 <v-list-item
                     v-if="isGcodeFile"
@@ -102,7 +97,7 @@
                     <v-icon class="mr-1">{{ mdiContentCopy }}</v-icon>
                     {{ $t('Files.Duplicate') }}
                 </v-list-item>
-                <v-list-item class="red--text" @click="showDeleteFileDialog = true">
+                <v-list-item class="text-red" @click="showDeleteFileDialog = true">
                     <v-icon class="mr-1" color="error">{{ mdiDelete }}</v-icon>
                     {{ $t('Files.Delete') }}
                 </v-list-item>
@@ -121,7 +116,7 @@
     </tr>
 </template>
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import type { LongpressEvent } from '@/directives/longpress'
 import BaseMixin from '@/components/mixins/base'
 import GcodefilesMixin from '@/components/mixins/gcodefiles'
@@ -163,7 +158,7 @@ import { CLOSE_CONTEXT_MENU, EventBus } from '@/plugins/eventBus'
         GcodefilesThumbnail,
     },
 })
-export default class GcodefilesPanelTableRowFile extends Mixins(BaseMixin, ControlMixin, GcodefilesMixin) {
+class GcodefilesPanelTableRowFile extends mixins(BaseMixin, ControlMixin, GcodefilesMixin) {
     mdiCloudDownload = mdiCloudDownload
     mdiContentCopy = mdiContentCopy
     mdiDelete = mdiDelete
@@ -187,7 +182,7 @@ export default class GcodefilesPanelTableRowFile extends Mixins(BaseMixin, Contr
 
     @Prop({ type: Object, required: true }) readonly item!: FileStateGcodefile
     @Prop({ type: Boolean, required: true }) readonly isSelected!: boolean
-    @Prop({ type: Function, required: true }) readonly select!: (value: boolean) => void
+    @Prop({ type: Function, required: true }) readonly toggleSelect!: (event: MouseEvent) => void
 
     get isGcodeFile() {
         const format = this.item.filename.slice(this.item.filename.lastIndexOf('.'))
@@ -198,14 +193,14 @@ export default class GcodefilesPanelTableRowFile extends Mixins(BaseMixin, Contr
     get printStatusTextColor() {
         switch (this.item.last_status) {
             case 'in_progress':
-                return 'blue--text' //'blue-grey darken-1'
+                return 'text-blue' //'blue-grey darken-1'
             case 'completed':
-                return 'green--text' //'green'
+                return 'text-green' //'green'
             case 'cancelled':
-                return 'red--text'
+                return 'text-red'
 
             default:
-                return 'orange--text'
+                return 'text-orange'
         }
     }
 
@@ -298,10 +293,11 @@ export default class GcodefilesPanelTableRowFile extends Mixins(BaseMixin, Contr
         EventBus.on(CLOSE_CONTEXT_MENU, this.closeContextMenu)
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         EventBus.off(CLOSE_CONTEXT_MENU, this.closeContextMenu)
     }
 }
+export default toNative(GcodefilesPanelTableRowFile)
 </script>
 
 <style scoped>

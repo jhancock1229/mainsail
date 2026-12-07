@@ -1,12 +1,12 @@
 <template>
     <div v-if="paletteSettings.enabled" class="command-palette-activator d-flex align-center">
         <button
-            v-if="$vuetify.breakpoint.lgAndUp"
+            v-if="$vuetify.display.lgAndUp"
             type="button"
             class="command-palette-trigger mx-2"
             :aria-label="$t('CommandPalette.Open')"
             @click="open">
-            <v-icon small class="mr-2">{{ mdiMagnify }}</v-icon>
+            <v-icon size="small" class="mr-2">{{ mdiMagnify }}</v-icon>
             <span class="command-palette-trigger__label">{{ $t('CommandPalette.Trigger') }}</span>
             <span class="command-palette-trigger__keys">
                 <kbd v-for="key in paletteShortcutKeys" :key="key" class="command-palette-key">{{ key }}</kbd>
@@ -15,7 +15,8 @@
         <v-btn
             v-else
             icon
-            tile
+            variant="text"
+            rounded="0"
             class="command-palette-trigger-icon"
             :aria-label="$t('CommandPalette.Open')"
             @click="open">
@@ -32,7 +33,7 @@
                     <template v-if="confirming">
                         <div class="command-palette__confirm pa-6">
                             <div class="d-flex align-center mb-4">
-                                <div class="command-palette__confirm-icon mr-4" :class="confirmColor + '--text'">
+                                <div class="command-palette__confirm-icon mr-4" :class="'text-' + confirmColor">
                                     <v-icon :color="confirmColor">{{ confirming.icon }}</v-icon>
                                 </div>
                                 <div class="min-width-0">
@@ -42,9 +43,9 @@
                                     <div class="text-h6 text-truncate">{{ confirming.title }}</div>
                                 </div>
                             </div>
-                            <p class="body-2 mb-6">{{ confirming.confirmText }}</p>
+                            <p class="text-body-2 mb-6">{{ confirming.confirmText }}</p>
                             <div class="d-flex justify-end align-center">
-                                <v-btn text class="mr-2 command-palette__back" @click="back">
+                                <v-btn variant="text" class="mr-2 command-palette__back" @click="back">
                                     {{ $t('Buttons.Cancel') }}
                                     <kbd class="command-palette-key ml-2 d-none d-sm-inline-block">
                                         {{ $t('CommandPalette.Keys.Esc') }}
@@ -52,7 +53,7 @@
                                 </v-btn>
                                 <v-btn
                                     ref="confirmButton"
-                                    depressed
+                                    variant="flat"
                                     :color="confirmColor"
                                     class="command-palette__confirm-button"
                                     @click="confirm">
@@ -79,7 +80,13 @@
                                 aria-controls="command-palette-results"
                                 :aria-label="$t('CommandPalette.Placeholder')"
                                 :placeholder="$t('CommandPalette.Placeholder')" />
-                            <v-btn v-if="isMobile" icon small :aria-label="$t('Buttons.Close')" @click="close">
+                            <v-btn
+                                v-if="isMobile"
+                                icon
+                                variant="text"
+                                size="small"
+                                :aria-label="$t('Buttons.Close')"
+                                @click="close">
                                 <v-icon>{{ mdiClose }}</v-icon>
                             </v-btn>
                             <kbd v-else class="command-palette-key">{{ $t('CommandPalette.Keys.Esc') }}</kbd>
@@ -90,10 +97,8 @@
                             ref="results"
                             class="command-palette__results py-2"
                             role="listbox">
-                            <template v-for="section in indexedSections">
-                                <div
-                                    :key="'section-' + section.key"
-                                    class="command-palette__section d-flex align-center px-5">
+                            <template v-for="section in indexedSections" :key="'section-' + section.key">
+                                <div class="command-palette__section d-flex align-center px-5">
                                     <span>{{ $t('CommandPalette.Sections.' + section.key) }}</span>
                                     <v-spacer />
                                     <span v-if="section.total > section.rows.length" class="command-palette__more">
@@ -115,8 +120,8 @@
                                     @pin="pin(row.result.command.id)" />
                             </template>
                             <div v-if="!flatResults.length" class="command-palette__empty text-center pa-8">
-                                <v-icon large class="mb-2 command-palette__muted">{{ mdiMagnifyClose }}</v-icon>
-                                <div class="body-2 command-palette__muted">
+                                <v-icon size="large" class="mb-2 command-palette__muted">{{ mdiMagnifyClose }}</v-icon>
+                                <div class="text-body-2 command-palette__muted">
                                     {{ $t('CommandPalette.NoResults', { query: query.trim() }) }}
                                 </div>
                             </div>
@@ -157,9 +162,8 @@
 </template>
 
 <script lang="ts">
-import Vue from 'vue'
-import Component from 'vue-class-component'
-import { Mixins, Ref, Watch } from 'vue-property-decorator'
+import type { ComponentPublicInstance as Vue } from 'vue'
+import { Component, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import CommandPaletteMixin from '@/components/mixins/commandPalette'
 import CommandPaletteRow from '@/components/commandPalette/CommandPaletteRow.vue'
@@ -202,7 +206,7 @@ const START_PRINT_FOCUS_DELAY = 100
 @Component({
     components: { CommandPaletteRow, StartPrintDialog },
 })
-export default class TheCommandPalette extends Mixins(BaseMixin, CommandPaletteMixin) {
+class TheCommandPalette extends mixins(BaseMixin, CommandPaletteMixin) {
     mdiClose = mdiClose
     mdiMagnify = mdiMagnify
     mdiMagnifyClose = mdiMagnifyClose
@@ -210,7 +214,7 @@ export default class TheCommandPalette extends Mixins(BaseMixin, CommandPaletteM
     @Ref() readonly input!: HTMLInputElement | undefined
     @Ref() readonly results!: HTMLElement | undefined
     @Ref() readonly confirmButton!: Vue | undefined
-    @Ref() readonly startPrintDialog!: StartPrintDialog | undefined
+    @Ref() readonly startPrintDialog!: InstanceType<typeof StartPrintDialog> | undefined
 
     show = false
     query = ''
@@ -306,7 +310,7 @@ export default class TheCommandPalette extends Mixins(BaseMixin, CommandPaletteM
         window.addEventListener('keydown', this.onGlobalKeydown, true)
     }
 
-    beforeDestroy(): void {
+    beforeUnmount(): void {
         window.removeEventListener('keydown', this.onGlobalKeydown, true)
     }
 
@@ -541,6 +545,7 @@ export default class TheCommandPalette extends Mixins(BaseMixin, CommandPaletteM
         }
     }
 }
+export default toNative(TheCommandPalette)
 </script>
 
 <style scoped>
@@ -669,17 +674,18 @@ export default class TheCommandPalette extends Mixins(BaseMixin, CommandPaletteM
 </style>
 
 <style>
-.v-dialog.command-palette:not(.v-dialog--fullscreen) {
+/* Vuetify 3 puts the content-class on the dialog's .v-overlay__content; .v-dialog--fullscreen stays on the root */
+.v-dialog:not(.v-dialog--fullscreen) > .v-overlay__content.command-palette {
     align-self: flex-start;
     margin-top: 12vh;
     border-radius: 12px;
 }
 
-.v-dialog--fullscreen.command-palette .command-palette__results {
+.v-dialog--fullscreen > .v-overlay__content.command-palette .command-palette__results {
     max-height: none;
 }
 
-.v-dialog--fullscreen.command-palette .command-palette__card {
+.v-dialog--fullscreen > .v-overlay__content.command-palette .command-palette__card {
     height: 100%;
     border-radius: 0 !important;
 }

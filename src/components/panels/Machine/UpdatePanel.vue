@@ -7,18 +7,17 @@
             card-class="machine-update-panel"
             :collapsible="true">
             <template #buttons>
-                <v-tooltip top>
-                    <template #activator="{ on, attrs }">
+                <v-tooltip location="top">
+                    <template #activator="{ props }">
                         <v-btn
                             icon
-                            tile
+                            rounded="0"
                             color="primary"
                             :ripple="true"
                             :loading="loadings.includes('loadingBtnSyncUpdateManager')"
                             :disabled="['printing', 'paused'].includes(printer_state)"
-                            v-bind="attrs"
-                            @click="btnSync"
-                            v-on="on">
+                            v-bind="props"
+                            @click="btnSync">
                             <v-icon>{{ mdiRefresh }}</v-icon>
                         </v-btn>
                     </template>
@@ -27,9 +26,9 @@
             </template>
             <v-card-text class="px-0 py-0 update-manager-list">
                 <template v-if="checkInitState">
-                    <template v-for="(module, index) in modules">
+                    <template v-for="(module, index) in modules" :key="module.name">
                         <v-divider v-if="index" :key="'divider_' + module.name" class="my-0" />
-                        <update-panel-entry :key="module.name" :repo="module.data" />
+                        <update-panel-entry :repo="module.data" />
                     </template>
                     <template v-if="existsSystemModul">
                         <v-divider v-if="modules.length" class="my-0" />
@@ -43,7 +42,7 @@
                 <template v-else>
                     <v-row class="mt-0 mb-0">
                         <v-col class="px-6">
-                            <v-alert class="mb-0" text dense type="info" border="left">
+                            <v-alert class="mb-0" variant="tonal" density="compact" type="info" border="start">
                                 {{ $t('Machine.UpdatePanel.InitUpdateManager') }}
                             </v-alert>
                         </v-col>
@@ -55,7 +54,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '../../mixins/base'
 import Panel from '@/components/ui/Panel.vue'
 import UpdatePanelEntry from '@/components/panels/Machine/UpdatePanel/Entry.vue'
@@ -68,7 +67,7 @@ import semver from 'semver'
 @Component({
     components: { Panel, UpdatePanelEntry, UpdatePanelEntrySystem, UpdatePanelEntryAll },
 })
-export default class UpdatePanel extends Mixins(BaseMixin) {
+class UpdatePanel extends mixins(BaseMixin) {
     mdiRefresh = mdiRefresh
     mdiInformation = mdiInformation
     mdiCloseThick = mdiCloseThick
@@ -134,10 +133,11 @@ export default class UpdatePanel extends Mixins(BaseMixin) {
         )
     }
 }
+export default toNative(UpdatePanel)
 </script>
 
 <style scoped>
-::v-deep .update-manager-list > div:last-child > div.row {
+:deep(.update-manager-list > div:last-child > div.v-row) {
     padding-bottom: 0 !important;
 }
 </style>

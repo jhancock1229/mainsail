@@ -7,7 +7,7 @@
         @drop="onDrop"
         @dragover="onDragOver">
         <td class="file-list__select-td pr-0">
-            <v-simple-checkbox v-ripple disabled class="pa-0 mr-0" />
+            <v-checkbox-btn v-ripple disabled class="pa-0 mr-0" />
         </td>
         <td class="px-0 text-center" style="width: 32px">
             <v-icon>{{ mdiFolderUpload }}</v-icon>
@@ -16,13 +16,13 @@
     </tr>
 </template>
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import GcodefilesMixin from '@/components/mixins/gcodefiles'
 import { mdiFolderUpload } from '@mdi/js'
 
 @Component
-export default class GcodefilesPanelTableRowBack extends Mixins(BaseMixin, GcodefilesMixin) {
+class GcodefilesPanelTableRowBack extends mixins(BaseMixin, GcodefilesMixin) {
     mdiFolderUpload = mdiFolderUpload
 
     isHover = false
@@ -62,6 +62,7 @@ export default class GcodefilesPanelTableRowBack extends Mixins(BaseMixin, Gcode
         e.preventDefault()
     }
 }
+export default toNative(GcodefilesPanelTableRowBack)
 </script>
 
 <style scoped>

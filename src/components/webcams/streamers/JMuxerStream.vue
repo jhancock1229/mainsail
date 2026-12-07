@@ -11,14 +11,15 @@
 </template>
 
 <script lang="ts">
+import { markRaw } from 'vue'
 import JMuxer from 'jmuxer'
-import { Component, Mixins, Prop, Ref, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { GuiWebcamStateWebcam } from '@/store/gui/webcams/types'
 import WebcamMixin from '@/components/mixins/webcam'
 
 @Component
-export default class JMuxerStreamer extends Mixins(BaseMixin, WebcamMixin) {
+class JMuxerStreamer extends mixins(BaseMixin, WebcamMixin) {
     jmuxer: JMuxer | null = null
     status: string = 'connecting'
     aspectRatio: number | null = null
@@ -63,21 +64,23 @@ export default class JMuxerStreamer extends Mixins(BaseMixin, WebcamMixin) {
 
         const targetFps = this.camSettings.target_fps || 10
 
-        this.jmuxer = new JMuxer({
-            node: this.video,
-            mode: 'video',
-            flushingTime: 0,
-            fps: targetFps,
-            // debug: true,
-            onReady: () => {
-                this.status = 'connected'
-                console.log('jmuxer ready')
-            },
-            onError: (data: unknown) => {
-                this.status = 'error'
-                console.log('jmuxer error:', data)
-            },
-        })
+        this.jmuxer = markRaw(
+            new JMuxer({
+                node: this.video,
+                mode: 'video',
+                flushingTime: 0,
+                fps: targetFps,
+                // debug: true,
+                onReady: () => {
+                    this.status = 'connected'
+                    console.log('jmuxer ready')
+                },
+                onError: (data: unknown) => {
+                    this.status = 'error'
+                    console.log('jmuxer error:', data)
+                },
+            })
+        )
 
         const ws = new WebSocket(this.url)
         ws.binaryType = 'arraybuffer'
@@ -107,16 +110,11 @@ export default class JMuxerStreamer extends Mixins(BaseMixin, WebcamMixin) {
         this.aspectRatio = this.updateAspectRatioFromVideo(this.video)
     }
 }
+export default toNative(JMuxerStreamer)
 </script>
 
 <style scoped>
 ._webcam_jmuxer_output {
     aspect-ratio: calc(3 / 2);
-}
-
-@supports not (aspect-ratio: 1) {
-    ._webcam_jmuxer_output {
-        min-height: 12rem;
-    }
 }
 </style>

@@ -5,7 +5,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { GuiWebcamStateWebcam } from '@/store/gui/webcams/types'
 import WebcamMixin from '@/components/mixins/webcam'
@@ -13,7 +13,7 @@ import WebcamMixin from '@/components/mixins/webcam'
 const DEFAULT_ASPECT_RATIO = 16 / 9
 
 @Component
-export default class HtmlIframe extends Mixins(BaseMixin, WebcamMixin) {
+class HtmlIframe extends mixins(BaseMixin, WebcamMixin) {
     @Prop({ required: true }) readonly camSettings!: GuiWebcamStateWebcam
     @Prop({ default: null }) readonly printerUrl!: string | null
 
@@ -51,4 +51,5 @@ export default class HtmlIframe extends Mixins(BaseMixin, WebcamMixin) {
         }
     }
 }
+export default toNative(HtmlIframe)
 </script>

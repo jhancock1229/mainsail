@@ -21,7 +21,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '../mixins/base'
 import Panel from '@/components/ui/Panel.vue'
 import MacroButton from '@/components/inputs/MacroButton.vue'
@@ -30,7 +30,7 @@ import { PrinterStateMacro } from '@/store/printer/types'
 @Component({
     components: { MacroButton, Panel },
 })
-export default class MacrosPanel extends Mixins(BaseMixin) {
+class MacrosPanel extends mixins(BaseMixin) {
     mdiCodeTags = mdiCodeTags
 
     get hiddenMacros() {
@@ -43,4 +43,5 @@ export default class MacrosPanel extends Mixins(BaseMixin) {
         return macros.filter((macro: PrinterStateMacro) => !this.hiddenMacros.includes(macro.name.toLowerCase()))
     }
 }
+export default toNative(MacrosPanel)
 </script>

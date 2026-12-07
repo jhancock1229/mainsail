@@ -14,13 +14,14 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin, { GATE_EMPTY } from '@/components/mixins/mmu'
 
-@Component({})
-export default class MmuGateDialogRow extends Mixins(BaseMixin, MmuMixin) {
+@Component({
+    emits: ['select-gate', 'select-endless-spool-group'],
+})
+class MmuGateDialogRow extends mixins(BaseMixin, MmuMixin) {
     @Prop({ required: true }) readonly gate!: number
     @Prop({ required: true }) readonly selectedGate!: number
 
@@ -61,13 +62,10 @@ export default class MmuGateDialogRow extends Mixins(BaseMixin, MmuMixin) {
         this.$emit('select-endless-spool-group')
     }
 }
+export default toNative(MmuGateDialogRow)
 </script>
 
 <style scoped>
-.v-data-table__table {
-    table-layout: fixed;
-}
-
 .selected-row {
     background: #595959;
 }
@@ -76,7 +74,7 @@ export default class MmuGateDialogRow extends Mixins(BaseMixin, MmuMixin) {
     opacity: 0.7;
 }
 
-::v-deep .w-36 {
+:deep(.w-36) {
     width: 36px;
 }
 
@@ -85,7 +83,7 @@ export default class MmuGateDialogRow extends Mixins(BaseMixin, MmuMixin) {
     width: 24px;
     height: 24px;
     border-radius: 25%;
-    border: 1px solid var(--v-secondary-lighten3);
+    border: 1px solid rgb(var(--v-theme-secondary-lighten-3));
     vertical-align: middle;
     cursor: context-menu;
 }

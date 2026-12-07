@@ -1,15 +1,13 @@
 <template>
-    <v-card outlined class="mt-3">
-        <v-list-item three-line>
-            <v-list-item-content>
-                <div class="text-overline mb-2 d-flex flex-row">
-                    <span>{{ device.manufacturer ?? 'Unknown' }}</span>
-                    <v-spacer />
-                    <span>{{ device.vendor_id }}:{{ device.product_id }}</span>
-                </div>
-                <v-list-item-title class="text-h5 mb-1">{{ device.product ?? 'Unknown' }}</v-list-item-title>
-                <v-list-item-subtitle v-if="device.description">{{ device.description }}</v-list-item-subtitle>
-            </v-list-item-content>
+    <v-card variant="outlined" class="mt-3">
+        <v-list-item lines="three">
+            <div class="text-overline mb-2 d-flex flex-row">
+                <span>{{ device.manufacturer ?? 'Unknown' }}</span>
+                <v-spacer />
+                <span>{{ device.vendor_id }}:{{ device.product_id }}</span>
+            </div>
+            <v-list-item-title class="text-h5 mb-1">{{ device.product ?? 'Unknown' }}</v-list-item-title>
+            <v-list-item-subtitle v-if="device.description">{{ device.description }}</v-list-item-subtitle>
         </v-list-item>
         <v-card-text class="pt-0">
             <v-row v-for="item in details" :key="item.key" class="mt-0">
@@ -21,12 +19,12 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import type { UsbDevice } from '@/types/moonraker/MachineRPC'
 
 @Component
-export default class DevicesDialogUsbDevice extends Mixins(BaseMixin) {
+class DevicesDialogUsbDevice extends mixins(BaseMixin) {
     @Prop({ type: Object, required: true }) device!: UsbDevice
 
     get details() {
@@ -47,4 +45,5 @@ export default class DevicesDialogUsbDevice extends Mixins(BaseMixin) {
         return output
     }
 }
+export default toNative(DevicesDialogUsbDevice)
 </script>

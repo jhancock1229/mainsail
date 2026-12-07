@@ -52,7 +52,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MiscellaneousSlider from '@/components/inputs/MiscellaneousSlider.vue'
 import FilamentSensor from '@/components/inputs/FilamentSensor.vue'
@@ -72,7 +72,7 @@ import MiscellaneousMixin from '@/components/mixins/miscellaneous'
         MoonrakerSensor,
     },
 })
-export default class MiscellaneousPanel extends Mixins(BaseMixin, MiscellaneousMixin) {
+class MiscellaneousPanel extends mixins(BaseMixin, MiscellaneousMixin) {
     mdiDipSwitch = mdiDipSwitch
 
     get filamentSensors() {
@@ -97,4 +97,5 @@ export default class MiscellaneousPanel extends Mixins(BaseMixin, MiscellaneousM
         )
     }
 }
+export default toNative(MiscellaneousPanel)
 </script>

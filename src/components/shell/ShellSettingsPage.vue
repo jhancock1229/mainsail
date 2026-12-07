@@ -23,15 +23,14 @@
                 ref="content"
                 data-section="content"
                 class="sh-host sh-host--flush shell-settings__content settings-tabs">
-                <component :is="'settings-' + tab + '-tab'" @scrollToTop="scrollToTop" />
+                <component :is="'settings-' + tab + '-tab'" @scroll-to-top="scrollToTop" />
             </div>
         </div>
     </div>
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop, Provide, Ref, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, Ref, Provide, mixins, toNative } from 'vue-facing-decorator'
 import ShellMixin from '@/components/mixins/shell'
 import ShellHeader from '@/components/shell/ShellHeader.vue'
 import { buildShellSettingsTabs } from '@/components/shell/settingsTabs'
@@ -83,7 +82,7 @@ import SettingsAppearanceTab from '@/components/settings/SettingsAppearanceTab.v
         SettingsAppearanceTab,
     },
 })
-export default class ShellSettingsPage extends Mixins(ShellMixin) {
+class ShellSettingsPage extends mixins(ShellMixin) {
     @Prop({ type: String, default: 'general' }) declare readonly tab: string
 
     @Ref() readonly content!: HTMLElement
@@ -107,6 +106,7 @@ export default class ShellSettingsPage extends Mixins(ShellMixin) {
         this.content?.scrollTo({ top: 0 })
     }
 }
+export default toNative(ShellSettingsPage)
 </script>
 
 <style scoped>
@@ -118,12 +118,6 @@ export default class ShellSettingsPage extends Mixins(ShellMixin) {
 .shell-settings__tabs {
     padding: 12px;
     gap: 2px;
-}
-
-@supports not (inset: 0) {
-    .shell-settings__tabs > * + * {
-        margin-top: 2px;
-    }
 }
 
 .shell-settings__tab {
@@ -165,7 +159,7 @@ export default class ShellSettingsPage extends Mixins(ShellMixin) {
     height: auto;
 }
 
-.shell-settings__content ::v-deep .v-card {
+.shell-settings__content :deep(.v-card) {
     background: transparent !important;
     max-width: 860px;
 }

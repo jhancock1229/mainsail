@@ -7,30 +7,28 @@
                 hide-details
                 class="mt-0"
                 :indeterminate="selectAllIndeterminate"
-                @change="$emit('update:selectedCheckboxes', selectedCheckboxes)"></v-checkbox>
+                @update:model-value="$emit('update:selectedCheckboxes', selectedCheckboxes)"></v-checkbox>
             <v-divider class="my-2" />
         </template>
-        <template v-for="option in options">
+        <template v-for="option in options" :key="option.value">
             <v-checkbox
-                :key="option.value"
                 v-model="selectedCheckboxes"
                 :label="option.label"
                 hide-details
                 class="mt-0"
                 :value="option.value"
-                @change="$emit('update:selectedCheckboxes', selectedCheckboxes)"></v-checkbox>
+                @update:model-value="$emit('update:selectedCheckboxes', selectedCheckboxes)"></v-checkbox>
         </template>
     </v-col>
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '../mixins/base'
-import { computed } from 'vue'
 import { TranslateResult } from 'vue-i18n'
 
-@Component
-export default class CheckboxList extends Mixins(BaseMixin) {
+@Component({ emits: ['update:selectedCheckboxes'] })
+class CheckboxList extends mixins(BaseMixin) {
     @Prop({ required: true })
     declare readonly options: { label: string | TranslateResult; value: string }[]
 
@@ -39,10 +37,13 @@ export default class CheckboxList extends Mixins(BaseMixin) {
 
     selectedCheckboxes: (string | TranslateResult)[] = []
     selectAllIndeterminate: boolean = false
-    selectAllModel = computed<boolean>({
-        get: this.getSelectAll,
-        set: this.setSelectAll,
-    })
+    get selectAllModel(): boolean {
+        return this.getSelectAll()
+    }
+
+    set selectAllModel(value: boolean) {
+        this.setSelectAll(value)
+    }
 
     getSelectAll(): boolean {
         this.selectAllIndeterminate = false
@@ -63,4 +64,5 @@ export default class CheckboxList extends Mixins(BaseMixin) {
         this.selectedCheckboxes = []
     }
 }
+export default toNative(CheckboxList)
 </script>

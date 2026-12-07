@@ -7,7 +7,7 @@
         style="height: 600px" />
 </template>
 <script lang="ts">
-import { Component, Mixins, Prop, Ref, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import BedmeshMixin from '@/components/mixins/bedmesh'
 
@@ -20,7 +20,7 @@ import { VisualMapComponent } from 'echarts/components'
 import { Grid3DComponent } from 'echarts-gl/components'
 import { SurfaceChart } from 'echarts-gl/charts'
 import type { ECharts } from 'echarts/core'
-import type { CallbackDataParams } from 'echarts/types/dist/shared.d'
+import type { CallbackDataParams } from 'echarts/types/dist/shared'
 import type { EChartRef } from '@/types/echarts'
 import ThemeMixin from '@/components/mixins/theme'
 
@@ -47,7 +47,7 @@ type HeightmapTooltipData = CallbackDataParams & {
 }
 
 @Component
-export default class HeightmapChart extends Mixins(BaseMixin, BedmeshMixin, ThemeMixin) {
+class HeightmapChart extends mixins(BaseMixin, BedmeshMixin, ThemeMixin) {
     @Prop({ type: Boolean, default: false }) showProbed!: boolean
     @Prop({ type: Boolean, default: false }) showMesh!: boolean
     @Prop({ type: Boolean, default: false }) showFlat!: boolean
@@ -75,7 +75,7 @@ export default class HeightmapChart extends Mixins(BaseMixin, BedmeshMixin, Them
                 padding: 15,
                 formatter: this.tooltipFormatter,
             },
-            darkMode: this.$vuetify.theme.dark,
+            darkMode: this.$vuetify.theme.global.current.dark,
             animation: false,
             legend: {
                 show: false,
@@ -362,14 +362,14 @@ export default class HeightmapChart extends Mixins(BaseMixin, BedmeshMixin, Them
         const axis_minimum = this.$store.state.printer.toolhead?.axis_minimum
         const axis_maximum = this.$store.state.printer.toolhead?.axis_maximum
 
-        return [axis_minimum[0] ?? 0, axis_maximum[0] ?? 0]
+        return [axis_minimum?.[0] ?? 0, axis_maximum?.[0] ?? 0]
     }
 
     get rangeY(): number[] {
         const axis_minimum = this.$store.state.printer.toolhead?.axis_minimum ?? [0, 0]
         const axis_maximum = this.$store.state.printer.toolhead?.axis_maximum ?? [0, 0]
 
-        return [axis_minimum[1] ?? 0, axis_maximum[1] ?? 0]
+        return [axis_minimum?.[1] ?? 0, axis_maximum?.[1] ?? 0]
     }
 
     get absRangeX(): number {
@@ -431,7 +431,7 @@ export default class HeightmapChart extends Mixins(BaseMixin, BedmeshMixin, Them
         this.appliedScaleZMax = this.scaleZMax
     }
 
-    beforeDestroy(): void {
+    beforeUnmount(): void {
         if (typeof window === 'undefined') return
 
         this.chart?.dispose()
@@ -443,4 +443,5 @@ export default class HeightmapChart extends Mixins(BaseMixin, BedmeshMixin, Them
         this.chart?.setOption({ zAxis3D: { min: newVal * -1, max: newVal } })
     }
 }
+export default toNative(HeightmapChart)
 </script>

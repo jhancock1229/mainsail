@@ -1,22 +1,24 @@
-import Vue from 'vue'
-import VueI18n from 'vue-i18n'
-
-Vue.use(VueI18n)
+import { createI18n } from 'vue-i18n'
 
 const locale = (import.meta.env.VUE_APP_I18N_LOCALE as string) || 'en'
 
-const i18n = new VueI18n({
+// Composition mode with global injection: `$t` stays available in every component (vue-i18n 11
+// deprecates the Legacy API and removes `$tc`).
+const i18n = createI18n({
+    legacy: false,
+    globalInjection: true,
     locale,
     fallbackLocale: (import.meta.env.VUE_APP_I18N_FALLBACK_LOCALE as string) || 'en',
     messages: {},
-    warnHtmlInMessage: 'off',
+    warnHtmlMessage: false,
 })
 
 export default i18n
 
 export async function setAndLoadLocale(lang: string) {
     const locales = await import(`../locales/${lang}.json`)
-    i18n.setLocaleMessage(lang, locales.default)
-    i18n.locale = lang
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    i18n.global.setLocaleMessage(lang, locales.default as any)
+    i18n.global.locale.value = lang
     return locales
 }

@@ -33,7 +33,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import Panel from '@/components/ui/Panel.vue'
 import AfcMixin from '@/components/mixins/afc'
@@ -42,7 +42,7 @@ import { convertName } from '@/plugins/helpers'
 @Component({
     components: { Panel },
 })
-export default class AfcSettingsDialogLane extends Mixins(BaseMixin, AfcMixin) {
+class AfcSettingsDialogLane extends mixins(BaseMixin, AfcMixin) {
     @Prop({ type: String, required: true }) readonly name!: string
 
     changedValue = false
@@ -91,4 +91,5 @@ export default class AfcSettingsDialogLane extends Mixins(BaseMixin, AfcMixin) {
         this.$socket.emit('printer.gcode.script', { script: gcode })
     }
 }
+export default toNative(AfcSettingsDialogLane)
 </script>

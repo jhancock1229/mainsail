@@ -15,15 +15,14 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import ShellHomeLayoutsMixin from '@/components/mixins/shellHomeLayouts'
 import ShellSpeedFlowDialog from '@/components/shell/ShellSpeedFlowDialog.vue'
 import { ShellPageId } from '@/plugins/shellNavigation'
 import { WhileActionId, whileActionTargets } from '@/plugins/shellHomeLayout'
 
 @Component({ components: { ShellSpeedFlowDialog } })
-export default class ShellWhileActions extends Mixins(ShellHomeLayoutsMixin) {
+class ShellWhileActions extends mixins(ShellHomeLayoutsMixin) {
     @Prop({ type: Array, required: true }) declare readonly actions: WhileActionId[]
 
     showSpeedAndFlow = false
@@ -38,6 +37,7 @@ export default class ShellWhileActions extends Mixins(ShellHomeLayoutsMixin) {
         this.goTo(target.page as ShellPageId, target.tab)
     }
 }
+export default toNative(ShellWhileActions)
 </script>
 
 <style scoped>

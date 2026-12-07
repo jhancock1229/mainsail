@@ -24,17 +24,17 @@
                         <span class="print-hero__filename text-truncate">{{ filename }}</span>
                     </div>
                     <div class="print-hero__actions">
-                        <v-tooltip v-for="button in buttons" :key="button.loadingName" bottom>
-                            <template #activator="{ on, attrs }">
+                        <v-tooltip v-for="button in buttons" :key="button.loadingName" location="bottom">
+                            <template #activator="{ props }">
                                 <v-btn
                                     icon
-                                    dark
+                                    theme="dark"
+                                    variant="text"
                                     class="print-hero__action"
                                     :class="'print-hero__action--' + button.name"
                                     :aria-label="button.text"
                                     :loading="loadings.includes(button.loadingName)"
-                                    v-bind="attrs"
-                                    v-on="on"
+                                    v-bind="props"
                                     @click="button.click">
                                     <v-icon :color="button.color">{{ button.icon }}</v-icon>
                                 </v-btn>
@@ -96,8 +96,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import ConfirmationDialog from '@/components/dialogs/ConfirmationDialog.vue'
 import PrintHeroSettings from '@/components/panels/PrintHero/PrintHeroSettings.vue'
@@ -144,7 +143,7 @@ interface PrintHeroTile {
 @Component({
     components: { ConfirmationDialog, PrintHeroSettings, PrintHeroTimeline, WebcamWrapperItem },
 })
-export default class PrintHeroPanel extends Mixins(BaseMixin) {
+class PrintHeroPanel extends mixins(BaseMixin) {
     mdiStopCircleOutline = mdiStopCircleOutline
 
     showCancelJobDialog = false
@@ -403,11 +402,12 @@ export default class PrintHeroPanel extends Mixins(BaseMixin) {
         this.$socket.emit('printer.print.start', { filename: this.filename }, { loading: 'statusPrintReprint' })
     }
 }
+export default toNative(PrintHeroPanel)
 </script>
 
 <style scoped>
 .print-hero-panel {
-    --print-hero-accent: var(--v-primary-base);
+    --print-hero-accent: rgb(var(--v-theme-primary));
     container-type: inline-size;
     overflow: hidden;
 }
@@ -418,11 +418,11 @@ export default class PrintHeroPanel extends Mixins(BaseMixin) {
 }
 
 .print-hero-panel--complete {
-    --print-hero-accent: var(--v-success-base);
+    --print-hero-accent: rgb(var(--v-theme-success));
 }
 
 .print-hero-panel--error {
-    --print-hero-accent: var(--v-error-base);
+    --print-hero-accent: rgb(var(--v-theme-error));
 }
 
 .print-hero-panel--cancelled {
@@ -462,16 +462,16 @@ export default class PrintHeroPanel extends Mixins(BaseMixin) {
 }
 
 .print-hero__stage--webcam .print-hero__backdrop > div,
-.print-hero__backdrop ::v-deep .webcamBackground {
+.print-hero__backdrop :deep(.webcamBackground) {
     width: 100%;
     height: 100%;
     max-height: none;
 }
 
-.print-hero__backdrop ::v-deep .webcamImage,
-.print-hero__backdrop ::v-deep video,
-.print-hero__backdrop ::v-deep canvas,
-.print-hero__backdrop ::v-deep iframe {
+.print-hero__backdrop :deep(.webcamImage),
+.print-hero__backdrop :deep(video),
+.print-hero__backdrop :deep(canvas),
+.print-hero__backdrop :deep(iframe) {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -521,12 +521,6 @@ export default class PrintHeroPanel extends Mixins(BaseMixin) {
     padding: 12px 12px 0 16px;
 }
 
-@supports not (inset: 0) {
-    .print-hero__top > * + * {
-        margin-left: 12px;
-    }
-}
-
 .print-hero__title {
     display: flex;
     flex-direction: column;
@@ -534,12 +528,6 @@ export default class PrintHeroPanel extends Mixins(BaseMixin) {
     gap: 6px;
     min-width: 0;
     padding-top: 4px;
-}
-
-@supports not (inset: 0) {
-    .print-hero__title > * + * {
-        margin-top: 6px;
-    }
 }
 
 .print-hero__state {
@@ -554,12 +542,6 @@ export default class PrintHeroPanel extends Mixins(BaseMixin) {
     font-weight: 500;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-}
-
-@supports not (inset: 0) {
-    .print-hero__state > * + * {
-        margin-left: 8px;
-    }
 }
 
 .print-hero__state-dot {
@@ -597,12 +579,6 @@ export default class PrintHeroPanel extends Mixins(BaseMixin) {
     gap: 6px;
 }
 
-@supports not (inset: 0) {
-    .print-hero__actions > * + * {
-        margin-left: 6px;
-    }
-}
-
 .print-hero__action {
     background: rgba(0, 0, 0, 0.35);
     backdrop-filter: blur(6px);
@@ -618,17 +594,6 @@ export default class PrintHeroPanel extends Mixins(BaseMixin) {
     backdrop-filter: blur(14px);
 }
 
-@supports not (inset: 0) {
-    .print-hero__bar > * {
-        margin-right: 20px;
-        margin-bottom: 8px;
-    }
-
-    .print-hero__bar {
-        margin-bottom: -8px;
-    }
-}
-
 .print-hero__headline {
     display: flex;
     flex: 0 1 auto;
@@ -636,12 +601,6 @@ export default class PrintHeroPanel extends Mixins(BaseMixin) {
     gap: 12px;
     min-width: 0;
     max-width: 100%;
-}
-
-@supports not (inset: 0) {
-    .print-hero__headline > * + * {
-        margin-left: 12px;
-    }
 }
 
 .print-hero__percent {

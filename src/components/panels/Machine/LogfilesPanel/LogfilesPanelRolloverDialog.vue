@@ -6,7 +6,7 @@
             :icon="mdiFileSyncOutline"
             :margin-bottom="false">
             <template #buttons>
-                <v-btn icon tile @click="closeDialog">
+                <v-btn icon rounded="0" @click="closeDialog">
                     <v-icon>{{ mdiCloseThick }}</v-icon>
                 </v-btn>
             </template>
@@ -31,10 +31,10 @@
             </v-card-text>
             <v-card-actions>
                 <v-spacer />
-                <v-btn text @click="closeDialog">
+                <v-btn variant="text" @click="closeDialog">
                     {{ $t('Buttons.Cancel') }}
                 </v-btn>
-                <v-btn color="primary" text @click="btnRolloverLogs">
+                <v-btn color="primary" variant="text" @click="btnRolloverLogs">
                     {{ $t('Machine.LogfilesPanel.Accept') }}
                 </v-btn>
             </v-card-actions>
@@ -43,7 +43,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, VModel, Watch } from 'vue-property-decorator'
+import { Component, Watch, VModel, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import Panel from '@/components/ui/Panel.vue'
 import { mdiCloseThick, mdiFileSyncOutline } from '@mdi/js'
@@ -53,7 +53,7 @@ import LogfilesPanelGenericLog from '@/components/panels/Machine/LogfilesPanel/L
 @Component({
     components: { LogfilesPanelGenericLog, Panel },
 })
-export default class LogfilesPanelRolloverDialog extends Mixins(BaseMixin) {
+class LogfilesPanelRolloverDialog extends mixins(BaseMixin) {
     mdiCloseThick = mdiCloseThick
     mdiFileSyncOutline = mdiFileSyncOutline
 
@@ -91,4 +91,5 @@ export default class LogfilesPanelRolloverDialog extends Mixins(BaseMixin) {
         this.showDialog = false
     }
 }
+export default toNative(LogfilesPanelRolloverDialog)
 </script>

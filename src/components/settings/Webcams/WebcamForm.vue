@@ -3,39 +3,36 @@
         <v-card-title>{{ title }}</v-card-title>
         <v-card-text>
             <v-row>
-                <v-col class="col-12 col-sm-6">
+                <v-col cols="12" sm="6">
                     <v-row>
                         <v-col class="d-flex">
                             <v-item-group>
-                                <v-menu v-model="selectIcon" :offset-y="true" title="Icon">
-                                    <template #activator="{ on, attrs }">
+                                <v-menu v-model="selectIcon" title="Icon">
+                                    <template #activator="{ props }">
                                         <v-btn
                                             class="px-2 mr-2 _transition _menu-button"
                                             color="transparent"
-                                            v-bind="attrs"
+                                            v-bind="props"
                                             elevation="0"
-                                            :ripple="false"
-                                            v-on="on">
+                                            :ripple="false">
                                             <v-icon>{{ convertWebcamIcon(webcam.icon) }}</v-icon>
                                             <v-icon :class="classIconButtonArrow" class="pl-1 mr-n2">
                                                 {{ mdiMenuDown }}
                                             </v-icon>
                                         </v-btn>
                                     </template>
-                                    <v-list dense class="py-0">
+                                    <v-list density="compact" class="py-0">
                                         <v-list-item
                                             v-for="icon of iconItems"
                                             :key="icon.value"
+                                            :title="icon.text"
                                             link
                                             @click="webcam.icon = icon.value">
-                                            <v-list-item-icon class="mr-2">
-                                                <v-icon small class="mt-1">
+                                            <template #prepend>
+                                                <v-icon size="small" class="mr-2">
                                                     {{ convertWebcamIcon(icon.value) }}
                                                 </v-icon>
-                                            </v-list-item-icon>
-                                            <v-list-item-content>
-                                                <v-list-item-title v-text="icon.text" />
-                                            </v-list-item-content>
+                                            </template>
                                         </v-list-item>
                                     </v-list>
                                 </v-menu>
@@ -44,10 +41,10 @@
                                 v-model="webcam.name"
                                 :label="$t('Settings.WebcamsTab.Name')"
                                 hide-details="auto"
-                                outlined
+                                variant="outlined"
                                 :rules="[rules.required, rules.unique]"
                                 class="_webcam-settings-name-field"
-                                dense />
+                                density="compact" />
                         </v-col>
                     </v-row>
                     <v-row>
@@ -56,8 +53,8 @@
                                 v-model="webcam.stream_url"
                                 :label="$t('Settings.WebcamsTab.UrlStream')"
                                 hide-details="auto"
-                                outlined
-                                dense
+                                variant="outlined"
+                                density="compact"
                                 :rules="rulesStreamUrl" />
                         </v-col>
                     </v-row>
@@ -67,8 +64,8 @@
                                 v-model="webcam.snapshot_url"
                                 :label="$t('Settings.WebcamsTab.UrlSnapshot')"
                                 hide-details="auto"
-                                outlined
-                                dense
+                                variant="outlined"
+                                density="compact"
                                 :rules="rulesSnapshotUrl" />
                         </v-col>
                     </v-row>
@@ -77,9 +74,10 @@
                             <v-select
                                 v-model="webcam.service"
                                 :items="serviceItems"
+                                item-title="text"
                                 hide-details
-                                outlined
-                                dense
+                                variant="outlined"
+                                density="compact"
                                 :label="$t('Settings.WebcamsTab.Service')" />
                         </v-col>
                     </v-row>
@@ -89,24 +87,25 @@
                                 v-model="webcam.aspect_ratio"
                                 :label="$t('Settings.WebcamsTab.AspectRatio')"
                                 hide-details="auto"
-                                outlined
-                                dense
+                                variant="outlined"
+                                density="compact"
                                 :rules="[rules.required, rules.aspect]" />
                         </v-col>
-                        <v-col v-if="hasTargetFps" class="py-2 col-6">
+                        <v-col v-if="hasTargetFps" cols="6" class="py-2">
                             <v-text-field
                                 v-model="webcam.target_fps"
-                                outlined
-                                dense
+                                variant="outlined"
+                                density="compact"
                                 hide-details
                                 :label="$t('Settings.WebcamsTab.TargetFPS')" />
                         </v-col>
-                        <v-col v-if="hasRotate" class="py-2 col-6">
+                        <v-col v-if="hasRotate" cols="6" class="py-2">
                             <v-select
                                 v-model="webcam.rotation"
                                 :items="rotationItems"
-                                outlined
-                                dense
+                                item-title="text"
+                                variant="outlined"
+                                density="compact"
                                 hide-details
                                 :label="$t('Settings.WebcamsTab.Rotate')" />
                         </v-col>
@@ -131,7 +130,7 @@
                     </v-row>
                     <v-row>
                         <v-col class="pt-1 pb-3">
-                            <div class="v-label v-label--active text-subtitle-1">
+                            <div class="v-label text-subtitle-1">
                                 {{ $t('Settings.WebcamsTab.FlipWebcam') }}
                             </div>
                         </v-col>
@@ -155,7 +154,7 @@
                     <template v-if="nozzleCrosshairAvialable">
                         <v-row>
                             <v-col class="pt-3 pb-3">
-                                <div class="v-label v-label--active text-subtitle-1">
+                                <div class="v-label text-subtitle-1">
                                     {{ $t('Settings.WebcamsTab.NozzleCrosshair') }}:
                                 </div>
                             </v-col>
@@ -169,22 +168,17 @@
                                     :label="$t('Settings.WebcamsTab.Enable')" />
                             </v-col>
                             <v-col v-if="nozzleCrosshair" class="py-0">
-                                <v-menu bottom left offset-y :close-on-content-click="false">
-                                    <template #activator="{ on, attrs }">
+                                <v-menu location="bottom left" :close-on-content-click="false">
+                                    <template #activator="{ props }">
                                         <v-btn
-                                            v-bind="attrs"
+                                            v-bind="props"
                                             :color="nozzleCrosshairColor"
                                             class="minwidth-0 px-5"
-                                            small
-                                            v-on="on" />
+                                            size="small" />
                                     </template>
-                                    <v-color-picker
-                                        :value="nozzleCrosshairColor"
-                                        hide-mode-switch
-                                        mode="rgba"
-                                        @update:color="updateLogoColor" />
+                                    <settings-color-picker :color="nozzleCrosshairColor" @change="updateLogoColor" />
                                 </v-menu>
-                                <div class="v-label v-label--active text-subtitle-1 d-inline-block ml-2 mt-2">
+                                <div class="v-label text-subtitle-1 d-inline-block ml-2 mt-2">
                                     {{ $t('Settings.WebcamsTab.Color') }}
                                 </div>
                             </v-col>
@@ -204,37 +198,41 @@
                         </v-row>
                     </template>
                 </v-col>
-                <v-col class="col-12 col-sm-6 text-center" align-self="center">
+                <v-col cols="12" sm="6" class="text-center" align-self="center">
                     <webcam-wrapper v-if="showPreviewWebcam" :webcam="previewWebcam" page="settings" />
                 </v-col>
             </v-row>
         </v-card-text>
         <v-card-actions class="d-flex justify-end">
-            <v-btn text @click="closeForm">{{ $t('Buttons.Cancel') }}</v-btn>
-            <v-btn color="primary" text type="submit" :disabled="!valid">{{ actionButtonText }}</v-btn>
+            <v-btn variant="text" @click="closeForm">{{ $t('Buttons.Cancel') }}</v-btn>
+            <v-btn color="primary" variant="text" type="submit" :disabled="!valid">{{ actionButtonText }}</v-btn>
         </v-card-actions>
     </v-form>
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
+import SettingsColorPicker from '@/components/settings/SettingsColorPicker.vue'
+import { clearColorObject } from '@/plugins/helpers'
 import { mdiDelete, mdiPencil, mdiMenuDown } from '@mdi/js'
 import WebcamMixin from '@/components/mixins/webcam'
 import { GuiWebcamStateWebcam } from '@/store/gui/webcams/types'
 
 @Component({
+    emits: ['close'],
     components: {
         SettingsRow,
+        SettingsColorPicker,
     },
 })
-export default class WebcamForm extends Mixins(BaseMixin, WebcamMixin) {
+class WebcamForm extends mixins(BaseMixin, WebcamMixin) {
     mdiPencil = mdiPencil
     mdiDelete = mdiDelete
     mdiMenuDown = mdiMenuDown
 
-    @Prop({ type: Object, required: true }) private webcam!: GuiWebcamStateWebcam
+    @Prop({ type: Object, required: true }) webcam!: GuiWebcamStateWebcam
     @Prop({ type: String, default: 'create' }) readonly type!: 'create' | 'edit'
 
     selectIcon = false
@@ -245,20 +243,23 @@ export default class WebcamForm extends Mixins(BaseMixin, WebcamMixin) {
     previewWebcam: GuiWebcamStateWebcam = {} as GuiWebcamStateWebcam
     previewDebounce: ReturnType<typeof setTimeout> | null = null
 
-    rules = {
-        required: (value: string) => value !== '' || this.$t('Settings.WebcamsTab.Required'),
-        unique: (value: string) => !this.existsWebcamName(value) || this.$t('Settings.WebcamsTab.NameAlreadyExists'),
-        aspect: (value: string) => {
-            const match = value.toString().match(/^(\d+)\s*[:/]\s*(\d+)$/)
-            if (!match) return this.$t('Settings.WebcamsTab.InvalidAspectRatio')
+    get rules() {
+        return {
+            required: (value: string) => value !== '' || this.$t('Settings.WebcamsTab.Required'),
+            unique: (value: string) =>
+                !this.existsWebcamName(value) || this.$t('Settings.WebcamsTab.NameAlreadyExists'),
+            aspect: (value: string) => {
+                const match = value.toString().match(/^(\d+)\s*[:/]\s*(\d+)$/)
+                if (!match) return this.$t('Settings.WebcamsTab.InvalidAspectRatio')
 
-            const width = parseInt(match[1])
-            const height = parseInt(match[2])
+                const width = parseInt(match[1])
+                const height = parseInt(match[2])
 
-            if (width < 1 || height < 1) return this.$t('Settings.WebcamsTab.InvalidAspectRatio')
+                if (width < 1 || height < 1) return this.$t('Settings.WebcamsTab.InvalidAspectRatio')
 
-            return true
-        },
+                return true
+            },
+        }
     }
 
     get webcams() {
@@ -435,13 +436,8 @@ export default class WebcamForm extends Mixins(BaseMixin, WebcamMixin) {
         this.webcam.extra_data = extraData
     }
 
-    updateLogoColor(color: string | { hex: string }) {
-        if (typeof color === 'object') {
-            this.nozzleCrosshairColor = color.hex
-            return
-        }
-
-        this.nozzleCrosshairColor = color
+    updateLogoColor(color: string) {
+        this.nozzleCrosshairColor = clearColorObject(color)
     }
 
     get nozzleCrosshairSize() {
@@ -460,7 +456,7 @@ export default class WebcamForm extends Mixins(BaseMixin, WebcamMixin) {
         this.previewWebcam = this.cloneWebcam(this.webcam)
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         if (this.previewDebounce) clearTimeout(this.previewDebounce)
     }
 
@@ -517,35 +513,34 @@ export default class WebcamForm extends Mixins(BaseMixin, WebcamMixin) {
         this.$emit('close')
     }
 }
+export default toNative(WebcamForm)
 </script>
 
 <style scoped>
-::v-deep ._transition svg {
+:deep(._transition svg) {
     transition: transform 500ms;
 }
-::v-deep ._rotate-180 svg {
+:deep(._rotate-180 svg) {
     transform: rotate(180deg);
 }
 
-.v-item-group {
-    button:hover::before,
-    button:focus::before {
-        opacity: 0 !important;
-    }
-    ._menu-button {
-        height: 40px;
-        width: 62px;
-        border: 1px solid rgba(255, 255, 255, 0.25) !important;
-    }
-    ._menu-button:hover {
-        border-color: rgba(255, 255, 255, 1) !important;
-    }
-    ._menu-button:focus {
-        border: 2px solid var(--color-primary) !important;
-    }
+.v-item-group ._menu-button:hover :deep(.v-btn__overlay),
+.v-item-group ._menu-button:focus :deep(.v-btn__overlay) {
+    opacity: 0 !important;
+}
+.v-item-group ._menu-button {
+    height: 40px;
+    width: 62px;
+    border: 1px solid rgba(255, 255, 255, 0.25) !important;
+}
+.v-item-group ._menu-button:hover {
+    border-color: rgba(255, 255, 255, 1) !important;
+}
+.v-item-group ._menu-button:focus {
+    border: 2px solid var(--color-primary) !important;
 }
 
-._webcam-settings-name-field ::v-deep .v-text-field__details {
+._webcam-settings-name-field :deep(.v-input__details) {
     margin-bottom: -12px !important;
 }
 </style>

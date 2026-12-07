@@ -1,6 +1,6 @@
 <template>
     <div>
-        <v-btn color="error" small @click="openDialog">
+        <v-btn color="error" size="small" @click="openDialog">
             {{ $t('Settings.GeneralTab.FactoryReset') }}
         </v-btn>
         <v-dialog v-model="showDialog" persistent :width="360">
@@ -10,7 +10,7 @@
                 :margin-bottom="false"
                 :icon="mdiHelpCircle">
                 <template #buttons>
-                    <v-btn icon tile @click="closeDialog">
+                    <v-btn icon rounded="0" @click="closeDialog">
                         <v-icon>{{ mdiCloseThick }}</v-icon>
                     </v-btn>
                 </template>
@@ -24,7 +24,7 @@
                         <checkbox-list
                             :options="resetableNamespaces"
                             select-all
-                            @update:selectedCheckboxes="onSelectResetCheckboxes" />
+                            @update:selected-checkboxes="onSelectResetCheckboxes" />
                     </v-row>
                     <v-row>
                         <v-col class="text-center">
@@ -43,8 +43,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
 import Panel from '@/components/ui/Panel.vue'
@@ -56,7 +55,7 @@ import SettingsGeneralDatabase from '@/components/mixins/settingsGeneralDatabase
 @Component({
     components: { Panel, SettingsRow, CheckboxList },
 })
-export default class SettingsGeneralTabResetDatabase extends Mixins(BaseMixin, SettingsGeneralDatabase) {
+class SettingsGeneralTabResetDatabase extends mixins(BaseMixin, SettingsGeneralDatabase) {
     mdiHelpCircle = mdiHelpCircle
     mdiCloseThick = mdiCloseThick
 
@@ -103,4 +102,5 @@ export default class SettingsGeneralTabResetDatabase extends Mixins(BaseMixin, S
         this.showDialog = false
     }
 }
+export default toNative(SettingsGeneralTabResetDatabase)
 </script>

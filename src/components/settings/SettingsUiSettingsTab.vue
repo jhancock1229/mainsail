@@ -8,10 +8,11 @@
                     <v-select
                         v-model="interfaceShell"
                         :items="interfaceShells"
+                        item-title="text"
                         class="mt-0 interface-shell-select"
                         hide-details
-                        outlined
-                        dense />
+                        variant="outlined"
+                        density="compact" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row
@@ -24,7 +25,14 @@
                 <settings-row
                     :title="$t('Settings.UiSettingsTab.Mode')"
                     :sub-title="$t('Settings.UiSettingsTab.ModeDescription')">
-                    <v-select v-model="mode" :items="modes" class="mt-0" hide-details outlined dense />
+                    <v-select
+                        v-model="mode"
+                        :items="modes"
+                        item-title="text"
+                        class="mt-0"
+                        hide-details
+                        variant="outlined"
+                        density="compact" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row
@@ -37,48 +45,47 @@
                 <settings-row
                     :title="$t('Settings.UiSettingsTab.Theme')"
                     :sub-title="$t('Settings.UiSettingsTab.ThemeDescription')">
-                    <v-select v-model="themeName" :items="themes" class="mt-0" hide-details outlined dense />
+                    <v-select
+                        v-model="themeName"
+                        :items="themes"
+                        item-title="text"
+                        class="mt-0"
+                        hide-details
+                        variant="outlined"
+                        density="compact" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row :title="$t('Settings.UiSettingsTab.Logo')">
                     <v-btn
                         v-if="logoColor.toLowerCase() !== defaultLogoColor.toLowerCase()"
-                        small
-                        text
+                        size="small"
+                        variant="text"
                         class="minwidth-0"
                         @click="logoColor = defaultLogoColor">
-                        <v-icon small>{{ mdiRestart }}</v-icon>
+                        <v-icon size="small">{{ mdiRestart }}</v-icon>
                     </v-btn>
-                    <v-menu bottom left offset-y :close-on-content-click="false">
-                        <template #activator="{ on, attrs }">
-                            <v-btn v-bind="attrs" :color="logoColor" class="minwidth-0 px-5" small v-on="on" />
+                    <v-menu location="bottom left" :close-on-content-click="false">
+                        <template #activator="{ props }">
+                            <v-btn v-bind="props" :color="logoColor" class="minwidth-0 px-5" size="small" />
                         </template>
-                        <v-color-picker
-                            :value="logoColor"
-                            hide-mode-switch
-                            mode="rgba"
-                            @update:color="updateLogoColor" />
+                        <settings-color-picker :color="logoColor" @change="updateLogoColor" />
                     </v-menu>
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row :title="$t('Settings.UiSettingsTab.Primary')">
                     <v-btn
                         v-if="primaryColor.toLowerCase() !== defaultPrimaryColor.toLowerCase()"
-                        small
-                        text
+                        size="small"
+                        variant="text"
                         class="minwidth-0"
                         @click="primaryColor = defaultPrimaryColor">
-                        <v-icon small>{{ mdiRestart }}</v-icon>
+                        <v-icon size="small">{{ mdiRestart }}</v-icon>
                     </v-btn>
-                    <v-menu bottom left offset-y :close-on-content-click="false">
-                        <template #activator="{ on, attrs }">
-                            <v-btn v-bind="attrs" :color="primaryColor" class="minwidth-0 px-5" small v-on="on" />
+                    <v-menu location="bottom left" :close-on-content-click="false">
+                        <template #activator="{ props }">
+                            <v-btn v-bind="props" :color="primaryColor" class="minwidth-0 px-5" size="small" />
                         </template>
-                        <v-color-picker
-                            :value="primaryColor"
-                            hide-mode-switch
-                            mode="rgba"
-                            @update:color="updatePrimaryColor" />
+                        <settings-color-picker :color="primaryColor" @change="updatePrimaryColor" />
                     </v-menu>
                 </settings-row>
                 <v-divider class="my-2" />
@@ -87,8 +94,8 @@
                     :sub-title="$t('Settings.UiSettingsTab.GcodeThumbnailsDescription')"
                     :dynamic-slot-width="true">
                     <v-btn
-                        outlined
-                        small
+                        variant="outlined"
+                        size="small"
                         color="primary"
                         href="https://docs.mainsail.xyz/overview/features/thumbnails"
                         target="_blank">
@@ -114,26 +121,23 @@
                     <settings-row :title="$t('Settings.UiSettingsTab.BigThumbnailBackground')">
                         <v-btn
                             v-if="bigThumbnailBackground.toLowerCase() !== defaultBigThumbnailBackground.toLowerCase()"
-                            small
-                            text
+                            size="small"
+                            variant="text"
                             class="minwidth-0"
                             @click="bigThumbnailBackground = defaultBigThumbnailBackground">
-                            <v-icon small>{{ mdiRestart }}</v-icon>
+                            <v-icon size="small">{{ mdiRestart }}</v-icon>
                         </v-btn>
-                        <v-menu bottom left offset-y :close-on-content-click="false">
-                            <template #activator="{ on, attrs }">
+                        <v-menu location="bottom left" :close-on-content-click="false">
+                            <template #activator="{ props }">
                                 <v-btn
-                                    v-bind="attrs"
+                                    v-bind="props"
                                     :color="bigThumbnailBackground"
                                     class="minwidth-0 px-5"
-                                    small
-                                    v-on="on" />
+                                    size="small" />
                             </template>
-                            <v-color-picker
-                                :value="bigThumbnailBackground"
-                                hide-mode-switch
-                                mode="rgba"
-                                @update:color="updateBigThumbnailBackground" />
+                            <settings-color-picker
+                                :color="bigThumbnailBackground"
+                                @change="updateBigThumbnailBackground" />
                         </v-menu>
                     </settings-row>
                 </template>
@@ -177,8 +181,8 @@
                             step="0.5"
                             suffix="s"
                             hide-details
-                            outlined
-                            dense
+                            variant="outlined"
+                            density="compact"
                             hide-spin-buttons />
                     </settings-row>
                 </v-expand-transition>
@@ -217,10 +221,11 @@
                     <v-select
                         v-model="navigationStyleSetting"
                         :items="navigationStyles"
+                        item-title="text"
                         class="mt-0"
                         hide-details
-                        outlined
-                        dense />
+                        variant="outlined"
+                        density="compact" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row
@@ -229,10 +234,11 @@
                     <v-select
                         v-model="defaultNavigationStateSetting"
                         :items="defaultNavigationStateSettings"
+                        item-title="text"
                         class="mt-0"
                         hide-details
-                        outlined
-                        dense />
+                        variant="outlined"
+                        density="compact" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row
@@ -249,10 +255,11 @@
                     <v-select
                         v-model="powerDeviceName"
                         :items="powerDeviceOptions"
+                        item-title="text"
                         class="mt-0"
                         hide-details
-                        outlined
-                        dense />
+                        variant="outlined"
+                        density="compact" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row
@@ -294,12 +301,13 @@
                     :title="$t('Settings.UiSettingsTab.TempchartHeight')"
                     :sub-title="$t('Settings.UiSettingsTab.TempchartHeightDescription')">
                     <v-slider
-                        v-model.lazy="tempchartHeight"
+                        :model-value="sliderValue('tempchartHeight')"
                         hide-details
                         :min="100"
                         :max="500"
                         :step="1"
-                        :label="tempchartHeight + 'px'" />
+                        :label="sliderValue('tempchartHeight') + 'px'"
+                        @update:model-value="moveSlider('tempchartHeight', $event)" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row
@@ -313,14 +321,17 @@
                     :title="$t('Settings.UiSettingsTab.DashboardFilesLimit')"
                     :sub-title="$t('Settings.UiSettingsTab.DashboardFilesLimitDescription')">
                     <v-slider
-                        v-model.lazy="dashboardFilesLimit"
+                        :model-value="sliderValue('dashboardFilesLimit')"
                         hide-details
                         :min="0"
                         :max="10"
                         :step="1"
                         :label="
-                            $t('Settings.UiSettingsTab.DashboardFilesLimitLabel', { count: dashboardFilesLimit })
-                        " />
+                            $t('Settings.UiSettingsTab.DashboardFilesLimitLabel', {
+                                count: sliderValue('dashboardFilesLimit'),
+                            })
+                        "
+                        @update:model-value="moveSlider('dashboardFilesLimit', $event)" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row
@@ -329,24 +340,28 @@
                     <v-select
                         v-model="dashboardFilesFilter"
                         :items="dashboardFilesFilters"
+                        item-title="text"
                         multiple
                         hide-details
-                        dense
-                        outlined />
+                        density="compact"
+                        variant="outlined" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row
                     :title="$t('Settings.UiSettingsTab.DashboardHistoryLimit')"
                     :sub-title="$t('Settings.UiSettingsTab.DashboardHistoryLimitDescription')">
                     <v-slider
-                        v-model.lazy="dashboardHistoryLimit"
+                        :model-value="sliderValue('dashboardHistoryLimit')"
                         hide-details
                         :min="0"
                         :max="10"
                         :step="1"
                         :label="
-                            $t('Settings.UiSettingsTab.DashboardHistoryLimitLabel', { count: dashboardHistoryLimit })
-                        " />
+                            $t('Settings.UiSettingsTab.DashboardHistoryLimitLabel', {
+                                count: sliderValue('dashboardHistoryLimit'),
+                            })
+                        "
+                        @update:model-value="moveSlider('dashboardHistoryLimit', $event)" />
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row
@@ -363,25 +378,31 @@
 <script lang="ts">
 import { DEFAULT_INTERFACE_SHELL, InterfaceShell } from '@/plugins/shellNavigation'
 import { resolveSpoolTrackerSettings } from '@/plugins/spoolTracker'
-import Component from 'vue-class-component'
-import { Mixins, Watch } from 'vue-property-decorator'
+import { Component, Watch, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
+import SettingsColorPicker from '@/components/settings/SettingsColorPicker.vue'
 import { defaultLogoColor, defaultPrimaryColor, defaultBigThumbnailBackground, themes } from '@/store/variables'
 import { Debounce } from '@/plugins/debounce'
 import { mdiRestart, mdiTimerOutline } from '@mdi/js'
 import { ServerPowerStateDevice } from '@/store/server/power/types'
 import ThemeMixin from '@/components/mixins/theme'
-import { clearColorObject, ColorPickerValue } from '@/plugins/helpers'
+import { clearColorObject } from '@/plugins/helpers'
+
+type SliderSetting = 'tempchartHeight' | 'dashboardFilesLimit' | 'dashboardHistoryLimit'
 
 @Component({
-    components: { SettingsRow },
+    components: { SettingsRow, SettingsColorPicker },
 })
-export default class SettingsUiSettingsTab extends Mixins(BaseMixin, ThemeMixin) {
+class SettingsUiSettingsTab extends mixins(BaseMixin, ThemeMixin) {
     mdiRestart = mdiRestart
     mdiTimerOutline = mdiTimerOutline
 
     defaultBigThumbnailBackground = defaultBigThumbnailBackground
+
+    // Slider values that are not saved yet. Vue 2's v-model.lazy saved a slider on change; a draft keeps the thumb
+    // moving and saves the value once the slider rests, from the pointer and from the keyboard alike.
+    sliderDrafts: Partial<Record<SliderSetting, number>> = {}
 
     get interfaceShells(): { text: string; value: InterfaceShell }[] {
         return [
@@ -779,18 +800,34 @@ export default class SettingsUiSettingsTab extends Mixins(BaseMixin, ThemeMixin)
         this.$store.dispatch('gui/saveSetting', { name: 'uiSettings.hideOtherInstances', value: newVal })
     }
 
+    sliderValue(name: SliderSetting): number {
+        return this.sliderDrafts[name] ?? this[name]
+    }
+
+    moveSlider(name: SliderSetting, value: number): void {
+        this.sliderDrafts = { ...this.sliderDrafts, [name]: value }
+        this.saveSliders()
+    }
+
     @Debounce(500)
-    updateLogoColor(newVal: ColorPickerValue) {
+    saveSliders(): void {
+        const drafts = this.sliderDrafts
+        this.sliderDrafts = {}
+        for (const name of Object.keys(drafts) as SliderSetting[]) this[name] = drafts[name] ?? this[name]
+    }
+
+    @Debounce(500)
+    updateLogoColor(newVal: string) {
         this.logoColor = clearColorObject(newVal)
     }
 
     @Debounce(500)
-    updatePrimaryColor(newVal: ColorPickerValue) {
+    updatePrimaryColor(newVal: string) {
         this.primaryColor = clearColorObject(newVal)
     }
 
     @Debounce(500)
-    updateBigThumbnailBackground(newVal: ColorPickerValue) {
+    updateBigThumbnailBackground(newVal: string) {
         this.bigThumbnailBackground = clearColorObject(newVal)
     }
 
@@ -805,4 +842,5 @@ export default class SettingsUiSettingsTab extends Mixins(BaseMixin, ThemeMixin)
         if (theme.colorLogo) this.logoColor = theme.colorLogo
     }
 }
+export default toNative(SettingsUiSettingsTab)
 </script>

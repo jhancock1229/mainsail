@@ -12,27 +12,26 @@
                 </v-col>
             </v-row>
             <v-row v-else-if="loaded" class="mt-0">
-                <v-col class="col-8 mx-auto">
-                    <p class="text-center text--disabled mb-0">{{ $t('DevicesDialog.NoDeviceFound') }}</p>
+                <v-col class="v-col-8 mx-auto">
+                    <p class="text-center text-disabled mb-0">{{ $t('DevicesDialog.NoDeviceFound') }}</p>
                 </v-col>
             </v-row>
             <v-row v-else class="mt-0">
-                <v-col class="col-8 mx-auto">
-                    <p class="text-center text--disabled mb-0">{{ $t('DevicesDialog.ClickRefresh') }}</p>
+                <v-col class="v-col-8 mx-auto">
+                    <p class="text-center text-disabled mb-0">{{ $t('DevicesDialog.ClickRefresh') }}</p>
                 </v-col>
             </v-row>
             <v-row v-if="devices.length === 0">
                 <v-col>
-                    <v-alert dense outlined type="info" :icon="mdiInformationVariantCircle">
+                    <v-alert density="compact" variant="outlined" type="info" :icon="mdiInformationVariantCircle">
                         {{ $t('DevicesDialog.CanBusInfo') }}
                         <v-row class="my-0">
                             <v-col class="text-center">
                                 <v-btn
                                     href="https://docs.mainsail.xyz/overview/features/query-devices#can-devices"
                                     color="info"
-                                    outlined
-                                    text
-                                    small>
+                                    variant="outlined"
+                                    size="small">
                                     open guide
                                 </v-btn>
                             </v-col>
@@ -45,7 +44,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import DevicesDialogCanDevice from '@/components/dialogs/DevicesDialogCanDevice.vue'
 import { mdiInformationVariantCircle } from '@mdi/js'
@@ -55,7 +54,7 @@ import type { CanDevice } from '@/types/moonraker/MachineRPC'
 @Component({
     components: { DevicesDialogCanDevice },
 })
-export default class DevicesDialogCan extends Mixins(BaseMixin) {
+class DevicesDialogCan extends mixins(BaseMixin) {
     mdiInformationVariantCircle = mdiInformationVariantCircle
 
     devices: CanDevice[] = []
@@ -76,6 +75,7 @@ export default class DevicesDialogCan extends Mixins(BaseMixin) {
         this.loaded = true
     }
 }
+export default toNative(DevicesDialogCan)
 </script>
 
 <style scoped></style>

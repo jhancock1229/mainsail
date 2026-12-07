@@ -47,6 +47,16 @@ const store = () =>
     })
 const appVariable = (name: string, check: (value: string) => void) =>
     cy.get(sel.application).should(($app) => check(getComputedStyle($app[0]).getPropertyValue(name).trim()))
+// Vuetify 3 keeps a theme colour as an "r,g,b" triplet in --v-theme-<name> (Vuetify 2: a hex --v-<name>-base). It is
+// read back as hex, so the checks stay the same
+const tripletToHex = (triplet: string) =>
+    '#' +
+    triplet
+        .split(',')
+        .map((part) => Number(part.trim()).toString(16).padStart(2, '0'))
+        .join('')
+const vuetifyColor = (name: string, check: (value: string) => void) =>
+    appVariable(`--v-theme-${name}`, (value) => check(tripletToHex(value)))
 const classicAccentIs = (color: string) =>
     store().should(($store) => expect($store.state.gui.uiSettings.primary.toLowerCase()).to.equal(color))
 const pageDoesNotScroll = (tabListFits: boolean) =>
@@ -133,22 +143,22 @@ describe('Theming of the new interface', () => {
         inlineVariable('--shell-accent', (value) => expect(value).to.equal('#8ea2ff'))
         cy.get('body').should('not.have.css', 'background-color', 'rgb(35, 40, 50)')
         cy.get('.shell-settings__tab[aria-selected="true"]').should('have.css', 'border-radius', '10px')
-        appVariable('--v-primary-base', (value) => expect(value).to.equal('#8ea2ff'))
+        vuetifyColor('primary', (value) => expect(value).to.equal('#8ea2ff'))
         classicAccentIs('#2196f3')
         store().should(($store) => {
             expect($store.getters['printer/tempHistory/getDatasetColor']('heater_bed')).to.equal('#9cc9e8')
         })
 
         cy.get('.mode-toggle-button').click()
-        cy.get('html').should('have.class', sel.themeLight)
+        cy.get('html').should('have.class', sel.htmlThemeLight)
         inlineVariable('--shell-text', (value) => expect(value).to.match(/^#[0-3]/))
         inlineVariable('--shell-accent', isColorOtherThan('#8ea2ff'))
-        appVariable('--v-primary-base', isColorOtherThan('#8ea2ff'))
+        vuetifyColor('primary', isColorOtherThan('#8ea2ff'))
         cy.get('.mode-toggle-button').click()
-        cy.get('html').should('have.class', sel.themeDark)
-        appVariable('--v-primary-base', (value) => expect(value).to.equal('#8ea2ff'))
+        cy.get('html').should('have.class', sel.htmlThemeDark)
+        vuetifyColor('primary', (value) => expect(value).to.equal('#8ea2ff'))
         cy.get('.mode-toggle-button').click()
-        cy.get('html').should('have.class', sel.themeLight)
+        cy.get('html').should('have.class', sel.htmlThemeLight)
         store().should(($store) => {
             expect($store.getters['printer/tempHistory/getDatasetColor']('heater_bed')).to.equal('#4a7fa5')
         })
@@ -224,7 +234,7 @@ describe('Theming of the new interface', () => {
 
     it('puts readable text on buttons in the accent colour', () => {
         cy.get('.mode-toggle-button').click()
-        cy.get('html').should('have.class', sel.themeLight)
+        cy.get('html').should('have.class', sel.htmlThemeLight)
         cy.get(`${tab} .appearance-accent`).click()
         cy.get(`.appearance-accent-picker ${sel.colorPickerInput} input`).first().clear().type('#ffe600{enter}').blur()
         cy.get('body').type('{esc}')
@@ -235,8 +245,8 @@ describe('Theming of the new interface', () => {
             const app = getComputedStyle(doc.querySelector(sel.application) as HTMLElement)
 
             expect(app.getPropertyValue('--color-primary').trim(), 'button colour').to.equal(accent)
-            expect(app.getPropertyValue('--v-primary-base').trim(), 'Vuetify primary').to.equal(accent)
-            expect(app.getPropertyValue('--v-btn-text-primary').trim(), 'button text').to.equal('#ffffff')
+            expect(tripletToHex(app.getPropertyValue('--v-theme-primary')), 'Vuetify primary').to.equal(accent)
+            expect(app.getPropertyValue('--ms-btn-text-primary').trim(), 'button text').to.equal('#ffffff')
         })
     })
 

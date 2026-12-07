@@ -1,8 +1,8 @@
 <template>
-    <v-menu :offset-y="true" :close-on-content-click="false" :title="$t('Panels.AfcPanel.Settings')" left>
-        <template #activator="{ on, attrs }">
-            <v-btn icon tile v-bind="attrs" v-on="on">
-                <v-icon small>{{ mdiCog }}</v-icon>
+    <v-menu :close-on-content-click="false" :title="$t('Panels.AfcPanel.Settings')" location="left">
+        <template #activator="{ props }">
+            <v-btn icon rounded="0" v-bind="props">
+                <v-icon size="small">{{ mdiCog }}</v-icon>
             </v-btn>
         </template>
         <v-list>
@@ -41,13 +41,13 @@
     </v-menu>
 </template>
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import AfcMixin from '@/components/mixins/afc'
 import { mdiCog } from '@mdi/js'
 
 @Component
-export default class AfcPanelSettings extends Mixins(BaseMixin, AfcMixin) {
+class AfcPanelSettings extends mixins(BaseMixin, AfcMixin) {
     mdiCog = mdiCog
 
     get showFilamentName(): boolean {
@@ -82,4 +82,5 @@ export default class AfcPanelSettings extends Mixins(BaseMixin, AfcMixin) {
         this.$store.dispatch('gui/saveSetting', { name: 'view.afc.showTd1Color', value })
     }
 }
+export default toNative(AfcPanelSettings)
 </script>

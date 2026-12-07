@@ -1,0 +1,65 @@
+{
+    "note": "Uses of apis.json entries that may stay in the build without a polyfill. One entry per API and chunk (the file name without its hash; chunks that share a name count together): `count` is the number of uses the check found there when the entry was reviewed and `guard` says what keeps them safe on Safari 15.4. The check fails when a chunk without an entry uses the API or a chunk's count rises, so every new use gets reviewed; it reports entries whose count can be lowered or that are no longer needed. Uses in worker chunks need an entry even for polyfilled APIs, because workers load neither core-js nor src/polyfills.ts.",
+    "allowed": [
+        {
+            "api": "Array.prototype.toSorted",
+            "chunk": "vuetify",
+            "count": 1,
+            "guard": "Vue's reactive-array instrumentation (the reactivity code in the vuetify chunk) defines a `toSorted` wrapper that calls the native method on the raw array. Nothing in Mainsail or its dependencies calls it on Safari 15.4, whose arrays lack the method"
+        },
+        {
+            "api": "Array.prototype.toReversed",
+            "chunk": "vuetify",
+            "count": 1,
+            "guard": "Vue's reactive-array instrumentation (the reactivity code in the vuetify chunk) defines a `toReversed` wrapper that calls the native method on the raw array. Nothing in Mainsail or its dependencies calls it on Safari 15.4, whose arrays lack the method"
+        },
+        {
+            "api": "Array.prototype.toSpliced",
+            "chunk": "vuetify",
+            "count": 1,
+            "guard": "Vue's reactive-array instrumentation (the reactivity code in the vuetify chunk) defines a `toSpliced` wrapper that calls the native method on the raw array. Nothing in Mainsail or its dependencies calls it on Safari 15.4, whose arrays lack the method"
+        },
+        {
+            "api": "requestIdleCallback",
+            "chunk": "codemirror",
+            "count": 1,
+            "guard": "CodeMirror calls it only inside `typeof requestIdleCallback < 'u' && (...)`, else setTimeout"
+        },
+        {
+            "api": "cancelIdleCallback",
+            "chunk": "codemirror",
+            "count": 1,
+            "guard": "CodeMirror calls it only from the callback installed when requestIdleCallback exists"
+        },
+        {
+            "api": "requestIdleCallback",
+            "chunk": "vuetify",
+            "count": 1,
+            "guard": "Vuetify overlay scroll strategy: `(typeof requestIdleCallback > 'u' ? e => e() : requestIdleCallback)(...)`"
+        },
+        {
+            "api": "cancelIdleCallback",
+            "chunk": "vuetify",
+            "count": 1,
+            "guard": "Vuetify overlay scroll strategy: `typeof cancelIdleCallback < 'u' && cancelIdleCallback(a)`"
+        },
+        {
+            "api": "Document.prototype.adoptedStyleSheets",
+            "chunk": "codemirror",
+            "count": 4,
+            "guard": "style-mod uses adopted style sheets only when `root.adoptedStyleSheets && win.CSSStyleSheet`, else a <style> element"
+        },
+        {
+            "api": "OffscreenCanvas",
+            "chunk": "abstractEngine",
+            "count": 1,
+            "guard": "Babylon.js _CreateCanvas creates one only when `typeof document > 'u'` (in a worker), else a <canvas>"
+        },
+        {
+            "api": "OffscreenCanvas",
+            "chunk": "Viewer",
+            "count": 1,
+            "guard": "Babylon.js shared thin engine: `try { new OffscreenCanvas(100, 100) ... } catch { fallback }`"
+        }
+    ]
+}

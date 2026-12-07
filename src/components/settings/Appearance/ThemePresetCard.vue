@@ -12,20 +12,19 @@
         </span>
         <span class="theme-preset-card__label">
             <span class="theme-preset-card__name" :style="{ fontFamily }">{{ name }}</span>
-            <v-icon v-if="active" small class="theme-preset-card__check">{{ mdiCheckCircle }}</v-icon>
+            <v-icon v-if="active" size="small" class="theme-preset-card__check">{{ mdiCheckCircle }}</v-icon>
         </span>
         <span class="theme-preset-card__description">{{ description }}</span>
     </button>
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { mdiCheckCircle } from '@mdi/js'
 
-@Component
-export default class ThemePresetCard extends Mixins(BaseMixin) {
+@Component({ emits: ['select'] })
+class ThemePresetCard extends mixins(BaseMixin) {
     @Prop({ type: String, required: true }) declare readonly presetId: string
     @Prop({ type: String, required: true }) declare readonly name: string
     @Prop({ type: String, required: true }) declare readonly description: string
@@ -35,6 +34,7 @@ export default class ThemePresetCard extends Mixins(BaseMixin) {
 
     mdiCheckCircle = mdiCheckCircle
 }
+export default toNative(ThemePresetCard)
 </script>
 
 <style scoped>
@@ -84,12 +84,6 @@ export default class ThemePresetCard extends Mixins(BaseMixin) {
     justify-content: space-between;
     gap: 4px;
     margin-top: 8px;
-}
-
-@supports not (inset: 0) {
-    .theme-preset-card__label > * + * {
-        margin-left: 4px;
-    }
 }
 
 .theme-preset-card__name {

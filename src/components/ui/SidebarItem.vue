@@ -1,23 +1,15 @@
 <template>
     <div>
-        <v-tooltip right :open-delay="500" :disabled="navigationStyle !== 'iconsOnly'">
-            <template #activator="{ on, attrs }">
-                <v-list-item
-                    :router="to !== undefined"
-                    :to="to"
-                    :href="href"
-                    :target="target"
-                    :class="itemClass"
-                    v-bind="attrs"
-                    v-on="on">
-                    <v-list-item-icon class="my-3 mr-3 menu-item-icon">
-                        <v-icon>{{ icon }}</v-icon>
-                    </v-list-item-icon>
-                    <v-list-item-content>
-                        <v-list-item-title tile class="menu-item-title">
-                            {{ title }}
-                        </v-list-item-title>
-                    </v-list-item-content>
+        <v-tooltip location="right" :open-delay="500" :disabled="navigationStyle !== 'iconsOnly'">
+            <template #activator="{ props }">
+                <v-list-item :to="to" :href="href" :target="target" :class="itemClass" :prepend-gap="12" v-bind="props">
+                    <template #prepend>
+                        <v-icon class="menu-item-icon">{{ icon }}</v-icon>
+                    </template>
+
+                    <v-list-item-title class="menu-item-title">
+                        {{ title }}
+                    </v-list-item-title>
                 </v-list-item>
             </template>
             <span>{{ title }}</span>
@@ -27,13 +19,12 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { NaviPoint } from '@/components/mixins/navigation'
 
 @Component
-export default class SidebarItem extends Mixins(BaseMixin) {
+class SidebarItem extends mixins(BaseMixin) {
     @Prop({ type: Object, required: true }) item!: NaviPoint
 
     get navigationStyle() {
@@ -77,6 +68,7 @@ export default class SidebarItem extends Mixins(BaseMixin) {
         }
     }
 }
+export default toNative(SidebarItem)
 </script>
 
 <style scoped>
@@ -85,10 +77,10 @@ export default class SidebarItem extends Mixins(BaseMixin) {
 }
 
 .active-nav-item {
-    border-right: 4px solid var(--v-primary-base);
+    border-right: 4px solid rgb(var(--v-theme-primary));
 }
 
-.menu-item-icon {
+.v-list-item .menu-item-icon {
     opacity: 0.85;
 }
 

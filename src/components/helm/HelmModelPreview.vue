@@ -30,9 +30,7 @@
 </template>
 
 <script lang="ts">
-import Vue from 'vue'
-import Component from 'vue-class-component'
-import { Prop, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, toNative, Vue } from 'vue-facing-decorator'
 import { helmPreviewReveal } from '@/plugins/helmPrint'
 
 interface StackLayer {
@@ -55,7 +53,7 @@ const ELLIPSE_RATIO = 0.3
  * without one, a generic stack of layers is drawn instead.
  */
 @Component
-export default class HelmModelPreview extends Vue {
+class HelmModelPreview extends Vue {
     /** Share of the print that is done, 0 to 100. */
     @Prop({ type: Number, required: true }) declare readonly percent: number
     @Prop({ type: Boolean, default: false }) declare readonly finished: boolean
@@ -110,6 +108,7 @@ export default class HelmModelPreview extends Vue {
         return `M${100 - low.rx} ${low.y} L${100 - high.rx} ${high.y} M${100 + low.rx} ${low.y} L${100 + high.rx} ${high.y}`
     }
 }
+export default toNative(HelmModelPreview)
 </script>
 
 <style scoped>

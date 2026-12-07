@@ -49,7 +49,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin, {
     GATE_UNKNOWN,
@@ -65,9 +65,10 @@ import MmuTtgMapGate from '@/components/panels/Mmu/MmuTtgMapGate.vue'
 import MmuTtgMapGroup from '@/components/panels/Mmu/MmuTtgMapGroup.vue'
 
 @Component({
+    emits: ['click'],
     components: { MmuTtgMapGroup, MmuTtgMapGate },
 })
-export default class MmuTtgMap extends Mixins(BaseMixin, MmuMixin) {
+class MmuTtgMap extends mixins(BaseMixin, MmuMixin) {
     @Prop({ default: TOOL_GATE_UNKNOWN }) readonly selectedTool!: number
     @Prop({ default: GATE_UNKNOWN }) readonly selectedGate!: number
     @Prop({ default: null }) readonly filteredTtgMap!: { tool: number; gate: number }[] | null
@@ -151,4 +152,5 @@ export default class MmuTtgMap extends Mixins(BaseMixin, MmuMixin) {
         return groups
     }
 }
+export default toNative(MmuTtgMap)
 </script>

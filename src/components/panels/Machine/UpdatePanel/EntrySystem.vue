@@ -5,23 +5,23 @@
                 <strong>{{ $t('Machine.UpdatePanel.System') }}</strong>
                 <br />
                 <template v-if="package_count">
-                    <a class="info--text cursor--pointer" @click="boolShowPackageList = true">
-                        <v-icon small color="info" class="mr-1">{{ mdiInformation }}</v-icon>
+                    <a class="text-info cursor--pointer" @click="boolShowPackageList = true">
+                        <v-icon size="small" color="info" class="mr-1">{{ mdiInformation }}</v-icon>
                         {{ $t('Machine.UpdatePanel.CountPackagesCanBeUpgraded', { count: package_count }) }}
                     </a>
                 </template>
                 <span v-else>{{ $t('Machine.UpdatePanel.OSPackages') }}</span>
             </v-col>
-            <v-col class="col-auto pr-6 text-right" align-self="center">
+            <v-col class="v-col-auto pr-6 text-right" align-self="center">
                 <v-chip
-                    small
+                    size="small"
                     label
-                    outlined
+                    variant="outlined"
                     :color="btnColor"
                     :disabled="btnDisabled"
                     class="minwidth-0 px-2 text-uppercase"
                     @click="doUpdate">
-                    <v-icon small class="mr-1">{{ btnIcon }}</v-icon>
+                    <v-icon size="small" class="mr-1">{{ btnIcon }}</v-icon>
                     {{ btnText }}
                 </v-chip>
             </v-col>
@@ -31,11 +31,11 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { mdiCheck, mdiInformation, mdiProgressUpload } from '@mdi/js'
 @Component
-export default class UpdatePanelEntrySystem extends Mixins(BaseMixin) {
+class UpdatePanelEntrySystem extends mixins(BaseMixin) {
     mdiInformation = mdiInformation
 
     // to display the dialog for packages
@@ -84,6 +84,7 @@ export default class UpdatePanelEntrySystem extends Mixins(BaseMixin) {
         this.boolShowPackageList = false
     }
 }
+export default toNative(UpdatePanelEntrySystem)
 </script>
 
 <style scoped></style>

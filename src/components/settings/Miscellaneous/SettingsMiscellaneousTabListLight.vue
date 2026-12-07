@@ -1,18 +1,18 @@
 <template>
     <settings-row :title="outputName" :dynamic-slot-width="true">
-        <v-btn v-if="chainCount > 1" small outlined class="ml-3" @click="openGroups">
-            <v-icon left small>{{ mdiPencil }}</v-icon>
+        <v-btn v-if="chainCount > 1" size="small" variant="outlined" class="ml-3" @click="openGroups">
+            <v-icon start size="small">{{ mdiPencil }}</v-icon>
             {{ $t('Settings.MiscellaneousTab.Groups') }}
         </v-btn>
-        <v-btn small outlined class="ml-3" @click="openPresets">
-            <v-icon left small>{{ mdiPalette }}</v-icon>
+        <v-btn size="small" variant="outlined" class="ml-3" @click="openPresets">
+            <v-icon start size="small">{{ mdiPalette }}</v-icon>
             {{ $t('Settings.MiscellaneousTab.Presets') }}
         </v-btn>
     </settings-row>
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '../../mixins/base'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
 import { mdiPalette, mdiPencil } from '@mdi/js'
@@ -20,9 +20,10 @@ import { convertName } from '@/plugins/helpers'
 import MiscellaneousMixin from '@/components/mixins/miscellaneous'
 
 @Component({
+    emits: ['open-page'],
     components: { SettingsRow },
 })
-export default class SettingsMiscellaneousTabListLight extends Mixins(BaseMixin, MiscellaneousMixin) {
+class SettingsMiscellaneousTabListLight extends mixins(BaseMixin, MiscellaneousMixin) {
     mdiPalette = mdiPalette
     mdiPencil = mdiPencil
 
@@ -54,4 +55,5 @@ export default class SettingsMiscellaneousTabListLight extends Mixins(BaseMixin,
         this.$emit('open-page', { page: 'presets', type: this.type, name: this.name })
     }
 }
+export default toNative(SettingsMiscellaneousTabListLight)
 </script>

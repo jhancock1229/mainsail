@@ -19,7 +19,8 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop, Ref, Watch } from 'vue-property-decorator'
+import { markRaw } from 'vue'
+import { Component, Prop, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import { JanusJs, JanusSession, JanusStreamingPlugin } from 'typed_janus_js'
 import BaseMixin from '@/components/mixins/base'
 import type { ConstructorOptions } from 'typed_janus_js/dist/interfaces/janus'
@@ -27,7 +28,7 @@ import { GuiWebcamStateWebcam } from '@/store/gui/webcams/types'
 import WebcamMixin from '@/components/mixins/webcam'
 
 @Component
-export default class JanusStreamer extends Mixins(BaseMixin, WebcamMixin) {
+class JanusStreamer extends mixins(BaseMixin, WebcamMixin) {
     janusClient: JanusJs | null = null
     session: JanusSession | null = null
     handle: JanusStreamingPlugin | null = null
@@ -87,10 +88,12 @@ export default class JanusStreamer extends Mixins(BaseMixin, WebcamMixin) {
     }
 
     async startStream() {
-        this.janusClient = new JanusJs(this.streamConfig)
+        this.janusClient = markRaw(new JanusJs(this.streamConfig))
         await this.janusClient.init({ debug: false })
-        this.session = await this.janusClient.createSession()
-        this.handle = await this.session.attach<JanusStreamingPlugin>(JanusStreamingPlugin, {})
+        this.session = markRaw(await this.janusClient.createSession())
+        this.handle = markRaw(
+            await this.session.attach<JanusStreamingPlugin>(JanusStreamingPlugin, { opaqueId: undefined })
+        )
         this.handle?.onMessage.subscribe(async ({ message, jsep }) => {
             if (message?.result?.status) {
                 this.status = message.result.status
@@ -123,7 +126,7 @@ export default class JanusStreamer extends Mixins(BaseMixin, WebcamMixin) {
         this.aspectRatio = this.updateAspectRatioFromVideo(this.stream)
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         this.session?.destroy({})
     }
 
@@ -133,16 +136,11 @@ export default class JanusStreamer extends Mixins(BaseMixin, WebcamMixin) {
         await this.startStream()
     }
 }
+export default toNative(JanusStreamer)
 </script>
 
 <style scoped>
 ._webcam_webrtc_output {
     aspect-ratio: calc(3 / 2);
-}
-
-@supports not (aspect-ratio: 1) {
-    ._webcam_webrtc_output {
-        min-height: 12rem;
-    }
 }
 </style>

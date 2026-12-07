@@ -1,4 +1,4 @@
-import Component from 'vue-class-component'
+import { Component } from 'vue-facing-decorator'
 import BaseMixin from './base'
 import { TranslateResult } from 'vue-i18n'
 

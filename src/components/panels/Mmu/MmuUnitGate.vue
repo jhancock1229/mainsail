@@ -29,16 +29,17 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import type { LongpressEvent } from '@/directives/longpress'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin, { MmuMachineUnit, TOOL_GATE_BYPASS } from '@/components/mixins/mmu'
 import MmuUnitGateMenu from '@/components/panels/Mmu/MmuUnitGateMenu.vue'
 
 @Component({
+    emits: ['edit-filament', 'select-gate'],
     components: { MmuUnitGateMenu },
 })
-export default class MmuUnitGate extends Mixins(BaseMixin, MmuMixin) {
+class MmuUnitGate extends mixins(BaseMixin, MmuMixin) {
     @Prop({ required: true }) readonly gateIndex!: number
     @Prop({ required: false }) readonly mmuMachineUnit!: MmuMachineUnit
     @Prop({ default: false }) readonly showDetails!: boolean
@@ -134,10 +135,11 @@ export default class MmuUnitGate extends Mixins(BaseMixin, MmuMixin) {
         this.closeTimeout = null
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         this.clearCloseTimeout()
     }
 }
+export default toNative(MmuUnitGate)
 </script>
 
 <style scoped>

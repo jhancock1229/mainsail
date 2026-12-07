@@ -24,14 +24,13 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop, Ref, Watch } from 'vue-property-decorator'
+import { Component, Prop, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { GuiWebcamStateWebcam } from '@/store/gui/webcams/types'
 import WebcamMixin from '@/components/mixins/webcam'
 
 @Component
-export default class MjpegstreamerAdaptive extends Mixins(BaseMixin, WebcamMixin) {
+class MjpegstreamerAdaptive extends mixins(BaseMixin, WebcamMixin) {
     isVisibleDocument = true
     isVisibleViewport = false
     status: string = 'connecting'
@@ -100,7 +99,7 @@ export default class MjpegstreamerAdaptive extends Mixins(BaseMixin, WebcamMixin
         document.addEventListener('visibilitychange', this.documentVisibilityChanged)
     }
 
-    beforeDestroy() {
+    beforeUnmount() {
         document.removeEventListener('visibilitychange', this.documentVisibilityChanged)
         this.stopStream()
     }
@@ -125,7 +124,8 @@ export default class MjpegstreamerAdaptive extends Mixins(BaseMixin, WebcamMixin
     }
 
     refreshFrame() {
-        if (!this.isVisible) return
+        // the img element is gone after unmount, and a timer queued before it can still fire
+        if (!this.isVisible || !this.image) return
 
         if (this.timer !== null) {
             window.clearTimeout(this.timer)
@@ -139,6 +139,9 @@ export default class MjpegstreamerAdaptive extends Mixins(BaseMixin, WebcamMixin
     }
 
     onLoad() {
+        // a load or error event can still arrive after unmount, when Vue 3 has set the template ref to null
+        if (!this.image) return
+
         if (this.status !== 'connected') {
             this.status = 'connected'
             this.statusMessage = ''
@@ -161,6 +164,8 @@ export default class MjpegstreamerAdaptive extends Mixins(BaseMixin, WebcamMixin
     }
 
     onError() {
+        if (!this.image) return
+
         this.status = 'error'
         this.statusMessage = this.$t('Panels.WebcamPanel.ErrorWhileConnecting', { url: this.url }).toString()
 
@@ -215,17 +220,12 @@ export default class MjpegstreamerAdaptive extends Mixins(BaseMixin, WebcamMixin
         this.startStream()
     }
 }
+export default toNative(MjpegstreamerAdaptive)
 </script>
 
 <style scoped>
 ._webcam_mjpegstreamer_output {
     aspect-ratio: calc(3 / 2);
-}
-
-@supports not (aspect-ratio: 1) {
-    ._webcam_mjpegstreamer_output {
-        min-height: 12rem;
-    }
 }
 
 .webcamFpsOutput {

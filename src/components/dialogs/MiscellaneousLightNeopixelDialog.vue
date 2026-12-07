@@ -6,7 +6,7 @@
             card-class="miscellaneous-light-neopixel-dialog"
             :margin-bottom="false">
             <template #buttons>
-                <v-btn icon tile @click="closePrompt">
+                <v-btn icon rounded="0" @click="closePrompt">
                     <v-icon>{{ mdiCloseThick }}</v-icon>
                 </v-btn>
             </template>
@@ -105,7 +105,7 @@
     </v-dialog>
 </template>
 <script lang="ts">
-import { Component, Mixins, Prop, VModel } from 'vue-property-decorator'
+import { Component, Prop, VModel, mixins, toNative } from 'vue-facing-decorator'
 import { mdiCloseThick, mdiLightbulbOutline } from '@mdi/js'
 import BaseMixin from '@/components/mixins/base'
 import { caseInsensitiveSort, convertName } from '@/plugins/helpers'
@@ -126,9 +126,10 @@ interface ColorData {
 }
 
 @Component({
+    emits: ['update-color'],
     components: { MiscellaneousLightNeopixelDialogPreset },
 })
-export default class MiscellaneousLightNeopixelDialog extends Mixins(BaseMixin) {
+class MiscellaneousLightNeopixelDialog extends mixins(BaseMixin) {
     mdiCloseThick = mdiCloseThick
     mdiLightbulbOutline = mdiLightbulbOutline
 
@@ -383,6 +384,7 @@ export default class MiscellaneousLightNeopixelDialog extends Mixins(BaseMixin) 
         this.showDialog = false
     }
 }
+export default toNative(MiscellaneousLightNeopixelDialog)
 </script>
 
 <style scoped>
@@ -390,13 +392,7 @@ export default class MiscellaneousLightNeopixelDialog extends Mixins(BaseMixin) 
     gap: 6px;
 }
 
-@supports not (inset: 0) {
-    .light-presets-container > * {
-        margin: 3px;
-    }
-}
-
-.light-presets-container ::v-deep > div {
+.light-presets-container > :deep(div) {
     width: 28px;
     height: 28px;
     border-radius: 4px;

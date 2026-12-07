@@ -21,7 +21,7 @@
                 class="helm-bar__link"
                 :class="{ 'helm-bar__link--active': page.id === shellLocation.page }"
                 :data-page="page.id"
-                :aria-current="page.id === shellLocation.page ? 'page' : null">
+                :aria-current="page.id === shellLocation.page ? 'page' : undefined">
                 <v-icon class="helm-bar__link-icon" aria-hidden="true">{{ page.icon }}</v-icon>
                 <span class="helm-bar__link-text">{{ page.title }}</span>
             </router-link>
@@ -39,16 +39,16 @@
                 <span class="helm-bar__keys">{{ paletteShortcutKeys.join('') }}</span>
             </button>
             <the-notification-menu />
-            <v-tooltip v-if="showModeToggle" bottom>
-                <template #activator="{ on, attrs }">
+            <v-tooltip v-if="showModeToggle" location="bottom">
+                <template #activator="{ props }">
                     <v-btn
                         icon
+                        variant="text"
                         class="mode-toggle-button helm-bar__optional"
                         :aria-label="modeToggleLabel"
-                        v-bind="attrs"
-                        v-on="on"
+                        v-bind="props"
                         @click="toggleMode">
-                        <v-icon>{{ $vuetify.theme.dark ? mdiWeatherSunny : mdiWeatherNight }}</v-icon>
+                        <v-icon>{{ $vuetify.theme.global.current.dark ? mdiWeatherSunny : mdiWeatherNight }}</v-icon>
                     </v-btn>
                 </template>
                 <span>{{ modeToggleLabel }}</span>
@@ -60,7 +60,7 @@
                 :class="{ 'helm-bar__settings--active': shellLocation.page === 'settings' }"
                 data-page="settings"
                 :aria-label="$t('Shell.Pages.settings')"
-                :aria-current="shellLocation.page === 'settings' ? 'page' : null">
+                :aria-current="shellLocation.page === 'settings' ? 'page' : undefined">
                 <v-icon>{{ mdiCogOutline }}</v-icon>
             </router-link>
             <span class="helm-bar__about helm-bar__optional"><about-dialog /></span>
@@ -91,8 +91,7 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Ref } from 'vue-property-decorator'
+import { Component, Ref, mixins, toNative } from 'vue-facing-decorator'
 import {
     mdiAlertOctagon,
     mdiCogOutline,
@@ -127,7 +126,7 @@ import { systemPrefersDarkQuery, toggledThemeMode } from '@/plugins/themeMode'
         TheTopCornerMenu,
     },
 })
-export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin) {
+class HelmBar extends mixins(ShellPrintMixin, CommandPaletteMixin) {
     mdiAlertOctagon = mdiAlertOctagon
     mdiCogOutline = mdiCogOutline
     mdiMagnify = mdiMagnify
@@ -136,7 +135,7 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
 
     showEmergencyStopDialog = false
 
-    @Ref() readonly palette!: TheCommandPalette
+    @Ref() readonly palette!: InstanceType<typeof TheCommandPalette>
 
     /**
      * Each destination pairs its label with a picture of what it is: a house for Home, a printer for Print, and so on
@@ -186,7 +185,9 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
     }
 
     get modeToggleLabel(): string {
-        const key = this.$vuetify.theme.dark ? 'App.TopBar.SwitchToLightMode' : 'App.TopBar.SwitchToDarkMode'
+        const key = this.$vuetify.theme.global.current.dark
+            ? 'App.TopBar.SwitchToLightMode'
+            : 'App.TopBar.SwitchToDarkMode'
 
         return this.$t(key).toString()
     }
@@ -223,6 +224,7 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
         this.$socket.emit('printer.emergency_stop', {}, { loading: 'topbarEmergencyStop' })
     }
 }
+export default toNative(HelmBar)
 </script>
 
 <style scoped>
@@ -249,12 +251,6 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
     overflow-clip-margin: 4px;
     font-weight: 600;
     font-size: 15px;
-}
-
-@supports not (inset: 0) {
-    .helm-bar__name > * + * {
-        margin-left: 4px;
-    }
 }
 
 .helm-bar__name-text {
@@ -305,12 +301,6 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
     gap: 4px;
 }
 
-@supports not (inset: 0) {
-    .helm-bar__dock > * + * {
-        margin-left: 4px;
-    }
-}
-
 .helm-bar__link {
     gap: 6px;
     min-height: 44px;
@@ -323,12 +313,6 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
     text-decoration: none;
     font-size: 15px;
     color: var(--shell-text-2);
-}
-
-@supports not (inset: 0) {
-    .helm-bar__link > * + * {
-        margin-left: 6px;
-    }
 }
 
 .helm-bar__link:hover {
@@ -355,13 +339,7 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
     min-width: 0;
 }
 
-@supports not (inset: 0) {
-    .helm-bar__tools > * + * {
-        margin-left: 2px;
-    }
-}
-
-.helm-bar__tools ::v-deep .v-btn,
+.helm-bar__tools :deep(.v-btn),
 .helm-bar__settings,
 .helm-bar__about {
     width: 44px !important;
@@ -370,9 +348,9 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
     color: var(--shell-muted);
 }
 
-.helm-bar__tools ::v-deep .v-btn .v-icon,
+.helm-bar__tools :deep(.v-btn .v-icon),
 .helm-bar__settings .v-icon,
-.helm-bar__about ::v-deep .v-icon {
+.helm-bar__about :deep(.v-icon) {
     font-size: 20px;
     height: 20px;
     width: 20px;
@@ -400,8 +378,8 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
     color: var(--shell-active-text);
 }
 
-.helm-bar__palette ::v-deep .command-palette-trigger,
-.helm-bar__palette ::v-deep .command-palette-trigger-icon {
+.helm-bar__palette :deep(.command-palette-trigger),
+.helm-bar__palette :deep(.command-palette-trigger-icon) {
     display: none !important;
 }
 
@@ -419,12 +397,6 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
     color: var(--shell-muted);
     font: 400 14px var(--shell-font);
     cursor: pointer;
-}
-
-@supports not (inset: 0) {
-    .helm-bar__search > * + * {
-        margin-left: 8px;
-    }
 }
 
 .helm-bar__search:hover {
@@ -474,12 +446,6 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
 
     .helm-bar__dock {
         gap: 0;
-    }
-
-    @supports not (inset: 0) {
-        .helm-bar__dock > * + * {
-            margin-left: 0;
-        }
     }
 
     .helm-bar__link {
@@ -533,13 +499,6 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
         flex-direction: column;
         align-items: flex-start;
         gap: 2px;
-    }
-
-    @supports not (inset: 0) {
-        .helm-bar__name > * + * {
-            margin-top: 2px;
-            margin-left: 0;
-        }
     }
 
     .helm-bar__name-text {
@@ -610,13 +569,6 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
         gap: 10px;
     }
 
-    @supports not (inset: 0) {
-        .helm-bar__name > * + * {
-            margin-left: 10px;
-            margin-top: 0;
-        }
-    }
-
     .helm-bar__job {
         margin-left: 0;
     }
@@ -628,11 +580,13 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
 
 @media (max-width: 959px) and (max-height: 400px) {
     .helm-bar {
-        padding-block: 0;
+        padding-top: 0;
+        padding-bottom: 0;
     }
 
     .helm-bar__dock {
-        padding-block: 2px;
+        padding-top: 2px;
+        padding-bottom: 2px;
     }
 
     .helm-bar__link {
@@ -646,7 +600,7 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
 
 /* A 320 x 240 or 480 x 272 display: every pixel of height counts, so the bars give back a few more. */
 @media (max-width: 959px) and (max-height: 300px) {
-    .helm-bar__tools ::v-deep .v-btn,
+    .helm-bar__tools :deep(.v-btn),
     .helm-bar__settings {
         width: 40px !important;
         height: 40px !important;
@@ -686,12 +640,6 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
     gap: 6px;
 }
 
-@supports not (inset: 0) {
-    .helm-bar__stop > * + * {
-        margin-left: 6px;
-    }
-}
-
 .v-icon.helm-bar__stop-icon {
     color: inherit;
     flex: none;
@@ -705,13 +653,6 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
     .helm-bar__dock .helm-bar__link {
         flex-direction: column;
         gap: 2px;
-    }
-
-    @supports not (inset: 0) {
-        .helm-bar__dock .helm-bar__link > * + * {
-            margin-top: 2px;
-            margin-left: 0;
-        }
     }
 }
 
@@ -727,8 +668,8 @@ export default class HelmBar extends Mixins(ShellPrintMixin, CommandPaletteMixin
 }
 
 /* The icons are SVGs that Vuetify draws at 24 px; set the SVG itself, not only the wrapper. */
-.helm-bar__link-icon ::v-deep svg,
-.helm-bar__stop-icon ::v-deep svg {
+.helm-bar__link-icon :deep(svg),
+.helm-bar__stop-icon :deep(svg) {
     width: 20px;
     height: 20px;
 }

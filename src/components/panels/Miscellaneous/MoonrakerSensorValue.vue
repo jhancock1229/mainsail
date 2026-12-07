@@ -1,6 +1,6 @@
 <template>
     <div class="d-flex w-100 flex-row align-center">
-        <v-icon small left>{{ unitToSymbol(unit) }}</v-icon>
+        <v-icon size="small" start>{{ unitToSymbol(unit) }}</v-icon>
         <span class="flex-grow-1">{{ name }}:</span>
         <span>{{ output }}</span>
     </div>
@@ -8,11 +8,11 @@
 
 <script lang="ts">
 import { convertName, unitToSymbol } from '@/plugins/helpers'
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 
 @Component
-export default class MoonrakerSensorValue extends Mixins(BaseMixin) {
+class MoonrakerSensorValue extends mixins(BaseMixin) {
     convertName = convertName
     unitToSymbol = unitToSymbol
 
@@ -63,4 +63,5 @@ export default class MoonrakerSensorValue extends Mixins(BaseMixin) {
         return this.convertName(this.valueName)
     }
 }
+export default toNative(MoonrakerSensorValue)
 </script>

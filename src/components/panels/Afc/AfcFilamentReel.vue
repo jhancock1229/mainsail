@@ -53,12 +53,11 @@
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 
-@Component
-export default class AfcFilamentReel extends Mixins(BaseMixin) {
+@Component({ emits: ['click-spool'] })
+class AfcFilamentReel extends mixins(BaseMixin) {
     @Prop({ type: String, default: '#ff0' }) readonly color!: string
     @Prop({ type: Number, default: 100 }) readonly percent!: number
 
@@ -98,4 +97,5 @@ export default class AfcFilamentReel extends Mixins(BaseMixin) {
         this.$emit('click-spool')
     }
 }
+export default toNative(AfcFilamentReel)
 </script>

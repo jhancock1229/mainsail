@@ -1,5 +1,4 @@
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins } from 'vue-facing-decorator'
 import NavigationMixin from '@/components/mixins/navigation'
 import {
     buildPaletteCommands,
@@ -17,7 +16,7 @@ import { validGcodeExtensions } from '@/store/variables'
 import { PrinterStateMacro } from '@/store/printer/types'
 
 @Component
-export default class CommandPaletteMixin extends Mixins(NavigationMixin) {
+export default class CommandPaletteMixin extends mixins(NavigationMixin) {
     get paletteSettings(): PaletteSettings {
         return sanitizePaletteSettings(this.$store.state.gui.commandPalette)
     }
@@ -48,7 +47,7 @@ export default class CommandPaletteMixin extends Mixins(NavigationMixin) {
             dashboardLayouts: this.paletteShell === 'classic' ? this.paletteDashboardLayouts : [],
             homeLayouts: this.paletteShell === 'new' ? this.paletteHomeLayouts : [],
             interfaceShell: commandPaletteBus.switchableShell ?? undefined,
-            t: (key, values) => this.$t(key, values).toString(),
+            t: (key, values) => this.$t(key, values ?? {}),
         })
     }
 

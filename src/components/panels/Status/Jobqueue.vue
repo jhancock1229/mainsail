@@ -14,20 +14,19 @@
             </v-row>
         </template>
         <div v-else>
-            <p class="body-2 my-3 text-center text--disabled">{{ $t('Panels.StatusPanel.EmptyJobqueue') }}</p>
+            <p class="text-body-2 my-3 text-center text-disabled">{{ $t('Panels.StatusPanel.EmptyJobqueue') }}</p>
         </div>
     </v-card>
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import JobqueueEntry from '@/components/panels/Status/JobqueueEntry.vue'
 @Component({
     components: { JobqueueEntry },
 })
-export default class StatusPanelJobqueue extends Mixins(BaseMixin) {
+class StatusPanelJobqueue extends mixins(BaseMixin) {
     get jobs() {
         return this.$store.getters['server/jobQueue/getJobs'] ?? []
     }
@@ -50,6 +49,7 @@ export default class StatusPanelJobqueue extends Mixins(BaseMixin) {
         this.$store.dispatch('server/jobQueue/start')
     }
 }
+export default toNative(StatusPanelJobqueue)
 </script>
 
 <style scoped>

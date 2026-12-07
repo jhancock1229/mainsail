@@ -7,10 +7,10 @@
                 {{ name }}
             </span>
         </v-col>
-        <v-col class="col-auto text-center d-flex align-center justify-center pr-6">
-            <v-tooltip top color="rgba(0,0,0,0.8)">
-                <template #activator="{ on, attrs }">
-                    <small v-bind="attrs" v-on="on">{{ variance }}</small>
+        <v-col class="v-col-auto text-center d-flex align-center justify-center pr-6">
+            <v-tooltip location="top" color="rgba(0,0,0,0.8)">
+                <template #activator="{ props }">
+                    <small v-bind="props">{{ variance }}</small>
                 </template>
                 <span>
                     max: {{ max }}
@@ -19,11 +19,11 @@
                 </span>
             </v-tooltip>
         </v-col>
-        <v-col class="col-auto py-0 d-flex flex-row align-center justify-end">
+        <v-col class="v-col-auto py-0 d-flex flex-row align-center justify-end">
             <v-btn
                 v-if="!is_active"
-                text
-                tile
+                variant="text"
+                rounded="0"
                 class="px-2 minwidth-0"
                 :loading="isLoadingLoad"
                 style="height: 48px; width: 48px"
@@ -32,8 +32,8 @@
             </v-btn>
             <v-btn
                 v-else
-                text
-                tile
+                variant="text"
+                rounded="0"
                 class="px-2 minwidth-0"
                 :loading="isLoadingLoad"
                 style="height: 48px; width: 48px"
@@ -41,8 +41,8 @@
                 <v-icon>{{ mdiPencil }}</v-icon>
             </v-btn>
             <v-btn
-                text
-                tile
+                variant="text"
+                rounded="0"
                 class="px-2 minwidth-0"
                 style="height: 48px; width: 48px"
                 :loading="isLoadingRemove"
@@ -63,7 +63,7 @@
     </v-row>
 </template>
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import { mdiDelete, mdiGrid, mdiPencil, mdiProgressUpload } from '@mdi/js'
 import BaseMixin from '@/components/mixins/base'
 import { PrinterStateBedMeshProfile } from '@/store/printer/types'
@@ -73,7 +73,7 @@ import ConfirmationDialog from '@/components/dialogs/ConfirmationDialog.vue'
 @Component({
     components: { HeightmapRenameProfileDialog, ConfirmationDialog },
 })
-export default class HeightmapProfilesPanelRow extends Mixins(BaseMixin) {
+class HeightmapProfilesPanelRow extends mixins(BaseMixin) {
     mdiDelete = mdiDelete
     mdiGrid = mdiGrid
     mdiPencil = mdiPencil
@@ -154,10 +154,11 @@ export default class HeightmapProfilesPanelRow extends Mixins(BaseMixin) {
         this.$socket.emit('printer.gcode.script', { script: gcode }, { loading: this.loadingNameRemove })
     }
 }
+export default toNative(HeightmapProfilesPanelRow)
 </script>
 
 <style scoped>
 .currentMeshName {
-    color: var(--v-primary-base);
+    color: rgb(var(--v-theme-primary));
 }
 </style>

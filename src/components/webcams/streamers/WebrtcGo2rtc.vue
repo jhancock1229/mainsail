@@ -19,17 +19,18 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop, Ref, Watch } from 'vue-property-decorator'
+import { markRaw } from 'vue'
+import { Component, Prop, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { GuiWebcamStateWebcam } from '@/store/gui/webcams/types'
 import WebcamMixin from '@/components/mixins/webcam'
 
 @Component
-export default class WebrtcGo2rtc extends Mixins(BaseMixin, WebcamMixin) {
+class WebrtcGo2rtc extends mixins(BaseMixin, WebcamMixin) {
     pc: RTCPeerConnection | null = null
     ws: WebSocket | null = null
     restartPause = 2000
-    restartTimeout: ReturnType<typeof setTimeout> | null = null
+    restartTimeout: number | null = null
     status: string = 'connecting'
     aspectRatio: number | null = null
 
@@ -43,7 +44,7 @@ export default class WebrtcGo2rtc extends Mixins(BaseMixin, WebcamMixin) {
     }
 
     // stop the video and close the streams if the component is going to be destroyed so we don't leave hanging streams
-    beforeDestroy() {
+    beforeUnmount() {
         this.terminate()
 
         // clear any potentially open restart timeout
@@ -156,9 +157,11 @@ export default class WebrtcGo2rtc extends Mixins(BaseMixin, WebcamMixin) {
         this.log('connecting to ' + this.url)
         this.status = 'connecting'
 
-        this.pc = new RTCPeerConnection({
-            iceServers: [{ urls: 'stun:stun.l.google.com:19302' }],
-        })
+        this.pc = markRaw(
+            new RTCPeerConnection({
+                iceServers: [{ urls: 'stun:stun.l.google.com:19302' }],
+            })
+        )
 
         const localTracks: MediaStreamTrack[] = []
         const kinds = ['video', 'audio']
@@ -168,7 +171,7 @@ export default class WebrtcGo2rtc extends Mixins(BaseMixin, WebcamMixin) {
         })
         this.video.srcObject = new MediaStream(localTracks)
 
-        this.ws = new WebSocket(this.url)
+        this.ws = markRaw(new WebSocket(this.url))
         this.ws.addEventListener('open', () => this.onWebSocketOpen())
         this.ws.addEventListener('message', (ev) => this.onWebSocketMessage(ev))
         this.ws.addEventListener('close', (ev) => this.onWebSocketClose(ev))
@@ -252,16 +255,11 @@ export default class WebrtcGo2rtc extends Mixins(BaseMixin, WebcamMixin) {
         this.aspectRatio = this.updateAspectRatioFromVideo(this.video)
     }
 }
+export default toNative(WebrtcGo2rtc)
 </script>
 
 <style scoped>
 ._webcam_webrtc_output {
     aspect-ratio: calc(3 / 2);
-}
-
-@supports not (aspect-ratio: 1) {
-    ._webcam_webrtc_output {
-        min-height: 12rem;
-    }
 }
 </style>

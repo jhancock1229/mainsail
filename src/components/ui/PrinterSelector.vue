@@ -1,37 +1,36 @@
 <style scoped></style>
 
 <template>
-    <v-menu bottom :offset-x="true">
-        <template #activator="{ on, attrs }">
-            <v-icon class="nav-arrow right" v-bind="attrs" v-on="on">{{ mdiChevronDown }}</v-icon>
+    <!-- Vuetify 2 `bottom offset-x`: beside the activator, opening downwards from its top edge -->
+    <v-menu location="end top">
+        <template #activator="{ props }">
+            <v-icon class="nav-arrow float-right" v-bind="props">{{ mdiChevronDown }}</v-icon>
         </template>
 
-        <v-list dense>
+        <v-list density="compact">
             <v-list-item
                 v-for="printer in printers"
                 :key="printer._namespace"
-                two-line
+                lines="two"
                 :disabled="!printer.socket.isConnected"
                 link
                 @click="changePrinter(printer)">
-                <v-list-item-content>
-                    <v-list-item-title>{{ getPrinterName(printer._namespace) }}</v-list-item-title>
-                    <v-list-item-subtitle>{{ getPrinterDescription(printer) }}</v-list-item-subtitle>
-                </v-list-item-content>
+                <v-list-item-title>{{ getPrinterName(printer._namespace) }}</v-list-item-title>
+                <v-list-item-subtitle>{{ getPrinterDescription(printer) }}</v-list-item-subtitle>
             </v-list-item>
         </v-list>
     </v-menu>
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '../mixins/base'
 import router from '@/plugins/router'
 import { FarmPrinterState } from '@/store/farm/printer/types'
 import { mdiChevronDown } from '@mdi/js'
 
 @Component
-export default class PrinterSelector extends Mixins(BaseMixin) {
+class PrinterSelector extends mixins(BaseMixin) {
     /**
      * Icons
      */
@@ -74,4 +73,5 @@ export default class PrinterSelector extends Mixins(BaseMixin) {
         }
     }
 }
+export default toNative(PrinterSelector)
 </script>

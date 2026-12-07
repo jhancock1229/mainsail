@@ -5,7 +5,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import MmuMixin, {
     MmuTtgMap_START_X,
@@ -15,7 +15,7 @@ import MmuMixin, {
 } from '@/components/mixins/mmu'
 
 @Component
-export default class MmuTtgMapTool extends Mixins(BaseMixin, MmuMixin) {
+class MmuTtgMapTool extends mixins(BaseMixin, MmuMixin) {
     @Prop({ required: true }) readonly tool!: number
     @Prop({ default: TOOL_GATE_UNKNOWN }) readonly selectedTool!: number
 
@@ -32,11 +32,12 @@ export default class MmuTtgMapTool extends Mixins(BaseMixin, MmuMixin) {
     }
 
     get fill() {
-        return this.tool === this.selectedTool ? 'var(--v-primary-lighten1, #2CA9BC)' : 'currentColor'
+        return this.tool === this.selectedTool ? 'rgb(var(--v-theme-primary-lighten-1))' : 'currentColor'
     }
 
     get fontWeight() {
         return this.tool === this.selectedTool ? 'bold' : 'inherit'
     }
 }
+export default toNative(MmuTtgMapTool)
 </script>

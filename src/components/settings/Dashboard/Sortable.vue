@@ -1,42 +1,40 @@
 <template>
-    <v-card class="mx-auto fill-height" max-width="300" tile>
-        <v-list class="fill-height" dense>
+    <v-card class="mx-auto fill-height" max-width="300" rounded="0">
+        <v-list class="fill-height" density="compact">
             <v-list-item v-if="column < 2">
                 <v-row>
-                    <v-col class="col-auto pr-0 pl-8">
+                    <v-col cols="auto" class="pr-0 pl-8">
                         <v-icon>{{ mdiInformation }}</v-icon>
                     </v-col>
                     <v-col class="pr-0 text-truncate">
                         {{ $t('Panels.StatusPanel.Headline') }}
                     </v-col>
-                    <v-col class="col-auto pl-0">
-                        <v-icon color="grey lighten-1">{{ mdiLock }}</v-icon>
+                    <v-col cols="auto" class="pl-0">
+                        <v-icon color="grey-lighten-1">{{ mdiLock }}</v-icon>
                     </v-col>
                 </v-row>
             </v-list-item>
             <draggable
                 v-model="layout"
+                item-key="name"
                 handle=".handle"
-                class="v-list-item-group fill-height"
+                class="dashboard-sortable-list fill-height"
                 ghost-class="ghost"
                 :group="groupname"
                 :force-fallback="true">
-                <transition-group>
+                <template #item="{ element }">
                     <settings-dashboard-sortable-item
-                        v-for="element in layout"
-                        :key="`item-${element.name}`"
                         :name="element.name"
                         :visible="element.visible"
                         @change-visible="changeVisible" />
-                </transition-group>
+                </template>
             </draggable>
         </v-list>
     </v-card>
 </template>
 
 <script lang="ts">
-import Component from 'vue-class-component'
-import { Mixins, Prop } from 'vue-property-decorator'
+import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import draggable from 'vuedraggable'
 import { mdiInformation, mdiLock } from '@mdi/js'
 import DashboardLayoutsMixin from '@/components/mixins/dashboardLayouts'
@@ -47,7 +45,7 @@ import { DashboardLayoutState } from '@/plugins/dashboardLayoutState'
 @Component({
     components: { SettingsDashboardSortableItem, draggable },
 })
-export default class SettingsDashboardSortable extends Mixins(DashboardLayoutsMixin) {
+class SettingsDashboardSortable extends mixins(DashboardLayoutsMixin) {
     /**
      * Icons
      */
@@ -93,16 +91,12 @@ export default class SettingsDashboardSortable extends Mixins(DashboardLayoutsMi
         this.saveLayout(newLayout)
     }
 }
+export default toNative(SettingsDashboardSortable)
 </script>
 
 <style scoped>
-/deep/ .ghost {
+:deep(.ghost) {
     opacity: 0.5;
     background: #c8ebfb;
-}
-
-.v-list-item-group > span {
-    display: block;
-    height: 100%;
 }
 </style>

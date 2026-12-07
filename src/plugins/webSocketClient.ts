@@ -1,5 +1,5 @@
 import { Store } from 'vuex'
-import _Vue from 'vue'
+import type { App } from 'vue'
 import { RootState } from '@/store/types'
 import { initableServerComponents } from '@/store/variables'
 import { ReplyTimeoutError } from '@/plugins/replyTimeout'
@@ -389,11 +389,12 @@ export class WebSocketClient {
     }
 }
 
-export function WebSocketPlugin(Vue: typeof _Vue, options: WebSocketPluginOptions): void {
-    const socket = new WebSocketClient(options)
-    Vue.prototype.$socket = socket
-    Vue.$socket = socket
-    setSocket(socket)
+export const WebSocketPlugin = {
+    install(app: App, options: WebSocketPluginOptions): void {
+        const socket = new WebSocketClient(options)
+        app.config.globalProperties.$socket = socket
+        setSocket(socket)
+    },
 }
 
 export interface WebSocketPluginOptions {
