@@ -27,7 +27,7 @@
                                     <v-alert density="compact" variant="tonal" type="info">
                                         <p>{{ $t('Machine.UpdatePanel.MoreCommitsInfo') }}</p>
                                         <div class="text-center mb-3">
-                                            <v-btn :href="linkToGithub" target="_blank">
+                                            <v-btn :href="linkToGithub" target="_blank" rel="noopener noreferrer">
                                                 {{ $t('Machine.UpdatePanel.LinkToGithub') }}
                                             </v-btn>
                                         </div>

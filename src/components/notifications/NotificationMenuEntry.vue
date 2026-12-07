@@ -8,10 +8,11 @@
             <v-col class="flex-grow-1 pb-2">
                 <div class="notification-menu-entry__headline mb-1 text-subtitle-1">
                     <a
-                        v-if="'url' in entry"
+                        v-if="safeEntryUrl"
                         :class="`text-decoration-none text-${alertColor}`"
-                        :href="entry.url"
-                        target="_blank">
+                        :href="safeEntryUrl"
+                        target="_blank"
+                        rel="noopener noreferrer">
                         <v-icon size="small" :class="`text-${alertColor} pb-1`">
                             {{ mdiLinkVariant }}
                         </v-icon>
@@ -86,6 +87,7 @@ import { mdiClose, mdiLinkVariant, mdiBellOffOutline } from '@mdi/js'
 import { GuiNotificationStateEntry } from '@/store/gui/notifications/types'
 import { TranslateResult } from 'vue-i18n'
 import { GuiMaintenanceStateEntry } from '@/store/gui/maintenance/types'
+import { safeUrl, sanitizeHtmlWithLinks } from '@/plugins/sanitizeHtml'
 
 interface ReminderOption {
     text: string | TranslateResult
@@ -109,11 +111,14 @@ class NotificationMenuEntry extends mixins(BaseMixin) {
     @Prop({ default: true })
     declare readonly parentState: boolean
 
+    // announcements come from the Moonraker announcement feeds and warnings from Klipper and Moonraker: keep basic
+    // formatting and links, drop everything else, and link bare URLs
     get formatedText() {
-        return this.entry.description.replace(
-            /(\bhttps?:\/\/[-A-Z0-9+&@#/%?=~_|!:,.;]*[-A-Z0-9+&@#/%=~_|])/gim,
-            '<a href="$1" target="_blank" class="text-' + this.alertColor + '">$1</a>'
-        )
+        return sanitizeHtmlWithLinks(this.entry.description, { linkClass: `text-${this.alertColor}` })
+    }
+
+    get safeEntryUrl() {
+        return safeUrl(this.entry.url)
     }
 
     get alertColor() {

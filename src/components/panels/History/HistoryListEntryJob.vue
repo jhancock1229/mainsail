@@ -64,7 +64,7 @@
                             {{ mdiNoteTextOutline }}
                         </v-icon>
                     </template>
-                    <span v-html="item.note.replaceAll('\n', '<br />')" />
+                    <span v-html="noteHtml" />
                 </v-tooltip>
             </template>
             <v-tooltip location="top">
@@ -78,7 +78,7 @@
                 <span>{{ statusName }}</span>
             </v-tooltip>
         </td>
-        <td v-for="col in tableFields" :key="col.value" class="text-no-wrap" v-html="outputValue(col, item)" />
+        <td v-for="col in tableFields" :key="col.value" class="text-no-wrap" v-html="outputHtml(col, item)" />
         <!-- Context menu -->
         <v-menu v-model="contextMenuBool" :target="[contextMenuX, contextMenuY]">
             <v-list>
@@ -148,6 +148,7 @@ import {
     mdiTextBoxSearch,
 } from '@mdi/js'
 import { CLOSE_CONTEXT_MENU, EventBus } from '@/plugins/eventBus'
+import { escapeHtml, textToHtml } from '@/plugins/sanitizeHtml'
 import {
     convertPrintStatusIcon,
     convertPrintStatusIconColor,
@@ -204,6 +205,11 @@ class HistoryListPanel extends mixins(BaseMixin) {
     get currentPath(): string {
         const lastSlash = this.item.filename.lastIndexOf('/')
         return lastSlash > 0 ? '/' + this.item.filename.slice(0, lastSlash) : ''
+    }
+
+    // the note is plain text from a textarea, stored in the Moonraker database: escaped, with line breaks and links
+    get noteHtml(): string {
+        return textToHtml(this.item.note)
     }
 
     get smallThumbnail() {
@@ -292,6 +298,14 @@ class HistoryListPanel extends mixins(BaseMixin) {
         )
     }
 
+    // job and slicer metadata come from the G-code file: every value is escaped, the slicer cell adds a line break
+    outputHtml(col: HistoryListPanelCol, item: ServerHistoryStateJob): string {
+        const value = escapeHtml(String(this.outputValue(col, item)))
+        if (col.value !== 'slicer' || value === '--') return value
+
+        return `${value}<br />${escapeHtml(String(item.metadata.slicer_version ?? ''))}`
+    }
+
     outputValue(col: HistoryListPanelCol, item: ServerHistoryStateJob) {
         const key = col.value
         let value: string | number | null = null
@@ -310,8 +324,6 @@ class HistoryListPanel extends mixins(BaseMixin) {
         }
 
         if (value === null) return '--'
-
-        if (key === 'slicer') return `${value}<br />${item.metadata.slicer_version}`
 
         if (typeof value !== 'number') return value
 

@@ -519,6 +519,7 @@ import {
 import ConfirmationDialog from '@/components/dialogs/ConfirmationDialog.vue'
 import type { FocusableRef } from '@/types/vuetify'
 import type { LongpressEvent } from '@/directives/longpress'
+import { sanitizeSvgMarkup } from '@/plugins/sanitizeSvg'
 
 interface contextMenu {
     shown: boolean
@@ -986,7 +987,8 @@ class ConfigFilesPanel extends mixins(BaseMixin, ThemeMixin) {
                 .then((svg) => {
                     this.dialogImage.show = true
                     this.dialogImage.item.name = item.filename
-                    this.dialogImage.item.svg = svg
+                    // an SVG file from the config directory can carry scripts and event handlers
+                    this.dialogImage.item.svg = sanitizeSvgMarkup(svg)
                 })
 
             return

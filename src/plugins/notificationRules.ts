@@ -101,6 +101,4 @@ const soundPatterns: Record<PrinterEventSeverity, SoundNote[]> = {
 
 export const getSoundPattern = (severity: PrinterEventSeverity): SoundNote[] => soundPatterns[severity]
 
-const htmlEntities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
-
-export const escapeHtml = (text: string): string => text.replace(/[&<>"']/g, (char) => htmlEntities[char])
+export { escapeHtml } from '@/plugins/sanitizeHtml'

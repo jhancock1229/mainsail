@@ -1,6 +1,7 @@
 import { EditorView, hoverTooltip } from '@codemirror/view'
 import { Prec } from '@codemirror/state'
 import i18n from '@/plugins/i18n'
+import { escapeHtml, sanitizeHtml } from '@/plugins/sanitizeHtml'
 
 const klipperDocsBaseTheme = EditorView.baseTheme({
     // reset the hover host wrapper so only our card is visible
@@ -77,20 +78,18 @@ export function KlipperDocsTooltip(baseUrl: string) {
             above: true,
             arrow: true,
             create() {
-                const escapedWord = word
-                    .replace(/&/g, '&amp;')
-                    .replace(/</g, '&lt;')
-                    .replace(/>/g, '&gt;')
-                    .replace(/"/g, '&quot;')
+                const escapedWord = escapeHtml(word)
                 const url = `${baseUrl}#${encodeURIComponent(word)}`
                 const div = document.createElement('div')
                 div.className = 'cm-tooltip-klipper-docs'
 
-                div.innerHTML = i18n.global
-                    .t('Editor.ViewModuleDocumentation', {
-                        module: `<a href="${url}" rel="noopener" target="_blank">${escapedWord}</a>`,
-                    })
-                    .toString()
+                div.innerHTML = sanitizeHtml(
+                    i18n.global
+                        .t('Editor.ViewModuleDocumentation', {
+                            module: `<a href="${escapeHtml(url)}" target="_blank">${escapedWord}</a>`,
+                        })
+                        .toString()
+                )
 
                 return { dom: div }
             },

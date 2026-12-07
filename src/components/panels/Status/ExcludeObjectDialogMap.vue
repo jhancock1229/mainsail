@@ -230,7 +230,8 @@ class StatusPanelObjectsDialogMap extends mixins(BaseMixin) {
     showObjectTooltip(text: string) {
         if (!this.tooltipObjectMap) return
 
-        this.tooltipObjectMap.innerHTML = text
+        // object names come from EXCLUDE_OBJECT_DEFINE in the G-code file: show them as text
+        this.tooltipObjectMap.textContent = text
         this.tooltipObjectMap.style.display = 'block'
 
         window.addEventListener('mousemove', this.moveTooltip)

@@ -40,7 +40,10 @@
                                             {{ formatLogTime(item.date) }}
                                         </td>
                                         <td class="log-cell content-cell pl-0 py-2" style="width: 100%">
-                                            <span v-if="item.message" class="message" v-html="item.message"></span>
+                                            <span
+                                                v-if="item.message"
+                                                class="message"
+                                                v-html="messageHtml(item.message)"></span>
                                         </td>
                                     </tr>
                                 </tbody>
@@ -66,6 +69,7 @@ import BaseMixin from '@/components/mixins/base'
 import { ServerUpdateManagerStateMessages } from '@/store/server/updateManager/types'
 import { mdiUpdate } from '@mdi/js'
 import OverlayScrollbars from '@/components/ui/OverlayScrollbars.vue'
+import { textToHtml } from '@/plugins/sanitizeHtml'
 
 @Component
 class TheUpdateDialog extends mixins(BaseMixin) {
@@ -88,6 +92,11 @@ class TheUpdateDialog extends mixins(BaseMixin) {
     // the order the Vuetify 2 table showed: oldest line first, so the newest is at the bottom where the log scrolls to
     get sortedMessages(): ServerUpdateManagerStateMessages[] {
         return [...this.messages].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+    }
+
+    // update-manager messages are plain text (command and git output): escape them, keep line breaks, link URLs
+    messageHtml(message: string): string {
+        return textToHtml(message)
     }
 
     formatLogTime(date: Date) {

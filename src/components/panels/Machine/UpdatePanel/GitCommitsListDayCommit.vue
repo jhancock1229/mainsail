@@ -17,7 +17,7 @@
                     v-if="showDetails"
                     class="text-caption text-medium-emphasis mb-2"
                     style="white-space: pre-line"
-                    v-html="message"></p>
+                    v-html="messageHtml"></p>
                 <p class="text-caption mb-0">
                     <span class="font-weight-bold text-decoration-none text-white">
                         {{ author }}
@@ -26,7 +26,13 @@
                 </p>
             </v-col>
             <v-col class="v-col-auto pt-0 pt-sm-4">
-                <v-chip variant="outlined" label size="small" :href="commitHref" target="_blank">
+                <v-chip
+                    variant="outlined"
+                    label
+                    size="small"
+                    :href="commitHref"
+                    target="_blank"
+                    rel="noopener noreferrer">
                     {{ commitShortSha }}
                 </v-chip>
             </v-col>
@@ -43,6 +49,7 @@ import {
     ServerUpdateManagerStateGitRepoCommit,
 } from '@/store/server/updateManager/types'
 import Panel from '@/components/ui/Panel.vue'
+import { textToHtml } from '@/plugins/sanitizeHtml'
 
 @Component({
     components: { Panel },
@@ -59,8 +66,9 @@ class GitCommitsListDayCommit extends mixins(BaseMixin) {
         return this.commit.subject
     }
 
-    get message() {
-        return this.commit.message
+    // a commit message is plain text from the repository: escape it and link bare URLs (the <p> keeps line breaks)
+    get messageHtml() {
+        return textToHtml(this.commit.message, { breaks: false })
     }
 
     get author() {

@@ -10,6 +10,7 @@
 import { Component, Prop, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import BedmeshMixin from '@/components/mixins/bedmesh'
+import { escapeHtml } from '@/plugins/sanitizeHtml'
 
 import { use } from 'echarts/core'
 
@@ -414,7 +415,7 @@ class HeightmapChart extends mixins(BaseMixin, BedmeshMixin, ThemeMixin) {
 
     tooltipFormatter(data: HeightmapTooltipData): string {
         const outputArray: string[] = []
-        outputArray.push(`<b>${data.seriesName}</b>`)
+        outputArray.push(`<b>${escapeHtml(data.seriesName)}</b>`)
 
         Object.keys(data.encode)
             .sort()

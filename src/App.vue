@@ -533,7 +533,8 @@ class App extends mixins(BaseMixin, ThemeMixin, KioskMixin) {
             .then((css) => {
                 const newStyle = document.createElement('style')
                 newStyle.id = 'theme-css'
-                newStyle.innerHTML = css
+                // a <style> element takes text: nothing in the theme file is parsed as HTML
+                newStyle.textContent = css
                 document.head.appendChild(newStyle)
             })
     }

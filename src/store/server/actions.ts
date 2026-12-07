@@ -292,7 +292,8 @@ export const actions: ActionTree<ServerState, RootState> = {
                 !['/', '/console'].includes(router.currentRoute.value.path) &&
                 message.startsWith('!! ')
             ) {
-                toast.error(formatMessage)
+                // the toast escapes its text: pass the message itself, not the console HTML
+                toast.error(message.replace(/^!! /, '').replace(/\n!! /g, '\n'))
             }
         }
     },

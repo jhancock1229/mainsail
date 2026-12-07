@@ -14,7 +14,12 @@
                 <v-icon start size="small">{{ mdiEye }}</v-icon>
                 {{ $t('Machine.UpdatePanel.CommitHistory') }}
             </v-btn>
-            <v-btn v-if="externalLink" class="mx-2 mt-3 mt-sm-0" :href="externalLink" target="_blank">
+            <v-btn
+                v-if="externalLink"
+                class="mx-2 mt-3 mt-sm-0"
+                :href="externalLink"
+                target="_blank"
+                rel="noopener noreferrer">
                 <v-icon start size="small">{{ mdiOpenInNew }}</v-icon>
                 {{ externalLinkText }}
             </v-btn>
@@ -75,12 +80,12 @@ class UpdateHintAlert extends mixins(BaseMixin) {
     }
 
     get externalLink() {
-        if (this.name === 'klipper') return '//www.klipper3d.org/Config_Changes.html'
-        if (this.name === 'moonraker') return '//moonraker.readthedocs.io/en/latest/changelog/'
+        if (this.name === 'klipper') return 'https://www.klipper3d.org/Config_Changes.html'
+        if (this.name === 'moonraker') return 'https://moonraker.readthedocs.io/en/latest/changelog/'
         if (this.repo?.configured_type === 'web')
-            return `//github.com/${this.repo.owner}/${this.repo_name}/releases/tag/${this.repo.remote_version}`
+            return `https://github.com/${this.repo.owner}/${this.repo_name}/releases/tag/${this.repo.remote_version}`
 
-        return `//github.com/${this.repo.owner}/${this.repo_name}`
+        return `https://github.com/${this.repo.owner}/${this.repo_name}`
     }
 
     get externalLinkText() {
