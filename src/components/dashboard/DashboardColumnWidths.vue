@@ -31,7 +31,7 @@ import {
     moveColumnDivider,
 } from '@/plugins/dashboardNamedLayouts'
 
-@Component
+@Component({ emits: ['change', 'preview'] })
 class DashboardColumnWidths extends mixins(BaseMixin) {
     @Prop({ type: Array, required: true }) declare readonly widths: number[]
 

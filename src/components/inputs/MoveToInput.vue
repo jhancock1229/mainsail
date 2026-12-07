@@ -23,6 +23,7 @@ import { Component, Prop, VModel, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 
 @Component({
+    emits: ['submit'],
     components: {},
 })
 class MoveToInput extends mixins(BaseMixin) {

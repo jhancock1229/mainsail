@@ -6,8 +6,11 @@
 import { Component, Prop, Watch, toNative, Vue } from 'vue-facing-decorator'
 import { EditorView, basicSetup } from 'codemirror'
 import { EditorState } from '@codemirror/state'
+import { markRaw } from 'vue'
 
-@Component({})
+@Component({
+    emits: ['update:currentline', 'got-focus'],
+})
 class CodeStream extends Vue {
     @Prop({ type: Number, default: 0 }) declare currentline: number
     @Prop({ type: String, default: '' }) declare document: string
@@ -17,11 +20,18 @@ class CodeStream extends Vue {
     view: EditorView | undefined = undefined
 
     private mounted() {
-        this.view = new EditorView({
-            doc: this.document,
-            extensions: [basicSetup, EditorState.readOnly.of(true)],
-            parent: this.$refs['view'] as HTMLElement,
-        })
+        // markRaw: CodeMirror must not run through a reactive proxy
+        this.view = markRaw(
+            new EditorView({
+                doc: this.document,
+                extensions: [basicSetup, EditorState.readOnly.of(true)],
+                parent: this.$refs['view'] as HTMLElement,
+            })
+        )
+    }
+
+    beforeUnmount() {
+        this.view?.destroy()
     }
 
     mouseUp() {

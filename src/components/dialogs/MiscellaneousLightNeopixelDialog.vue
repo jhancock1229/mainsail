@@ -126,6 +126,7 @@ interface ColorData {
 }
 
 @Component({
+    emits: ['update-color'],
     components: { MiscellaneousLightNeopixelDialogPreset },
 })
 class MiscellaneousLightNeopixelDialog extends mixins(BaseMixin) {

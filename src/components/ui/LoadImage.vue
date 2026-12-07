@@ -16,7 +16,7 @@ type Status = 'pending' | 'loading' | 'loaded' | 'failed'
  * Preloads the image rendered by the #image slot and shows #preloader while loading
  * and #error when it failed. The #image slot must contain an element with a src (or data-src) attribute.
  */
-@Component
+@Component({ emits: ['onLoad', 'onError'] })
 class LoadImage extends Vue {
     status: Status = 'pending'
     src: string | null = null

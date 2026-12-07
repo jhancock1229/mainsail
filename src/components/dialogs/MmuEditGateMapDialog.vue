@@ -63,6 +63,7 @@ import ConfirmationDialog from '@/components/dialogs/ConfirmationDialog.vue'
 import { mdiCloseThick, mdiDatabaseEdit } from '@mdi/js'
 
 @Component({
+    emits: ['close'],
     components: { ConfirmationDialog },
 })
 class MmuEditGateMapDialog extends mixins(BaseMixin, MmuMixin) {

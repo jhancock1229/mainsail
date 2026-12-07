@@ -19,6 +19,7 @@
 </template>
 
 <script lang="ts">
+import { markRaw } from 'vue'
 import { Component, Prop, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { GuiWebcamStateWebcam } from '@/store/gui/webcams/types'
@@ -239,10 +240,12 @@ class WebrtcMediaMTX extends mixins(BaseMixin, WebcamMixin) {
         this.log('ice servers:', iceServers)
 
         // https://webrtc.org/getting-started/unified-plan-transition-guide
-        this.pc = new RTCPeerConnection({
-            iceServers,
-            sdpSemantics: 'unified-plan',
-        } as RTCConfiguration & { sdpSemantics?: string })
+        this.pc = markRaw(
+            new RTCPeerConnection({
+                iceServers,
+                sdpSemantics: 'unified-plan',
+            } as RTCConfiguration & { sdpSemantics?: string })
+        )
 
         const direction = 'sendrecv'
         this.pc.addTransceiver('video', { direction })

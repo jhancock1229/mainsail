@@ -41,6 +41,7 @@ import { GuiMaintenanceStateEntry } from '@/store/gui/maintenance/types'
 import HistoryListPanelDetailMaintenanceHistoryEntry from '@/components/dialogs/HistoryListPanelDetailMaintenanceHistoryEntry.vue'
 
 @Component({
+    emits: ['close-details-dialog'],
     components: { Panel, HistoryListPanelDetailMaintenanceHistoryEntry },
 })
 class HistoryListPanelPerformMaintenance extends mixins(BaseMixin) {

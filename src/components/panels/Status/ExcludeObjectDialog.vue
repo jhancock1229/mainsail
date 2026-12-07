@@ -45,6 +45,7 @@ import StatusPanelExcludeObjectDialogList from '@/components/panels/Status/Exclu
 import Panel from '@/components/ui/Panel.vue'
 import { mdiCloseThick, mdiSelectionRemove } from '@mdi/js'
 @Component({
+    emits: ['update:showDialog', 'update:name', 'update:bool'],
     components: { Panel, StatusPanelExcludeObjectDialogList, StatusPanelExcludeObjectDialogMap },
 })
 class StatusPanelExcludeObjectDialog extends mixins(BaseMixin) {

@@ -95,7 +95,7 @@ interface PrintingObject {
     size: number
 }
 
-@Component
+@Component({ emits: ['update:name', 'update:bool'] })
 class StatusPanelObjectsDialogMap extends mixins(BaseMixin) {
     @Prop({ required: false, default: '' }) readonly hoverName!: string
     @Ref() readonly tooltipObjectMap!: HTMLDivElement | undefined

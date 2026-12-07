@@ -32,6 +32,7 @@ import { mdiSwapHorizontal, mdiDownloadOutline, mdiEject, mdiAxisArrow, mdiDatab
 import MmuUnitGateMenuItem from '@/components/panels/Mmu/MmuUnitGateMenuItem.vue'
 
 @Component({
+    emits: ['edit-filament', 'select-gate'],
     components: { MmuUnitGateMenuItem },
 })
 class MmuUnitGateMenu extends mixins(BaseMixin, MmuMixin) {

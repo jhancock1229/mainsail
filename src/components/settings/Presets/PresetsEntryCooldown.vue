@@ -14,6 +14,7 @@ import SettingsRow from '@/components/settings/SettingsRow.vue'
 import { mdiPencil } from '@mdi/js'
 
 @Component({
+    emits: ['edit'],
     components: { SettingsRow },
 })
 class PresetsEntryCooldown extends mixins(BaseMixin) {

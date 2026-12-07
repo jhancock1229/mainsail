@@ -1,3 +1,4 @@
+import { markRaw } from 'vue'
 import { Component, Prop } from 'vue-facing-decorator'
 import BaseMixin from './base'
 import throttle from 'lodash.throttle'
@@ -24,7 +25,7 @@ export default class ResponsiveMixin extends BaseMixin {
     mounted() {
         if (this.breakpoints) {
             this.$nextTick(() => {
-                this.observer = new ResizeObserver(throttle(this.onResize, 50))
+                this.observer = markRaw(new ResizeObserver(throttle(this.onResize, 50)))
                 if (this.$el instanceof Element) {
                     this.observer.observe(this.$el)
                 }

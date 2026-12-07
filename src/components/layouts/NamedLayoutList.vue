@@ -123,6 +123,7 @@ export interface NamedLayoutListItem {
 }
 
 @Component({
+    emits: ['switch', 'export', 'rename', 'create', 'delete', 'import'],
     components: { LayoutNameDialog },
 })
 class NamedLayoutList extends mixins(BaseMixin) {

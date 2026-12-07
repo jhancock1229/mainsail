@@ -63,9 +63,12 @@
                     :disabled="isLocked"
                     :min="min"
                     :max="processedMax"
+                    :step="1"
                     :color="colorBar"
                     hide-details
-                    @end="changeSlider">
+                    @update:model-value="sliderCommit.update"
+                    @start="sliderCommit.start"
+                    @end="sliderCommit.end">
                     <template #prepend>
                         <v-icon :disabled="isLocked || value <= min" @click="decrement">{{ mdiMinus }}</v-icon>
                     </template>
@@ -84,6 +87,7 @@
 <script lang="ts">
 import { Component, Prop, Watch, mixins, toNative } from 'vue-facing-decorator'
 import { Debounce } from '@/plugins/debounce'
+import { SliderCommit } from '@/plugins/sliderCommit'
 import BaseMixin from '@/components/mixins/base'
 import { mdiLockOpenVariantOutline, mdiLockOutline, mdiMinus, mdiPlus, mdiRestart } from '@mdi/js'
 import { TranslateResult } from 'vue-i18n'
@@ -97,6 +101,8 @@ class ToolSlider extends mixins(BaseMixin) {
     mdiPlus = mdiPlus
 
     declare private timeout: ReturnType<typeof setTimeout>
+    // created() sets it: not reactive, and one per instance
+    declare sliderCommit: SliderCommit
     isLocked: boolean = false
     private invalidChars: string[] = ['e', 'E', '+']
 
@@ -122,6 +128,7 @@ class ToolSlider extends mixins(BaseMixin) {
     @Prop({ type: Number, default: 1 }) declare readonly multi: number
 
     created(): void {
+        this.sliderCommit = new SliderCommit(() => this.changeSlider())
         this.value = this.target * this.multi
         this.numInput = this.value
         this.startValue = this.target * this.multi
@@ -130,6 +137,10 @@ class ToolSlider extends mixins(BaseMixin) {
         if (this.value >= this.processedMax) {
             this.processedMax = (Math.ceil(this.value / this.dynamicStep) + 1) * this.dynamicStep
         }
+    }
+
+    beforeUnmount(): void {
+        this.sliderCommit.cancel()
     }
 
     @Watch('lockSliders', { immediate: true })

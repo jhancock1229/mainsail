@@ -23,7 +23,7 @@ import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { mdiCheckCircle } from '@mdi/js'
 
-@Component
+@Component({ emits: ['select'] })
 class ThemePresetCard extends mixins(BaseMixin) {
     @Prop({ type: String, required: true }) declare readonly presetId: string
     @Prop({ type: String, required: true }) declare readonly name: string

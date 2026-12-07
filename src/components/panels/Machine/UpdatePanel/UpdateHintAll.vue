@@ -52,6 +52,7 @@ import UpdateHintAlert from '@/components/panels/Machine/UpdatePanel/UpdateHintA
 import semver from 'semver'
 
 @Component({
+    emits: ['update-all'],
     components: { GitCommitsListDay, Panel, UpdateHintAlert },
 })
 class UpdateHintAll extends mixins(BaseMixin) {

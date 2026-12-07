@@ -7,6 +7,7 @@
 </template>
 
 <script lang="ts">
+import { markRaw } from 'vue'
 import { Component, Prop, Watch, toNative, Vue } from 'vue-facing-decorator'
 import { OverlayScrollbars, type PartialOptions } from 'overlayscrollbars'
 import {
@@ -33,9 +34,8 @@ class OverlayScrollbarsWrapper extends Vue {
     mounted() {
         const viewport = this.$refs.viewport as HTMLElement
         // the viewport is ours, so Vue keeps patching the slot content inside it
-        this.instance = OverlayScrollbars(
-            { target: this.$el as HTMLElement, elements: { viewport } },
-            this.mappedOptions
+        this.instance = markRaw(
+            OverlayScrollbars({ target: this.$el as HTMLElement, elements: { viewport } }, this.mappedOptions)
         )
     }
 

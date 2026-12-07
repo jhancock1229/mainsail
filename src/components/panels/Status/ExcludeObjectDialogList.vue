@@ -38,7 +38,7 @@ import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { mdiCloseCircle } from '@mdi/js'
 
-@Component
+@Component({ emits: ['update:name', 'update:bool', 'update:hoverName'] })
 class StatusPanelObjectsDialogList extends mixins(BaseMixin) {
     mdiCloseCircle = mdiCloseCircle
 

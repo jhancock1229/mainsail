@@ -32,6 +32,7 @@ import { caseInsensitiveSort } from '@/plugins/helpers'
 import { GuiMiscellaneousStateEntryLightgroup } from '@/store/gui/miscellaneous/types'
 
 @Component({
+    emits: ['edit-group', 'close', 'create-group'],
     components: {
         SettingsRow,
     },

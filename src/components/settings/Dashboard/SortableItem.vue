@@ -43,7 +43,7 @@ import {
 import DashboardLayoutsMixin from '@/components/mixins/dashboardLayouts'
 import { PanelDensity } from '@/plugins/dashboardNamedLayouts'
 
-@Component
+@Component({ emits: ['change-visible'] })
 class SettingsDashboardSortableItem extends mixins(DashboardLayoutsMixin) {
     /**
      * Icons

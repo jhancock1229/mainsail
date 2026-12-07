@@ -18,7 +18,7 @@
 import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 
-@Component
+@Component({ emits: ['close'] })
 class SettingsMiscellaneousTabLightPresets extends mixins(BaseMixin) {
     @Prop({ type: String, required: true }) readonly type!: string
     @Prop({ type: String, required: true }) readonly name!: string

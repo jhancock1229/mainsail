@@ -40,6 +40,7 @@
                             v-model="scrubPosition"
                             :hint="scrubPosition + '/' + scrubFileSize"
                             :max="scrubFileSize"
+                            :step="1"
                             density="compact"
                             min="0"
                             persistent-hint />
@@ -80,9 +81,9 @@
                                 </template>
                                 <template v-else>
                                     <v-btn v-if="showTrackingButton" class="mr-3" @click="tracking = !tracking">
-                                        <v-icon
-                                            class="mr-2"
-                                            v-html="tracking ? mdiToggleSwitch : mdiToggleSwitchOffOutline" />
+                                        <v-icon class="mr-2">
+                                            {{ tracking ? mdiToggleSwitch : mdiToggleSwitchOffOutline }}
+                                        </v-icon>
                                         {{ $t('GCodeViewer.Tracking') }}
                                     </v-btn>
                                     <v-btn @click="clearLoadedFile">
@@ -259,6 +260,7 @@
 <script lang="ts">
 import { Component, Prop, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '../mixins/base'
+import { markRaw } from 'vue'
 import GCodeViewer from '@sindarius/gcodeviewer'
 import axios, { AxiosProgressEvent, CancelTokenSource } from 'axios'
 import { escapePath, formatFilesize } from '@/plugins/helpers'
@@ -358,6 +360,9 @@ class Viewer extends mixins(BaseMixin) {
     fileData: string = ''
 
     resizeObserver: ResizeObserver | null = null
+    // mounted() is async: the router can unmount this instance (a deep link mounts the page twice during startup)
+    // before it is done, and the second instance then owns the canvas and the viewer
+    isUnmounted = false
 
     @Prop({ type: String, default: '', required: false }) declare filename: string
     @Ref('fileInput') declare fileInput: HTMLInputElement
@@ -377,15 +382,17 @@ class Viewer extends mixins(BaseMixin) {
         this.loadedFile = this.$store.state.gcodeviewer?.loadedFileBackup ?? null
         viewer = this.$store.state.gcodeviewer?.viewerBackup ?? null
         await this.init()
+        if (this.isUnmounted) return
 
         if (this.loadedFile !== null && viewer) this.scrubFileSize = viewer.fileSize
         if (viewer) this.fileData = viewer.fileData
 
-        this.resizeObserver = new ResizeObserver(() => this.handleResize())
+        this.resizeObserver = markRaw(new ResizeObserver(() => this.handleResize()))
         this.resizeObserver.observe(this.viewerCanvasContainer)
     }
 
     beforeUnmount() {
+        this.isUnmounted = true
         if (viewer) {
             viewer.gcodeProcessor.loadingProgressCallback = null
             this.$store.dispatch('gcodeviewer/setLoadedFileBackup', this.loadedFile)
@@ -475,6 +482,7 @@ class Viewer extends mixins(BaseMixin) {
             canvasElement.className = 'viewer'
             this.viewerCanvasContainer.appendChild(canvasElement)
             await this.$store.dispatch('gcodeviewer/setCanvasBackup', canvasElement)
+            if (this.isUnmounted) return
         } else {
             this.viewerCanvasContainer.appendChild(canvasElement)
             if (viewer?.gcodeProcessor) {
@@ -483,12 +491,14 @@ class Viewer extends mixins(BaseMixin) {
         }
 
         if (viewer === null) await this.viewerInit(canvasElement)
+        if (this.isUnmounted) return
 
         this.registerProgressCallback()
 
         if (this.$route.query?.filename && this.loadedFile !== this.$route.query?.filename?.toString()) {
             //TODO: test without sleep
             await this.sleep(1000) //Give the store a chance to initialize before loading the file.
+            if (this.isUnmounted) return
             await this.loadFile(this.$route.query.filename.toString())
         }
     }
