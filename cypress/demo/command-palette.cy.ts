@@ -1,4 +1,4 @@
-import { demo, openDashboard } from './support'
+import { demo, menusClosed, noneVisible, openDashboard } from './support'
 import { sel } from './selectors'
 
 const mod = Cypress.platform === 'darwin' ? '{meta}' : '{ctrl}'
@@ -6,7 +6,10 @@ const modLabel = Cypress.platform === 'darwin' ? '⌘' : 'Ctrl'
 
 const paletteDialog = `${sel.activeDialog}.command-palette`
 const input = () => cy.get(`${paletteDialog} .command-palette__input`)
+// the shortcut must not be typed while a closing overlay still holds the focus (see menusClosed in support.ts)
 const openPalette = () => {
+    menusClosed()
+    noneVisible('.settings-menu-dialog')
     cy.get('body').type(`${mod}k`)
     input().should('be.focused')
 }
@@ -61,6 +64,7 @@ const openPaletteSettings = () => {
 const closeSettings = () => {
     cy.get('.settings-menu-dialog .panel-toolbar button').last().click()
     cy.get(sel.activeDialog).should('not.exist')
+    noneVisible('.settings-menu-dialog')
 }
 
 describe('Command palette', () => {

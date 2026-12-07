@@ -2,7 +2,8 @@
 
 Status: **done** (B11, 2026-12-01). Stage A landed on develop, Stage B on `migration/vue3`; section 12 records what
 actually happened against these estimates. The merge of `migration/vue3` into develop and the Safari 13 device run
-(11.6) are still open. The text below is the plan as written; it names files that no longer exist.
+(11.6) are still open. The text below is the plan as written; it names files that no longer exist. What changes for
+users, in particular for `custom.css` themes written against Vuetify 2, is in [RELEASE-NOTES.md](RELEASE-NOTES.md).
 
 Original status: plan only. Nothing in `src/` has been changed by this document.
 Measured on `origin/develop` at `efa598c` on 2026-11-30. npm facts were taken with `npm view` on the same day.
@@ -754,6 +755,7 @@ For this reason `scripts/vue3-codemods/` and `tests/codemods/` are deleted only 
 | `docs/specs/`                                 | **not present** on develop; nothing to update                                                                                                                                                                                                                                                                                         |
 | `docs/helm-device-checklist.md`               | no Vue or Vuetify references found; recheck at B11                                                                                                                                                                                                                                                                                    |
 | `docs/vue3-migration/PLAN.md`                 | mark as done, and record the actual session counts per phase against the estimates                                                                                                                                                                                                                                                    |
+| `docs/vue3-migration/RELEASE-NOTES.md`        | (added after B11) what changes for `custom.css` authors: renamed variables and classes, overlays outside `#app`                                                                                                                                                                                                                       |
 
 ---
 
