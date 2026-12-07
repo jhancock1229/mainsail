@@ -56,7 +56,7 @@
 import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 
-@Component
+@Component({ emits: ['click-spool'] })
 class AfcFilamentReel extends mixins(BaseMixin) {
     @Prop({ type: String, default: '#ff0' }) readonly color!: string
     @Prop({ type: Number, default: 100 }) readonly percent!: number

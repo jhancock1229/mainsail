@@ -13,10 +13,7 @@ import { parse } from '@vue/compiler-sfc'
 
 // files that may not be edited right now, with the events they still emit undeclared. Remove an entry once the file
 // declares its events; an entry that no longer matches a finding is reported too.
-//   'click-spool' is not a DOM event, so it cannot run a handler twice.
-export const PENDING = {
-    'src/components/panels/Afc/AfcFilamentReel.vue': ['click-spool'],
-}
+export const PENDING = {}
 
 const EMIT_RE = /\$emit\(\s*(['"`])([^'"`]*)\1/g
 const DYNAMIC_EMIT_RE = /\$emit\(\s*(?!['"`])/g

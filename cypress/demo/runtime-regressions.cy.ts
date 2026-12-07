@@ -1,4 +1,4 @@
-import { demo, openDashboard, openDashboardSettings } from './support'
+import { demo, menusClosed, openDashboard, openDashboardSettings } from './support'
 import { sel } from './selectors'
 
 // Regressions of the Vue 3 migration that only show at run time: each test drives the real component against the
@@ -39,6 +39,8 @@ describe('Vue 3 runtime regressions', () => {
 
     // Vuetify 3 emits `end` only for a pointer drag: arrow keys changed the slider and sent nothing
     it('sends a slider change made with the keyboard once', () => {
+        // keys typed while a menu closes go to the element focused inside it (see menusClosed in support.ts)
+        menusClosed()
         toolhead()
             .contains(sel.row, /speed factor/i)
             .find(sel.sliderThumbContainer)
