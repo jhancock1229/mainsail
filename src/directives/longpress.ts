@@ -14,6 +14,14 @@ function resolveHandler(value: LongpressBinding): (e: LongpressEvent) => void {
     return (e: LongpressEvent) => value.handler(e, ...value.args)
 }
 
+// What a bound element holds: the binding value of the last render, and how to remove what beforeMount added.
+interface LongpressState {
+    value: LongpressBinding
+    teardown: () => void
+}
+
+const states = new WeakMap<HTMLElement, LongpressState>()
+
 /**
  * v-longpress[:delayMs]="handler" or "{ handler, args }". Registered in main.ts.
  */
@@ -34,13 +42,16 @@ export const Longpress: Directive<HTMLElement, LongpressBinding> = {
 
         const debounceTime = Number(binding.arg ?? 1000)
 
-        // Run Function
+        // Run Function. Vue 3 passes a new binding on every render, so the value of the latest render is read here,
+        // not the one of the first.
         const handler = (e: Partial<Touch> & { preventDefault: TouchEvent['preventDefault'] }) => {
-            resolveHandler(binding.value)(e)
+            const state = states.get(el)
+            if (state) resolveHandler(state.value)(e)
         }
 
         // Define variable
         let pressTimer: number | null = null
+        let selectTimer: number | null = null
         let startX = 0
         let startY = 0
         const moveThreshold = 10
@@ -63,7 +74,9 @@ export const Longpress: Directive<HTMLElement, LongpressBinding> = {
                 .querySelector('body')
                 ?.setAttribute('style', 'user-select: none; -webkit-user-select: none; -moz-user-select: none;')
 
-            setTimeout(() => {
+            if (selectTimer !== null) clearTimeout(selectTimer)
+            selectTimer = window.setTimeout(() => {
+                selectTimer = null
                 document.querySelector('body')?.setAttribute('style', '')
             }, debounceTime + 200)
 
@@ -126,5 +139,34 @@ export const Longpress: Directive<HTMLElement, LongpressBinding> = {
         el.addEventListener('dragstart', preventDragDuringLongpress)
 
         document.addEventListener('scroll', cancel, { passive: true })
+
+        states.set(el, {
+            value: binding.value,
+            teardown: () => {
+                cancel()
+                el.removeEventListener('touchstart', start)
+                el.removeEventListener('touchmove', cancelOnMove)
+                el.removeEventListener('touchend', cancel)
+                el.removeEventListener('touchcancel', cancel)
+                el.removeEventListener('dragstart', preventDragDuringLongpress)
+                document.removeEventListener('scroll', cancel)
+                // a press that started on this element must not leave text selection disabled on the page
+                if (selectTimer !== null) {
+                    clearTimeout(selectTimer)
+                    selectTimer = null
+                    document.querySelector('body')?.setAttribute('style', '')
+                }
+            },
+        })
+    },
+
+    updated(el: HTMLElement, binding: DirectiveBinding<LongpressBinding>) {
+        const state = states.get(el)
+        if (state) state.value = binding.value
+    },
+
+    beforeUnmount(el: HTMLElement) {
+        states.get(el)?.teardown()
+        states.delete(el)
     },
 }
