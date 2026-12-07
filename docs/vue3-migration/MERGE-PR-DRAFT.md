@@ -1,6 +1,6 @@
 # Draft: PR `migration/vue3` -> `develop`
 
-Status: DRAFT, not opened. Opening this PR needs the owner's approval. Merge method: **merge commit** (plan 7.3), so the per-phase history stays visible. Update the numbers marked (*) after the last PRs land.
+Status: DRAFT, not opened. Opening this PR needs the owner's approval. Merge method: **merge commit** (plan 7.3), so the per-phase history stays visible. Numbers below are from `migration/vue3` at e860a54 (all review fixes and the Safari 15.4 floor merged).
 
 ## Description
 
@@ -24,13 +24,13 @@ How it was done: 11 prep PRs on `develop` while still on Vue 2 (selector map, lo
 - Same features. Visual differences are intended and small (Vuetify 3 spacing and focus styles). The visual-baseline spec shows no unexplained difference.
 - **Custom CSS (`custom.css`) written for Vuetify 2 will stop matching.** See `docs/vue3-migration/RELEASE-NOTES.md` (variable renames, class renames, overlays now render outside `#app`).
 - Browser floor is Safari/iOS 15.4. Older iOS devices (iPhone 5s/6, old iPads stuck on iOS 12) are no longer supported.
-- JS is about 4% smaller overall; the Safari 15.4 floor removed core-js and the polyfill chunk (about 77 kB gzip less in that step).
+- JS gzip total is about 2.55 MB (2,547,969 B across `dist/assets/*.js`), roughly 2% below the Vue 2 build; CSS gzip is about 88 kB. The Safari 15.4 floor removed core-js and the polyfill chunk (about 77 kB gzip less in that step).
 
 ## Verification
 
-- CI: build, lint, format, type check (`vue-tsc`, no ratchet), unit tests (1,5xx*), template and locale compile check, class guard, emits guard, browser-floor check, bundle size, demo suite 304/304*.
+- CI: build, lint, format, type check (`vue-tsc`, no ratchet), unit tests (1,577), template and locale compile check (415 templates, 24,734 locale strings), class guard (0 findings in 698 files), emits guard, browser-floor check, bundle size, demo suite 304/304 (CI; one palette-shortcut flake passed on rerun).
 - Independent reviews (Fable) of B8, B11 and the whole branch against `develop`. The whole-branch review found two blockers and four important regressions that no test caught (Enter in number inputs sending `undefined=undefined` G-code and double move-to; presets not saveable; editor highlighting/empty editor; slow typing in the config editor; sliders ignoring the keyboard; a viewer icon rendering as text). All fixed in #46 and #47 with regression tests and new guards.
-- WebKit (Playwright 26.6) simulation: all pages load with 0 errors on iPhone and desktop profiles. Not a real Safari 15.4 device.
+- WebKit (Playwright 26.6) simulation of the final head: all seven pages (dashboard, console, files, history, heightmap, timelapse, config) load with 0 console and page errors on iPhone 13 and 1500px desktop profiles. Not a real Safari 15.4 device.
 
 ## Risks and rollback
 
