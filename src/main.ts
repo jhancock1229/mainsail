@@ -9,9 +9,8 @@ import { WebSocketPlugin } from '@/plugins/webSocketClient'
 import { getSocket } from '@/plugins/socket'
 import { installKioskGuards } from '@/plugins/kioskGuard'
 import LoadImage from '@/components/ui/LoadImage.vue'
-// vue-toast-notification: the default import of this UMD package resolves to the whole exports object
-// under Vite, so app.use() would silently install nothing. Use the named export.
-import { ToastPlugin } from 'vue-toast-notification'
+// vue-toast-notification renders messages with innerHTML: install the wrapper that escapes them as $toast
+import { SafeToastPlugin } from '@/plugins/toast'
 import 'vue-toast-notification/dist/theme-sugar.css'
 //overlayscrollbars
 import OverlayScrollbars from '@/components/ui/OverlayScrollbars.vue'
@@ -35,7 +34,7 @@ import { startPrintTimelineRecording } from '@/plugins/printTimeline'
 
 const app = createApp(App)
 
-app.use(vuetify).use(router).use(store).use(i18n).use(ToastPlugin, { duration: 3000 })
+app.use(vuetify).use(router).use(store).use(i18n).use(SafeToastPlugin, { duration: 3000 })
 
 app.directive('longpress', Longpress)
 app.directive('responsive-class', ResponsiveClass)

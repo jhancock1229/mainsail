@@ -7,7 +7,7 @@
         transition="slide-y-transition"
         :min-width="isMobile ? '100%' : undefined">
         <template #activator="{ props }">
-            <v-btn icon variant="text" rounded="0" class="minwidth-0" v-bind="props">
+            <v-btn icon variant="text" rounded="0" class="minwidth-0 notification-menu__button" v-bind="props">
                 <v-badge
                     :content="notifications.length <= 9 ? notifications.length : '9+'"
                     :model-value="notifications.length > 0"

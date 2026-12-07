@@ -105,6 +105,37 @@ const seedHistory = () => {
 }
 seedHistory()
 
+// stored XSS payloads, as a history note, slicer metadata and an announcement could carry them (/demo/xss). Each one
+// sets window.__xss when it runs, so cypress/demo/sanitise-html.cy.ts can tell that none of them did.
+const XSS_PAYLOADS = [
+    '<img src=x onerror="window.__xss=\'img\'">',
+    "<script>window.__xss='script'</script>",
+    '<svg onload="window.__xss=\'svg\'"></svg>',
+    '<a href="javascript:window.__xss=\'href\'">javascript link</a>',
+]
+const XSS_TEXT = (label) => `${label} <b>bold</b>\n${XSS_PAYLOADS.join('')} see https://docs.mainsail.xyz/`
+let announcements = null
+const injectXss = () => {
+    const job = historyJobs[0]
+    job.note = XSS_TEXT('Job note')
+    job.metadata.slicer = `<img src=x onerror="window.__xss='slicer'">DemoSlicer`
+    announcements = [
+        {
+            entry_id: 'mainsail/xss',
+            url: "javascript:window.__xss='announcement-url'",
+            title: 'XSS announcement',
+            description: XSS_TEXT('Announcement'),
+            priority: 'normal',
+            date: Math.floor(Date.now() / 1000) - 3600,
+            dismissed: false,
+            date_dismissed: null,
+            dismiss_wake: null,
+            source: 'moonraker',
+            feed: 'mainsail',
+        },
+    ]
+}
+
 const CHAMBER = 'temperature_sensor chamber'
 const MCU = 'temperature_sensor mcu_temp'
 const ELECTRONICS_FAN = 'temperature_fan electronics'
@@ -747,6 +778,10 @@ const handlers = {
             },
         ],
     }),
+    'server.announcements.list': () =>
+        announcements === null
+            ? recorded('server.announcements.list', {})
+            : { entries: clone(announcements), feeds: ['moonraker', 'klipper', 'mainsail'] },
     'server.history.list': (params) => {
         const start = params.start ?? 0
         const jobs = historyJobs.slice(start, start + (params.limit ?? 50))
@@ -900,6 +935,7 @@ const controls = {
             lastJobId: historyJobs.find((entry) => entry.filename === 'tool_tray.gcode')?.job_id ?? null,
             baselineLength: 0,
         }),
+    xss: injectXss,
     status: () => {},
 }
 
@@ -916,6 +952,7 @@ controls.reset = () => {
     uploadLog.length = 0
     seedPresets()
     seedHistory()
+    announcements = null
     removeUploads()
 }
 

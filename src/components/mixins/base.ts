@@ -172,6 +172,8 @@ export default class BaseMixin extends Vue {
 
         try {
             const url = new URL(baseurl)
+            // the Spoolman address is opened with window.open() and links: only http(s)
+            if (!['http:', 'https:'].includes(url.protocol)) return undefined
             if (['localhost', '127.0.0.1', '::1'].includes(url.hostname)) {
                 url.hostname = this.$store.state.socket.hostname
             }

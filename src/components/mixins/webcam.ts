@@ -11,6 +11,8 @@ import {
 } from '@mdi/js'
 import BaseMixin from '@/components/mixins/base'
 
+const WEBCAM_PROTOCOLS = ['http:', 'https:', 'ws:', 'wss:']
+
 @Component
 export default class WebcamMixin extends mixins(BaseMixin) {
     convertUrl(baseUrl: string, printerUrl: string | null) {
@@ -29,6 +31,10 @@ export default class WebcamMixin extends mixins(BaseMixin) {
 
             if (!ports.includes(this.hostPort)) url.port = this.hostPort.toString()
         }
+
+        // the webcam config comes from the Moonraker database: a javascript: or data: URL in an <iframe> would run in
+        // Mainsail's origin, so only stream protocols are passed on
+        if (!WEBCAM_PROTOCOLS.includes(url.protocol)) return 'about:blank'
 
         return decodeURIComponent(url.toString())
     }

@@ -46,7 +46,7 @@
                 </v-row>
                 <v-row>
                     <v-col>
-                        <p class="text-center mb-0" v-html="$t('BedScrews.Description')" />
+                        <p class="text-center mb-0" v-html="descriptionHtml" />
                     </v-col>
                 </v-row>
             </v-card-text>
@@ -74,6 +74,7 @@ import Responsive from '@/components/ui/Responsive.vue'
 
 import { mdiArrowCollapseDown, mdiInformation, mdiCloseThick } from '@mdi/js'
 import ControlMixin from '@/components/mixins/control'
+import { sanitizeHtml } from '@/plugins/sanitizeHtml'
 @Component({
     components: { Panel, Responsive },
 })
@@ -81,6 +82,11 @@ class TheBedScrewsDialog extends mixins(BaseMixin, ControlMixin) {
     mdiArrowCollapseDown = mdiArrowCollapseDown
     mdiInformation = mdiInformation
     mdiCloseThick = mdiCloseThick
+
+    // the translation carries <b> markup; translations are contributed, so they are sanitised like any other HTML
+    get descriptionHtml() {
+        return sanitizeHtml(this.$t('BedScrews.Description').toString())
+    }
 
     get showDialog() {
         if (!this.boolBedScrewsDialog) return false

@@ -13,6 +13,7 @@
 
 <script lang="ts">
 import { convertName } from '@/plugins/helpers'
+import { escapeHtml } from '@/plugins/sanitizeHtml'
 import { Component, Watch, Ref, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '../mixins/base'
 import { PrinterTempHistoryStateSerie, PrinterTempHistoryStateSourceEntry } from '@/store/printer/tempHistory/types'
@@ -310,7 +311,7 @@ class TempChart extends mixins(BaseMixin, ThemeMixin, DashboardPanelDensityMixin
             if (displayName.indexOf(' ') !== -1) displayName = displayName.substring(displayName.indexOf(' ') + 1)
 
             outputRows += '<div class="v-row">'
-            outputRows += `<div class="v-col-auto py-0">${entry.marker}<span class='ml-2'>${convertName(displayName)}:</span></div>`
+            outputRows += `<div class="v-col-auto py-0">${entry.marker}<span class='ml-2'>${escapeHtml(convertName(displayName))}:</span></div>`
             outputRows += '<div class="v-col text-right py-0 font-weight-bold">'
 
             const seriesNameTemperature = `${baseSeriesName}-temperature`

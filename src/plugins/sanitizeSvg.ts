@@ -1,8 +1,17 @@
 import DOMPurify from 'dompurify'
 
+const SVG_PROFILE = { USE_PROFILES: { svg: true, svgFilters: true } }
+
+/** Sanitise SVG source with DOMPurify's SVG profile and return the markup, for rendering a whole SVG file inline. */
+export function sanitizeSvgMarkup(source: unknown): string {
+    if (typeof source !== 'string' || source === '') return ''
+
+    return DOMPurify.sanitize(source, SVG_PROFILE) as string
+}
+
 /** Sanitise SVG source with DOMPurify's SVG profile and split it into root attributes and inner markup. */
 export function sanitizeSvg(source: string): { attrs: Record<string, string>; markup: string } | null {
-    const clean = DOMPurify.sanitize(source, { USE_PROFILES: { svg: true, svgFilters: true } })
+    const clean = sanitizeSvgMarkup(source)
     const container = document.createElement('div')
     container.innerHTML = clean
     const svg = container.querySelector('svg')
