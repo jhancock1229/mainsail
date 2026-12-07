@@ -13,7 +13,7 @@ export const getters: GetterTree<ServerState, RootState> = {
                 const date = events.length ? events[0].date : new Date()
                 let message = ''
 
-                message += '- Type <a class="command text-primary">HELP</a> to get a list of available commands.\n'
+                message += '- Type HELP to get a list of available commands.\n'
                 message += '- Click on the "?" button to get a searchable list.\n'
                 message += '- Commands in the console are clickable and will be placed into the input field.\n'
                 message +=
@@ -24,7 +24,11 @@ export const getters: GetterTree<ServerState, RootState> = {
                     id: 'console-help',
                     date: date,
                     message: message,
-                    formatMessage: formatConsoleMessage(message),
+                    // the HELP command link is added after sanitising: classes never come from the message
+                    formatMessage: formatConsoleMessage(message).replace(
+                        'Type HELP to',
+                        'Type <a class="command text-primary">HELP</a> to'
+                    ),
                     type: 'response',
                 })
             }

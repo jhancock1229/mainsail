@@ -61,7 +61,7 @@ import BaseMixin from '@/components/mixins/base'
 import Panel from '@/components/ui/Panel.vue'
 import { mdiCloseThick, mdiNotebook, mdiPencil } from '@mdi/js'
 import { GuiMaintenanceStateEntry } from '@/store/gui/maintenance/types'
-import { sanitizeHtml } from '@/plugins/sanitizeHtml'
+import { textToHtml } from '@/plugins/sanitizeHtml'
 import HistoryListPanelDetailMaintenanceHistoryEntry from '@/components/dialogs/HistoryListPanelDetailMaintenanceHistoryEntry.vue'
 import HistoryListPanelPerformMaintenance from '@/components/dialogs/HistoryListPanelPerformMaintenance.vue'
 
@@ -83,9 +83,9 @@ class HistoryListPanelDetailMaintenance extends mixins(BaseMixin) {
         return this.formatDateTime(this.item.start_time * 1000, false)
     }
 
-    // maintenance notes are stored in the Moonraker database
+    // maintenance notes are plain text from a textarea, stored in the Moonraker database
     get note() {
-        return sanitizeHtml(this.item.note?.replaceAll('\n', '<br>'))
+        return textToHtml(this.item.note)
     }
 
     get showPerformButton() {

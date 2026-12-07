@@ -148,7 +148,7 @@ import {
     mdiTextBoxSearch,
 } from '@mdi/js'
 import { CLOSE_CONTEXT_MENU, EventBus } from '@/plugins/eventBus'
-import { escapeHtml, sanitizeHtml } from '@/plugins/sanitizeHtml'
+import { escapeHtml, textToHtml } from '@/plugins/sanitizeHtml'
 import {
     convertPrintStatusIcon,
     convertPrintStatusIconColor,
@@ -207,11 +207,9 @@ class HistoryListPanel extends mixins(BaseMixin) {
         return lastSlash > 0 ? '/' + this.item.filename.slice(0, lastSlash) : ''
     }
 
-    // the note is stored in the Moonraker database and may be edited by anyone with access to it
+    // the note is plain text from a textarea, stored in the Moonraker database: escaped, with line breaks and links
     get noteHtml(): string {
-        if (!this.item.note) return ''
-
-        return sanitizeHtml(this.item.note.replaceAll('\n', '<br />'))
+        return textToHtml(this.item.note)
     }
 
     get smallThumbnail() {

@@ -12,10 +12,10 @@ import WebcamMixin from '@/components/mixins/webcam'
 import BaseMixin from '@/components/mixins/base'
 import { toNative } from 'vue-facing-decorator'
 
-// Every component that renders server-provided strings as HTML, fed with stored XSS payloads. Each payload sets
-// window.__xss if it runs; the rendered result must keep the text and carry nothing active.
+// Every component that renders server-provided strings as HTML, fed with stored XSS payloads. jsdom runs no script
+// from markup set with innerHTML, so these tests check the structure: the rendered result must keep the text and carry
+// nothing active. cypress/demo/sanitise-html.cy.ts checks in a real browser that the payloads do not run.
 
-type XssWindow = Window & { __xss?: string }
 type Getter = (this: unknown) => unknown
 
 const IMG = `<img src=x onerror="window.__xss='img'">`
@@ -48,21 +48,18 @@ const expectInert = (host: HTMLElement) => {
     }
 }
 
-afterEach(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 20))
-    expect((window as XssWindow).__xss).toBeUndefined()
+afterEach(() => {
     document.body.innerHTML = ''
 })
 
 describe('history list', () => {
-    it('renders a job note with its formatting and line breaks, without the payloads', () => {
+    it('shows a job note as plain text with line breaks and links, payloads included as text', () => {
         const host = render(getter(HistoryListEntryJob, 'noteHtml').call({ item: { note: NOTE } }))
 
         expectInert(host)
-        expect(host.querySelector('b')?.textContent).toBe('nozzle')
         expect(host.querySelector('br')).not.toBeNull()
-        expect(host.textContent).toContain('Changed the nozzle')
-        expect(host.textContent).toContain('link')
+        expect(host.textContent).toBe(NOTE.replace('\n', ''))
+        expect(host.querySelector('a')?.getAttribute('href')).toBe('https://docs.mainsail.xyz/')
         expect(getter(HistoryListEntryJob, 'noteHtml').call({ item: {} })).toBe('')
     })
 
@@ -89,16 +86,16 @@ describe('history list', () => {
 })
 
 describe('maintenance', () => {
-    it('renders the maintenance note and the note of a performed maintenance without the payloads', () => {
+    it('shows the maintenance note and the note of a performed maintenance as plain text', () => {
         const note = render(getter(HistoryListPanelDetailMaintenance, 'note').call({ item: { note: NOTE } }))
         expectInert(note)
-        expect(note.querySelector('b')?.textContent).toBe('nozzle')
+        expect(note.textContent).toBe(NOTE.replace('\n', ''))
 
         const performed = render(
             getter(HistoryListPanelDetailMaintenanceHistoryEntry, 'note').call({ item: { perform_note: NOTE } })
         )
         expectInert(performed)
-        expect(performed.textContent).toContain('Changed the nozzle')
+        expect(performed.textContent).toBe(NOTE.replace('\n', ''))
         expect(getter(HistoryListPanelDetailMaintenanceHistoryEntry, 'note').call({ item: {} })).toBe('')
     })
 })

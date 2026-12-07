@@ -29,6 +29,15 @@ jobs:
       - name: Vuetify 2 classes and selectors
         run: npm run check:vue2-classes
 
+      - name: Declared emits
+        run: npm run check:emits
+
+      - name: HTML and URL sinks
+        run: npm run check:html-sinks
+
+      - name: Templates and locales compile
+        run: npm run check:compile
+
   check-translations:
     name: Check translations
     runs-on: ubuntu-latest

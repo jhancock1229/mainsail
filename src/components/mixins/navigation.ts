@@ -4,7 +4,7 @@ import { mdiLinkVariant, mdiViewDashboardOutline } from '@mdi/js'
 import BaseMixin from '@/components/mixins/base'
 import { PrinterStateKlipperConfig } from '@/store/printer/types'
 import { GuiNavigationStateEntry } from '@/store/gui/navigation/types'
-import { safeUrl } from '@/plugins/sanitizeHtml'
+import { NAVI_LINK_URL, safeUrl } from '@/plugins/sanitizeHtml'
 
 export interface NaviPoint {
     type: 'link' | 'route'
@@ -145,7 +145,7 @@ export default class NavigationMixin extends mixins(BaseMixin) {
                 title: item.title ?? 'Unknown',
                 icon: item.icon ?? mdiLinkVariant,
                 // .theme/navi.json is a file in the config directory: no javascript: or data: links
-                href: safeUrl(item.href, { allowRelative: true }) ?? '#',
+                href: safeUrl(item.href, NAVI_LINK_URL) ?? '#',
                 target: item.target ?? undefined,
                 position: item.position ?? 999,
             } as NaviPoint)

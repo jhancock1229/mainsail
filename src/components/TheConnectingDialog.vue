@@ -18,7 +18,12 @@
                     <v-divider class="mt-4 mb-5" />
                 </template>
                 <div class="text-center mt-3">
-                    <v-btn v-if="helpButtonUrl" class="text-disabled mr-3" :href="helpButtonUrl" target="_blank">
+                    <v-btn
+                        v-if="helpButtonUrl"
+                        class="text-disabled mr-3"
+                        :href="helpButtonUrl"
+                        target="_blank"
+                        rel="noopener noreferrer">
                         <v-icon start>{{ mdiHelp }}</v-icon>
                         {{ $t('ConnectionDialog.Help') }}
                     </v-btn>

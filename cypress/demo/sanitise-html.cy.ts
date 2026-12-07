@@ -35,14 +35,18 @@ describe('Server-provided HTML is sanitised', () => {
         slicerCell().should('contain', `<img src=x onerror="window.__xss='slicer'">DemoSlicer`)
         expectNoActiveContent(slicerCell())
 
-        // the note shows in the tooltip of its icon: formatting kept, payloads gone
+        // the note is plain text from a textarea: it shows in the tooltip of its icon as typed, markup included, with
+        // its line break and a link for the URL
         newestJob().find('td.text-right').find(sel.icon).first().trigger('mouseenter')
         cy.get(sel.activeTooltip)
-            .should('contain', 'Job note')
-            .and('contain', 'javascript link')
+            .should('contain', 'Job note <b>bold</b>')
+            .and('contain', `<img src=x onerror="window.__xss='img'">`)
             .and('contain', 'see https://docs.mainsail.xyz/')
-        cy.get(sel.activeTooltip).find('b').should('have.text', 'bold')
+        cy.get(sel.activeTooltip).find('b').should('not.exist')
         cy.get(sel.activeTooltip).find('br').should('exist')
+        cy.get(sel.activeTooltip)
+            .find('a[href="https://docs.mainsail.xyz/"]')
+            .should('have.attr', 'rel', 'noopener noreferrer')
         expectNoActiveContent(cy.get(sel.activeTooltip))
 
         payloadsDidNotRun()
@@ -68,6 +72,23 @@ describe('Server-provided HTML is sanitised', () => {
 
         // the title is not a link: its javascript: URL is dropped
         cy.contains(sel.activeMenu, 'XSS announcement').closest('a').should('not.exist')
+
+        payloadsDidNotRun()
+    })
+
+    it('shows a G-code response without its styles, forms, images or command links', () => {
+        cy.visit('/console')
+        const entry = () => cy.contains('.console-message', 'XSS console', { timeout: 15000 })
+
+        entry().should('contain', 'cover').and('contain', 'FIRMWARE_RESTART')
+        entry().should(($entry) => {
+            expect($entry.find('[style], form, input, img, a.command, [class~="command"]')).to.have.length(0)
+        })
+        // the injected link is no command: clicking it puts nothing into the input
+        entry().contains('a', 'FIRMWARE_RESTART').click()
+        cy.get(`${sel.main} textarea, ${sel.main} input[type="text"]`).each(($field) => {
+            expect(($field[0] as HTMLInputElement).value).not.to.contain('FIRMWARE_RESTART')
+        })
 
         payloadsDidNotRun()
     })

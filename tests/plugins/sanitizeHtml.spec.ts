@@ -1,8 +1,19 @@
 // @vitest-environment jsdom
+import fs from 'node:fs'
 import { afterEach, describe, expect, it } from 'vitest'
 import DOMPurify from 'dompurify'
-import { escapeHtml, safeUrl, sanitizeHtml, sanitizeHtmlWithLinks, textToHtml } from '@/plugins/sanitizeHtml'
-import { sanitizeSvgMarkup } from '@/plugins/sanitizeSvg'
+import {
+    MAX_HTML_LENGTH,
+    MAX_HTML_TAGS,
+    NAVI_LINK_URL,
+    escapeHtml,
+    exceedsHtmlLimits,
+    safeUrl,
+    sanitizeHtml,
+    sanitizeHtmlWithLinks,
+    textToHtml,
+} from '@/plugins/sanitizeHtml'
+import { filterSvgStyle, sanitizeSvg, sanitizeSvgMarkup } from '@/plugins/sanitizeSvg'
 
 type XssWindow = Window & { __xss?: string }
 
@@ -94,7 +105,7 @@ describe('sanitizeHtml', () => {
         )
     })
 
-    it('keeps http, https and mailto links and adds rel="noopener noreferrer"', () => {
+    it('keeps http, https and mailto links and makes them open a new tab with rel="noopener noreferrer"', () => {
         const host = render(
             sanitizeHtml(
                 '<a href="https://mainsail.xyz" target="_blank">site</a><a href="http://printer.local">local</a><a href="mailto:a@b.c">mail</a>'
@@ -107,8 +118,14 @@ describe('sanitizeHtml', () => {
             'mailto:a@b.c',
         ])
         expect(links.map((link) => link.rel)).toEqual(Array(3).fill('noopener noreferrer'))
-        expect(links[0].target).toBe('_blank')
-        expect(links[1].hasAttribute('target')).toBe(false)
+        // untrusted links never navigate Mainsail itself away: all of them open a new tab
+        expect(links.map((link) => link.target)).toEqual(Array(3).fill('_blank'))
+    })
+
+    it('forces target="_blank" whatever target a link had', () => {
+        const html = '<a href="https://a.test" target="_BLANK">a</a><a href="https://b.test" target="_self">b</a>'
+        const links = Array.from(render(sanitizeHtml(html)).querySelectorAll('a'))
+        expect(links.map((link) => link.getAttribute('target'))).toEqual(['_blank', '_blank'])
     })
 
     it('drops relative and protocol-relative links and targets other than _blank', () => {
@@ -123,12 +140,39 @@ describe('sanitizeHtml', () => {
 
     it('does not take rel or class from the input, but adds the link class it is given', () => {
         const html = '<a href="https://x.test" rel="opener" class="evil" id="x" data-x="1">x</a>'
-        expect(sanitizeHtml(html)).toBe('<a href="https://x.test" rel="noopener noreferrer">x</a>')
+        expect(sanitizeHtml(html)).toBe('<a href="https://x.test" target="_blank" rel="noopener noreferrer">x</a>')
         expect(sanitizeHtml(html, { linkClass: 'text-info' })).toBe(
-            '<a href="https://x.test" rel="noopener noreferrer" class="text-info">x</a>'
+            '<a href="https://x.test" target="_blank" rel="noopener noreferrer" class="text-info">x</a>'
         )
-        // a class list that is not plain class names is ignored
+        // a class list that is not plain class names separated by single spaces is ignored
         expect(sanitizeHtml(html, { linkClass: '" onclick="x' })).not.toContain('onclick')
+        expect(sanitizeHtml(html, { linkClass: 'text-info\nevil' })).not.toContain('class=')
+        expect(sanitizeHtml(html, { linkClass: 'a  b' })).not.toContain('class=')
+    })
+
+    it('empties the is attribute (the serialiser writes it back when it is removed)', () => {
+        expect(sanitizeHtml('<div is="x-evil">d</div>')).toBe('<div is="">d</div>')
+    })
+
+    it('shows input above the size limits as escaped text, quickly', () => {
+        let start = performance.now()
+        expect(sanitizeHtml('<div>'.repeat(50_000) + 'x')).toBe(
+            escapeHtml(('<div>'.repeat(50_000) + 'x').slice(0, MAX_HTML_LENGTH)) + '…'
+        )
+        // too many tags in a short input: escaped as a whole
+        expect(sanitizeHtml('<div>'.repeat(10_000) + 'x')).toBe(escapeHtml('<div>'.repeat(10_000) + 'x'))
+        expect(performance.now() - start).toBeLessThan(500)
+
+        start = performance.now()
+        const long = sanitizeHtml('<b>x</b>' + 'y'.repeat(MAX_HTML_LENGTH))
+        expect(long.startsWith('&lt;b&gt;x&lt;/b&gt;')).toBe(true)
+        expect(long.endsWith('…')).toBe(true)
+        expect(performance.now() - start).toBeLessThan(500)
+
+        // below the limits markup is still parsed
+        expect(sanitizeHtml('<b>x</b>'.repeat(MAX_HTML_TAGS / 2))).toBe('<b>x</b>'.repeat(MAX_HTML_TAGS / 2))
+        expect(exceedsHtmlLimits('<b>'.repeat(MAX_HTML_TAGS + 1))).toBe(true)
+        expect(textToHtml('<'.repeat(MAX_HTML_LENGTH + 1)).endsWith('…')).toBe(true)
     })
 
     it('returns an empty string for empty input and non-strings', () => {
@@ -204,6 +248,24 @@ describe('textToHtml', () => {
         expect(host.querySelector('a')?.getAttribute('href')).toBe('https://a.test/')
         expect(host.querySelector('[onmouseover]')).toBeNull()
     })
+
+    it('keeps plain text notes complete, angle brackets included', () => {
+        expect(render(textToHtml('contact <me@example.org> about it')).textContent).toBe(
+            'contact <me@example.org> about it'
+        )
+        expect(render(textToHtml('Vec<int> x; if (a<b) y')).textContent).toBe('Vec<int> x; if (a<b) y')
+    })
+
+    it('ends a linked URL at a bidi control character', () => {
+        for (const html of [
+            textToHtml('https://a.test/\u202Egpj.exe'),
+            sanitizeHtmlWithLinks('https://a.test/\u2066x'),
+        ]) {
+            const link = render(html).querySelector('a')
+            expect(link?.getAttribute('href')).toBe('https://a.test/')
+            expect(link?.textContent).toBe('https://a.test/')
+        }
+    })
 })
 
 describe('sanitizeSvgMarkup', () => {
@@ -223,9 +285,63 @@ describe('sanitizeSvgMarkup', () => {
         expect(host.innerHTML).not.toContain('javascript:')
     })
 
-    it('returns an empty string for empty input and non-strings', () => {
+    it('removes <style> elements, layout CSS and class names, so a file cannot restyle or cover the page', () => {
+        const css = `<svg xmlns="http://www.w3.org/2000/svg"><style>#victim{display:none} body{background:url(https://evil.example/leak)}</style><rect class="position-fixed" width="1" height="1" /></svg>`
+        const overlay = `<svg xmlns="http://www.w3.org/2000/svg" style="position:fixed;inset:0;z-index:99999;fill:red"><rect width="1" height="1" style="display:none;fill:#123456;stroke-width:2" /></svg>`
+
+        const styled = render(sanitizeSvgMarkup(css))
+        expect(styled.querySelector('style')).toBeNull()
+        expect(styled.querySelector('rect')?.hasAttribute('class')).toBe(false)
+        expect(styled.innerHTML).not.toContain('evil.example')
+
+        const covered = render(sanitizeSvgMarkup(overlay))
+        expect(covered.querySelector('svg')?.getAttribute('style')).toBe('fill:red')
+        expect(covered.querySelector('rect')?.getAttribute('style')).toBe('fill:#123456;stroke-width:2')
+        expect(sanitizeSvg(overlay)?.attrs.style).toBe('fill:red')
+    })
+
+    it('removes external references and keeps same-document gradient references', () => {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+            <defs><linearGradient id="g"><stop offset="0" stop-color="red" /></linearGradient><path id="p" d="M0 0h1" /></defs>
+            <image href="https://evil.example/x.png" /><feImage href="https://evil.example/f.png" />
+            <use href="#p" /><use xlink:href="https://evil.example/s.svg#p" />
+            <rect fill="url(#g)" width="1" height="1" />
+            <rect fill="url(https://evil.example/f)" filter="url('https://evil.example/x')" width="1" height="1" />
+            <rect style="fill:url(https://evil.example/s)" width="1" height="1" />
+            <rect style="fill:u\\72l(https://evil.example/e)" width="1" height="1" />
+            <animate attributeName="href" to="javascript:alert(1)" /><set attributeName="href" to="https://evil.example" />
+        </svg>`
+        const host = render(sanitizeSvgMarkup(svg))
+
+        expect(host.innerHTML).not.toContain('evil.example')
+        // DOMPurify's SVG profile has no <use> at all
+        expect(host.querySelectorAll('image, feImage, animate, set, use')).toHaveLength(0)
+        expect(host.querySelector('rect')?.getAttribute('fill')).toBe('url(#g)')
+        expect(host.querySelectorAll('rect')).toHaveLength(4)
+    })
+
+    it('keeps the painting properties of a style attribute only', () => {
+        expect(filterSvgStyle('fill:#fff; position:absolute; stroke : red ;transform:scale(9)')).toBe(
+            'fill:#fff;stroke : red'
+        )
+        expect(filterSvgStyle('fill:red !important')).toBe('')
+        expect(filterSvgStyle('fill:url(#a)')).toBe('fill:url(#a)')
+        expect(filterSvgStyle('fill:url(x)')).toBe('')
+    })
+
+    it('keeps the bundled theme logos drawable', () => {
+        for (const file of fs.readdirSync('public/img/themes').filter((name) => name.endsWith('.svg'))) {
+            const source = fs.readFileSync(`public/img/themes/${file}`, 'utf8')
+            const clean = sanitizeSvg(source)
+            expect(clean, file).not.toBeNull()
+            expect(clean?.markup.length, file).toBeGreaterThan(source.length / 3)
+        }
+    })
+
+    it('returns an empty string for empty input, non-strings and files above the size limit', () => {
         expect(sanitizeSvgMarkup('')).toBe('')
         expect(sanitizeSvgMarkup(null)).toBe('')
+        expect(sanitizeSvgMarkup('<svg>' + ' '.repeat(MAX_HTML_LENGTH * 10) + '</svg>')).toBe('')
     })
 })
 
@@ -250,6 +366,22 @@ describe('safeUrl', () => {
     ])('rejects %j', (url) => {
         expect(safeUrl(url)).toBeUndefined()
         expect(safeUrl(url, { allowRelative: true })).toBeUndefined()
+    })
+
+    it('trims in linear time', () => {
+        const start = performance.now()
+        expect(safeUrl(' '.repeat(100_000) + 'x' + ' '.repeat(100_000) + 'y')).toBeUndefined()
+        expect(safeUrl('\u0000'.repeat(100_000) + 'https://a.test' + ' '.repeat(100_000))).toBe('https://a.test')
+        expect(performance.now() - start).toBeLessThan(200)
+    })
+
+    it('passes extra schemes when asked to, as for .theme/navi.json links', () => {
+        expect(safeUrl('mailto:a@b.c')).toBeUndefined()
+        expect(safeUrl('mailto:a@b.c', NAVI_LINK_URL)).toBe('mailto:a@b.c')
+        expect(safeUrl('TEL:+123', NAVI_LINK_URL)).toBe('TEL:+123')
+        expect(safeUrl('/klipper/', NAVI_LINK_URL)).toBe('/klipper/')
+        expect(safeUrl('javascript:alert(1)', NAVI_LINK_URL)).toBeUndefined()
+        expect(safeUrl('//evil.example', NAVI_LINK_URL)).toBeUndefined()
     })
 
     it('passes relative paths only when allowed, never protocol-relative ones', () => {

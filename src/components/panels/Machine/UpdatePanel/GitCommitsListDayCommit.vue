@@ -26,7 +26,13 @@
                 </p>
             </v-col>
             <v-col class="v-col-auto pt-0 pt-sm-4">
-                <v-chip variant="outlined" label size="small" :href="commitHref" target="_blank">
+                <v-chip
+                    variant="outlined"
+                    label
+                    size="small"
+                    :href="commitHref"
+                    target="_blank"
+                    rel="noopener noreferrer">
                     {{ commitShortSha }}
                 </v-chip>
             </v-col>

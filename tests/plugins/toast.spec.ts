@@ -51,6 +51,18 @@ describe('toast seam', () => {
         for (const [options] of api.open.mock.calls) expect(options.message).toBe(escaped)
     })
 
+    it('keeps the line breaks of a plain text message, and shows entities and brackets as typed', async () => {
+        const { toast } = await import('@/plugins/toast')
+
+        toast.error("Extrude below minimum temp\nSee the 'min_extrude_temp' option")
+        toast.error('X<0 & Y>300 &amp;')
+
+        expect(api.open.mock.calls.map(([options]) => options.message)).toEqual([
+            'Extrude below minimum temp<br>See the &#39;min_extrude_temp&#39; option',
+            'X&lt;0 &amp; Y&gt;300 &amp;amp;',
+        ])
+    })
+
     it('sanitises a message that is meant to be HTML and keeps its formatting', async () => {
         const { createSafeToast } = await import('@/plugins/toast')
 

@@ -11,13 +11,21 @@
                     </a>
                 </template>
                 <template v-else-if="type === 'python' && semverUpdatable">
-                    <a class="text-info text-decoration-none" :href="pythonChangelog" target="_blank">
+                    <a
+                        class="text-info text-decoration-none"
+                        :href="pythonChangelog"
+                        target="_blank"
+                        rel="noopener noreferrer">
                         <v-icon size="small" color="info" class="mr-1">{{ mdiUpdate }}</v-icon>
                         {{ versionOutput }}
                     </a>
                 </template>
                 <template v-else-if="isSemverType && semverUpdatable">
-                    <a class="text-info text-decoration-none" :href="webLinkRelease" target="_blank">
+                    <a
+                        class="text-info text-decoration-none"
+                        :href="webLinkRelease"
+                        target="_blank"
+                        rel="noopener noreferrer">
                         <v-icon size="small" color="info" class="mr-1">{{ mdiUpdate }}</v-icon>
                         {{ versionOutput }}
                     </a>
@@ -138,6 +146,7 @@ import {
 import semver from 'semver'
 import GitCommitsList from '@/components/panels/Machine/UpdatePanel/GitCommitsList.vue'
 import UpdateHint from '@/components/panels/Machine/UpdatePanel/UpdateHint.vue'
+import { safeUrl } from '@/plugins/sanitizeHtml'
 @Component({
     components: { GitCommitsList, UpdateHint },
 })
@@ -349,7 +358,9 @@ class UpdatePanelEntry extends mixins(BaseMixin) {
         if (this.repo.channel === 'dev')
             return `${this.githubRepoUrl}/compare/${this.repo.current_hash}..${this.repo.remote_hash}`
 
-        if (this.repo.changelog_url) return this.repo.changelog_url
+        // changelog_url comes from the update manager: only an http(s) link
+        const changelog = safeUrl(this.repo.changelog_url)
+        if (changelog) return changelog
 
         return this.webLinkRelease
     }

@@ -12,7 +12,7 @@ import {
     mdiScale,
     mdiThermometer,
 } from '@mdi/js'
-import DOMPurify from 'dompurify'
+import { sanitizeHtml } from '@/plugins/sanitizeHtml'
 import { set } from '@/plugins/reactivity'
 
 export const isRecord = (value: unknown): value is Record<string, unknown> => {
@@ -122,8 +122,9 @@ export function formatConsoleMessage(message: string): string {
     // replace linebreaks with HTML <br>
     message = message.replace('\n// ', '<br>')
     message = message.replace(/\r\n|\r|\n/g, '<br>')
-    // remove all dirty HTML code
-    message = DOMPurify.sanitize(message)
+    // G-code responses are untrusted (M118/RESPOND in a shared G-code file): keep basic formatting and http(s) links,
+    // drop styles, classes, images, forms and the rest. Clickable commands get their class after this, from Mainsail.
+    message = sanitizeHtml(message)
 
     return message.trim()
 }
