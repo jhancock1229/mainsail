@@ -122,12 +122,6 @@ export default toNative(KioskPinPad)
     gap: 12px;
 }
 
-@supports not (inset: 0) {
-    .kiosk-pin-pad__dots > * + * {
-        margin-left: 12px;
-    }
-}
-
 .kiosk-pin-pad__dot {
     width: 14px;
     height: 14px;

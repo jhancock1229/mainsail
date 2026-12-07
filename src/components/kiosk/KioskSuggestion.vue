@@ -57,17 +57,6 @@ export default toNative(KioskSuggestion)
     gap: 8px;
 }
 
-@supports not (inset: 0) {
-    .kiosk-suggestion__actions > * {
-        margin-right: 8px;
-        margin-bottom: 8px;
-    }
-
-    .kiosk-suggestion__actions {
-        margin-bottom: -8px;
-    }
-}
-
 .kiosk-suggestion__actions .v-btn {
     flex: 1 1 auto;
 }

@@ -253,12 +253,6 @@ export default toNative(HelmBar)
     font-size: 15px;
 }
 
-@supports not (inset: 0) {
-    .helm-bar__name > * + * {
-        margin-left: 4px;
-    }
-}
-
 .helm-bar__name-text {
     overflow: hidden;
     text-overflow: ellipsis;
@@ -307,12 +301,6 @@ export default toNative(HelmBar)
     gap: 4px;
 }
 
-@supports not (inset: 0) {
-    .helm-bar__dock > * + * {
-        margin-left: 4px;
-    }
-}
-
 .helm-bar__link {
     gap: 6px;
     min-height: 44px;
@@ -325,12 +313,6 @@ export default toNative(HelmBar)
     text-decoration: none;
     font-size: 15px;
     color: var(--shell-text-2);
-}
-
-@supports not (inset: 0) {
-    .helm-bar__link > * + * {
-        margin-left: 6px;
-    }
 }
 
 .helm-bar__link:hover {
@@ -355,12 +337,6 @@ export default toNative(HelmBar)
     justify-content: flex-end;
     gap: 2px;
     min-width: 0;
-}
-
-@supports not (inset: 0) {
-    .helm-bar__tools > * + * {
-        margin-left: 2px;
-    }
 }
 
 .helm-bar__tools :deep(.v-btn),
@@ -423,12 +399,6 @@ export default toNative(HelmBar)
     cursor: pointer;
 }
 
-@supports not (inset: 0) {
-    .helm-bar__search > * + * {
-        margin-left: 8px;
-    }
-}
-
 .helm-bar__search:hover {
     color: var(--shell-text);
 }
@@ -476,12 +446,6 @@ export default toNative(HelmBar)
 
     .helm-bar__dock {
         gap: 0;
-    }
-
-    @supports not (inset: 0) {
-        .helm-bar__dock > * + * {
-            margin-left: 0;
-        }
     }
 
     .helm-bar__link {
@@ -535,13 +499,6 @@ export default toNative(HelmBar)
         flex-direction: column;
         align-items: flex-start;
         gap: 2px;
-    }
-
-    @supports not (inset: 0) {
-        .helm-bar__name > * + * {
-            margin-top: 2px;
-            margin-left: 0;
-        }
     }
 
     .helm-bar__name-text {
@@ -610,13 +567,6 @@ export default toNative(HelmBar)
         flex-direction: row;
         align-items: center;
         gap: 10px;
-    }
-
-    @supports not (inset: 0) {
-        .helm-bar__name > * + * {
-            margin-left: 10px;
-            margin-top: 0;
-        }
     }
 
     .helm-bar__job {
@@ -690,12 +640,6 @@ export default toNative(HelmBar)
     gap: 6px;
 }
 
-@supports not (inset: 0) {
-    .helm-bar__stop > * + * {
-        margin-left: 6px;
-    }
-}
-
 .v-icon.helm-bar__stop-icon {
     color: inherit;
     flex: none;
@@ -709,13 +653,6 @@ export default toNative(HelmBar)
     .helm-bar__dock .helm-bar__link {
         flex-direction: column;
         gap: 2px;
-    }
-
-    @supports not (inset: 0) {
-        .helm-bar__dock .helm-bar__link > * + * {
-            margin-top: 2px;
-            margin-left: 0;
-        }
     }
 }
 

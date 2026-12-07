@@ -92,12 +92,6 @@ export default toNative(TemperaturePanel)
     opacity: 0.8;
 }
 
-@supports not (inset: 0) {
-    .temperature-panel__chart-toggle > * + * {
-        margin-left: 8px;
-    }
-}
-
 .temperature-panel__chart-toggle:hover,
 .temperature-panel__chart-toggle:focus-visible {
     opacity: 1;

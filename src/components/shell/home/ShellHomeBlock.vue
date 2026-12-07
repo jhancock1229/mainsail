@@ -111,12 +111,6 @@ export default toNative(ShellHomeBlock)
     min-width: 0;
 }
 
-@supports not (inset: 0) {
-    .shell-block > * + * {
-        margin-top: 14px;
-    }
-}
-
 .shell-block--grows {
     flex: 1 1 0;
     overflow: hidden;

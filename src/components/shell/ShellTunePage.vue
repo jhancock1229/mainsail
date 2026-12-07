@@ -365,22 +365,10 @@ export default toNative(ShellTunePage)
     margin-bottom: 20px;
 }
 
-@supports not (inset: 0) {
-    .shell-tune__tools > * + * {
-        margin-top: 12px;
-    }
-}
-
 .shell-tune__pid {
     display: flex;
     flex-direction: column;
     gap: 6px;
-}
-
-@supports not (inset: 0) {
-    .shell-tune__pid > * + * {
-        margin-top: 6px;
-    }
 }
 
 .shell-tune__pid-error {

@@ -10,7 +10,6 @@ import buildVersion from './src/plugins/build-version.ts'
 import buildReleaseInfo from './src/plugins/build-release_info.ts'
 import { VitePWA, type VitePWAOptions } from 'vite-plugin-pwa'
 import postcssNesting from 'postcss-nesting'
-import legacy from '@vitejs/plugin-legacy'
 
 const PWAConfig: Partial<VitePWAOptions> = {
     registerType: 'autoUpdate',
@@ -77,12 +76,6 @@ const PWAConfig: Partial<VitePWAOptions> = {
 export default defineConfig({
     plugins: [
         VitePWA(PWAConfig),
-        // Browser floor is Safari 13 / iOS 13: adds a usage-based core-js polyfill chunk for the modern build only.
-        legacy({
-            renderLegacyChunks: false,
-            modernPolyfills: true,
-            modernTargets: ['safari >= 13', 'ios_saf >= 13'],
-        }),
         buildVersion(),
         buildReleaseInfo(),
         vue(),
@@ -113,7 +106,9 @@ export default defineConfig({
     },
 
     build: {
-        target: 'safari13',
+        // Browser floor: Safari 15.4 / iOS 15.4 (Vuetify 3's documented minimum). Oxc lowers newer syntax for it and
+        // lightningcss lowers CSS for it. The browserslist in package.json (autoprefixer, doiuse) names the same floor.
+        target: 'safari15.4',
         rolldownOptions: {
             output: {
                 manualChunks: (id: string) => {

@@ -26,7 +26,7 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Browser floor (Safari 13)
+      - name: Browser floor (Safari 15.4)
         run: npm run check:browser-floor
 
       - name: Upload artifact

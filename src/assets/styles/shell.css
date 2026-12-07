@@ -295,12 +295,6 @@ html.shell-new.theme--light ::-webkit-scrollbar-thumb {
         padding-bottom: 10px;
     }
 
-    @supports not (inset: 0) {
-        .shell.shell--helm .shell-header > * + * {
-            margin-left: 16px;
-        }
-    }
-
     .shell.shell--helm .shell-header__title {
         font-size: 22px;
     }
@@ -326,13 +320,6 @@ html.shell-new.theme--light ::-webkit-scrollbar-thumb {
         overflow-x: auto;
         overflow-y: hidden;
         padding: 8px 12px;
-    }
-
-    @supports not (inset: 0) {
-        .shell.shell--helm .shell-settings__tabs > * + * {
-            margin-top: 0;
-            margin-left: 2px;
-        }
     }
 
     .shell.shell--helm .shell-settings__tab {
@@ -450,30 +437,12 @@ html.shell-new.theme--light ::-webkit-scrollbar-thumb {
     min-width: 0;
 }
 
-@supports not (inset: 0) {
-    .sh-col > * + * {
-        margin-top: var(--shell-gap);
-    }
-}
-
 .sh-col--gap-16 {
     gap: 16px;
 }
 
-@supports not (inset: 0) {
-    .sh-col--gap-16 > * + * {
-        margin-top: 16px;
-    }
-}
-
 .sh-col--gap-12 {
     gap: 12px;
-}
-
-@supports not (inset: 0) {
-    .sh-col--gap-12 > * + * {
-        margin-top: 12px;
-    }
 }
 
 .sh-col--scroll {
@@ -511,12 +480,6 @@ html.shell-new.theme--light ::-webkit-scrollbar-thumb {
     justify-content: space-between;
     align-items: baseline;
     gap: 12px;
-}
-
-@supports not (inset: 0) {
-    .sh-row > * + * {
-        margin-left: 12px;
-    }
 }
 
 .sh-btn {
@@ -606,12 +569,6 @@ html.shell-new.theme--light ::-webkit-scrollbar-thumb {
     min-width: 0;
 }
 
-@supports not (inset: 0) {
-    .sh-tabs > * + * {
-        margin-left: 4px;
-    }
-}
-
 .sh-tab {
     min-height: 44px;
     padding: 0 16px;
@@ -685,12 +642,6 @@ html.shell-new.theme--light ::-webkit-scrollbar-thumb {
     color: var(--shell-muted);
     text-align: center;
     padding: 16px;
-}
-
-@supports not (inset: 0) {
-    .sh-box--dashed > * + * {
-        margin-top: 4px;
-    }
 }
 
 .sh-host {

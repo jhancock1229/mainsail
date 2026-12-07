@@ -1,17 +1,23 @@
 {
-    "note": "Uses of apis.json entries that may stay in the build without a polyfill. One entry per API and chunk (the file name without its hash; chunks that share a name count together): `count` is the number of uses the check found there when the entry was reviewed and `guard` says what keeps them safe on Safari 13. The check fails when a chunk without an entry uses the API or a chunk's count rises, so every new use gets reviewed; it reports entries whose count can be lowered or that are no longer needed. Uses in worker chunks need an entry even for polyfilled APIs, because workers load neither core-js nor src/polyfills.ts.",
+    "note": "Uses of apis.json entries that may stay in the build without a polyfill. One entry per API and chunk (the file name without its hash; chunks that share a name count together): `count` is the number of uses the check found there when the entry was reviewed and `guard` says what keeps them safe on Safari 15.4. The check fails when a chunk without an entry uses the API or a chunk's count rises, so every new use gets reviewed; it reports entries whose count can be lowered or that are no longer needed. Uses in worker chunks need an entry even for polyfilled APIs, because workers load neither core-js nor src/polyfills.ts.",
     "allowed": [
         {
-            "api": "BigInt",
-            "chunk": "index",
+            "api": "Array.prototype.toSorted",
+            "chunk": "vuetify",
             "count": 1,
-            "guard": "object-inspect (via qs/axios) reads it as `typeof BigInt > 'u' ? null : ...`"
+            "guard": "Vue's reactive-array instrumentation (the reactivity code in the vuetify chunk) defines a `toSorted` wrapper that calls the native method on the raw array. Nothing in Mainsail or its dependencies calls it on Safari 15.4, whose arrays lack the method"
         },
         {
-            "api": "WeakRef",
-            "chunk": "performanceConfigurator",
+            "api": "Array.prototype.toReversed",
+            "chunk": "vuetify",
             "count": 1,
-            "guard": "Babylon.js Observable (G-code viewer) uses `isWeakRefSupported ? new WeakRef(this) : { deref }`"
+            "guard": "Vue's reactive-array instrumentation (the reactivity code in the vuetify chunk) defines a `toReversed` wrapper that calls the native method on the raw array. Nothing in Mainsail or its dependencies calls it on Safari 15.4, whose arrays lack the method"
+        },
+        {
+            "api": "Array.prototype.toSpliced",
+            "chunk": "vuetify",
+            "count": 1,
+            "guard": "Vue's reactive-array instrumentation (the reactivity code in the vuetify chunk) defines a `toSpliced` wrapper that calls the native method on the raw array. Nothing in Mainsail or its dependencies calls it on Safari 15.4, whose arrays lack the method"
         },
         {
             "api": "requestIdleCallback",
@@ -38,18 +44,6 @@
             "guard": "Vuetify overlay scroll strategy: `typeof cancelIdleCallback < 'u' && cancelIdleCallback(a)`"
         },
         {
-            "api": "Crypto.prototype.randomUUID",
-            "chunk": "Hlsstreamer",
-            "count": 1,
-            "guard": "hls.js: `try { return crypto.randomUUID() } catch { ...object URL fallback }`"
-        },
-        {
-            "api": "Crypto.prototype.randomUUID",
-            "chunk": "index",
-            "count": 1,
-            "guard": "uuid v4: `crypto.randomUUID ? crypto.randomUUID() : v4 fallback`"
-        },
-        {
             "api": "Document.prototype.adoptedStyleSheets",
             "chunk": "codemirror",
             "count": 4,
@@ -66,30 +60,6 @@
             "chunk": "Viewer",
             "count": 1,
             "guard": "Babylon.js shared thin engine: `try { new OffscreenCanvas(100, 100) ... } catch { fallback }`"
-        },
-        {
-            "api": "createImageBitmap",
-            "chunk": "abstractEngine",
-            "count": 1,
-            "guard": "Babylon.js engine.createImageBitmap() wrapper; Babylon calls it only for WebGPU/native engines, WebXR image tracking or with _features.forceBitmapOverHTMLImageElement, none of which the WebGL G-code viewer uses"
-        },
-        {
-            "api": "createImageBitmap",
-            "chunk": "mjpegstreamer.worker",
-            "count": 1,
-            "guard": "worker: Mjpegstreamer.vue starts it only when OffscreenCanvas, createImageBitmap and transferControlToOffscreen exist (Safari 16.4+), else it renders on the main thread"
-        },
-        {
-            "api": "Intl.Segmenter",
-            "chunk": "codemirror",
-            "count": 1,
-            "guard": "CodeMirror: `typeof Intl < 'u' && Intl.Segmenter` (a feature test whose value is unused)"
-        },
-        {
-            "api": "navigator.clipboard",
-            "chunk": "index",
-            "count": 2,
-            "guard": "src/plugins/helpers.ts copyToClipboard: `if (navigator.clipboard) { ... } else` a textarea and execCommand('copy')"
         }
     ]
 }

@@ -41,12 +41,6 @@ export default toNative(ShellEvents)
     flex: 1 1 0;
 }
 
-@supports not (inset: 0) {
-    .shell-events > * + * {
-        margin-top: 16px;
-    }
-}
-
 .shell-events__list {
     font-size: 14px;
     line-height: 1.9;

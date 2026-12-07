@@ -366,12 +366,6 @@ export default toNative(ShellHomePrint)
     margin-top: 6px;
 }
 
-@supports not (inset: 0) {
-    .shell-phases > * + * {
-        margin-top: 10px;
-    }
-}
-
 /* A 1024x600 printer display: a smaller percentage and tighter rows keep the print column on screen. */
 @media (max-height: 640px) {
     .shell-job__percent {
@@ -388,12 +382,6 @@ export default toNative(ShellHomePrint)
         gap: 6px;
         margin-top: 2px;
     }
-
-    @supports not (inset: 0) {
-        .shell-phases > * + * {
-            margin-top: 6px;
-        }
-    }
 }
 
 .shell-phases__bar {
@@ -402,12 +390,6 @@ export default toNative(ShellHomePrint)
     height: 10px;
     border-radius: 5px;
     overflow: hidden;
-}
-
-@supports not (inset: 0) {
-    .shell-phases__bar > * + * {
-        margin-left: 2px;
-    }
 }
 
 .shell-phases__segment {
@@ -440,17 +422,6 @@ export default toNative(ShellHomePrint)
     color: var(--shell-muted);
 }
 
-@supports not (inset: 0) {
-    .shell-phases__legend > * {
-        margin-right: 16px;
-        margin-bottom: 2px;
-    }
-
-    .shell-phases__legend {
-        margin-bottom: -2px;
-    }
-}
-
 .shell-phases__legend b {
     font-weight: 500;
     color: var(--shell-text);
@@ -469,12 +440,6 @@ export default toNative(ShellHomePrint)
     gap: 20px;
 }
 
-@supports not (inset: 0) {
-    .shell-job__more > * + * {
-        margin-left: 20px;
-    }
-}
-
 .shell-job__more .sh-link {
     padding: 4px 0;
 }
@@ -482,17 +447,6 @@ export default toNative(ShellHomePrint)
 .shell-job__actions {
     display: flex;
     gap: 10px;
-}
-
-@supports not (inset: 0) {
-    .shell-job__actions > * {
-        margin-right: 10px;
-        margin-bottom: 10px;
-    }
-
-    .shell-job__actions {
-        margin-bottom: -10px;
-    }
 }
 
 .shell-job__main {
@@ -556,12 +510,5 @@ export default toNative(ShellHomePrint)
     align-items: center;
     justify-content: center;
     gap: 8px;
-}
-
-@supports not (inset: 0) {
-    .shell-job__main > * + *,
-    .shell-job__side > * + * {
-        margin-left: 8px;
-    }
 }
 </style>
