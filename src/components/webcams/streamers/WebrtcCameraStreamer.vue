@@ -44,6 +44,11 @@ class WebrtcCameraStreamer extends mixins(BaseMixin, WebcamMixin) {
     aspectRatio: null | number = null
     status: string = 'connecting'
     restartTimer: number | null = null
+    // Counts the connection attempts. Every step of an attempt runs after an await, so it checks that its attempt is still
+    // the current one: an attempt that was stopped (unmount, collapse, url change, restart) must not create a peer
+    // connection, send a request or schedule a restart.
+    attempt = 0
+    unmounted = false
 
     @Prop({ required: true }) readonly camSettings!: GuiWebcamStateWebcam
     @Prop({ default: null }) readonly printerUrl!: string | null
@@ -83,11 +88,15 @@ class WebrtcCameraStreamer extends mixins(BaseMixin, WebcamMixin) {
     @Watch('expanded', { immediate: true })
     expandChanged(newExpanded: boolean): void {
         if (!newExpanded) {
-            this.terminate()
+            this.stop()
             return
         }
 
         this.start()
+    }
+
+    isCurrent(attempt: number): boolean {
+        return !this.unmounted && attempt === this.attempt
     }
 
     // This WebRTC signaling pattern is designed for camera-streamer, a common webcam server the supports WebRTC.
@@ -95,12 +104,19 @@ class WebrtcCameraStreamer extends mixins(BaseMixin, WebcamMixin) {
         if (this.restartTimer) {
             this.log('Clearing restart timer before starting stream')
             window.clearTimeout(this.restartTimer)
+            this.restartTimer = null
         }
+
+        if (this.unmounted) return
 
         if (!this.expanded) {
             this.log('Not expanded, not starting stream')
             return
         }
+
+        // a running attempt is replaced by this one
+        this.terminate()
+        const attempt = this.attempt
 
         this.log(`Requesting ICE servers from ${this.url}`)
 
@@ -110,30 +126,33 @@ class WebrtcCameraStreamer extends mixins(BaseMixin, WebcamMixin) {
                 body: JSON.stringify({ type: 'request', iceServers: requestIceServers, keepAlive: true }),
                 method: 'POST',
             })
+            if (!this.isCurrent(attempt)) return
 
             if (this.useStun && response.status === 500) {
                 const errorMessage = await response.text()
                 this.log('Server returned 500 error, likely due to unsupported ICE server request.')
                 this.log(`Serer error message: ${errorMessage}`)
                 this.useStun = false
-                this.restartStream()
+                this.restartStream(undefined, attempt)
                 return
             }
 
             if (response.status !== 200) {
                 this.log(`Failed to start stream: ${response.status}`)
-                this.restartStream()
+                this.restartStream(undefined, attempt)
                 return
             }
 
             const answer = await response.json()
-            await this.onIceServers(answer)
+            if (!this.isCurrent(attempt)) return
+
+            await this.onIceServers(answer, attempt)
         } catch (e) {
             this.log('Failed to start stream', e)
         }
     }
 
-    async onIceServers(iceResponse: CameraStreamerResponse) {
+    async onIceServers(iceResponse: CameraStreamerResponse, attempt: number) {
         if (this.pc) this.pc.close()
 
         // It's important to set any ICE servers returned, which could include servers we requested or servers
@@ -143,28 +162,38 @@ class WebrtcCameraStreamer extends mixins(BaseMixin, WebcamMixin) {
             iceServers: iceResponse.iceServers ?? [],
             sdpSemantics: 'unified-plan',
         }
-        this.pc = markRaw(new RTCPeerConnection(peerConnectionConfig))
+        const pc = markRaw(new RTCPeerConnection(peerConnectionConfig))
+        this.pc = pc
 
-        this.pc.addTransceiver('video', { direction: 'recvonly' })
+        pc.addTransceiver('video', { direction: 'recvonly' })
 
         if ('iceServers' in iceResponse) {
-            this.pc.onicecandidate = (e: RTCPeerConnectionIceEvent) => this.onIceCandidate(e, iceResponse.id)
+            pc.onicecandidate = (e: RTCPeerConnectionIceEvent) => {
+                if (this.isCurrent(attempt)) this.onIceCandidate(e, iceResponse.id, attempt)
+            }
         } else {
             this.log('No ICE servers returned, so the current camera-streamer version may not support them')
         }
 
-        this.pc.onconnectionstatechange = () => this.onConnectionStateChange()
-        this.pc.ontrack = (e) => this.onTrack(e)
-        this.pc.ondatachannel = (e) => this.onDataChannel(e)
+        pc.onconnectionstatechange = () => {
+            if (this.isCurrent(attempt)) this.onConnectionStateChange(attempt)
+        }
+        pc.ontrack = (e) => {
+            if (this.isCurrent(attempt)) this.onTrack(e)
+        }
+        pc.ondatachannel = (e) => {
+            if (this.isCurrent(attempt)) this.onDataChannel(e)
+        }
 
-        await this.pc?.setRemoteDescription(iceResponse)
-        const answer = await this.pc.createAnswer()
-        await this.pc.setLocalDescription(answer)
+        await pc.setRemoteDescription(iceResponse)
+        const answer = await pc.createAnswer()
+        await pc.setLocalDescription(answer)
+        if (!this.isCurrent(attempt)) return
 
-        const offer = this.pc.localDescription
+        const offer = pc.localDescription
         if (!offer) {
             this.log('Failed to create offer')
-            this.restartStream()
+            this.restartStream(undefined, attempt)
             return
         }
 
@@ -180,15 +209,15 @@ class WebrtcCameraStreamer extends mixins(BaseMixin, WebcamMixin) {
             })
             if (response.status !== 200) {
                 this.log(`Failed to send offer: ${response.status}`)
-                this.restartStream()
+                this.restartStream(undefined, attempt)
             }
         } catch (e) {
             this.log('Failed to send offer', e)
-            this.restartStream()
+            this.restartStream(undefined, attempt)
         }
     }
 
-    async onIceCandidate(e: RTCPeerConnectionIceEvent, id: string) {
+    async onIceCandidate(e: RTCPeerConnectionIceEvent, id: string, attempt: number) {
         if (!e.candidate) return
 
         try {
@@ -203,21 +232,21 @@ class WebrtcCameraStreamer extends mixins(BaseMixin, WebcamMixin) {
             })
             if (response.status !== 200) {
                 this.log(`Failed to send ICE candidate: ${response.status}`)
-                this.restartStream()
+                this.restartStream(undefined, attempt)
             }
         } catch (e) {
             this.log('Failed to send ICE candidate', e)
-            this.restartStream()
+            this.restartStream(undefined, attempt)
         }
     }
 
-    onConnectionStateChange() {
+    onConnectionStateChange(attempt: number) {
         this.status = this.pc?.connectionState ?? 'connecting'
 
         this.log(`State: ${this.status}`)
 
         if (['failed', 'disconnected'].includes(this.status)) {
-            this.restartStream(5000)
+            this.restartStream(5000, attempt)
         }
     }
 
@@ -255,16 +284,34 @@ class WebrtcCameraStreamer extends mixins(BaseMixin, WebcamMixin) {
     }
 
     beforeUnmount() {
-        this.terminate()
-        if (this.restartTimer) window.clearTimeout(this.restartTimer)
+        this.unmounted = true
+        this.stop()
     }
 
+    // Stops the current attempt and any pending restart.
+    stop() {
+        if (this.restartTimer) {
+            window.clearTimeout(this.restartTimer)
+            this.restartTimer = null
+        }
+
+        this.terminate()
+    }
+
+    // Closes the peer connection and ends the current attempt: its pending steps see that they are stale.
     terminate() {
         this.log('Terminating stream')
+        this.attempt++
         this.pc?.close()
+        this.pc = null
     }
 
-    restartStream(delay = 500) {
+    // Restarts the stream after a delay. A step of an attempt passes its attempt: once that attempt was stopped, it does not
+    // restart anything.
+    restartStream(delay = 500, attempt: number | null = null) {
+        if (this.unmounted) return
+        if (attempt !== null && !this.isCurrent(attempt)) return
+
         this.terminate()
 
         if (this.restartTimer) return
