@@ -548,7 +548,7 @@ class TimelapseFilesPanel extends mixins(BaseMixin) {
     }
 
     get sortBy() {
-        return this.$store.state.gui.view.gcodefiles.sortBy ?? 'modified'
+        return this.$store.state.gui.view.timelapse?.sortBy ?? 'modified'
     }
 
     set sortBy(newVal) {
@@ -558,7 +558,7 @@ class TimelapseFilesPanel extends mixins(BaseMixin) {
     }
 
     get sortDesc() {
-        return this.$store.state.gui.view.gcodefiles.sortDesc ?? true
+        return this.$store.state.gui.view.timelapse?.sortDesc ?? true
     }
 
     set sortDesc(newVal) {
