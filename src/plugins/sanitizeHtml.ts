@@ -9,6 +9,8 @@ import DOMPurify, { type Config, type DOMPurify as DOMPurifyInstance } from 'dom
  * - `sanitizeHtml(html)`: HTML that may carry basic formatting and links (notes, announcements, translations).
  * - `sanitizeHtmlWithLinks(html)`: as above, plus bare http(s) URLs in the text become links.
  * - `textToHtml(text)`: plain text to HTML with line breaks and bare http(s) URLs as links.
+ * - `sanitizeConsoleHtml(html)`: console output (G-code responses, macro echoes) with a stricter profile; command
+ *   links are added by Mainsail afterwards, from the clean text.
  */
 
 /** Inline formatting, paragraphs, lists and links. No images, media, forms, tables, styles or scripts. */
@@ -103,6 +105,118 @@ export function sanitizeHtml(html: unknown, options: SanitizeHtmlOptions = {}): 
     } finally {
         currentLinkClass = ''
     }
+}
+
+/**
+ * Console output is whatever a G-code file, a macro or the printer echoes (`M118`, `RESPOND`): line breaks, emphasis
+ * and links, nothing else. The forbid lists repeat what the allow lists leave out, so a later change to one of them
+ * cannot let these through.
+ */
+export const CONSOLE_HTML_TAGS = ['a', 'b', 'br', 'code', 'em', 'i', 'strong', 'u']
+export const CONSOLE_HTML_ATTRIBUTES = ['href']
+
+const consoleConfig: Config = {
+    ALLOWED_TAGS: CONSOLE_HTML_TAGS,
+    ALLOWED_ATTR: CONSOLE_HTML_ATTRIBUTES,
+    ALLOWED_URI_REGEXP: SAFE_URL_PATTERN,
+    FORBID_TAGS: [
+        'audio',
+        'base',
+        'button',
+        'embed',
+        'form',
+        'iframe',
+        'img',
+        'input',
+        'link',
+        'math',
+        'meta',
+        'object',
+        'select',
+        'style',
+        'svg',
+        'textarea',
+        'video',
+    ],
+    // `class="command"` makes a link fill the console input: only Mainsail sets classes, after sanitising
+    FORBID_ATTR: ['class', 'id', 'style'],
+    ALLOW_DATA_ATTR: false,
+    ALLOW_ARIA_ATTR: false,
+    ALLOW_UNKNOWN_PROTOCOLS: false,
+}
+
+let consolePurifier: DOMPurifyInstance | null = null
+
+/** A DOMPurify instance of its own for the console profile: links open in a new tab without access to Mainsail. */
+function getConsolePurifier(): DOMPurifyInstance {
+    if (consolePurifier) return consolePurifier
+
+    consolePurifier = DOMPurify(window)
+    consolePurifier.addHook('afterSanitizeAttributes', (node) => {
+        if (node.nodeName !== 'A' || !(node as Element).hasAttribute('href')) return
+
+        node.setAttribute('target', '_blank')
+        node.setAttribute('rel', LINK_REL)
+    })
+
+    return consolePurifier
+}
+
+export interface ConsoleHtmlOptions {
+    /** words in the clean text that become command links, which fill the console input when clicked */
+    commands?: string[]
+    /** classes added to those links next to `command`, e.g. `text-primary` */
+    commandClass?: string
+}
+
+const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/** Sanitises console output with the console profile, then turns the given command words into command links. */
+export function sanitizeConsoleHtml(html: unknown, options: ConsoleHtmlOptions = {}): string {
+    if (typeof html !== 'string' || html === '') return ''
+
+    const clean = getConsolePurifier().sanitize(html, consoleConfig) as string
+    const commands = [...new Set(options.commands ?? [])].filter((command) => command !== '')
+    if (commands.length === 0) return clean
+
+    // longest first, so a command is not cut short by another that starts the same way
+    const alternatives = commands.sort((a, b) => b.length - a.length).map(escapeRegExp)
+    // a whole word only (group 1 is what comes before it); no lookbehind, which older Safari versions lack
+    const pattern = new RegExp(`(^|\\W)(${alternatives.join('|')})(?!\\w)`, 'g')
+    const commandClass = options.commandClass ?? ''
+    const linkClass = ['command', CLASS_LIST_PATTERN.test(commandClass) ? commandClass.trim() : ''].join(' ').trim()
+
+    // a <template> is inert: nothing in it loads or runs while it is parsed
+    const template = document.createElement('template')
+    template.innerHTML = clean
+
+    const walker = document.createTreeWalker(template.content, NodeFilter.SHOW_TEXT)
+    const textNodes: Text[] = []
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (!node.parentElement?.closest('a')) textNodes.push(node as Text)
+    }
+    for (const node of textNodes) {
+        const text = node.data
+        const matches = [...text.matchAll(pattern)]
+        if (matches.length === 0) continue
+
+        const fragment = document.createDocumentFragment()
+        let last = 0
+        for (const match of matches) {
+            const start = (match.index ?? 0) + match[1].length
+            if (start > last) fragment.append(text.slice(last, start))
+
+            const link = document.createElement('a')
+            link.className = linkClass
+            link.textContent = match[2]
+            fragment.append(link)
+            last = start + match[2].length
+        }
+        if (last < text.length) fragment.append(text.slice(last))
+        node.replaceWith(fragment)
+    }
+
+    return template.innerHTML
 }
 
 /** Splits text into text nodes and links for each bare http(s) URL. */
