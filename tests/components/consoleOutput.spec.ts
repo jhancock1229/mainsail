@@ -237,6 +237,92 @@ describe('command links made by Mainsail', () => {
     })
 })
 
+describe('colours and blocks in console output', () => {
+    const COLOURS = [
+        'text-success',
+        'text-warning',
+        'text-error',
+        'text-info',
+        'text-primary',
+        'text-secondary',
+        'text-disabled',
+    ]
+
+    /** spans may only carry allow-listed colour classes, nothing else carries a class or any other attribute */
+    const expectOnlyColours = (host: HTMLElement) => {
+        for (const element of Array.from(host.querySelectorAll('*'))) {
+            const allowed =
+                element.localName === 'span' ? ['class'] : element.localName === 'a' ? ['href', 'target', 'rel'] : []
+            expect(element.getAttributeNames().filter((name) => !allowed.includes(name))).toEqual([])
+            for (const token of Array.from(element.classList)) expect(COLOURS).toContain(token)
+        }
+    }
+
+    it('keeps text colours on spans, drops Vuetify 2 colour names', () => {
+        const html = formatConsoleMessage(
+            '// <span class="text-success">OK</span> <span style="color:#f00">red</span> <font color=red>f</font> ' +
+                '<span class="error--text text-warning text-error">e</span>'
+        )
+
+        expect(html).toBe(
+            '<span class="text-success">OK</span> <span>red</span> f <span class="text-warning text-error">e</span>'
+        )
+        expectOnlyColours(render(html))
+    })
+
+    it('separates block elements with line breaks instead of joining their text', () => {
+        expect(formatConsoleMessage('<div>line1</div><div>line2</div><p>para</p>')).toBe('line1<br>line2<br>para')
+        expect(formatConsoleMessage('<ul><li>one</li><li>two</li></ul>')).toBe('one<br>two')
+        expect(formatConsoleMessage('<ol>\n<li>one</li>\n<li>two</li>\n</ol>')).toBe('<br>one<br>two<br>')
+        expect(formatConsoleMessage('before<h1>Title</h1>after')).toBe('before<br>Title<br>after')
+        expect(formatConsoleMessage('a<hr>b')).toBe('a<br>b')
+        expect(formatConsoleMessage('<pre>code</pre><blockquote>quote</blockquote>')).toBe('code<br>quote')
+        expect(formatConsoleMessage('<details><summary>S</summary>body</details>')).toBe('S<br>body')
+        expect(formatConsoleMessage('<table><tr><th>X</th><th>Y</th></tr><tr><td>1</td><td>2</td></tr></table>')).toBe(
+            'X Y<br>1 2'
+        )
+        // what was allowed before stays as it was
+        expect(formatConsoleMessage('<b>bold</b><div>x</div>')).toBe('<b>bold</b><br>x')
+    })
+
+    it('drops every class but the colours, and every other attribute', () => {
+        const cases: [string, string][] = [
+            ['<span class="command">G28</span>', '<span>G28</span>'],
+            ['<span class="text-success command">G28</span>', '<span class="text-success">G28</span>'],
+            ['<span class="evil d-none">x</span>', '<span>x</span>'],
+            ['<span class="constructor __proto__ toString">x</span>', '<span>x</span>'],
+            ['<span style="position:fixed;inset:0">x</span>', '<span>x</span>'],
+            ['<span id="app" data-x="1" aria-hidden="true" title="t">x</span>', '<span>x</span>'],
+            ['<span onclick="window.__xss=1" class="text-info">x</span>', '<span class="text-info">x</span>'],
+            ['<b class="text-error">b</b><a class="text-error command">a</a>', '<b>b</b><a>a</a>'],
+        ]
+        for (const [input, output] of cases) {
+            const html = formatConsoleMessage(input)
+            expect(html, input).toBe(output)
+            expectOnlyColours(render(html))
+        }
+    })
+
+    it('a coloured span cannot fill the console input', () => {
+        const message = '// <span class="text-error">FIRMWARE_RESTART</span> <a><span class="text-error">G28</span></a>'
+
+        expect(clickLinks(formatConsoleMessage(message))).toEqual([])
+        expect(clickLinks(addedEvent({ message, type: 'response' }).formatMessage)).toEqual([])
+        const host = render(formatConsoleMessage(message))
+        const emitted: string[] = []
+        for (const span of Array.from(host.querySelectorAll('span')))
+            commandClick.call({ $emit: (_name: string, command: string) => emitted.push(command) }, { target: span })
+        expect(emitted).toEqual([])
+    })
+
+    it('links commands inside a coloured span', () => {
+        const html = formatConsoleMessage('<span class="text-warning">run G28</span>', { commands: ['G28'] })
+
+        expect(html).toBe('<span class="text-warning">run <a class="command">G28</a></span>')
+        expect(clickLinks(html)).toEqual(['G28'])
+    })
+})
+
 describe('console filters', () => {
     it('hides temperature reports with the hide-temperatures rule', () => {
         const rule = '^(?:ok\\s+)?(B|C|T\\d*):'

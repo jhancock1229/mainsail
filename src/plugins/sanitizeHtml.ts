@@ -108,12 +108,40 @@ export function sanitizeHtml(html: unknown, options: SanitizeHtmlOptions = {}): 
 }
 
 /**
- * Console output is whatever a G-code file, a macro or the printer echoes (`M118`, `RESPOND`): line breaks, emphasis
- * and links, nothing else. The forbid lists repeat what the allow lists leave out, so a later change to one of them
- * cannot let these through.
+ * Console output is whatever a G-code file, a macro or the printer echoes (`M118`, `RESPOND`): line breaks, emphasis,
+ * links and text colours, nothing else. The forbid lists repeat what the allow lists leave out, so a later change to
+ * one of them cannot let these through.
  */
-export const CONSOLE_HTML_TAGS = ['a', 'b', 'br', 'code', 'em', 'i', 'strong', 'u']
-export const CONSOLE_HTML_ATTRIBUTES = ['href']
+export const CONSOLE_HTML_TAGS = ['a', 'b', 'br', 'code', 'em', 'i', 'span', 'strong', 'u']
+export const CONSOLE_HTML_ATTRIBUTES = ['class', 'href']
+
+/**
+ * The only classes console output may carry, on a `<span>`: Vuetify 3 text colours. Every other class token is
+ * dropped, so a message can never carry `command`. (The Vuetify 2 colour names are not mapped: check:vue2-classes
+ * keeps them out of src.)
+ */
+export const CONSOLE_COLOUR_CLASSES: ReadonlyMap<string, string> = new Map([
+    ['text-success', 'text-success'],
+    ['text-warning', 'text-warning'],
+    ['text-error', 'text-error'],
+    ['text-info', 'text-info'],
+    ['text-primary', 'text-primary'],
+    ['text-secondary', 'text-secondary'],
+    ['text-disabled', 'text-disabled'],
+])
+
+/** Block elements are dropped but keep their text; a line break separates them from what is next to them. */
+const CONSOLE_BLOCK_TAGS = new Set(
+    'address article aside blockquote dd details div dl dt figcaption figure footer h1 h2 h3 h4 h5 h6 header hr li main nav ol p pre section summary table tbody tfoot thead tr ul'.split(
+        ' '
+    )
+)
+/** table cells are separated by a space */
+const CONSOLE_CELL_TAGS = new Set(['td', 'th'])
+
+/** a sibling that shows something: not missing, not a line break and not whitespace only */
+const hasContent = (node: Node | null): boolean =>
+    node !== null && node.nodeName !== 'BR' && !(node.nodeType === Node.TEXT_NODE && node.textContent?.trim() === '')
 
 const consoleConfig: Config = {
     ALLOWED_TAGS: CONSOLE_HTML_TAGS,
@@ -138,8 +166,9 @@ const consoleConfig: Config = {
         'textarea',
         'video',
     ],
-    // `class="command"` makes a link fill the console input: only Mainsail sets classes, after sanitising
-    FORBID_ATTR: ['class', 'id', 'style'],
+    // `class="command"` makes a link fill the console input: a class is kept on a <span> only, filtered through
+    // CONSOLE_COLOUR_CLASSES by the hook below; command links are made by Mainsail after sanitising
+    FORBID_ATTR: ['id', 'style'],
     ALLOW_DATA_ATTR: false,
     ALLOW_ARIA_ATTR: false,
     ALLOW_UNKNOWN_PROTOCOLS: false,
@@ -152,6 +181,32 @@ function getConsolePurifier(): DOMPurifyInstance {
     if (consolePurifier) return consolePurifier
 
     consolePurifier = DOMPurify(window)
+    // runs before a block element is removed (its text stays): the line breaks are new <br> elements, nothing more
+    consolePurifier.addHook('uponSanitizeElement', (node, data) => {
+        const tag = data.tagName
+        const parent = node.parentNode
+        if (!parent || (!CONSOLE_BLOCK_TAGS.has(tag) && !CONSOLE_CELL_TAGS.has(tag))) return
+
+        // created in the document DOMPurify parses into, as plain nodes without attributes
+        const doc = node.ownerDocument ?? document
+        const separator = () => (CONSOLE_CELL_TAGS.has(tag) ? doc.createTextNode(' ') : doc.createElement('br'))
+        if (hasContent(node.previousSibling)) parent.insertBefore(separator(), node)
+        // an <hr> has no text: one line break is enough
+        if (tag !== 'hr' && hasContent(node.nextSibling)) parent.insertBefore(separator(), node.nextSibling)
+    })
+    consolePurifier.addHook('uponSanitizeAttribute', (node, data) => {
+        if (data.attrName !== 'class') return
+
+        const classes =
+            node.nodeName === 'SPAN'
+                ? data.attrValue
+                      .split(/\s+/)
+                      .map((token) => CONSOLE_COLOUR_CLASSES.get(token))
+                      .filter((token, index, list) => token !== undefined && list.indexOf(token) === index)
+                : []
+        if (classes.length === 0) data.keepAttr = false
+        else data.attrValue = classes.join(' ')
+    })
     consolePurifier.addHook('afterSanitizeAttributes', (node) => {
         if (node.nodeName !== 'A' || !(node as Element).hasAttribute('href')) return
 
