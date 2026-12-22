@@ -31,7 +31,6 @@ export type SpoolSource = 'spoolman' | 'builtin' | 'none'
 export const DEFAULT_SPOOL_SIZE_GRAMS = 1000
 export const DEFAULT_SPOOL_MATERIAL = 'PLA'
 export const DEFAULT_FILAMENT_DIAMETER = 1.75
-export const spoolSizes = [250, 500, 750, 1000, 2000, 3000]
 
 const GRAMS_PER_KILOGRAM = 1000
 const CUBIC_MM_PER_CUBIC_CM = 1000

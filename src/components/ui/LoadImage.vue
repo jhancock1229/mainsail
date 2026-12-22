@@ -16,7 +16,7 @@ type Status = 'pending' | 'loading' | 'loaded' | 'failed'
  * Shows #preloader while the image in the #image slot loads and #error when it failed. The slot needs an element with a
  * src (or data-src) attribute.
  */
-@Component({ emits: ['onLoad', 'onError'] })
+@Component
 class LoadImage extends Vue {
     status: Status = 'pending'
     src: string | null = null
@@ -81,12 +81,10 @@ class LoadImage extends Vue {
         img.onload = () => {
             this.destroyLoader()
             this.status = 'loaded'
-            this.$emit('onLoad')
         }
-        img.onerror = (error) => {
+        img.onerror = () => {
             this.destroyLoader()
             this.status = 'failed'
-            this.$emit('onError', error)
         }
         if (this.crossOrigin !== undefined) img.crossOrigin = this.crossOrigin
         img.src = this.src

@@ -2,8 +2,6 @@ import type { GuiStateDashboardLayoutKey, GuiStateLayoutoption } from '@/store/g
 
 export type DashboardLayoutState = 'idle' | 'printing' | 'error'
 
-export const dashboardLayoutStates: DashboardLayoutState[] = ['idle', 'printing', 'error']
-
 const viewportLayoutKeys: Record<string, GuiStateDashboardLayoutKey[]> = {
     mobile: ['mobileLayout'],
     tablet: ['tabletLayout1', 'tabletLayout2'],

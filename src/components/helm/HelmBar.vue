@@ -106,6 +106,7 @@ import {
 } from '@mdi/js'
 import ShellPrintMixin from '@/components/mixins/shellPrint'
 import CommandPaletteMixin from '@/components/mixins/commandPalette'
+import ShellBarMixin from '@/components/mixins/shellBar'
 import TheCommandPalette from '@/components/TheCommandPalette.vue'
 import TheNotificationMenu from '@/components/notifications/TheNotificationMenu.vue'
 import TheTopCornerMenu from '@/components/TheTopCornerMenu.vue'
@@ -114,7 +115,6 @@ import EmergencyStopDialog from '@/components/dialogs/EmergencyStopDialog.vue'
 import PrinterSelector from '@/components/ui/PrinterSelector.vue'
 import { getShellPage, helmDockPages } from '@/plugins/shellNavigation'
 import type { HelmDockPageId } from '@/plugins/shellNavigation'
-import { systemPrefersDarkQuery, toggledThemeMode } from '@/plugins/themeMode'
 
 @Component({
     components: {
@@ -126,14 +126,12 @@ import { systemPrefersDarkQuery, toggledThemeMode } from '@/plugins/themeMode'
         TheTopCornerMenu,
     },
 })
-class HelmBar extends mixins(ShellPrintMixin, CommandPaletteMixin) {
+class HelmBar extends mixins(ShellPrintMixin, CommandPaletteMixin, ShellBarMixin) {
     mdiAlertOctagon = mdiAlertOctagon
     mdiCogOutline = mdiCogOutline
     mdiMagnify = mdiMagnify
     mdiWeatherNight = mdiWeatherNight
     mdiWeatherSunny = mdiWeatherSunny
-
-    showEmergencyStopDialog = false
 
     @Ref() readonly palette!: InstanceType<typeof TheCommandPalette>
 
@@ -167,26 +165,6 @@ class HelmBar extends mixins(ShellPrintMixin, CommandPaletteMixin) {
         return this.$t('Helm.Bar.Job', { percent: this.printPercent, time: this.printRemaining }).toString()
     }
 
-    get printerName(): string {
-        const name: string = this.$store.state.gui.general.printername ?? ''
-
-        if (name.length) return name
-
-        return this.$store.state.printer.hostname ?? this.$store.state.socket.hostname ?? ''
-    }
-
-    get showModeToggle(): boolean {
-        return this.$store.state.gui.uiSettings.showModeToggle ?? true
-    }
-
-    get modeToggleLabel(): string {
-        const key = this.$vuetify.theme.global.current.dark
-            ? 'App.TopBar.SwitchToLightMode'
-            : 'App.TopBar.SwitchToDarkMode'
-
-        return this.$t(key).toString()
-    }
-
     dockIcon(id: HelmDockPageId): string {
         const icons: Record<HelmDockPageId, string> = {
             fix: this.mdiWrenchOutline,
@@ -201,22 +179,6 @@ class HelmBar extends mixins(ShellPrintMixin, CommandPaletteMixin) {
 
     openPalette(): void {
         this.palette.open()
-    }
-
-    toggleMode(): void {
-        const systemPrefersDark = window.matchMedia?.(systemPrefersDarkQuery).matches ?? true
-        const mode = toggledThemeMode(this.$store.state.gui.uiSettings.mode, systemPrefersDark)
-
-        this.$store.dispatch('gui/saveSetting', { name: 'uiSettings.mode', value: mode })
-    }
-
-    btnEmergencyStop(): void {
-        if (this.$store.state.gui.uiSettings.confirmOnEmergencyStop) {
-            this.showEmergencyStopDialog = true
-            return
-        }
-
-        this.$socket.emit('printer.emergency_stop', {}, { loading: 'topbarEmergencyStop' })
     }
 }
 export default toNative(HelmBar)

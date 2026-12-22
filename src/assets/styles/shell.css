@@ -539,12 +539,6 @@ html.shell-new.theme--light ::-webkit-scrollbar-thumb {
     font-size: 14px;
 }
 
-.sh-btn--danger {
-    border-color: var(--shell-danger);
-    color: var(--shell-danger);
-    background: transparent;
-}
-
 .sh-btn--44 {
     min-height: 44px;
     font-size: 14px;
@@ -707,14 +701,6 @@ html.shell-new.theme--light ::-webkit-scrollbar-thumb {
 .sh-host .v-alert,
 .sh-col .v-alert {
     border-radius: var(--shell-radius);
-}
-
-.sh-flat.panel.v-card {
-    border: 0;
-}
-
-.sh-flat.panel > .panel-toolbar {
-    display: none;
 }
 
 .sh-page__tabs {

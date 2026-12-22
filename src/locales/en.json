@@ -2477,7 +2477,6 @@
                 "printing": "Printing"
             },
             "SwitchTo": "Home layout: {name}",
-            "Title": "Home",
             "WhileDescription": "The four actions below a running print."
         },
         "Idle": {

@@ -287,14 +287,6 @@ class ShellHomePrint extends mixins(ShellPrintMixin) {
         if (view !== null) this.view = view
     }
 
-    pauseJob(): void {
-        this.$socket.emit('printer.print.pause', {}, { loading: 'statusPrintPause' })
-    }
-
-    resumeJob(): void {
-        this.$socket.emit('printer.print.resume', {}, { loading: 'statusPrintResume' })
-    }
-
     askCancelJob(): void {
         const stillPrinting = this.shellHomeState === 'printing'
         if (stillPrinting || this.$store.state.gui.uiSettings.confirmOnCancelJob) {
@@ -303,18 +295,6 @@ class ShellHomePrint extends mixins(ShellPrintMixin) {
         }
 
         this.cancelJob()
-    }
-
-    cancelJob(): void {
-        this.$socket.emit('printer.print.cancel', {}, { loading: 'statusPrintCancel' })
-    }
-
-    clearJob(): void {
-        this.$socket.emit('printer.gcode.script', { script: 'SDCARD_RESET_FILE' }, { loading: 'statusPrintClear' })
-    }
-
-    reprintJob(): void {
-        this.$socket.emit('printer.print.start', { filename: this.printFilename }, { loading: 'statusPrintReprint' })
     }
 }
 export default toNative(ShellHomePrint)
