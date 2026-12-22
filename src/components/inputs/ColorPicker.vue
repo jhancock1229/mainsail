@@ -12,7 +12,7 @@ import iro from '@jaames/iro'
 import { IroColor } from '@irojs/iro-core'
 import { ColorPickerProps, IroColorPicker as IroCP } from '@jaames/iro/dist/ColorPicker.d'
 
-// declared so Vue 3 does not also bind the listeners to the root element as native events
+// undeclared events would also bind to the root element as native listeners
 @Component({ emits: ['change', 'update:color'] })
 class ColorPicker extends mixins(BaseMixin) {
     colorPicker: IroCP | null = null

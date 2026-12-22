@@ -5,8 +5,7 @@ export interface LayoutNotice {
     key: string
 }
 
-// Home and dashboard layouts share these messages, so both live under Dashboard.Layouts. The one for a change this device
-// queued earlier lives under Shell.Home, since only a Home edit can be refused for it.
+// Shell.Home holds the 'queued' message, since only a Home edit can be refused for it.
 export const layoutNotice = (result: LayoutSaveResult | LayoutCreateResult): LayoutNotice | null => {
     if (typeof result === 'object') {
         if (!('refused' in result)) return null

@@ -46,7 +46,7 @@ const SHELL_ACTIONS: Record<string, KioskAction> = { settings: 'settings', 'mach
     components: { KioskBottomBar, KioskMoreSheet, KioskPinDialog, KioskSuggestion },
 })
 class TheKiosk extends mixins(KioskMixin, ShellMixin) {
-    // resolved by App, so the kiosk and the layout agree on the interface (narrow screens and touch mode included)
+    // resolved by App, so the kiosk and the layout agree on the interface
     @Prop({ type: String, default: 'classic' }) declare readonly interfaceShell: InterfaceShell
 
     showMore = false
@@ -92,15 +92,14 @@ class TheKiosk extends mixins(KioskMixin, ShellMixin) {
     mounted(): void {
         updateKioskScreen()
         window.addEventListener('resize', updateKioskScreen)
-        // a tab opened before touch mode was enabled elsewhere learns the choice without a reload
+        // touch mode may be enabled in another tab
         window.addEventListener('storage', onKioskStorage)
         this.removeRouteGuard = this.$router.beforeEach(this.guardRoute)
         this.applyUrlParameter()
         this.rememberAppliedMode(this.kioskActive)
     }
 
-    // Touch mode that a small screen applied by itself becomes this device's choice. Otherwise a viewport that grows
-    // again, a zoom or the desktop site would switch it off without a PIN. Leaving it is then a choice that asks for it.
+    // Becomes this device's choice, so a zoom or a larger viewport cannot leave touch mode without a PIN.
     rememberAppliedMode(active: boolean): void {
         rememberKioskApplied(active)
     }

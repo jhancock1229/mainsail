@@ -207,7 +207,7 @@ class HistoryListPanel extends mixins(BaseMixin) {
         return lastSlash > 0 ? '/' + this.item.filename.slice(0, lastSlash) : ''
     }
 
-    // the note is plain text from a textarea, stored in the Moonraker database: escaped, with line breaks and links
+    // plain text from the Moonraker database
     get noteHtml(): string {
         return textToHtml(this.item.note)
     }
@@ -298,7 +298,7 @@ class HistoryListPanel extends mixins(BaseMixin) {
         )
     }
 
-    // job and slicer metadata come from the G-code file: every value is escaped, the slicer cell adds a line break
+    // metadata from the G-code file: escape every value
     outputHtml(col: HistoryListPanelCol, item: ServerHistoryStateJob): string {
         const value = escapeHtml(String(this.outputValue(col, item)))
         if (col.value !== 'slicer' || value === '--') return value

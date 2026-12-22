@@ -1,20 +1,14 @@
 #!/usr/bin/env node
-// Lists every place in src that turns a string into HTML: v-html (and :innerHTML) bindings, innerHTML/outerHTML
-// assignments, insertAdjacentHTML, document.write, createContextualFragment, DOMParser.parseFromString, srcdoc
-// bindings and direct imports of vue-toast-notification (whose toasts render their message with innerHTML).
-// Each one must render the output of a sanitiser (src/plugins/sanitizeHtml.ts, src/plugins/sanitizeSvg.ts or
-// DOMPurify) and be listed in REVIEWED below with what makes it safe. A new sink, or a listed one whose expression
-// changed, fails the check: route the string through sanitizeHtml / textToHtml / escapeHtml and add it here.
+// Lists every place in src that turns a string into HTML. Each must render the output of a sanitiser (sanitizeHtml.ts,
+// sanitizeSvg.ts or DOMPurify) and be listed in REVIEWED; a new or changed sink fails.
 //   node scripts/checks/check-html-sinks.mjs [path...]   (default: src)
-// The exit code is 1 when anything is found.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parse } from '@vue/compiler-sfc'
 
-// file -> the sinks it may contain: `sink` is the kind, `expr` the bound expression or the assigned value (trimmed,
-// up to the end of the line), `safe` says what sanitises it. The file must import a sanitiser (SANITISER_IMPORT), or
-// `via` names the file that does the sanitising and imports one.
+// file -> allowed sinks. `expr` is the bound expression or assigned value (trimmed, up to the end of the line), `safe`
+// what sanitises it. The file must import a sanitiser, or `via` names the file that does.
 export const REVIEWED = {
     'src/components/TheUpdateDialog.vue': [
         { sink: 'v-html', expr: 'messageHtml(item.message)', safe: 'textToHtml (update-manager output as plain text)' },
@@ -89,7 +83,6 @@ const SCRIPT_SINKS = [
 ]
 
 const lineOf = (source, offset) => source.slice(0, offset).split('\n').length
-// comments can mention a sink without being one
 const stripComments = (code) =>
     code.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' ')).replace(/(^|[^:'"`])\/\/[^\n]*/g, '$1')
 
@@ -104,7 +97,7 @@ function scan(code, offset, source, patterns) {
     return found
 }
 
-/** returns [{ line, sink, expr }] for every HTML sink in a .vue, .ts or .js source */
+/** returns [{ line, sink, expr }] */
 export function findSinks(source, file) {
     if (!file.endsWith('.vue')) return scan(stripComments(source), 0, source, SCRIPT_SINKS)
 

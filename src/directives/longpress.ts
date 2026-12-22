@@ -14,7 +14,6 @@ function resolveHandler(value: LongpressBinding): (e: LongpressEvent) => void {
     return (e: LongpressEvent) => value.handler(e, ...value.args)
 }
 
-// What a bound element holds: the binding value of the last render, and how to remove what beforeMount added.
 interface LongpressState {
     value: LongpressBinding
     teardown: () => void
@@ -22,9 +21,7 @@ interface LongpressState {
 
 const states = new WeakMap<HTMLElement, LongpressState>()
 
-/**
- * v-longpress[:delayMs]="handler" or "{ handler, args }". Registered in main.ts.
- */
+/** v-longpress[:delayMs]="handler" or "{ handler, args }" */
 export const Longpress: Directive<HTMLElement, LongpressBinding> = {
     beforeMount(el: HTMLElement, binding: DirectiveBinding<LongpressBinding>) {
         // Make sure expression provided is a function or { handler, args } object
@@ -42,8 +39,7 @@ export const Longpress: Directive<HTMLElement, LongpressBinding> = {
 
         const debounceTime = Number(binding.arg ?? 1000)
 
-        // Run Function. Vue 3 passes a new binding on every render, so the value of the latest render is read here,
-        // not the one of the first.
+        // Vue passes a new binding on every render: read the latest value
         const handler = (e: Partial<Touch> & { preventDefault: TouchEvent['preventDefault'] }) => {
             const state = states.get(el)
             if (state) resolveHandler(state.value)(e)
@@ -150,7 +146,7 @@ export const Longpress: Directive<HTMLElement, LongpressBinding> = {
                 el.removeEventListener('touchcancel', cancel)
                 el.removeEventListener('dragstart', preventDragDuringLongpress)
                 document.removeEventListener('scroll', cancel)
-                // a press that started on this element must not leave text selection disabled on the page
+                // a press that started here must not leave text selection disabled on the page
                 if (selectTimer !== null) {
                     clearTimeout(selectTimer)
                     selectTimer = null

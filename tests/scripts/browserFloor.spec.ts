@@ -5,8 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { checkBrowserFloor, chunkName, repoRoot } from '../../scripts/browser-floor/floor.mjs'
 
-// Synthetic dist/ folders for scripts/browser-floor: each test builds a small "build output" and asserts what the
-// check reports. The polyfill chunk stands in for core-js and installs only what a test needs.
+// Each test builds a synthetic dist/ folder. The polyfill chunk stands in for core-js, with only what a test needs.
 
 const created: string[] = []
 afterAll(() => {
@@ -86,7 +85,6 @@ describe('browser-floor check', { timeout: 60_000 }, () => {
             ['window.cancelIdleCallback(1)', 'cancelIdleCallback'],
             ['window["OffscreenCanvas"]', 'OffscreenCanvas'],
         ])('reports %s', async (code, api) => {
-            // no core-js stand-in and no app polyfills: nothing installs the API
             const { text } = await run({
                 files: { ...js(`export default () => ${code}`), [`assets/polyfills-${HASH}.js`]: '' },
                 appPolyfills: null,
@@ -341,7 +339,7 @@ describe('browser-floor check', { timeout: 60_000 }, () => {
     })
 
     it('runs from a checkout whose path contains a space', () => {
-        // the command line resolves apis.json next to itself: a URL pathname would keep %20 and miss it
+        // a URL pathname would keep %20 and miss apis.json
         const dir = path.join(repoRoot, 'node_modules/.cache/browser floor test')
         created.push(dir)
         fs.mkdirSync(path.join(dir, 'dist/assets'), { recursive: true })

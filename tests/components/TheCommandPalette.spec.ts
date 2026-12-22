@@ -5,8 +5,7 @@ import type { LayoutSaveResult } from '@/store/gui/layoutSync'
 
 type Method = (this: unknown, action: string, id: string, max: number) => Promise<void>
 
-// The method as the component compiles it. The palette's watchers need a whole store to be constructed, so the method
-// runs against a stand-in for `this` that records the store, router and notice calls.
+// The palette's watchers need a whole store, so the method runs against a stand-in for `this`.
 const switchLayoutFromPalette = componentOptions<{ switchLayoutFromPalette: Method }>(TheCommandPalette).methods
     .switchLayoutFromPalette
 

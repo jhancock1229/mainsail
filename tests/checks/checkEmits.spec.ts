@@ -41,8 +41,6 @@ describe('check-emits', () => {
         expect((checkSource(source, 'A.vue') as Finding[]).map((f) => f.line)).toEqual([3])
     })
 
-    // the guard itself: a component that emits an event without declaring it gets the parent's listener on its root
-    // element too (NumberInput sent `SET_VELOCITY_LIMIT undefined=undefined` on Enter)
     it('finds no undeclared event in src', () => {
         expect(checkPaths(['src'])).toEqual([])
     })

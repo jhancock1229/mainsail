@@ -218,11 +218,7 @@ interface HeaterChip {
     target: number
 }
 
-/**
- * The print screen for small landscape displays (a 5 in or 3.5 in touchscreen): the model preview,
- * one progress card, speed modes, the toggles the printer has, and Pause as the one main action.
- * On the smallest screens the same parts are split over three tabs.
- */
+/** The print screen for small landscape displays (5 in, 3.5 in); the smallest split it over three tabs. */
 @Component({ components: { ConfirmationDialog } })
 class HelmPrintScreen extends mixins(ShellPrintMixin) {
     mdiAirFilter = mdiAirFilter
@@ -256,7 +252,6 @@ class HelmPrintScreen extends mixins(ShellPrintMixin) {
         return this.state !== 'finished'
     }
 
-    /** A cancelled print also counts as finished for the page, but it is not a completed print. */
     get cancelled(): boolean {
         return this.state === 'finished' && this.printer_state === 'cancelled'
     }
@@ -265,7 +260,7 @@ class HelmPrintScreen extends mixins(ShellPrintMixin) {
         return this.state === 'finished' && !this.cancelled
     }
 
-    /** After the print ends only the result is shown, whichever tab was open. */
+    /** after the print ends only the result is shown, whichever tab was open */
     get activeTab(): HelmTab {
         return this.isActive ? this.tab : 'progress'
     }
@@ -305,7 +300,7 @@ class HelmPrintScreen extends mixins(ShellPrintMixin) {
     get finishedLine(): string {
         const took = this.$t('Shell.Print.Facts.took').toString() + ' ' + this.printTotalDuration
 
-        // Klipper resets its progress when a print is cancelled, so no percentage is shown for it.
+        // Klipper resets its progress when a print is cancelled
         return this.cancelled ? took : [took, this.printFilamentUsed].join(' · ')
     }
 
@@ -356,7 +351,6 @@ class HelmPrintScreen extends mixins(ShellPrintMixin) {
         return resolveHelmToggles(Object.keys(this.$store.state.printer))
     }
 
-    /** Each speed mode has a picture that matches its feel: a leaf for quiet, a dial that climbs for the faster ones, and a rocket for Max. */
     speedIcon(mode: HelmSpeedModeId): string {
         const icons: Record<HelmSpeedModeId, string> = {
             fast: this.mdiSpeedometer,
@@ -368,7 +362,6 @@ class HelmPrintScreen extends mixins(ShellPrintMixin) {
         return icons[mode]
     }
 
-    /** A light shows a filled bulb while it is on and an outline while it is off. The part fan and the chamber fan each have their own picture. */
     toggleIcon(toggle: HelmToggle): string {
         if (toggle.id === 'light') return this.isOn(toggle) ? this.mdiLightbulbOn : this.mdiLightbulbOutline
 
@@ -669,7 +662,6 @@ export default toNative(HelmPrintScreen)
     outline-offset: 2px;
 }
 
-/* The smallest screens: the same parts as three tabs, with Pause always in reach. */
 .helm-print__tabs {
     display: flex;
     gap: 4px;
@@ -689,7 +681,7 @@ export default toNative(HelmPrintScreen)
     cursor: pointer;
 }
 
-/* Looks 36 px high, but the tap area is 44 px (Fitts). */
+/* looks 36px high, but the tap area is 44px */
 .helm-print__tab::after {
     content: '';
     position: absolute;
@@ -748,7 +740,6 @@ export default toNative(HelmPrintScreen)
     display: grid;
 }
 
-/* The Preview tab keeps Pause and Cancel under the picture. */
 .helm-print--tiny.helm-print--tab-preview .helm-print__grid {
     grid-template-rows: minmax(0, 1fr) auto;
 }
@@ -785,7 +776,7 @@ export default toNative(HelmPrintScreen)
     display: flex;
 }
 
-/* A 320 x 240 display: drop the file name, shrink the numbers and put Pause first so it stays on screen. */
+/* 320x240: Pause comes first so it stays on screen */
 @media (max-height: 300px) {
     .helm-print__tabs {
         padding-top: 2px;
@@ -853,7 +844,6 @@ export default toNative(HelmPrintScreen)
     font-size: 22px;
 }
 
-/* On the smallest screens (320 px wide) the speed buttons keep their words and lose their pictures, so the words fit. */
 @media (max-width: 359px) {
     .helm-print__mode-icon {
         display: none;
@@ -867,12 +857,8 @@ export default toNative(HelmPrintScreen)
     height: 100%;
 }
 
-/*
- * The shortest screens (320x240, 480x272, 480x320): the controls you use while printing come first, above the bottom
- * bar. The temperatures come last and scroll if they must, so the toggles and speed modes are never hidden.
- */
+/* 320x240, 480x272, 480x320: controls first; the temperatures come last and scroll */
 @media (max-height: 340px) {
-    /* No reserved space under the scrolling area, so the speed buttons are not cut off by the bottom bar. */
     .helm-print--tiny {
         padding-bottom: 0;
     }
@@ -913,13 +899,13 @@ export default toNative(HelmPrintScreen)
         margin: 0;
     }
 
-    /* The button is 34 px high to fit; its tap area is 44 px, as tap targets must be (Fitts). */
+    /* looks 34px high, but the tap area is 44px */
     .helm-print--tiny .helm-print__mode {
         position: relative;
         min-height: 34px;
     }
 
-    /* Extends upward only: below the buttons is the bottom bar, which must not sit on a tap area. */
+    /* extends upward only: the bottom bar is below */
     .helm-print--tiny .helm-print__mode::after {
         content: '';
         position: absolute;

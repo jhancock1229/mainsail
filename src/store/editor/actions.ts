@@ -74,8 +74,7 @@ export const actions: ActionTree<EditorState, RootState> = {
                 })
             })
             .catch(() => {
-                // A failed or cancelled download leaves no editor open, so the config grant ends with it. A load that
-                // was superseded by a newer one keeps the grant of that newer load.
+                // The config grant ends with a failed load, but a superseded load keeps the grant of the newer one.
                 if (state.cancelToken === null || state.cancelToken === source) setKioskGrant('editor', null)
             })
             .finally(() => {

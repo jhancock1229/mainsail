@@ -37,7 +37,7 @@ export interface HomeLayoutEntry {
 export interface HomeLayouts {
     activeId: string
     layouts: HomeLayoutEntry[]
-    // Every stored state that was changed to read it, per layout. A reset is one that showed the default instead.
+    // A reset is a state that showed the default instead.
     repairs: (HomeLayoutRepair & { layoutId: string })[]
 }
 
@@ -70,15 +70,13 @@ export const HOME_COLUMNS = 3
 export const HOME_REFERENCE_WINDOW = { width: 1280, height: 720 }
 export const HOME_TAB_BAR_HEIGHT = 58
 export const HOME_SPLIT_GAP = 33
-// Width of the narrowest column at the reference window: the shell rail takes 208px of the screen and the
-// columns share it 7:5:5 or 5:7:5, so a 5-part column is the narrowest one in both grids.
+// The rail takes 208px; the columns share the rest 7:5:5 or 5:7:5, so a 5-part column is the narrowest.
 export const HOME_RAIL_WIDTH = 208
 export const HOME_NARROWEST_COLUMN_SHARE = 5 / 17
 export const HOME_COLUMN_PADDING = 28
 export const HOME_TAB_PADDING = 28
 export const HOME_TAB_GAP = 4
-// Estimate for 13px tab labels. This is an English estimate: the widths come from the English labels, and the margin
-// below is what keeps translations that are longer than English from overflowing the tab strip.
+// px, estimated for English 13px tab labels; HOME_LOCALE_MARGIN covers longer translations
 export const HOME_TAB_CHAR_WIDTH = 8
 export const HOME_LOCALE_MARGIN = 0.3
 export const MAX_BLOCKS_PER_COLUMN = 5
@@ -89,7 +87,7 @@ export const HOME_EXPORT_FORMAT = 'mainsail-home-layout'
 export const HOME_EXPORT_VERSION = 1
 
 const MAX_IMPORT_LENGTH = 100000
-// Length of each block's English label (Shell.Home.Blocks in en.json), used to estimate the tab strip width.
+// length of the English labels (Shell.Home.Blocks in en.json)
 export const homeLabelLengths: Record<HomeBlockId, number> = {
     start: 13,
     ready: 9,
@@ -178,7 +176,7 @@ export const whileActionTargets: Record<WhileActionId, { page: string; tab: stri
     console: { page: 'fix', tab: 'console' },
 }
 
-// Arrays are not records: a stored value that is an array is unusable wherever an object is expected.
+// arrays are not records
 const isRecord = (value: unknown): value is Record<string, unknown> => {
     return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
@@ -222,7 +220,6 @@ export const columnHeight = (column: HomeColumn): number => {
     return heights.reduce((sum, height) => sum + height, 0) + HOME_SPLIT_GAP * (heights.length - 1)
 }
 
-// Estimated from the English labels with HOME_LOCALE_MARGIN added to each label for longer translations.
 export const tabStripWidth = (blocks: HomeBlockId[]): number => {
     const tabs = blocks.reduce(
         (sum, id) => sum + homeLabelLengths[id] * HOME_TAB_CHAR_WIDTH * (1 + HOME_LOCALE_MARGIN) + HOME_TAB_PADDING,
@@ -232,13 +229,12 @@ export const tabStripWidth = (blocks: HomeBlockId[]): number => {
     return tabs + HOME_TAB_GAP * Math.max(0, blocks.length - 1)
 }
 
-// Room for a tab strip in the narrowest column; a heading in the same row takes space too and is not counted.
+// A heading in the same row takes space too and is not counted.
 export const HOME_TAB_CONTENT_WIDTH = Math.floor(
     (HOME_REFERENCE_WINDOW.width - HOME_RAIL_WIDTH) * HOME_NARROWEST_COLUMN_SHARE - 2 * HOME_COLUMN_PADDING
 )
 
-// The structure a column must have, whether it is saved or read. The tab strip width is checked by checkColumn, and a
-// stored column that fails it is changed when it is read (fitColumn), so no read returns a strip that cannot be saved.
+// Structure only: checkColumn adds the tab strip width.
 export const checkStructure = (state: HomeLayoutState, column: HomeColumn): HomeColumnProblem | null => {
     if (column.blocks.length === 0) return 'empty'
     if (column.blocks.length > MAX_BLOCKS_PER_COLUMN) return 'too-many'
@@ -255,7 +251,6 @@ export const checkStructure = (state: HomeLayoutState, column: HomeColumn): Home
     return null
 }
 
-// The check for a column, whether it is saved or read: its structure and a tab strip that fits the narrowest column.
 export const checkColumn = (state: HomeLayoutState, column: HomeColumn): HomeColumnProblem | null => {
     const problem = checkStructure(state, column)
     if (problem !== null) return problem
@@ -267,7 +262,6 @@ export const checkColumn = (state: HomeLayoutState, column: HomeColumn): HomeCol
     return null
 }
 
-// The check for an arrangement, for saving it and for every arrangement that is read.
 export const checkArrangement = (state: HomeLayoutState, columns: HomeArrangement): HomeArrangementProblem | null => {
     if (columns.length !== HOME_COLUMNS) return 'column-count'
 
@@ -334,9 +328,8 @@ const replaceColumn = (columns: HomeArrangement, index: number, entry: HomeColum
     return columns.map((current, position) => (position === index ? entry : current))
 }
 
-// A tab strip that is too wide becomes a split when the split fits. Otherwise the last blocks are dropped until the strip
-// fits, which takes away the block that overflows the column. Only optional blocks are in a strip of two or more, so
-// none of the dropped blocks is required.
+// A tab strip that is too wide becomes a split when that fits, else its last blocks are dropped. Only optional blocks
+// share a strip, so no required block is lost.
 const fitTabStrip = (state: HomeLayoutState, entry: HomeColumn): HomeColumn => {
     const split: HomeColumn = { mode: 'split', blocks: entry.blocks }
     if (checkColumn(state, split) === null) return split
@@ -347,9 +340,7 @@ const fitTabStrip = (state: HomeLayoutState, entry: HomeColumn): HomeColumn => {
     return { mode: blocks.length > 1 ? 'tabs' : 'split', blocks }
 }
 
-// Reads one stored column as a column that passes the check for saving it. A split that is too tall becomes tabs when
-// the tabs pass. A tab strip that is too wide is fitted (fitTabStrip). Null when the column cannot be made to pass, and
-// the caller repairs it.
+// Changes a stored column's mode or strip until it passes the check for saving. Null when it cannot.
 const fitColumn = (state: HomeLayoutState, entry: HomeColumn): HomeColumn | null => {
     const problem = checkStructure(state, entry)
     if (problem === 'too-tall' && entry.mode === 'split') {
@@ -360,13 +351,12 @@ const fitColumn = (state: HomeLayoutState, entry: HomeColumn): HomeColumn | null
     if (problem !== null) return null
     if (checkColumn(state, entry) === null) return entry
 
-    // The structure passed, so the only problem left is the width of a tab strip.
+    // the structure passed, so only the width of a tab strip is left
     return fitTabStrip(state, entry)
 }
 
-// A column that cannot be used is repaired on its own. A required block that no valid column shows is put in the
-// repaired column alone, because a required block such as the problem cannot share a column. Otherwise the column
-// gets the default blocks of its position that no other column shows, or else the first unused block of the state.
+// A missing required block gets the repaired column alone. Otherwise the column gets the unused default blocks of its
+// position, or else the first unused block of the state.
 const repairColumn = (state: HomeLayoutState, index: number, used: Set<HomeBlockId>): HomeColumn => {
     const required = requiredBlocks(state).find((id) => !used.has(id))
     if (required !== undefined) return { mode: 'split', blocks: [required] }
@@ -381,7 +371,6 @@ const repairColumn = (state: HomeLayoutState, index: number, used: Set<HomeBlock
     return { mode: 'split', blocks: first ? [first.id] : [] }
 }
 
-// Adds a required block to the first column that can take it as it is.
 const placeInColumn = (state: HomeLayoutState, columns: HomeArrangement, id: HomeBlockId): HomeArrangement | null => {
     for (let index = 0; index < columns.length; index++) {
         const current = columns[index]
@@ -393,7 +382,7 @@ const placeInColumn = (state: HomeLayoutState, columns: HomeArrangement, id: Hom
     return null
 }
 
-// The mode a column of these blocks is saved with: its own mode when that passes, else the other one. Null when neither.
+// The preferred mode when it passes, else the other one, else null.
 const modeFor = (state: HomeLayoutState, blocks: HomeBlockId[], preferred: HomeColumnMode): HomeColumnMode | null => {
     if (blocks.length < 2) return checkColumn(state, { mode: 'split', blocks }) === null ? 'split' : null
 
@@ -403,9 +392,8 @@ const modeFor = (state: HomeLayoutState, blocks: HomeBlockId[], preferred: HomeC
     return mode ?? null
 }
 
-// Places the required block and every block of the columns, in any columns, so that each column passes the check. Of the
-// placements that keep every block, the one that moves the fewest blocks out of their columns is used, and the first one
-// found wins a tie. Null means no placement keeps every block.
+// Places the required block and all others in any columns that pass the check, moving the fewest blocks. Null when no
+// placement keeps every block.
 const searchPlacement = (state: HomeLayoutState, columns: HomeArrangement, id: HomeBlockId): HomeArrangement | null => {
     const items: { block: HomeBlockId; home: number }[] = [
         ...columns.flatMap((entry, index) => entry.blocks.map((block) => ({ block, home: index }))),
@@ -413,7 +401,7 @@ const searchPlacement = (state: HomeLayoutState, columns: HomeArrangement, id: H
     ]
     const indexes = columns.map((_, index) => index)
 
-    // Adding a block never makes a column that fails for every mode pass, so a partial column that fails is cut off.
+    // Adding a block never makes a failing column pass, so a partial column that fails is cut off.
     const partlyFits = (blocks: HomeBlockId[]): boolean => {
         return (['split', 'tabs'] as HomeColumnMode[]).some((mode) => checkColumn(state, { mode, blocks }) === null)
     }
@@ -445,7 +433,7 @@ const searchPlacement = (state: HomeLayoutState, columns: HomeArrangement, id: H
         }
 
         const { block, home } = items[position]
-        // A block in its own column first, so that a tie keeps the blocks where they are.
+        // own column first, so a tie keeps the blocks where they are
         const order = [...indexes].sort((a, b) => Number(b === home) - Number(a === home) || a - b)
         for (const index of order) {
             const blocks = [...placed[index], block]
@@ -469,11 +457,8 @@ const searchPlacement = (state: HomeLayoutState, columns: HomeArrangement, id: H
     return best
 }
 
-// The search is exhaustive, so a stored arrangement that needs it is searched again on every read of the Home layouts,
-// several times per edit. The result depends only on the state, the columns, the block and the tab-width constants, so
-// it is kept under a key made from exactly those, and the cache is bounded: the oldest entry goes first. The block
-// catalogue is part of the key too, read on every call: homeBlocks is a mutable export, and a change to a block's id,
-// height, states, required states or scrolling changes the search.
+// The exhaustive search would run on every read, several times per edit, so results are cached (oldest entry goes
+// first). The key holds everything the result depends on, the mutable block catalogue included.
 const PLACEMENT_CACHE_SIZE = 256
 const placementCache = new Map<string, HomeArrangement | null>()
 let placementSearches = 0
@@ -487,7 +472,7 @@ const placementConfig = {
     labelLengths: homeLabelLengths,
 }
 
-// How many exhaustive placement searches have run since the cache was cleared. A cache hit does not add to it.
+// cache hits are not counted
 export const placementSearchCount = (): number => placementSearches
 
 export const clearPlacementCache = (): void => {
@@ -507,7 +492,7 @@ const placeEverything = (state: HomeLayoutState, columns: HomeArrangement, id: H
     const key = JSON.stringify([state, columns, id, placementConfig, catalogueFingerprint()])
     if (placementCache.has(key)) {
         const hit = placementCache.get(key) ?? null
-        // Moved to the end, so that the entries used most recently are the last to go.
+        // moved to the end: the least recently used entry goes first
         placementCache.delete(key)
         placementCache.set(key, hit)
 
@@ -525,23 +510,20 @@ const placeEverything = (state: HomeLayoutState, columns: HomeArrangement, id: H
     return found
 }
 
-// A required block that every column already shows is placed by the repair. This adds one: into a column that has room
-// as it is, else by moving blocks between the columns, and only when no placement keeps every block, nothing is placed.
+// Drops nothing: null when no placement keeps every block.
 const placeRequired = (state: HomeLayoutState, columns: HomeArrangement, id: HomeBlockId): HomeArrangement | null => {
     return placeInColumn(state, columns, id) ?? placeEverything(state, columns, id)
 }
 
 export interface HomeArrangementRepair {
     columns: HomeArrangement
-    // True when the stored value was changed to read the arrangement: a column of the screen was repaired, dropped or
-    // moved. A stored column past the screen's three columns is not part of the arrangement and is not a repair. False
-    // for a state that was never stored.
+    // A stored column past the screen's three is not a repair, and neither is a state that was never stored.
     repaired: boolean
-    // True when nothing usable was stored for this state and the default arrangement is used instead.
+    // the default is shown because nothing usable was stored
     reset: boolean
-    // The indexes (0 to 2) of the columns that were changed to read them.
+    // indexes 0 to 2
     changed: number[]
-    // Set only when an optional block was dropped to make room for a required one: the block, and its column (0 to 2).
+    // an optional block dropped to make room for a required one, and its column (0 to 2)
     dropped?: { column: number; id: HomeBlockId }
 }
 
@@ -552,7 +534,6 @@ const resetArrangement = (state: HomeLayoutState): HomeArrangementRepair => ({
     changed: [],
 })
 
-// Whether a stored column reads back exactly as it was stored.
 const readsAsStored = (raw: unknown, column: HomeColumn): boolean => {
     if (!isRecord(raw) || !Array.isArray(raw.blocks)) return false
 
@@ -565,9 +546,7 @@ const readsAsStored = (raw: unknown, column: HomeColumn): boolean => {
     )
 }
 
-// The optional blocks of a stored arrangement, in the order a repair drops them to make room for a missing required block:
-// the last block of the last column first. The stored data keeps no order of placement, but addBlock appends a block to
-// its column, so the last block in reading order is the likeliest to have been placed last.
+// In the order a repair drops them: last block of the last column first, the likeliest to have been added last.
 const dropCandidates = (state: HomeLayoutState, columns: HomeArrangement): { column: number; id: HomeBlockId }[] => {
     const required = requiredBlocks(state)
     const candidates: { column: number; id: HomeBlockId }[] = []
@@ -580,9 +559,8 @@ const dropCandidates = (state: HomeLayoutState, columns: HomeArrangement): { col
     return candidates.reverse()
 }
 
-// Keeps every stored column that can be saved as it is, repairs only the columns that cannot, and resets the whole state
-// only when no valid arrangement can be made from what was stored. A state that was never stored (undefined or null)
-// is neither repaired nor reset. The arrangement returned always passes checkArrangement, so an edit can be saved to it.
+// Keeps every stored column that is valid, repairs the others, and resets the state only when that fails. The result
+// always passes checkArrangement, so an edit can be saved to it.
 export const repairArrangement = (state: HomeLayoutState, raw: unknown): HomeArrangementRepair => {
     if (isMissing(raw)) {
         return { columns: defaultHomeArrangement(state), repaired: false, reset: false, changed: [] }
@@ -590,8 +568,7 @@ export const repairArrangement = (state: HomeLayoutState, raw: unknown): HomeArr
     if (!Array.isArray(raw)) return resetArrangement(state)
 
     const used = new Set<HomeBlockId>()
-    // Only the three columns of the screen are read. A stored column past them is not returned here; the edit path keeps
-    // it as it is stored, and it is not reported as a repair.
+    // The edit path keeps a stored column past the three as it is.
     const kept = Array.from({ length: HOME_COLUMNS }, (_, index): HomeColumn | null => {
         const parsed = readColumn(raw[index])
         const blocks = parsed.blocks.filter((id) => !used.has(id) && getHomeBlock(id).states.includes(state))
@@ -622,15 +599,10 @@ export const repairArrangement = (state: HomeLayoutState, raw: unknown): HomeArr
 
     let placed = placeAllRequired(columns)
     let dropped: { column: number; id: HomeBlockId } | null = null
-    // Only when no placement keeps every block: one optional block is dropped to make room, the first drop that lets the
-    // required blocks in is taken, and the column it was in is reported as changed. Reset only when no drop works.
-    // A second drop is not attempted, even when dropping two optional blocks would keep the rest of the state. The fuzz
-    // in tests/plugins/shellHomeLayout.spec.ts found that case in 10 of 60,000 arrangements. The single-drop rule is kept
-    // because it is predictable and every drop is reported to the user, so a reset is the only other outcome.
+    // Drops one optional block, the first that lets the required blocks in, else resets. A second drop is not tried,
+    // even though it could rarely save a state: a single drop is predictable and always reported.
     if (placed === null) {
-        // The check of each drop is defensive. It only chooses between candidates, and the final check below decides what is
-        // returned. Over 1.28 million random stored arrangements it never rejected a drop, so those results do not depend on
-        // it. It is kept so that a drop is never taken on an arrangement that fails checkArrangement.
+        // defensive: the final check below decides
         for (const { column, id } of dropCandidates(state, columns)) {
             const blocks = columns[column].blocks.filter((block) => block !== id)
             const mode: HomeColumnMode = blocks.length < 2 ? 'split' : columns[column].mode
@@ -643,11 +615,7 @@ export const repairArrangement = (state: HomeLayoutState, raw: unknown): HomeArr
         }
     }
 
-    // checkArrangement is the single source of truth for validity. The placed arrangement is checked against it here, as
-    // the last assertion, so an invalid result is reset and never returned, whichever step produced it. This is a backstop,
-    // not a path that inputs reach: the kept and repaired columns already pass checkColumn, and the duplicate and required
-    // rules hold by construction. No input found by a fuzz of 1.28 million random stored arrangements reached it. It stays
-    // so that a later change to one of the steps cannot save an invalid arrangement.
+    // backstop: an invalid result is reset, whichever step produced it
     if (placed === null || checkArrangement(state, placed) !== null) return resetArrangement(state)
 
     const changed = placed.flatMap((entry, index) => (readsAsStored(raw[index], entry) ? [] : [index]))
@@ -678,24 +646,21 @@ export const normalizeWhileActions = (raw: unknown): WhileActionId[] => {
 
 export interface HomeLayoutRepair {
     state: HomeLayoutState
-    // True when nothing usable was stored for the state, so its default is shown.
+    // the default is shown because nothing usable was stored
     reset: boolean
-    // The screen columns (1 to 3) that were changed to read. Empty for a reset, and for a repair that changed no column:
-    // an extra stored column, or the action row.
+    // screen columns 1 to 3; empty for a reset, an extra stored column or the action row
     columns: number[]
-    // Set when an optional block was dropped to read the state: the block, and the screen column (1 to 3) it was in.
+    // the dropped optional block, and its screen column (1 to 3)
     dropped?: { column: number; id: HomeBlockId }
-    // Set for a repair of the action row (printing only). It is a repair of its own, never the same notice as a column's.
+    // a repair of the action row (printing only)
     actions?: boolean
-    // A short fingerprint of what was stored: the stored state for a reset, the stored row for an action row. A notice
-    // is keyed by it, so the same breakage stored in a new way is said again.
+    // of the stored state or action row, so a new breakage is said again
     fingerprint?: string
-    // A short fingerprint of what was stored in each changed column, keyed by the screen column (1 to 3).
+    // per changed screen column (1 to 3)
     fingerprints?: Record<number, string>
 }
 
-// A short hash of a stored value, for a notice key. Two different values only need to differ; this is not a security
-// measure, so a fast hash is enough.
+// not a security measure, so a fast hash is enough
 export const storedFingerprint = (value: unknown): string => {
     const text = String(JSON.stringify(value))
     let hash = 0x811c9dc5
@@ -707,12 +672,11 @@ export const storedFingerprint = (value: unknown): string => {
     return (hash >>> 0).toString(36)
 }
 
-// Reads a stored layout and reports every state whose stored value was changed to read it. The action row is shown
-// while printing, so a repaired action row is reported under printing, as a repair of its own.
+// A repaired action row is reported under printing, the only state that shows it.
 export const normalizeHomeLayoutReport = (raw: unknown): { layout: HomeLayout; repairs: HomeLayoutRepair[] } => {
     const record = isRecord(raw) ? raw : {}
     const states = record.states
-    // A stored layout that is not an object, or whose states are not an object, cannot be read: every state is reset.
+    // nothing can be read: every state is reset
     const unusable = (!isMissing(raw) && !isRecord(raw)) || (!isMissing(states) && !isRecord(states))
     const repairs: HomeLayoutRepair[] = []
 
@@ -927,8 +891,7 @@ const hasExactKeys = (value: unknown, keys: string[]): value is Record<string, u
 
 const fail = (error: HomeImportError, detail = ''): HomeImportResult => ({ ok: false, error, detail })
 
-// An imported arrangement is read exactly as the screen reads a stored one, so an import accepts what the screen
-// would accept after repair, and the repaired arrangement is what is kept. One the screen would reset is refused.
+// Reads an import as the screen reads a stored layout: repairs are kept, a layout that would be reset is refused.
 export const parseHomeLayoutImport = (text: string): HomeImportResult => {
     if (text.length > MAX_IMPORT_LENGTH) return fail('too-large')
 
@@ -953,14 +916,13 @@ export const parseHomeLayoutImport = (text: string): HomeImportResult => {
     const states = {} as Record<HomeLayoutState, HomeArrangement>
     const repairs: HomeLayoutRepair[] = []
     for (const state of homeLayoutStates) {
-        // A state stored as null is not stored: the screen shows its default, so the import does the same, without a refusal.
+        // null means not stored: the default is used without a refusal
         const repair = repairArrangement(state, layout.states[state])
         if (repair.reset) return fail('invalid-arrangement', `${state}: not-usable`)
 
         states[state] = repair.columns
         if (repair.repaired) repairs.push({ state, reset: false, columns: repair.changed.map((index) => index + 1) })
-        // An import has no stored copy to keep an extra column in, so a column past the screen's three is dropped here, and
-        // that is said, as a repair that names no column.
+        // an import has no stored copy to keep an extra column in, so it is dropped and reported
         else if (Array.isArray(layout.states[state]) && layout.states[state].length > HOME_COLUMNS) {
             repairs.push({ state, reset: false, columns: [] })
         }

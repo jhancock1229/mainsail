@@ -20,7 +20,6 @@ export function isSafariTouch(): boolean {
     return isSafari && isTouch
 }
 
-/** The defaults every overlay-scrollbars instance had under overlayscrollbars-vue (set in main.ts). */
 export function overlayScrollbarsDefaults(safariTouch = isSafariTouch()): PartialOptions {
     return {
         scrollbars: {
@@ -31,10 +30,7 @@ export function overlayScrollbarsDefaults(safariTouch = isSafariTouch()): Partia
     }
 }
 
-/**
- * Builds the options for OverlayScrollbars 2. The 1.x key `overflowBehavior` (the only per-use option in Mainsail)
- * becomes `overflow`.
- */
+/** Maps the 1.x key `overflowBehavior` to `overflow`. */
 export function mapOverlayScrollbarsOptions(
     options: OverlayScrollbarsInput = {},
     safariTouch = isSafariTouch()
@@ -59,7 +55,7 @@ export function mapOverlayScrollbarsOptions(
     }
 }
 
-/** Resolves a scroll target ('0%', '100%', or pixels) against the scrollable distance. */
+/** value: '0%', '100%', or pixels */
 export function resolveScrollOffset(value: string | number, max: number): number {
     if (typeof value === 'number') return value
 

@@ -7,7 +7,7 @@ type Methods = {
     onWidthsChanged: (this: unknown) => void
 }
 
-// The methods as the component compiles them, run against a stand-in for `this` that records the emitted changes.
+// Run against a stand-in for `this` that records the emitted changes.
 const methods = componentOptions<Methods>(DashboardColumnWidths).methods
 
 const strip = (widths: number[]) => {
@@ -26,8 +26,7 @@ const strip = (widths: number[]) => {
 }
 
 describe('DashboardColumnWidths', () => {
-    // Each edit is synced with the server before it is applied, so the widths prop has not changed yet when the second
-    // key press comes. Both presses count.
+    // The widths prop lags until the server has synced, so both presses must count.
     it('builds a second key press on the first while the first is not saved yet', () => {
         const widths = strip([10, 14])
 

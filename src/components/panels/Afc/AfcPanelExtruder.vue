@@ -162,7 +162,7 @@ class AfcPanelExtruder extends mixins(BaseMixin, AfcMixin) {
 
     get stateLaneClasses() {
         return {
-            // Vuetify 2 let error--text win over primary--text; make the precedence explicit
+            // only one colour class may win
             'text-primary': this.hasActiveLane && !this.afcErrorState,
             'text-error': this.hasActiveLane && this.afcErrorState,
         }

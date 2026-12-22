@@ -12,9 +12,8 @@ import WebcamMixin from '@/components/mixins/webcam'
 import BaseMixin from '@/components/mixins/base'
 import { toNative } from 'vue-facing-decorator'
 
-// Every component that renders server-provided strings as HTML, fed with stored XSS payloads. jsdom runs no script
-// from markup set with innerHTML, so these tests check the structure: the rendered result must keep the text and carry
-// nothing active. cypress/demo/sanitise-html.cy.ts checks in a real browser that the payloads do not run.
+// jsdom runs no script from innerHTML, so these tests check the structure. cypress/demo/sanitise-html.cy.ts checks in a
+// real browser that the payloads do not run.
 
 type Getter = (this: unknown) => unknown
 

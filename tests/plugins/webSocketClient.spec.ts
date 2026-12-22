@@ -9,7 +9,7 @@ let timeoutClient: WebSocketClient
 let send: ReturnType<typeof vi.fn>
 const store = { state: { socket: {} }, dispatch: vi.fn() }
 
-// The real client, with its socket replaced by a stand-in whose sends are recorded.
+// the real client, with its socket replaced by a stand-in whose sends are recorded
 const open = (): void => {
     send = vi.fn()
     ;(timeoutClient as unknown as { instance: unknown }).instance = { readyState: OPEN, send, close: vi.fn() }
@@ -23,7 +23,7 @@ describe('WebSocketClient reply timeout', () => {
     beforeEach(() => {
         vi.stubGlobal('WebSocket', { OPEN, CONNECTING: 0, CLOSED: 3 })
         vi.stubGlobal('document', { addEventListener: () => {} })
-        // The client reads its timers from window; they are looked up at call time, so fake timers apply.
+        // the client looks its timers up on window at call time, so fake timers apply
         vi.stubGlobal('window', {
             addEventListener: () => {},
             setTimeout: (...args: Parameters<typeof setTimeout>) => setTimeout(...args),
@@ -51,7 +51,6 @@ describe('WebSocketClient reply timeout', () => {
             expect(timeoutClient.isConnected()).toBe(false)
         })
 
-        // A socket that exists but is not open takes no request: the check is on the state, not on whether a socket exists.
         it.each([
             ['connecting', 0],
             ['closed', 3],
@@ -97,7 +96,7 @@ describe('WebSocketClient reply timeout', () => {
 
             expect(await answered).toEqual(new Error('No reply to server.database.delete_item within 5000 ms'))
             expect(await answered).toBeInstanceOf(ReplyTimeoutError)
-            // The late reply finds no wait, so it is passed on as an unmatched message and settles nothing.
+            // passed on as an unmatched message
             reply(0, {})
             expect(store.dispatch).toHaveBeenCalledWith('socket/onMessage', expect.anything())
         })
@@ -117,7 +116,7 @@ describe('WebSocketClient reply timeout', () => {
             expect(vi.getTimerCount()).toBe(0)
         })
 
-        // The timeout counts from the send, so the time spent at the kiosk PIN prompt does not use it up.
+        // time spent at the kiosk PIN prompt does not use it up
         it('starts the timeout only once the request guard permits the request', async () => {
             vi.useFakeTimers()
             open()

@@ -84,7 +84,7 @@ export default toNative(ShellHomeLayoutMenu)
     color: inherit;
 }
 
-/* keeps the layout names, Edit and Manage aligned whether or not a row shows the check mark */
+/* keeps the layout names, Edit and Manage aligned without a check mark */
 .shell-home-menu__check {
     display: inline-flex;
     width: 20px;

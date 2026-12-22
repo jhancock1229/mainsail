@@ -47,8 +47,7 @@ const DEMO_FILES = [
 {
     const directoryKey = (dir) => `server.files.get_directory|${JSON.stringify({ path: dir })}`
     const root = fixture.responses[directoryKey('gcodes')]
-    // demo.gcode is stored with a fixed date in fixture.json; keep it the newest file so it stays
-    // among the "recent files" instead of aging out of them.
+    // demo.gcode has a fixed date in fixture.json; keep it the newest so it stays among the recent files
     const demoFile = root.files.find((file) => file.filename === DEMO_FILE)
     if (demoFile) demoFile.modified = Date.now() / 1000 - 3600
     for (const [file, ageHours, size] of DEMO_FILES) {
@@ -105,8 +104,7 @@ const seedHistory = () => {
 }
 seedHistory()
 
-// stored XSS payloads, as a history note, slicer metadata and an announcement could carry them (/demo/xss). Each one
-// sets window.__xss when it runs, so cypress/demo/sanitise-html.cy.ts can tell that none of them did.
+// stored XSS payloads (/demo/xss): each sets window.__xss when it runs, which sanitise-html.cy.ts checks
 const XSS_PAYLOADS = [
     '<img src=x onerror="window.__xss=\'img\'">',
     "<script>window.__xss='script'</script>",
@@ -466,7 +464,7 @@ const filamentRunout = () => {
     pausePrint()
 }
 
-// slower than the real timelapse macro, so the states in between can be tested
+// slower than the real macro, so the states in between can be tested
 const timelapseFrame = () => {
     if (status.print_stats.state !== 'printing') return
 
@@ -852,7 +850,7 @@ handlers['printer.gcode.script'] = (params) => {
     return 'ok'
 }
 
-// every method the interface asked for, so the browser tests can check what was and was not sent (/demo/rpc-log)
+// every method the interface asked for (/demo/rpc-log)
 const rpcLog = []
 const uploadLog = []
 
@@ -956,7 +954,7 @@ controls.reset = () => {
     removeUploads()
 }
 
-// dashboard layouts: stored settings as other Mainsail versions and broken databases leave them
+// layouts as other Mainsail versions and broken databases leave them
 const layoutPanels = (visible, hidden = []) => [
     ...visible.map((name) => ({ name, visible: true })),
     ...hidden.map((name) => ({ name, visible: false })),

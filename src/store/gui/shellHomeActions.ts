@@ -46,11 +46,8 @@ type Context = ActionContext<GuiState, RootState>
 
 const ITEMS_KEY = 'shellHome.items'
 
-// What one change touches. Only the states and actions it names are written. A state is written as its stored columns, with
-// only the columns the edit changed replaced (storedStateWrite), so a column that was repaired when it was read is written
-// again only when the user edits that column. The one exception is the whole-layout write (needsWholeLayout): a layout that
-// is not an object, or whose states are not, cannot hold a single state, so all four states are written as they read,
-// repaired and reset ones included.
+// Only the states and actions named here are written. Unchanged columns keep their stored value (storedStateWrite),
+// except in a whole-layout write (needsWholeLayout).
 interface HomeEdit {
     states?: Partial<Record<HomeLayoutState, HomeArrangement>>
     actions?: WhileActionId[]
@@ -58,8 +55,7 @@ interface HomeEdit {
 
 export type HomeSaveResult = LayoutSaveResult
 
-// A change to one state's arrangement, named by what it does. The store computes the arrangement from the layout as it is when
-// the change reaches the front of the queue, so two changes made before the first is acknowledged both stay in effect.
+// The store computes the arrangement at the front of the queue, so changes queued together all stay.
 export type HomeArrangementIntent =
     | { kind: 'add'; state: HomeLayoutState; index: number; id: HomeBlockId }
     | { kind: 'remove'; state: HomeLayoutState; index: number; id: HomeBlockId }
@@ -69,8 +65,7 @@ export type HomeArrangementIntent =
 
 export type HomeEditIntent = HomeArrangementIntent | { kind: 'action'; position: number; action: WhileActionId }
 
-// Every Home edit names the layout it was made on. The edit is written to that layout only: when another layout is active by the
-// time it reaches the front of the queue, the edit is refused as stale, and nothing is written to the layout that is active now.
+// The edit is refused as stale when another layout is active by the time it reaches the front of the queue.
 export interface HomeLayoutEdit<T> {
     layoutId: string
     edit: T
@@ -78,9 +73,8 @@ export interface HomeLayoutEdit<T> {
 
 type HomeSync = 'current' | 'changed-elsewhere' | 'unavailable'
 
-// A failed read is not the same as an empty database: the caller must not write over a copy it could not see. Every Home
-// change starts here, so the connection is checked here: before the read, and again after it, since the read waits on the
-// socket. A write is refused, not lost, while the socket is closed.
+// Every Home change starts here. A failed read is not an empty database, so the caller must not write over it. The
+// connection is checked again after the read, which waits on the socket.
 const syncHome = async ({ commit, state }: Context): Promise<HomeSync> => {
     if (!isConnected()) return 'unavailable'
 
@@ -100,16 +94,15 @@ const isAbsent = (value: unknown): boolean => value === undefined || value === n
 
 const isStored = (context: Context, id: string): boolean => !isAbsent(context.state.shellHome?.items?.[id])
 
-// A stored item that is not an object is not a layout, so an edit is refused.
+// a stored item that is not an object is not a layout
 const isWritable = (context: Context, id: string): boolean => {
     const item: unknown = context.state.shellHome?.items?.[id]
 
     return isAbsent(item) || isRecord(item)
 }
 
-// A stored layout, or its states, that is not an object cannot take a state written into it, so the whole layout is
-// written instead. Every state of such a layout was reset on read, so the layout is stored as it reads with the edit:
-// this is the one write that stores the repaired or reset states that the edit does not touch.
+// A layout, or its states, that is not an object cannot take a single state. This is the one write that stores the
+// repaired or reset states the edit does not touch.
 const needsWholeLayout = (context: Context, id: string): boolean => {
     const item: unknown = context.state.shellHome?.items?.[id]
     if (!isRecord(item) || isAbsent(item.layout)) return false
@@ -125,14 +118,14 @@ const editedLayout = (layout: HomeLayout, edit: HomeEdit): HomeLayout => ({
 
 const itemKey = (id: string): string => `${ITEMS_KEY}.${id}`
 
-// A layout that was never stored has only the default arrangement, so storing its name and order adds nothing else.
+// a layout that was never stored has only the default arrangement
 const storeItemIfMissing = async (log: LayoutWrites, context: Context, entry: HomeLayoutEntry): Promise<void> => {
     if (isStored(context, entry.id)) return
 
     await log.set(itemKey(entry.id), { name: entry.name, order: entry.order })
 }
 
-// The value stored for one state, as it is stored. Undefined when the layout or the state is not stored.
+// raw, undefined when not stored
 const storedState = (context: Context, id: string, state: HomeLayoutState): unknown => {
     const item: unknown = context.state.shellHome?.items?.[id]
     const layout = isRecord(item) ? item.layout : undefined
@@ -141,10 +134,8 @@ const storedState = (context: Context, id: string, state: HomeLayoutState): unkn
     return isRecord(states) ? states[state] : undefined
 }
 
-// The value a state is written with. The columns the edit did not change keep their stored values, as they are stored, so a
-// column that was repaired on read is not written in its repaired form. The columns that changed are the edit's. When the
-// result would not read back as the edited arrangement, the edited arrangement is written whole instead, so the screen never
-// shows something other than what was saved; the columns that the edit did not change are then written as they read.
+// Unchanged columns keep their raw stored value, so a repair on read is not written. The edit is written whole when
+// that would not read back as edited, so the screen never differs from what was saved.
 const storedStateWrite = (
     state: HomeLayoutState,
     shown: HomeArrangement,
@@ -161,7 +152,7 @@ const storedStateWrite = (
     })
     const written = sameArrangement(repairArrangement(state, merged).columns, edited) ? merged : edited
 
-    // A stored column past the screen's columns is neither shown nor edited, so it is kept as it is stored, not dropped.
+    // a stored column past the screen's three is kept as it is
     return [...written, ...(stored.slice(edited.length) as HomeColumn[])]
 }
 
@@ -203,12 +194,11 @@ const stateEdit = (state: HomeLayoutState, columns: HomeArrangement): HomeEdit =
     return { states }
 }
 
-// The edit is planned from the layout it was made on, as it is read after the sync, so it is never planned from a copy made earlier.
+// Planned after the sync, never from an earlier copy.
 type EditPlan = (layout: HomeLayout) => HomeEdit | null
 
-// The layout switches, creations and deletions this device has run. The queue runs one action at a time, so a change that
-// finished after an edit was queued was queued before that edit: an edit that then finds its layout changed was refused
-// because of this device's own change, and not because another device made one.
+// Layout switches, creations and deletions run on this device. An edit whose layout changed uses it to tell its own
+// device's change from another's.
 let ownLayoutChanges = 0
 
 const ownLayoutChange = <T>(task: () => Promise<T>): Promise<T> =>
@@ -246,7 +236,7 @@ const arrangementFor = (intent: HomeArrangementIntent, columns: HomeArrangement)
     }
 }
 
-// The same swap the editor used to make: the action moves to the position, and the one that was there takes its place.
+// The action moves to the position, and the one that was there takes its place.
 const swappedActions = (current: WhileActionId[], position: number, action: WhileActionId): WhileActionId[] => {
     const actions = [...current]
     const swapWith = actions.indexOf(action)
@@ -271,7 +261,7 @@ const editFor = (intent: HomeEditIntent): EditPlan => {
     }
 }
 
-// `seen` is the count of this device's layout changes when the edit was queued (see ownLayoutChanges).
+// `seen`: ownLayoutChanges when the edit was queued
 const changeLayout = async (
     context: Context,
     layoutId: string,
@@ -282,7 +272,6 @@ const changeLayout = async (
     if (sync === 'unavailable') return 'unavailable'
     if (sync === 'changed-elsewhere') return 'stale'
 
-    // The edit is written to the layout it was made on, and only while that layout is the active one.
     const home = resolveHomeLayouts(context.state.shellHome)
     const active = home.layouts.find((entry) => entry.id === layoutId)
     if (home.activeId !== layoutId || active === undefined) return ownLayoutChanges === seen ? 'stale' : 'queued'
@@ -300,7 +289,6 @@ const changeLayout = async (
 }
 
 export const shellHomeActions: ActionTree<GuiState, RootState> = {
-    // The editor's changes. Each one is applied to the layout it was made on, as that layout is when it reaches the front of the queue.
     saveHomeEdit(context, payload: HomeLayoutEdit<HomeEditIntent>): Promise<HomeSaveResult> {
         return saveLayoutEdit(context, payload.layoutId, editFor(payload.edit))
     },
@@ -340,7 +328,7 @@ export const shellHomeActions: ActionTree<GuiState, RootState> = {
     },
 }
 
-// A copy of what is stored for a layout, so the copy reads back exactly as the original did.
+// raw, so the copy reads back exactly as the original
 const storedLayoutCopy = (context: Context, id: string): unknown => {
     const item = context.state.shellHome?.items?.[id]
     const layout = isRecord(item) ? item.layout : undefined
@@ -402,7 +390,7 @@ const renameLayout = async (context: Context, payload: { id: string; name: strin
     const otherNames = home.layouts.filter((layout) => layout.id !== payload.id).map((layout) => layout.name)
     const name = uniqueLayoutName(requestedName, otherNames)
 
-    // Only the name is written. The arrangement stays exactly as it is stored, whatever it reads back as.
+    // only the name: the arrangement stays as it is stored
     const outcome = await writeTogether(context, (log) =>
         isStored(context, entry.id)
             ? log.set(`${itemKey(entry.id)}.name`, name)
@@ -421,7 +409,7 @@ const deleteLayout = async (context: Context, id: string): Promise<HomeSaveResul
     if (home.layouts.length < 2) return 'saved'
 
     const outcome = await writeTogether(context, async (log) => {
-        // A deleted active layout is switched away from first, so the pointer never names a layout that is removed.
+        // switch away first, so the pointer never names a removed layout
         if (id === home.activeId) {
             const next = home.layouts[index + 1] ?? home.layouts[index - 1]
             await log.set('shellHome.active', next.id)

@@ -58,9 +58,7 @@ class WebrtcMediaMTX extends mixins(BaseMixin, WebcamMixin) {
     }
     RESTART_PAUSE = 2000
     aspectRatio: number | null = null
-    // Counts the connection attempts. Every step of an attempt runs after an await, so it checks that its attempt is still
-    // the current one: an attempt that was stopped (unmount, collapse, url change, restart) must not create a peer
-    // connection, send a request or schedule a restart.
+    // Counts the connection attempts. Every step runs after an await, so it checks that its attempt is still current.
     attempt = 0
     unmounted = false
 
@@ -211,7 +209,6 @@ class WebrtcMediaMTX extends mixins(BaseMixin, WebcamMixin) {
         return !this.unmounted && attempt === this.attempt
     }
 
-    // Stops the current attempt and any pending restart.
     stop() {
         if (this.restartTimeout !== null) {
             clearTimeout(this.restartTimeout)
@@ -224,7 +221,6 @@ class WebrtcMediaMTX extends mixins(BaseMixin, WebcamMixin) {
     async start() {
         if (this.unmounted) return
 
-        // a running attempt and a pending restart are replaced by this one
         this.stop()
         const attempt = this.attempt
 
@@ -367,7 +363,7 @@ class WebrtcMediaMTX extends mixins(BaseMixin, WebcamMixin) {
         if (this.restartTimeout !== null) return
 
         if (evt.candidate !== null) {
-            // the PATCH goes to the session the answer named: a candidate found before that is sent with the answer
+            // the PATCH needs the session from the answer: earlier candidates are sent with the answer
             if (this.sessionUuid === null) {
                 this.queuedCandidates.push(evt.candidate)
                 return
@@ -414,7 +410,7 @@ class WebrtcMediaMTX extends mixins(BaseMixin, WebcamMixin) {
         }
     }
 
-    // Closes the peer connection and ends the current attempt: its pending steps see that they are stale.
+    // Pending steps of the attempt see that they are stale.
     terminate() {
         this.log('terminating')
         this.attempt++

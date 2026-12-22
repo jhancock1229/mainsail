@@ -11,8 +11,7 @@ vi.mock('@/plugins/toast', () => ({ toast: { error: vi.fn(), success: vi.fn(), i
 vi.mock('@/plugins/router', () => ({ default: { currentRoute: { value: { path: '/' } } } }))
 vi.mock('@/plugins/i18n', () => ({ default: { global: { t: (key: string) => key } } }))
 
-// Console output is untrusted: a G-code file (M118) or a macro (RESPOND) can echo any markup. It must render as inert
-// text, and only Mainsail may make a command link, which fills the console input when clicked.
+// Console output is untrusted: M118 or RESPOND can echo any markup. Only Mainsail may make a command link.
 
 const PAYLOADS = {
     'style tag': '// Heating<style>body{display:none}</style> done',
@@ -36,7 +35,6 @@ const PAYLOADS = {
 const TEXT: Record<keyof typeof PAYLOADS, string> = {
     'style tag': 'Heating done',
     'style attribute overlay': 'Click to continue',
-    // the text of the option and the textarea stays, as text
     'phishing form': 'Password: atLog in',
     'external image': 'Printing  started',
     'fake command link': 'FIRMWARE_RESTART',
@@ -84,7 +82,7 @@ const expectInert = (host: HTMLElement) => {
 
 const commandClick = componentOptions<Record<string, (event: unknown) => void>>(ConsoleTableEntry).methods.commandClick
 
-/** clicks every link in the rendered message the way ConsoleTableEntry does, returns the commands it emitted */
+/** clicks every link the way ConsoleTableEntry does, returns the commands it emitted */
 function clickLinks(html: string): string[] {
     const emitted: string[] = []
     const vm = { $emit: (_name: string, command: string) => emitted.push(command) }
@@ -95,7 +93,7 @@ function clickLinks(html: string): string[] {
 type AddEvent = (context: unknown, payload: unknown) => void
 const addEvent = actions.addEvent as unknown as AddEvent
 
-/** runs a message through the store action and returns what it commits */
+/** returns what the store action commits */
 function addedEvent(payload: Record<string, unknown>, filters: string[] = []) {
     const commit = vi.fn()
     addEvent({ commit, rootGetters: { 'gui/console/getConsolefilterRules': filters } }, payload)
@@ -140,7 +138,6 @@ describe('console output from G-code and macros', () => {
         expect(
             clickLinks(addedEvent({ message: PAYLOADS['fake command link'], type: 'response' }).formatMessage)
         ).toEqual([])
-        // naming a class in the message does not make Mainsail link it
         expect(
             clickLinks(addedEvent({ message: '// <a class="command">G28</a> G28', type: 'response' }).formatMessage)
         ).toEqual([])
@@ -153,7 +150,7 @@ describe('console output from G-code and macros', () => {
             'Move out of range: X&lt;0 &amp; Y&gt;300'
         )
         expect(formatConsoleMessage('B:21.3 /0.0 T0:22.0 /0.0')).toBe('B:21.3 /0.0 T0:22.0 /0.0')
-        // "<b" starts a tag that never ends: as before, the parser drops it
+        // "<b" starts a tag that never ends, so the parser drops it
         expect(formatConsoleMessage('ok a<b')).toBe('ok a')
         expect(formatConsoleMessage('// line one\n// line two')).toBe('line one<br>line two')
         expect(formatConsoleMessage('echo: hello\r\nworld')).toBe('hello<br>world')
@@ -248,7 +245,6 @@ describe('colours and blocks in console output', () => {
         'text-disabled',
     ]
 
-    /** spans may only carry allow-listed colour classes, nothing else carries a class or any other attribute */
     const expectOnlyColours = (host: HTMLElement) => {
         for (const element of Array.from(host.querySelectorAll('*'))) {
             const allowed =
@@ -281,7 +277,6 @@ describe('colours and blocks in console output', () => {
         expect(formatConsoleMessage('<table><tr><th>X</th><th>Y</th></tr><tr><td>1</td><td>2</td></tr></table>')).toBe(
             'X Y<br>1 2'
         )
-        // what was allowed before stays as it was
         expect(formatConsoleMessage('<b>bold</b><div>x</div>')).toBe('<b>bold</b><br>x')
     })
 

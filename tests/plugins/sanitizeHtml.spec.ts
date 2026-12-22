@@ -7,7 +7,7 @@ import { sanitizeSvg, sanitizeSvgMarkup } from '@/plugins/sanitizeSvg'
 
 type XssWindow = Window & { __xss?: string }
 
-// Real payloads: each one sets window.__xss if it ever runs.
+// each one sets window.__xss if it ever runs
 const PAYLOADS: Record<string, string> = {
     'img onerror': `<img src=x onerror="window.__xss='img'">`,
     script: `<script>window.__xss='script'</script>`,
@@ -68,7 +68,7 @@ describe('escapeHtml', () => {
 describe('sanitizeHtml', () => {
     it.each(Object.entries(PAYLOADS))('removes %s', async (_name, payload) => {
         const clean = sanitizeHtml(`before ${payload} after`)
-        // parsing the result again (as v-html does) must not create anything active either
+        // parsing the result again must not create anything active either
         const host = render(clean)
         const again = render(host.innerHTML)
         await new Promise((resolve) => setTimeout(resolve, 20))
@@ -82,7 +82,7 @@ describe('sanitizeHtml', () => {
         }
         expect(clean).not.toMatch(/on\w+\s*=/i)
         expect(clean).not.toMatch(/javascript:|vbscript:|data:/i)
-        // (markup that swallows the rest of the text may take "after" with it)
+        // markup that swallows the rest of the text may take "after" with it
         expect(host.textContent).toContain('before')
         expect((window as XssWindow).__xss).toBeUndefined()
     })
@@ -128,7 +128,6 @@ describe('sanitizeHtml', () => {
         expect(sanitizeHtml(html, { linkClass: 'text-info' })).toBe(
             '<a href="https://x.test" rel="noopener noreferrer" class="text-info">x</a>'
         )
-        // a class list that is not plain class names is ignored
         expect(sanitizeHtml(html, { linkClass: '" onclick="x' })).not.toContain('onclick')
     })
 
@@ -224,7 +223,6 @@ describe('sanitizeSvgMarkup', () => {
         expect(host.innerHTML).not.toContain('javascript:')
     })
 
-    // the two payloads of the review: page-wide CSS from a <style> element, and a root style that covers the page
     it('removes <style> elements and external url() references', () => {
         const svg = `<svg xmlns="http://www.w3.org/2000/svg"><style>#victim{display:none} body{background:url(https://evil.example/leak)}</style></svg>`
         const host = render(sanitizeSvgMarkup(svg))

@@ -111,8 +111,7 @@ class NotificationMenuEntry extends mixins(BaseMixin) {
     @Prop({ default: true })
     declare readonly parentState: boolean
 
-    // announcements come from the Moonraker announcement feeds and warnings from Klipper and Moonraker: keep basic
-    // formatting and links, drop everything else, and link bare URLs
+    // from announcement feeds, Klipper and Moonraker: keep basic formatting and links only
     get formatedText() {
         return sanitizeHtmlWithLinks(this.entry.description, { linkClass: `text-${this.alertColor}` })
     }

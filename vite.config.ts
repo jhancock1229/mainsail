@@ -79,11 +79,9 @@ export default defineConfig({
         buildVersion(),
         buildReleaseInfo(),
         vue(),
-        // Vuetify 3 components and directives used in templates are imported on demand
         vuetify({ autoImport: true }),
         version(),
-        // local components only; Vuetify is handled by vite-plugin-vuetify. Type checking of .vue files
-        // runs through vue-tsc in `npm run typecheck` (vite-plugin-checker could only run plain tsc).
+        // local components only; Vuetify is handled by vite-plugin-vuetify
         Components({
             dts: true,
         }),
@@ -106,8 +104,7 @@ export default defineConfig({
     },
 
     build: {
-        // Browser floor: Safari 15.4 / iOS 15.4 (Vuetify 3's documented minimum). Oxc lowers newer syntax for it and
-        // lightningcss lowers CSS for it. The browserslist in package.json (autoprefixer, doiuse) names the same floor.
+        // Safari 15.4 / iOS 15.4, the same floor as the browserslist in package.json (autoprefixer, doiuse)
         target: 'safari15.4',
         rolldownOptions: {
             output: {
@@ -130,8 +127,7 @@ export default defineConfig({
     resolve: {
         alias: [
             { find: '@', replacement: path.resolve(import.meta.dirname, './src') },
-            // vue-toast-notification 3 ships only a UMD build whose require('vue') resolves to vue.cjs.prod.js,
-            // which drags the template compiler into the bundle (+32.6 kB gzip). Pin `vue` to the runtime build.
+            // the toast UMD build resolves `vue` to a build with the template compiler (+32.6 kB gzip)
             { find: /^vue$/, replacement: 'vue/dist/vue.runtime.esm-bundler.js' },
             { find: 'stream', replacement: 'stream-browserify' },
             { find: 'events', replacement: 'events' },
@@ -164,7 +160,7 @@ export default defineConfig({
     test: {
         environment: 'node',
         include: ['tests/**/*.spec.ts'],
-        // Vuetify 3 imports its own .css files, which Node cannot load; let Vite transform them
+        // Node cannot load Vuetify's .css imports; let Vite transform them
         server: { deps: { inline: ['vuetify'] } },
     },
 })

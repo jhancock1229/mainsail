@@ -358,7 +358,7 @@ class UpdatePanelEntry extends mixins(BaseMixin) {
         if (this.repo.channel === 'dev')
             return `${this.githubRepoUrl}/compare/${this.repo.current_hash}..${this.repo.remote_hash}`
 
-        // changelog_url comes from the update manager: only an http(s) link
+        // from the update manager: only an http(s) link
         const changelog = safeUrl(this.repo.changelog_url)
         if (changelog) return changelog
 

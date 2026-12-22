@@ -6,23 +6,17 @@
  * @see https://moonraker.readthedocs.io/en/latest/external_api/server/
  */
 export interface ServerRPC {
-    /**
-     * Read an item from the Moonraker database. Without a key the whole namespace is returned.
-     */
+    /** Without a key the whole namespace is returned. */
     'server.database.get_item': (params: { namespace: string; key?: string }) => Promise<{
         namespace: string
         key: string | null
         value: unknown
     }>
 
-    /**
-     * Store a value in the Moonraker database. The reply is sent once the value is stored.
-     */
+    /** The reply is sent once the value is stored. */
     'server.database.post_item': (params: { namespace: string; key: string; value: unknown }) => Promise<unknown>
 
-    /**
-     * Remove a key from the Moonraker database. The reply is sent once the key is removed.
-     */
+    /** The reply is sent once the key is removed. */
     'server.database.delete_item': (params: { namespace: string; key: string }) => Promise<unknown>
 
     /**

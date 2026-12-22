@@ -565,7 +565,6 @@ class SettingsAppearanceTab extends mixins(BaseMixin, ThemeMixin) {
         return themeDensities.map((value) => ({ text: this.optionText('Densities', value), value }))
     }
 
-    // the items of a v-select: Vuetify 3 reads the label from `title`
     get surfaceOptions(): { title: string; value: ThemeSurface }[] {
         return themeSurfaces.map((value) => ({ title: this.optionText('Surfaces', value), value }))
     }

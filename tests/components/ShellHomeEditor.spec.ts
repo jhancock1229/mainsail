@@ -5,7 +5,7 @@ import { HomeArrangement, HomeColumn, defaultHomeArrangement, setColumnMode } fr
 
 type Method = (this: unknown, index: number) => { id: string; label: string }[]
 
-// The method as the component compiles it, run against a stand-in for `this` with the idle arrangement being edited.
+// Run against a stand-in for `this` with the idle arrangement being edited.
 const modeTabs = componentOptions<{ modeTabs: Method }>(ShellHomeEditor).methods.modeTabs
 
 const offeredModes = (columns: HomeArrangement, index: number): string[] =>

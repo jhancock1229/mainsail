@@ -5,7 +5,7 @@ export interface HelmSpeedMode {
     percent: number
 }
 
-/** Four named speeds instead of a percentage slider (Hick's Law). Each one sets Klipper's speed factor. */
+/** Values are Klipper's speed factor. */
 export const helmSpeedModes: HelmSpeedMode[] = [
     { id: 'quiet', percent: 70 },
     { id: 'normal', percent: 100 },
@@ -15,7 +15,7 @@ export const helmSpeedModes: HelmSpeedMode[] = [
 
 const SPEED_MATCH_TOLERANCE_PERCENT = 0.5
 
-/** The mode that matches Klipper's speed factor (1 means 100 %), or null when someone set another value. */
+/** null when someone set another value */
 export const matchHelmSpeedMode = (speedFactor: number): HelmSpeedModeId | null => {
     const percent = speedFactor * 100
     const mode = helmSpeedModes.find((entry) => Math.abs(entry.percent - percent) <= SPEED_MATCH_TOLERANCE_PERCENT)
@@ -33,16 +33,13 @@ export type HelmToggleId = 'light' | 'partFan' | 'chamberFan'
 
 export interface HelmToggle {
     id: HelmToggleId
-    /** The Klipper object that reports the state, spelled as it is in the printer state. */
+    /** Klipper object that reports the state */
     object: string
     onScript: string
     offScript: string
 }
 
-/**
- * A light is an output pin named for one. "led" only counts as a whole word, because names such as
- * "psu_enabled" or "motors_disabled" contain it, and pins that switch power are never offered.
- */
+/** "led" only counts as a whole word: "psu_enabled" contains it, and pins that switch power are never offered. */
 const LIGHT_NAME = /light|lamp|(^|[_\-\s])leds?($|[_\-\s])/i
 const POWER_NAME = /enable|psu|power|relay|motor|stepper|heater|pump|supply|ssr/i
 const CHAMBER_FAN_NAME = /chamber|exhaust|filter/i
@@ -51,10 +48,7 @@ const nameOf = (object: string, prefix: string): string | null => {
     return object.startsWith(`${prefix} `) ? object.slice(prefix.length + 1) : null
 }
 
-/**
- * The quick toggles this printer really has, found from the names of its Klipper objects:
- * the part cooling fan, a light on an output pin and a chamber fan. Nothing is offered that the printer lacks.
- */
+/** Only offers what the printer has, found from the names of its Klipper objects. */
 export const resolveHelmToggles = (objects: string[]): HelmToggle[] => {
     const toggles: HelmToggle[] = []
 
@@ -101,7 +95,6 @@ export const isHelmToggleOn = (
     return toggle.id === 'light' ? (state.value ?? 0) > 0 : (state.speed ?? 0) > 0
 }
 
-/** How much of the model preview is filled in: the share of layers printed, kept between 0 and 100. */
 export const helmPreviewReveal = (percent: number): number => Math.min(100, Math.max(0, Math.round(percent)))
 
 export interface HelmThumbnail {

@@ -5,7 +5,7 @@ import NumberInput from '@/components/inputs/NumberInput.vue'
 import MoveToInput from '@/components/inputs/MoveToInput.vue'
 import { mountComponent } from '../setup/mount'
 
-// Vuetify is not installed in unit tests: the text field is a plain input
+// Vuetify is not installed in unit tests
 const VTextField = defineComponent({
     props: { modelValue: { type: [String, Number], default: '' } },
     emits: ['update:modelValue'],
@@ -28,8 +28,7 @@ describe('number inputs submit once on Enter', () => {
         document.body.innerHTML = ''
     })
 
-    // Without `emits`, Vue 3 also binds the parent's @submit to the root <form> as a native listener, so Enter sent
-    // the payload and then the SubmitEvent (`SET_VELOCITY_LIMIT undefined=undefined`)
+    // Without `emits`, @submit is also bound to the root <form>, so Enter would send the SubmitEvent too.
     it('NumberInput emits the payload, and the parent never gets the SubmitEvent', async () => {
         const onSubmit = vi.fn()
         const wrapper = mountComponent(NumberInput, {

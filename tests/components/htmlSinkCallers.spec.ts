@@ -14,8 +14,6 @@ vi.mock('@/plugins/i18n', () => ({
     default: { global: { t: (key: string, values: Record<string, string> = {}) => `${key} ${values.module ?? ''}` } },
 }))
 
-// Further HTML and URL sinks, each fed with a stored payload.
-
 type Getter = (this: unknown) => unknown
 
 const getter = (component: unknown, name: string): Getter => {
@@ -58,7 +56,7 @@ describe('SVG files from the config directory', () => {
 })
 
 describe('toast callers', () => {
-    // the toast escapes its text: a caller passes the message itself, never console HTML
+    // the toast escapes its text, so a caller passes the plain message
     it('shows a Klipper error from the console as its plain message', async () => {
         const addEvent = actions.addEvent as unknown as (context: unknown, payload: unknown) => Promise<void>
         const context = { commit: vi.fn(), rootGetters: { 'gui/console/getConsolefilterRules': [] } }

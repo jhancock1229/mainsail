@@ -170,7 +170,7 @@ class HistoryListPanelDetailMaintenanceHistoryEntry extends mixins(BaseMixin) {
         }
     }
 
-    // maintenance notes are plain text from a textarea, stored in the Moonraker database
+    // plain text from the Moonraker database
     get note() {
         return textToHtml(this.item.perform_note)
     }

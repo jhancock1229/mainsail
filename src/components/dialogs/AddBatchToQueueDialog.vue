@@ -70,7 +70,7 @@ class AddBatchToQueueDialog extends mixins(BaseMixin) {
     @Ref() readonly inputField!: FocusableRef
 
     isValid = false
-    // v-model.number turns the text of the field into a number
+    // v-model.number
     input = 1
 
     get rules() {

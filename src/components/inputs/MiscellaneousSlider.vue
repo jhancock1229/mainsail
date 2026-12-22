@@ -2,7 +2,7 @@
     <v-container class="px-0 py-2">
         <v-row>
             <v-col :class="pwm ? 'pb-1' : 'pb-3'">
-                <!-- a plain row with the subheader styles: VListSubheader wraps its content in a nowrap, overflow-hidden box -->
+                <!-- a plain row: VListSubheader wraps its content in a nowrap, overflow-hidden box -->
                 <div class="v-list-subheader _fan-slider-subheader">
                     <v-icon
                         v-if="type === 'led' && target > 0"
@@ -377,7 +377,6 @@ export default toNative(MiscellaneousSlider)
     margin-left: 12px;
 }
 
-/* Vuetify 2 `.v-input__slot { min-height: 1rem }` and 4px input padding */
 ._slider-input :deep(.v-field) {
     --v-input-control-height: 1rem;
     --v-input-padding-top: 0px;

@@ -3,8 +3,7 @@
         <v-btn icon variant="text" rounded="0" @click="showSettings = true">
             <v-icon>{{ mdiCogs }}</v-icon>
         </v-btn>
-        <!-- Vuetify 3 removes the content of a closed dialog, Vuetify 2 mounted it on the first opening and kept it:
-             eager from the first opening on does the same, so the tabs do not mount (and load) at start-up -->
+        <!-- eager after the first opening keeps the content mounted, without loading the tabs at start-up -->
         <v-dialog
             v-model="showSettings"
             width="900"

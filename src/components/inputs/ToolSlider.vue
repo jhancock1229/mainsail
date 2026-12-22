@@ -1,7 +1,7 @@
 <template>
     <v-row dense>
         <v-col class="pa-0">
-            <!-- a plain row with the subheader styles: VListSubheader wraps its content in a nowrap, overflow-hidden box -->
+            <!-- a plain row: VListSubheader wraps its content in a nowrap, overflow-hidden box -->
             <div class="v-list-subheader _tool-slider-subheader px-1">
                 <v-icon size="small" class="mr-2">
                     {{ icon }}
@@ -303,7 +303,6 @@ export default toNative(ToolSlider)
     margin-left: 12px;
 }
 
-/* Vuetify 2 `.v-input__slot { min-height: 1rem }` and 4px input padding */
 ._slider-input :deep(.v-field) {
     --v-input-control-height: 1rem;
     --v-input-padding-top: 0px;

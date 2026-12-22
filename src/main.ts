@@ -9,10 +9,9 @@ import { WebSocketPlugin } from '@/plugins/webSocketClient'
 import { getSocket } from '@/plugins/socket'
 import { installKioskGuards } from '@/plugins/kioskGuard'
 import LoadImage from '@/components/ui/LoadImage.vue'
-// vue-toast-notification renders messages with innerHTML: install the wrapper that escapes them as $toast
+// escapes messages, which vue-toast-notification renders with innerHTML
 import { SafeToastPlugin } from '@/plugins/toast'
 import 'vue-toast-notification/dist/theme-sugar.css'
-//overlayscrollbars
 import OverlayScrollbars from '@/components/ui/OverlayScrollbars.vue'
 import 'overlayscrollbars/styles/overlayscrollbars.css'
 // Directives
@@ -80,7 +79,6 @@ const initLoad = async () => {
 
 initLoad().then(() => {
     const root = app.mount('#app')
-    // Vue 2 exposed the root instance as `#app.__vue__`; the demo specs (and browser devtools snippets) read
-    // `$store` through it. Keep that hook, so the specs do not depend on the Vue version.
+    // the demo specs read `$store` through `#app.__vue__`
     ;(document.getElementById('app') as HTMLElement & { __vue__?: unknown }).__vue__ = root
 })

@@ -287,8 +287,7 @@ class App extends mixins(BaseMixin, ThemeMixin, KioskMixin) {
         return String(this.$store.getters['socket/getUrl'] ?? '')
     }
 
-    // The keys of deleted Home layouts are removed once for each printer address, when the layout store has been read. The
-    // address is watched as well: a printer chosen in the dialog changes it without a reset, so the store may not change.
+    // The address is watched too: choosing another printer changes it without a store reset.
     @Watch('guiIsReady', { immediate: true })
     @Watch('printerAddress')
     pruneHomeNotices(): void {
@@ -352,8 +351,7 @@ class App extends mixins(BaseMixin, ThemeMixin, KioskMixin) {
         })
     }
 
-    // Vuetify 3 teleports dialogs, menus and snackbars to a container outside `.v-application`, so the variables bound
-    // to <v-app> do not reach them. They are set on <html> as well, the way the shell variables are.
+    // Teleported overlays are outside .v-application, so the variables are set on <html> as well.
     @Watch('cssVars', { immediate: true })
     cssVarsChanged(variables: Record<string, string>, previous?: Record<string, string>): void {
         const style = document.documentElement.style
@@ -372,8 +370,7 @@ class App extends mixins(BaseMixin, ThemeMixin, KioskMixin) {
         })
     }
 
-    // immediate: without it <html> got no theme--dark class when the page loaded in the default dark mode, and the rules
-    // keyed on it (kiosk, user custom.css) only applied after a mode switch
+    // immediate: the page can load in dark mode, and rules (user custom.css too) are keyed on the class
     @Watch('darkMode', { immediate: true })
     darkModeChanged(dark: boolean): void {
         this.$vuetify.theme.change(dark ? 'dark' : 'light')
@@ -390,8 +387,7 @@ class App extends mixins(BaseMixin, ThemeMixin, KioskMixin) {
         commandPaletteBus.switchableShell = shell === 'helm' ? 'new' : shell
     }
 
-    // Vuetify 3 teleports menus and dialogs to a container on <body>, outside <v-app>: the touch-mode class is set on
-    // <html> as well, so the kiosk.css rules for overlays (the larger menu rows and buttons) reach them
+    // Teleported overlays are outside <v-app>, so the class is set on <html> for the kiosk.css overlay rules.
     @Watch('kioskActive', { immediate: true })
     kioskActiveChanged(active: boolean): void {
         document.documentElement.classList.toggle('kiosk-mode', active)
@@ -533,7 +529,7 @@ class App extends mixins(BaseMixin, ThemeMixin, KioskMixin) {
             .then((css) => {
                 const newStyle = document.createElement('style')
                 newStyle.id = 'theme-css'
-                // a <style> element takes text: nothing in the theme file is parsed as HTML
+                // textContent: nothing in the theme file is parsed as HTML
                 newStyle.textContent = css
                 document.head.appendChild(newStyle)
             })

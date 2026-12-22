@@ -187,8 +187,7 @@ export class WebSocketClient {
         this.waits.splice(index, 1)
     }
 
-    // True only while the socket is open. emit drops a message silently when it is not, so a caller that must not lose a
-    // write checks this first.
+    // emit drops a message silently while the socket is closed: check this first when a write must not be lost.
     isConnected(): boolean {
         return this.instance?.readyState === WebSocket.OPEN
     }
@@ -239,8 +238,8 @@ export class WebSocketClient {
         )
     }
 
-    // Rejects when the socket is not open, when the connection is lost before the reply, and, with options.timeout, when no
-    // reply comes in time. The server can drop a request on an open socket, so a write that must not be lost passes a timeout.
+    // Rejects when the socket is not open, when the connection is lost, and after options.timeout. The server can drop
+    // a request on an open socket, so a write that must not be lost passes a timeout.
     emitAndWait<M extends RPCMethods>(
         method: M,
         params?: RPCParams<M>,
@@ -278,7 +277,7 @@ export class WebSocketClient {
             reject,
         }
         this.waits.push(wait)
-        // The timeout starts when the request is sent, not while the request guard waits for the PIN.
+        // starts when the request is sent, not while the request guard waits for the PIN
         if (options.timeout) {
             wait.timer = window.setTimeout(() => {
                 this.removeWaitById(id)
@@ -444,6 +443,6 @@ interface EmitOptions {
     action?: string | null
     actionPayload?: Params
     loading?: string | null
-    // emitAndWait only: milliseconds to wait for the reply before the promise rejects.
+    // emitAndWait only, in ms
     timeout?: number
 }

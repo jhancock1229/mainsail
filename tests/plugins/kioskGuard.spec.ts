@@ -29,7 +29,7 @@ describe('kioskGuard', () => {
     let guard: Guard
     let session: typeof import('@/plugins/kioskSession')
 
-    // The verdict is a boolean when the request is allowed at once, and a promise when a pin is asked for
+    // a boolean when decided at once, a promise when a pin is asked for
     const decide = (method: string, params: unknown): Promise<boolean> => Promise.resolve(guard(method, params))
 
     const install = async (): Promise<void> => {
@@ -38,7 +38,7 @@ describe('kioskGuard', () => {
         session = await import('@/plugins/kioskSession')
 
         const setRequestGuard = vi.fn()
-        // read on every request, so a change of the settings or the printer configuration is seen at once
+        // read on every request, so changes apply at once
         const store = {
             get getters() {
                 return { 'gui/getKioskSettings': settings }

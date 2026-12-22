@@ -400,8 +400,7 @@ class SettingsUiSettingsTab extends mixins(BaseMixin, ThemeMixin) {
 
     defaultBigThumbnailBackground = defaultBigThumbnailBackground
 
-    // Slider values that are not saved yet. Vue 2's v-model.lazy saved a slider on change; a draft keeps the thumb
-    // moving and saves the value once the slider rests, from the pointer and from the keyboard alike.
+    // Unsaved slider values: the thumb moves at once, and the value is saved when the slider rests.
     sliderDrafts: Partial<Record<SliderSetting, number>> = {}
 
     get interfaceShells(): { text: string; value: InterfaceShell }[] {

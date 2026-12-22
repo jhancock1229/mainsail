@@ -35,8 +35,7 @@ class JanusStreamer extends mixins(BaseMixin, WebcamMixin) {
     useStun = false
     aspectRatio: null | number = null
     status: string = 'connecting'
-    // Counts the connection attempts. Every step of an attempt runs after an await, so it checks that its attempt is still
-    // the current one: a session created for an attempt that was stopped (unmount, url change) is destroyed at once.
+    // Counts the connection attempts. Every step runs after an await, so it checks that its attempt is still current.
     attempt = 0
     unmounted = false
 
@@ -96,7 +95,6 @@ class JanusStreamer extends mixins(BaseMixin, WebcamMixin) {
     }
 
     async startStream() {
-        // a session of an earlier start is replaced: it is destroyed, not left running
         this.stopStream()
         const attempt = this.attempt
         const janusClient = markRaw(new JanusJs(this.streamConfig))
@@ -150,7 +148,6 @@ class JanusStreamer extends mixins(BaseMixin, WebcamMixin) {
         this.aspectRatio = this.updateAspectRatioFromVideo(this.stream)
     }
 
-    // Ends the current attempt and destroys its session.
     stopStream() {
         this.attempt++
         const session = this.session
@@ -173,7 +170,7 @@ class JanusStreamer extends mixins(BaseMixin, WebcamMixin) {
         const stopping = this.stopStream()
         const attempt = this.attempt
         await stopping
-        // a later change or the unmount took over while the session was being destroyed
+        // a later change or the unmount took over during the await
         if (this.unmounted || attempt !== this.attempt) return
 
         await this.startStream()

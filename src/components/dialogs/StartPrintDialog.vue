@@ -97,7 +97,7 @@ class StartPrintDialog extends mixins(BaseMixin, AfcMixin) {
         this.$socket.emit('printer.print.start', { filename }, { action: 'switchToDashboard' })
     }
 
-    /** Used by the command palette, which opens this dialog and moves the focus to its print button. */
+    /** used by the command palette */
     focusPrintButton(): void {
         const button = this.printButton?.$el as HTMLElement | undefined
         button?.focus()

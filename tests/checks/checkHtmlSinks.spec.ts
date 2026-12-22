@@ -104,7 +104,6 @@ describe('check-html-sinks', () => {
         ])
     })
 
-    // the guard itself: every HTML sink in src renders the output of a sanitiser
     it('finds no unreviewed HTML sink in src', () => {
         expect(checkPaths(['src'])).toEqual([])
     })

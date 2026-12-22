@@ -255,9 +255,7 @@ class ShellHomeEditor extends mixins(ShellHomeLayoutsMixin) {
         return requiredBlocks(this.editState).includes(id)
     }
 
-    // A mode is offered only when the store would accept the column in it (setColumnMode, the check the store applies to a mode
-    // change), so the editor never offers a strip of tabs that is too wide or a stack that is too tall. The column's own mode is
-    // always shown, so the control has a selected option.
+    // Offers only modes the store would accept; the current mode is always shown, so one option is selected.
     modeTabs(index: number): ShellTabItem[] {
         const current = this.columns[index]?.mode
         const modes: HomeColumnMode[] = ['tabs', 'split']
@@ -293,8 +291,7 @@ class ShellHomeEditor extends mixins(ShellHomeLayoutsMixin) {
         return this.$t(tabbed ? 'Shell.Home.RoomTabs' : 'Shell.Home.Room').toString()
     }
 
-    // Each change names what it does. The store applies it to the layout as it is when the change is written, so a change made
-    // while an earlier one is still being saved is not undone by it.
+    // The store applies the intent to the layout as it is when written, so it cannot undo a change still being saved.
     add(index: number, id: HomeBlockId): void {
         this.saveHomeEdit({ kind: 'add', state: this.editState, index, id })
     }

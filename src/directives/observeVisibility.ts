@@ -5,9 +5,8 @@ type VisibilityCallback = (isVisible: boolean, entry: IntersectionObserverEntry)
 export interface ObserveVisibilityOptions {
     callback: VisibilityCallback
     intersection?: IntersectionObserverInit
-    /** Stop observing after the element became visible once. */
     once?: boolean
-    /** Throttle the callback (ms). */
+    /** throttle the callback (ms) */
     throttle?: number
     throttleOptions?: { leading?: 'visible' | 'hidden' | 'both' }
 }
@@ -169,13 +168,7 @@ function update(el: HTMLElement, binding: DirectiveBinding<ObserveVisibilityValu
     else bindObserver(el, binding.value)
 }
 
-/**
- * v-observe-visibility="(isVisible, entry) => void", or an options object
- * { callback, intersection, once, throttle, throttleOptions }.
- * Registered in main.ts with app.directive('observe-visibility', ObserveVisibility).
- *
- * No mounted hook is needed, because the observer starts on the next tick, once the element is in the document.
- */
+/** v-observe-visibility="(isVisible, entry) => void", or { callback, intersection, once, throttle, throttleOptions } */
 export const ObserveVisibility = {
     beforeMount: bind,
     updated: update,

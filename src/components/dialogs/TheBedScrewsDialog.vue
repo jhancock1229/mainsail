@@ -83,7 +83,7 @@ class TheBedScrewsDialog extends mixins(BaseMixin, ControlMixin) {
     mdiInformation = mdiInformation
     mdiCloseThick = mdiCloseThick
 
-    // the translation carries <b> markup; translations are contributed, so they are sanitised like any other HTML
+    // the translation carries <b> markup, and translations are contributed: sanitise
     get descriptionHtml() {
         return sanitizeHtml(this.$t('BedScrews.Description').toString())
     }

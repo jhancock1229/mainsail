@@ -56,7 +56,6 @@ export default defineConfigWithVueTs(
         },
     },
 
-    // Vuetify 3: report Vuetify 2 components, props, events, slots and classes anywhere in src
     ...pluginVuetify.configs['flat/recommended'].map((config) => ({
         ...config,
         files: ['src/**/*.vue'],

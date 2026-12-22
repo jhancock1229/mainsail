@@ -193,9 +193,9 @@ class GcodefilesPanelTableRowFile extends mixins(BaseMixin, ControlMixin, Gcodef
     get printStatusTextColor() {
         switch (this.item.last_status) {
             case 'in_progress':
-                return 'text-blue' //'blue-grey darken-1'
+                return 'text-blue'
             case 'completed':
-                return 'text-green' //'green'
+                return 'text-green'
             case 'cancelled':
                 return 'text-red'
 

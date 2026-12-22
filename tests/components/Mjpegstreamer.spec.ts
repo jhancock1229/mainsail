@@ -8,7 +8,7 @@ type Method = (this: Self, ...args: unknown[]) => unknown
 
 const methods = componentOptions<Record<string, Method>>(Mjpegstreamer).methods
 
-// The streamer's methods, run against a stand-in for `this` with a started stream and a stand-in worker.
+// Run against a stand-in for `this` with a started stream and a stand-in worker.
 const streamer = () => {
     const self: Self = {
         streamState: false,
@@ -44,8 +44,7 @@ describe('Mjpegstreamer', () => {
     beforeEach(() => vi.useFakeTimers())
     afterEach(() => vi.useRealTimers())
 
-    // A frame arms the 10 s watchdog; an error then arms the 5 s restart. Collapsing the panel stops the stream: no timer
-    // may start it again.
+    // A frame arms the 10 s watchdog, and an error then arms the 5 s restart.
     it('does not restart a stream that was stopped after an error', () => {
         const self = streamer()
         self.startStream()

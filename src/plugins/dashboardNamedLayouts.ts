@@ -92,7 +92,7 @@ export const getColumnKey = (viewport: DashboardViewport, column: number): strin
     return columnLimits[viewport].max === 1 ? `${viewport}Layout` : `${viewport}Layout${column}`
 }
 
-// column argument of gui/getPanels: a viewport with a single possible column has no column number
+// a viewport with a single possible column has no column number
 export const getColumnNumber = (viewport: DashboardViewport, index: number): number => {
     return columnLimits[viewport].max === 1 ? 0 : index + 1
 }
@@ -338,7 +338,7 @@ const isKnownPanelName = (name: string): boolean => {
     return allDashboardPanels.includes(name) || /^macrogroup_[A-Za-z0-9_-]{1,64}$/.test(name)
 }
 
-// Panels in a column the layout does not show are moved to the last shown column, so the export keeps them.
+// Panels in a column the layout does not show move to the last shown column, so the export keeps them.
 const exportablePanels = (
     panels: DashboardColumnPanels,
     columns: DashboardLayoutSnapshot['columns']

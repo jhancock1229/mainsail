@@ -23,9 +23,8 @@ const SWIPE_DISTANCE = 60
 const SWIPE_TILT = 40
 
 /**
- * On a narrow screen a page shows one of its columns at a time. This finds the columns the current page
- * rendered, offers one tab per column and hides the others. Hiding uses an attribute that Vue never touches,
- * so a re-render of the page cannot undo it.
+ * On a narrow screen a page shows one of its columns at a time, one tab per column. Columns are hidden with an
+ * attribute Vue never touches, so a re-render cannot undo it.
  */
 @Component
 class HelmSections extends Vue {
@@ -93,7 +92,6 @@ class HelmSections extends Vue {
         this.apply()
     }
 
-    /** The column's own label, else its first heading, else a number, so a tab never has an empty name. */
     labelOf(column: HTMLElement, index: number): string {
         const label = column.getAttribute('aria-label')?.trim()
         if (label) return label

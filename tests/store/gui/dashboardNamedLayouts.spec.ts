@@ -16,7 +16,7 @@ const panel = (name: string, visible = true): GuiStateLayoutoption => ({ name, v
 
 let emit: ReturnType<typeof vi.fn>
 let socket: LayoutSocket
-// The store the test is using: reads from the socket answer with what it holds, as the server would.
+// reads from the socket answer with what this store holds
 let mounted: Store<{ gui: GuiState }> | null = null
 
 const createStore = (prepare: (state: GuiState) => void = () => {}) => {
@@ -211,7 +211,7 @@ describe('named dashboard layouts', () => {
         vi.useFakeTimers()
         const store = createStore((state) => (state.dashboard.desktopLayout1 = [panel('macros')]))
         let dropped = false
-        // The switch's pointer write (to the new layout, not the default one the create materializes) is dropped once.
+        // the pointer write to the new layout is dropped once
         socket.dropWhere = (method, params) => {
             if (dropped || method !== 'server.database.post_item' || params.key !== 'dashboard.namedLayouts.active') {
                 return false
@@ -228,7 +228,7 @@ describe('named dashboard layouts', () => {
         expect(await result).toEqual({ refused: 'unavailable' })
         expect(layoutNames(store)).toEqual([''])
         expect(activeId(store)).toBe('default')
-        // The materialized entry of the default layout is put back too, so it is deleted as well: the new entry is one of them.
+        // the materialized entry of the default layout is deleted as well
         const deleted = socket.emitAndWait.mock.calls
             .filter(([method]) => method === 'server.database.delete_item')
             .map(([, params]) => String(params.key))
@@ -240,12 +240,12 @@ describe('named dashboard layouts', () => {
     it('puts the active pointer back to the previous layout, not the default, before removing a new one whose pointer write is not acknowledged', async () => {
         vi.useFakeTimers()
         const store = createStore((state) => (state.dashboard.desktopLayout1 = [panel('macros')]))
-        // The previous active layout is a second one, so the default layout cannot stand in for the restore.
+        // a second layout is active, so the default cannot stand in for the restore
         const everyday = idOf(await store.dispatch('gui/createDashboardLayout', { name: 'Everyday' }))
         expect(activeId(store)).toBe(everyday)
 
         let dropped = false
-        // The server never answers the pointer write to the new layout. It is dropped once.
+        // the pointer write to the new layout is dropped once
         socket.dropWhere = (method, params) => {
             if (dropped || method !== 'server.database.post_item' || params.key !== 'dashboard.namedLayouts.active') {
                 return false
@@ -264,7 +264,7 @@ describe('named dashboard layouts', () => {
         expect(activeId(store)).toBe(everyday)
         expect(layoutNames(store)).toEqual(['', 'Everyday'])
 
-        // The pointer is written back to the previous layout, and only then is the new entry removed.
+        // the pointer is restored before the new entry is removed
         const calls = emit.mock.calls.slice(mark) as [string, { key?: string; value?: unknown }][]
         const restore = calls.findIndex(
             ([method, params]) =>
@@ -285,7 +285,7 @@ describe('named dashboard layouts', () => {
         const errors = vi.fn()
         vi.stubGlobal('window', { console: { error: errors } })
         let dropping = false
-        // The first write of the switch is dropped, and so is every write after it, the put-back included.
+        // every write is dropped, the put-back included
         socket.dropWhere = (method, params) => {
             if (method === 'server.database.post_item' && params.key === 'dashboard.namedLayouts.active')
                 dropping = true
@@ -309,7 +309,7 @@ describe('named dashboard layouts', () => {
         const other = idOf(await store.dispatch('gui/createDashboardLayout', { name: 'Other' }))
         await store.dispatch('gui/switchDashboardLayout', 'default')
         const before = JSON.parse(JSON.stringify(store.state.gui.dashboard))
-        // The third write of the switch is dropped, after the outgoing layout and the pointer have been written.
+        // the third write, after the outgoing layout and the pointer
         let sent = 0
         socket.dropWhere = () => {
             sent += 1
@@ -323,7 +323,7 @@ describe('named dashboard layouts', () => {
         expect(await result).toBe('unavailable')
         expect(store.state.gui.dashboard.namedLayouts).toEqual(before.namedLayouts)
         expect(store.state.gui.dashboard.desktopLayout1).toEqual([panel('macros')])
-        // The result is 'unavailable', not 'inconsistent': every put-back was acknowledged, the last pointer write included.
+        // not 'inconsistent': every put-back was acknowledged
         const pointerWrites = socket.emitAndWait.mock.calls.filter(
             ([method, params]) =>
                 method === 'server.database.post_item' && params.key === 'dashboard.namedLayouts.active'
@@ -342,7 +342,7 @@ describe('named dashboard layouts', () => {
                     actions,
                     mutations: {
                         ...mutations,
-                        // A programming error in the store, thrown from the commit rather than from the socket.
+                        // a programming error, thrown from the commit rather than from the socket
                         replaceSetting(state: GuiState, payload: { name: string; value: unknown }) {
                             if (armed && payload.name === 'dashboard.namedLayouts.active') {
                                 throw new TypeError('store bug')
@@ -359,7 +359,6 @@ describe('named dashboard layouts', () => {
         const mark = emit.mock.calls.length
 
         await expect(store.dispatch('gui/createDashboardLayout', { name: 'Calibration' })).rejects.toThrow('store bug')
-        // The entry the failed create wrote is removed even though the error is a bug, so it is not left orphaned.
         const deleted = emit.mock.calls.slice(mark).filter(([method]) => method === 'server.database.delete_item')
         expect(deleted).toHaveLength(1)
         expect(String((deleted[0][1] as { key: string }).key)).toMatch(/^dashboard\.namedLayouts\.items\.(?!default$)/)
@@ -395,7 +394,7 @@ describe('named dashboard layouts', () => {
         expect(store.state.gui.dashboard.desktopLayout1).toEqual([panel('macros')])
 
         let dropped = false
-        // The columns are written after the panels, and that one write is not acknowledged. Once only: the put-back is not.
+        // only the columns write, which follows the panels, is dropped; the put-back is not
         socket.dropWhere = (method, params) => {
             if (dropped || params.key !== 'dashboard.columns') return false
             dropped = true
@@ -568,8 +567,7 @@ describe('dashboard columns', () => {
 })
 
 describe('deleting a macro group', () => {
-    // A root store as the app has it: the gui module with its macros module nested under it, so the group's action reads
-    // the root state, and the group is in the macros state.
+    // The macros module is nested under gui as in the app, because the group's action reads the root state.
     const groupStore = async (prepare: (state: GuiState) => void): Promise<Store<{ gui: GuiState }>> => {
         const { actions: macroActions } = await import('@/store/gui/macros/actions')
         const { mutations: macroMutations } = await import('@/store/gui/macros/mutations')
@@ -647,7 +645,7 @@ describe('deleting a macro group', () => {
         const store = await groupStore(withPanelInGroup)
         const before = JSON.parse(JSON.stringify(store.state.gui.dashboard))
         let dropped = false
-        // The snapshot of the second named layout is dropped, once. The writes before it are acknowledged, so they are put back.
+        // the second named layout's snapshot is dropped once, after acknowledged writes
         socket.dropWhere = (method, params) => {
             if (dropped || method !== 'server.database.post_item') return false
             if (params.key !== 'dashboard.namedLayouts.items.b') return false
@@ -672,7 +670,7 @@ describe('deleting a macro group', () => {
     it('refuses the group delete, with no write sent, when the dashboard cannot be read for the sync', async () => {
         const store = await groupStore(withPanelInGroup)
         const before = JSON.parse(JSON.stringify(store.state.gui.dashboard))
-        // The dashboard read that the delete starts with fails. The socket stays open, so the writes would be sent.
+        // The sync read of the delete fails while the socket stays open.
         const answer = socket.emitAndWait.getMockImplementation() as (
             method: string,
             params: { key: string },
@@ -698,8 +696,7 @@ describe('deleting a macro group', () => {
             state.dashboard.desktopLayout2 = [panel('b')]
         })
 
-        // The change is queued first. The group's removal is planned when it runs, after the change is applied, so it does not
-        // write the columns as they were before the change.
+        // The removal is planned after the queued change is applied, so it does not write the old columns.
         const count = store.dispatch('gui/editDashboardLayout', {
             action: 'setDashboardColumnCount',
             payload: { viewport: 'desktop', count: 1 },
@@ -741,7 +738,7 @@ describe('deleting a macro group', () => {
         type Answer = (method: string, params: { key: string }, options?: { timeout?: number }) => Promise<unknown>
         const answer = socket.emitAndWait.getMockImplementation() as Answer
         socket.emitAndWait.mockImplementation(async (method, params, options) => {
-            // Another device removed the density after this session read the dashboard, so the server answers the delete with 404.
+            // another device removed the density, so the delete is answered with 404
             if (method === 'server.database.delete_item' && params.key === 'dashboard.panelDensity.macrogroup_g1') {
                 delete (store.state.gui.dashboard.panelDensity as Record<string, unknown>)['macrogroup_g1']
             }

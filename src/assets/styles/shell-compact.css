@@ -15,7 +15,7 @@ html.shell-new.shell-compact {
     display: contents;
 }
 
-/* The rail is display: contents here, so its flex gap does not apply and neither must the margin fallback for it. */
+/* display: contents: the flex gap does not apply, so neither must its margin fallback */
 
 .shell--compact .shell-rail > .sh-spacer,
 .shell--compact .shell-rail__search {

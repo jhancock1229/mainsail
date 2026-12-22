@@ -201,7 +201,7 @@ interface IndexedSection {
 }
 
 const PIN_SHORTCUT = 'alt+p'
-// the start print dialog focuses itself two ticks after it opened
+// StartPrintDialog focuses itself two ticks after it opened
 const START_PRINT_FOCUS_DELAY = 100
 
 @Component({
@@ -475,7 +475,7 @@ class TheCommandPalette extends mixins(BaseMixin, CommandPaletteMixin) {
         this.execute(current)
     }
 
-    // Navigates only when the layout was switched, so a refused switch is shown instead of hidden behind the page.
+    // Navigates only when the layout was switched, so a refused switch is not hidden behind the page.
     async switchLayoutFromPalette(action: string, id: string, max: number): Promise<void> {
         const result: LayoutSaveResult = await this.$store.dispatch(action, id)
         this.notifyLayoutResult(result, max)
@@ -678,7 +678,7 @@ export default toNative(TheCommandPalette)
 </style>
 
 <style>
-/* Vuetify 3 puts the content-class on the dialog's .v-overlay__content; .v-dialog--fullscreen stays on the root */
+/* v-dialog puts the content-class on .v-overlay__content; .v-dialog--fullscreen stays on the root */
 .v-dialog:not(.v-dialog--fullscreen) > .v-overlay__content.command-palette {
     align-self: flex-start;
     margin-top: 12vh;

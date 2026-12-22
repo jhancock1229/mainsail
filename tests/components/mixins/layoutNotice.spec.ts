@@ -34,7 +34,6 @@ describe('layoutNotice', () => {
 })
 
 describe('notifyLayoutResult', () => {
-    // Calls the mixin method on an instance whose translation and toast are recorded, so the messages are visible.
     const notify = (result: LayoutSaveResult | LayoutCreateResult, max = 24) => {
         const toast = { info: vi.fn(), error: vi.fn() }
         const mixin = new BaseMixin()

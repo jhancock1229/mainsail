@@ -40,7 +40,6 @@ describe('editor openFile', () => {
         const source = sourceToken()
         vi.mocked(axios.CancelToken.source).mockReturnValue(source as never)
         vi.mocked(axios.get).mockImplementation(() => {
-            // the grant of a config load is in place while the file is requested
             setKioskGrant('editor', 'configEdit')
             return Promise.reject(new Error('network down'))
         })
@@ -61,7 +60,7 @@ describe('editor openFile', () => {
             setKioskGrant('editor', 'configEdit')
             return Promise.reject(new Error('cancelled'))
         })
-        // the store already holds a newer load's token, so this older load was superseded
+        // a newer load's token, so this older load was superseded
         const ctx = context(sourceToken())
 
         await openFile(ctx, payload)

@@ -8,15 +8,8 @@
 import { Component, Prop, Watch, toNative, Vue } from 'vue-facing-decorator'
 
 /**
- * A v-color-picker for the settings tabs, which save the picked colour with a delay.
- *
- * Vuetify 3 shows the bound colour while the picker is controlled, so a debounced save would leave the inputs and the
- * preview behind until the store catches up (Vuetify 2 kept its own copy). This keeps the picked colour until the
- * saved one arrives. `change` sends the colour in the format of `color`, a hex string. Only one mode is offered, as
- * the Vuetify 2 pickers did with hide-mode-switch.
- *
- * The form keeps the surrounding v-menu open when Enter confirms a typed value, as in Vuetify 2: a Vuetify 3 menu
- * treats Enter like Tab and closes when the focused input is its last focusable element, unless it is in a form.
+ * A v-color-picker for settings tabs that save with a delay: it keeps the picked colour until the saved one arrives.
+ * The form keeps the surrounding v-menu open when Enter confirms a typed value.
  */
 @Component({ emits: ['change'] })
 class SettingsColorPicker extends Vue {

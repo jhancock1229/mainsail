@@ -1,9 +1,6 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Handler = (...args: any[]) => void
 
-/**
- * A small typed event emitter that replaces the `new Vue()` event bus, which Vue 3 no longer supports.
- */
 export class Emitter {
     private handlers = new Map<string, Handler[]>()
 

@@ -1,14 +1,11 @@
 import DOMPurify, { type Config, type DOMPurify as DOMPurifyInstance } from 'dompurify'
 
 /**
- * A strict SVG profile for SVG files from the config directory (logos, files opened in the config panel), which are
- * rendered inline. On top of DOMPurify's SVG profile (no scripts or event handlers) it removes everything that reaches
- * beyond the drawing itself:
- * - `<style>` elements (global CSS for the whole page), `class` (the page's utility classes) and every CSS property
- *   in `style` attributes except painting ones, so a file cannot hide, cover or restyle the page,
- * - external references: `href`/`xlink:href` other than `#fragment`, `url(...)` other than `url(#fragment)` in any
- *   attribute or style, `<image>`, `<feImage>`, `<foreignObject>`, links and animations, so a file cannot load
- *   anything from another host or animate an attribute into a link.
+ * Strict profile for SVG files from the config directory, which are rendered inline. On top of DOMPurify's SVG profile
+ * it removes:
+ * - `<style>`, `class` and all but painting CSS properties, so a file cannot hide, cover or restyle the page
+ * - external references, links and animations, so a file cannot load anything from another host or animate an attribute
+ *   into a link
  */
 
 const FORBIDDEN_SVG_TAGS = [
@@ -27,7 +24,7 @@ const FORBIDDEN_SVG_TAGS = [
     'style',
 ]
 
-/** CSS properties a `style` attribute keeps: painting and text only, nothing that positions, sizes or hides. */
+/** painting and text only, nothing that positions, sizes or hides */
 const ALLOWED_STYLE_PROPERTIES = new Set([
     'clip-rule',
     'color',
@@ -57,7 +54,7 @@ const ALLOWED_STYLE_PROPERTIES = new Set([
     'vector-effect',
 ])
 
-// url( with anything but a same-document fragment; CSS escapes and comments could hide one, so they are refused too
+// url( with anything but a same-document fragment; CSS escapes and comments could hide one
 const EXTERNAL_URL = /url\s*\(\s*(?!['"]?#)|\\|\/\*/i
 const SVG_CONFIG: Config = {
     USE_PROFILES: { svg: true, svgFilters: true },
@@ -65,7 +62,6 @@ const SVG_CONFIG: Config = {
     FORBID_ATTR: ['class'],
 }
 
-/** keeps the allowed painting properties of a style attribute, without url(...) other than url(#id) */
 export function filterSvgStyle(style: string): string {
     if (EXTERNAL_URL.test(style)) return ''
 
@@ -108,14 +104,13 @@ function getPurifier(): DOMPurifyInstance {
     return purifier
 }
 
-/** Sanitise SVG source with the strict profile above and return the markup, for rendering a whole SVG inline. */
 export function sanitizeSvgMarkup(source: unknown): string {
     if (typeof source !== 'string' || source === '') return ''
 
     return getPurifier().sanitize(source, SVG_CONFIG) as string
 }
 
-/** Sanitise SVG source with the strict profile and split it into root attributes and inner markup. */
+/** splits the sanitised SVG into root attributes and inner markup */
 export function sanitizeSvg(source: string): { attrs: Record<string, string>; markup: string } | null {
     const clean = sanitizeSvgMarkup(source)
     const container = document.createElement('div')
@@ -125,7 +120,7 @@ export function sanitizeSvg(source: string): { attrs: Record<string, string>; ma
 
     const attrs: Record<string, string> = {}
     for (const attr of Array.from(svg.attributes)) {
-        // class and style are merged from the parent by Vue, keep the rest of the root attributes
+        // class and style are merged from the parent by Vue
         attrs[attr.name] = attr.value
     }
 

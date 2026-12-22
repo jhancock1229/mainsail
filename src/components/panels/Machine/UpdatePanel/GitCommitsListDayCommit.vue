@@ -66,7 +66,7 @@ class GitCommitsListDayCommit extends mixins(BaseMixin) {
         return this.commit.subject
     }
 
-    // a commit message is plain text from the repository: escape it and link bare URLs (the <p> keeps line breaks)
+    // plain text from the repository: escape it and link bare URLs (the <p> keeps line breaks)
     get messageHtml() {
         return textToHtml(this.commit.message, { breaks: false })
     }

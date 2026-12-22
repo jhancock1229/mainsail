@@ -1,31 +1,26 @@
 #!/usr/bin/env node
-// Lists Vuetify 2 classes and selectors that Vuetify 3 no longer styles, so the element silently loses its
-// colour, typography or grid layout. eslint-plugin-vuetify only sees static class attributes in templates;
-// this also reads :class bindings, classes built in script, HTML strings and <style> selectors.
+// Lists Vuetify 2 classes that Vuetify 3 no longer styles. Unlike eslint-plugin-vuetify, it also reads :class bindings,
+// classes built in script, HTML strings and <style> selectors.
 //   node scripts/checks/check-vue2-classes.mjs [path...]   (default: src)
-// The exit code is 1 when anything is found.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parse } from '@vue/compiler-sfc'
 
-// colour helpers: red--text, primary--text, text--primary, text--disabled (Vuetify 3: text-red, text-primary,
-// text-high-emphasis, text-disabled ...). Unambiguous, so they are matched anywhere in the file.
+// red--text, text--primary: unambiguous, so matched anywhere in the file
 const COLOR_RE = /(?<![\w-])(?:[a-z]+(?:-[a-z0-9]+)*--text|text--[a-z]+(?:-[a-z0-9]+)*)(?![\w-])/g
 
-// colour helpers built at run time: `${color}--text`, color + '--text', `text--${x}`. The colour name is not in the
-// source, so COLOR_RE cannot see them.
+// built at run time: `${color}--text`, color + '--text', `text--${x}`
 const DYNAMIC_COLOR_RE = /\$\{[^}]*\}--text(?![\w-])|\+\s*(['"`])--text(?![\w-])|(?<![\w-])text--\$\{/g
 
-// Vuetify 2 colour names: as a class they gave the background colour (Vuetify 3: bg-<color>)
+// as a class these gave the background colour (Vuetify 3: bg-<color>)
 const COLOR_NAMES =
     'red|pink|purple|deep-purple|indigo|blue|light-blue|cyan|teal|green|light-green|lime|yellow|amber|orange|' +
     'deep-orange|brown|blue-grey|grey|primary|secondary|accent|error|info|success|warning'
 
-// tokens that are only Vuetify 2 classes: matched in any quoted string or class list
+// matched in any quoted string or class list
 const UNAMBIGUOUS_TOKENS = [
-    // the colour modifiers of 'grey darken-3', 'blue accent-3', toolbar-color="orange darken-2" (also the typo
-    // lighten4). Vuetify 3 neither styles these classes nor reads them in a color prop: use grey-darken-3 etc.
+    // 'grey darken-3', 'blue accent-3' (and the typo lighten4): Vuetify 3 needs grey-darken-3
     [
         /^(?:(?:lighten|darken)-?[1-5]|accent-?[1-4])$/,
         'color-modifier',
@@ -35,7 +30,7 @@ const UNAMBIGUOUS_TOKENS = [
     [/^col-(?:(?:sm|md|lg|xl)-)?(?:\d{1,2}|auto)$/, 'grid', 'use <v-col cols/sm/md/lg/xl> props or v-col-* classes'],
     [/^no-gutters$/, 'grid', 'use the no-gutters prop on <v-row>'],
 ]
-// tokens that are ordinary words too: matched only where they are used as a class
+// ordinary words too: matched only where they are used as a class
 const CLASS_ONLY_TOKENS = [
     [/^(?:caption|headline|title|overline)$/, 'typography', 'use text-caption, text-h5, text-h6, text-overline'],
     [/^(?:row|col)$/, 'grid', 'use <v-row>/<v-col> or the v-row/v-col classes'],
@@ -95,7 +90,7 @@ const stripComments = (text, kind) => {
         .replace(/(^|[^:\\'"`])\/\/[^\n]*/g, (m, p) => p + blank(m.slice(p.length)))
 }
 
-/** class lists used as classes: class="..." (also inside HTML strings) and string literals of :class bindings */
+/** class="..." (also inside HTML strings) and string literals of :class bindings */
 function classLists(text, kind) {
     const lists = []
     for (const m of text.matchAll(/(?<![\w:.-])class\s*=\s*(\\?["'])([\s\S]*?)\1/g))
@@ -108,7 +103,7 @@ function classLists(text, kind) {
             lists.push(...objectKeys(m[1], base))
         }
     }
-    // getters and methods that build class lists, found by name: get sensorClass() { return { success: on } }
+    // getters that build class lists, found by name: get sensorClass() { return { success: on } }
     if (kind === 'script') {
         for (const m of text.matchAll(/^[ \t]*(?:get\s+)?[\w$]*Class(?:es|List)?\s*\([^)]*\)[^{;\n]*\{/gm)) {
             const start = m.index + m[0].length
@@ -121,7 +116,7 @@ function classLists(text, kind) {
     return lists
 }
 
-/** unquoted keys of object literals ({ success: on }); quoted keys are read as string literals */
+/** unquoted only: quoted keys are read as string literals */
 function objectKeys(text, base) {
     const out = []
     for (const m of text.matchAll(/([{,]\s*)([A-Za-z_$][\w$]*)\s*:(?!:)/g))
@@ -139,7 +134,6 @@ function blockEnd(text, start) {
     return text.length
 }
 
-/** every quoted string literal (for the unambiguous tokens) */
 function stringLiterals(text) {
     const out = []
     for (const m of text.matchAll(/'([^'\n]*)'|"([^"\n]*)"|`([^`]*)`/g))
@@ -153,10 +147,7 @@ function tokens(value) {
     return out
 }
 
-/**
- * Checks one file's source. `allowed` holds class names the project defines itself (for example
- * .text--filament), which are not Vuetify leftovers.
- */
+/** `allowed` holds class names the project defines itself (for example .text--filament). */
 export function checkSource(source, file, allowed = new Set()) {
     const found = []
     const seen = new Set()
@@ -168,7 +159,7 @@ export function checkSource(source, file, allowed = new Set()) {
         found.push({ file, line, rule, message, text })
     }
     const regions = regionsOf(source, file)
-    // a file may style a class of its own named like a colour (svg a.primary): that one is not a leftover
+    // a class the file styles itself (svg a.primary) is not a leftover
     const own = new Set()
     for (const region of regions)
         if (region.kind === 'style')
@@ -181,7 +172,7 @@ export function checkSource(source, file, allowed = new Set()) {
 
         for (const m of text.matchAll(COLOR_RE)) {
             if (allowed.has(m[0])) continue
-            // a CSS custom property such as var(--x--text) is not a class
+            // var(--x--text) is not a class
             if (text[m.index - 1] === '-' || text.slice(m.index - 2, m.index) === '--') continue
             add(at(m.index), 'color', 'Vuetify 2 colour class (use text-<color>, text-disabled, text-*-emphasis)', m[0])
         }
@@ -211,7 +202,7 @@ export function checkSource(source, file, allowed = new Set()) {
     return found.sort((a, b) => a.line - b.line)
 }
 
-/** class names that the project's own CSS defines and that would otherwise look like Vuetify 2 classes */
+/** class names in the project's own CSS that look like Vuetify 2 classes */
 export function projectClasses(sources) {
     const allowed = new Set()
     for (const [file, source] of sources)

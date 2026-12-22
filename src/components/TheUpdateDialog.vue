@@ -27,7 +27,6 @@
                 <v-row>
                     <v-col class="py-6 px-0">
                         <overlay-scrollbars ref="updaterLogScroll" class="updaterLogScroll">
-                            <!-- a log without header, footer, paging or sorting UI: a plain table, oldest line first -->
                             <v-table class="updaterLog">
                                 <tbody>
                                     <tr v-if="sortedMessages.length === 0">
@@ -89,12 +88,12 @@ class TheUpdateDialog extends mixins(BaseMixin) {
         return this.$store.state.server.updateManager.updateResponse.complete ?? true
     }
 
-    // the order the Vuetify 2 table showed: oldest line first, so the newest is at the bottom where the log scrolls to
+    // oldest first: the log scrolls to the bottom
     get sortedMessages(): ServerUpdateManagerStateMessages[] {
         return [...this.messages].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
     }
 
-    // update-manager messages are plain text (command and git output): escape them, keep line breaks, link URLs
+    // plain text (command and git output): escape, keep line breaks, link URLs
     messageHtml(message: string): string {
         return textToHtml(message)
     }
@@ -125,7 +124,7 @@ class TheUpdateDialog extends mixins(BaseMixin) {
         )
     }
 
-    // the store pushes to the array, which a shallow Vue 3 watcher does not see: the length changes on every line
+    // the store pushes to the array, which a shallow watcher does not see
     @Watch('messages.length')
     messagesChanged() {
         setTimeout(() => {

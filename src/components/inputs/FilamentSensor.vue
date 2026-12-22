@@ -76,7 +76,7 @@ export default toNative(FilamentSensor)
     padding-left: 16px;
 }
 
-/* Vuetify 3 wraps the content in a nowrap text box; Vuetify 2 laid the children out in the flex row itself */
+/* Vuetify wraps the content in a nowrap text box */
 ._filamentRunout-subheader :deep(.v-list-subheader__text) {
     display: flex;
     flex: 1 1 auto;

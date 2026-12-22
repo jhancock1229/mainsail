@@ -10,7 +10,7 @@ export const mutations: MutationTree<GcodeviewerState> = {
     },
 
     setViewerBackup(state, backup) {
-        set(state, 'viewerBackup', markRaw(backup) /* viewer object is large and quite slow to proxy */)
+        set(state, 'viewerBackup', markRaw(backup) /* large and slow to proxy */)
     },
 
     setCanvasBackup(state, backup) {

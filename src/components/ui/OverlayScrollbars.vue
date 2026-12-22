@@ -17,10 +17,7 @@ import {
     type ScrollToTarget,
 } from '@/plugins/overlayScrollbars'
 
-/**
- * Local wrapper around OverlayScrollbars 2, registered globally as `overlay-scrollbars`.
- * It keeps the defaults and the `:options` shape of the former overlayscrollbars-vue plugin.
- */
+/** Local wrapper around OverlayScrollbars 2, registered globally as `overlay-scrollbars`. */
 @Component
 class OverlayScrollbarsWrapper extends Vue {
     @Prop({ type: Object, default: () => ({}) }) readonly options!: OverlayScrollbarsInput
@@ -49,7 +46,6 @@ class OverlayScrollbarsWrapper extends Vue {
         this.instance?.options(options)
     }
 
-    /** The scrolling element that holds the slot content. */
     viewport(): HTMLElement | null {
         return (this.$refs.viewport as HTMLElement | undefined) ?? null
     }

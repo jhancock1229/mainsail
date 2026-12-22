@@ -415,7 +415,7 @@ class MmuEditGateMapDialogGateDetails extends mixins(BaseMixin, MmuMixin) {
         return date.toLocaleDateString()
     }
 
-    // the picker emits `#RRGGBB` while the alpha is 1; the gate map stores `RRGGBBAA` (see formColorString)
+    // the picker emits `#RRGGBB` while the alpha is 1; the gate map stores `RRGGBBAA`
     @Debounce(500)
     selectFilamentColor(newColor: string) {
         this.filamentColor = newColor.length === 7 ? `${newColor}FF` : newColor

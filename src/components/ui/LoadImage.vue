@@ -13,8 +13,8 @@ import { Component, Watch, toNative, Vue } from 'vue-facing-decorator'
 type Status = 'pending' | 'loading' | 'loaded' | 'failed'
 
 /**
- * Preloads the image rendered by the #image slot and shows #preloader while loading
- * and #error when it failed. The #image slot must contain an element with a src (or data-src) attribute.
+ * Shows #preloader while the image in the #image slot loads and #error when it failed. The slot needs an element with a
+ * src (or data-src) attribute.
  */
 @Component({ emits: ['onLoad', 'onError'] })
 class LoadImage extends Vue {
@@ -24,7 +24,6 @@ class LoadImage extends Vue {
     private loader: HTMLImageElement | null = null
 
     getImageAttrs(): Record<string, string> {
-        // Vue 3: a slot is a function returning vnodes, and element attributes live in `props`
         const find = (nodes: VNode[]): VNode | undefined => {
             for (const node of nodes) {
                 if (node.props?.src || node.props?.['data-src']) return node

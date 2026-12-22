@@ -32,8 +32,7 @@ export default class WebcamMixin extends mixins(BaseMixin) {
             if (!ports.includes(this.hostPort)) url.port = this.hostPort.toString()
         }
 
-        // the webcam config comes from the Moonraker database: a javascript: or data: URL in an <iframe> would run in
-        // Mainsail's origin, so only stream protocols are passed on
+        // a javascript: or data: URL from the Moonraker database would run in Mainsail's origin in an <iframe>
         if (!WEBCAM_PROTOCOLS.includes(url.protocol)) return 'about:blank'
 
         return decodeURIComponent(url.toString())

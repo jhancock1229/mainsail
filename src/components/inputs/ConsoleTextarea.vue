@@ -42,7 +42,6 @@ class ConsoleTextarea extends mixins(BaseMixin, ConsoleMixin) {
         return this.gcode?.split('\n').length ?? 1
     }
 
-    // Vuetify 3 keeps the native element in a setup ref, so `$refs.input` (Vuetify 2) no longer exists
     getTextarea(): HTMLTextAreaElement {
         return (this.gcodeCommandField.$el as HTMLElement).querySelector('textarea') as HTMLTextAreaElement
     }
@@ -92,7 +91,6 @@ class ConsoleTextarea extends mixins(BaseMixin, ConsoleMixin) {
         }
     }
 
-    // Enter in the field, or a click on the send icon (`click:append-inner`)
     doSend(cmd: KeyboardEvent | MouseEvent) {
         if (cmd.shiftKey) {
             this.gcode += '\n'
@@ -132,7 +130,7 @@ class ConsoleTextarea extends mixins(BaseMixin, ConsoleMixin) {
             return strLongestEqual(acc, val.command)
         }, commands[0].command)
 
-        // plain text: the console sanitises the help texts and turns the command names into links
+        // plain text: the console sanitises it and links the command names
         const output = commands.map((command) => `${command.command}: ${command.help}`).join('\n')
         const names = commands.map((command) => command.command)
 
