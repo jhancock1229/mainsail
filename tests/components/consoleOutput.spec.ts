@@ -85,7 +85,7 @@ const commandClick = componentOptions<Record<string, (event: unknown) => void>>(
 /** clicks every link the way ConsoleTableEntry does, returns the commands it emitted */
 function clickLinks(html: string): string[] {
     const emitted: string[] = []
-    const vm = { $emit: (_name: string, command: string) => emitted.push(command) }
+    const vm = { event: { type: 'response' }, $emit: (_name: string, command: string) => emitted.push(command) }
     for (const link of Array.from(render(html).querySelectorAll('a'))) commandClick.call(vm, { target: link })
     return emitted
 }
@@ -173,6 +173,30 @@ describe('command links made by Mainsail', () => {
         })
 
         expect(event.formatMessage).toBe('<a class="command text-primary">M118 <b>hi</b></a>')
+    })
+
+    it.each([
+        'M118 a < b & c > d',
+        'M118 X<Y',
+        'M118 a\u00a0b',
+        'M118 <b>see</b> <a href="https://docs.mainsail.xyz/">docs</a> now',
+        'G28\nG1 X10',
+    ])('clicking the sent command %j refills it unchanged', (message) => {
+        const event = { message, type: 'command' }
+        const targets = Array.from(render(addedEvent(event).formatMessage).querySelectorAll('a.command, a.command b'))
+        const $emit = vi.fn()
+        for (const target of targets) commandClick.call({ event, $emit }, { target })
+
+        expect(targets.length).toBeGreaterThan(0)
+        expect($emit.mock.calls).toEqual(targets.map(() => ['command-click', message]))
+    })
+
+    it('clicking inside a generated link fills in the text of the link', () => {
+        const $emit = vi.fn()
+        const target = render('<a class="command">A <b>&amp;</b> B</a>').querySelector('b')
+        commandClick.call({ event: { type: 'autocomplete' }, $emit }, { target })
+
+        expect($emit).toHaveBeenCalledWith('command-click', 'A & B')
     })
 
     it('the help text links HELP', () => {
@@ -306,7 +330,10 @@ describe('colours and blocks in console output', () => {
         const host = render(formatConsoleMessage(message))
         const emitted: string[] = []
         for (const span of Array.from(host.querySelectorAll('span')))
-            commandClick.call({ $emit: (_name: string, command: string) => emitted.push(command) }, { target: span })
+            commandClick.call(
+                { event: { type: 'response' }, $emit: (_name: string, command: string) => emitted.push(command) },
+                { target: span }
+            )
         expect(emitted).toEqual([])
     })
 
