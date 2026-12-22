@@ -220,6 +220,8 @@ function getConsolePurifier(): DOMPurifyInstance {
 export interface ConsoleHtmlOptions {
     /** words in the clean text that become command links, which fill the console input when clicked */
     commands?: string[]
+    /** makes the whole message one command link */
+    wrapCommand?: boolean
     /** classes added to those links next to `command`, e.g. `text-primary` */
     commandClass?: string
 }
@@ -232,7 +234,7 @@ export function sanitizeConsoleHtml(html: unknown, options: ConsoleHtmlOptions =
 
     const clean = getConsolePurifier().sanitize(html, consoleConfig) as string
     const commands = [...new Set(options.commands ?? [])].filter((command) => command !== '')
-    if (commands.length === 0) return clean
+    if (commands.length === 0 && !options.wrapCommand) return clean
 
     // longest first, so a command is not cut short by another that starts the same way
     const alternatives = commands.sort((a, b) => b.length - a.length).map(escapeRegExp)
@@ -244,6 +246,15 @@ export function sanitizeConsoleHtml(html: unknown, options: ConsoleHtmlOptions =
     // a <template> is inert: nothing in it loads or runs while it is parsed
     const template = document.createElement('template')
     template.innerHTML = clean
+
+    if (options.wrapCommand) {
+        // links cannot nest
+        template.content.querySelectorAll('a').forEach((link) => link.replaceWith(...link.childNodes))
+        const wrapper = document.createElement('a')
+        wrapper.className = linkClass
+        wrapper.append(template.content)
+        return wrapper.outerHTML
+    }
 
     const walker = document.createTreeWalker(template.content, NodeFilter.SHOW_TEXT)
     const textNodes: Text[] = []

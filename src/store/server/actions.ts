@@ -282,7 +282,9 @@ export const actions: ActionTree<ServerState, RootState> = {
         })
 
         if (boolImport) {
-            if (payload.type === 'command') formatMessage = '<a class="command text-primary">' + formatMessage + '</a>'
+            // only now: the filters test the message without its link
+            if (payload.type === 'command')
+                formatMessage = formatConsoleMessage(message, { wrapCommand: true, commandClass: 'text-primary' })
 
             commit('addEvent', {
                 date: new Date(),

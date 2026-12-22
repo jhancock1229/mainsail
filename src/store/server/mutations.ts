@@ -100,10 +100,11 @@ export const mutations: MutationTree<ServerState> = {
 
         payload.forEach((message) => {
             const date = new Date(message.time * 1000)
-            let formatMessage = formatConsoleMessage(message.message)
-
             let type = message.type
-            if (type === 'command') formatMessage = '<a class="command text-primary">' + formatMessage + '</a>'
+            const formatMessage = formatConsoleMessage(message.message, {
+                wrapCommand: type === 'command',
+                commandClass: 'text-primary',
+            })
             if (type === 'response') {
                 if (message.message.startsWith('// action:')) type = 'action'
                 else if (message.message.startsWith('// debug:')) type = 'debug'

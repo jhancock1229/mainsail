@@ -6,6 +6,7 @@ import ConsoleTextarea from '@/components/inputs/ConsoleTextarea.vue'
 import { formatConsoleMessage } from '@/plugins/helpers'
 import { actions } from '@/store/server/actions'
 import { getters } from '@/store/server/getters'
+import { mutations } from '@/store/server/mutations'
 
 vi.mock('@/plugins/toast', () => ({ toast: { error: vi.fn(), success: vi.fn(), info: vi.fn(), warning: vi.fn() } }))
 vi.mock('@/plugins/router', () => ({ default: { currentRoute: { value: { path: '/' } } } }))
@@ -173,6 +174,36 @@ describe('command links made by Mainsail', () => {
         })
 
         expect(event.formatMessage).toBe('<a class="command text-primary">M118 <b>hi</b></a>')
+    })
+
+    it.each([
+        'M118 a < b & c > d',
+        'M118 X<Y',
+        'M118 a\u00a0b',
+        'M118 see <a href="https://docs.mainsail.xyz/">the <b>docs</b></a> now',
+        'G28\nG1 X10',
+    ])('clicking the sent command %j refills it unchanged', (message) => {
+        const state = { events: [] as { formatMessage: string }[] }
+        mutations.setGcodeStore(state as never, [{ message, type: 'command', time: 1 }] as never)
+
+        for (const { formatMessage } of [addedEvent({ message, type: 'command' }), state.events[0]]) {
+            const host = render(formatMessage)
+            const targets = Array.from(host.querySelectorAll('a, b'))
+            const $emit = vi.fn()
+            for (const target of targets) commandClick.call({ event: { message, type: 'command' }, $emit }, { target })
+
+            expect(host.querySelectorAll('a')).toHaveLength(1)
+            expect(host.querySelector('a')?.textContent).toBe(host.textContent)
+            expect($emit.mock.calls).toEqual(targets.map(() => ['command-click', message]))
+        }
+    })
+
+    it('clicking inside a generated link fills in the text of the link', () => {
+        const $emit = vi.fn()
+        const target = render('<a class="command">A <b>&amp;</b> B</a>').querySelector('b')
+        commandClick.call({ event: { type: 'autocomplete' }, $emit }, { target })
+
+        expect($emit).toHaveBeenCalledWith('command-click', 'A & B')
     })
 
     it('the help text links HELP', () => {
