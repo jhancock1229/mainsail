@@ -383,9 +383,9 @@ describe('Dashboard layouts', () => {
             openSeeded('named', 'Everyday')
             switchTo('Calibration')
             columns().should('have.length', 3)
-            demo('layouts/named')
 
             startEdit()
+            demo('layouts/named')
             slot('toolhead-control').find('.dashboard-slot__visibility').click()
             cy.contains(sel.toast, 'switched in another window')
             columns().should('have.length', 2)
