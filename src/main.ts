@@ -30,6 +30,7 @@ import { DatasetComponent, GridComponent, LegendComponent, TooltipComponent } fr
 
 import { defaultMode } from './store/variables'
 import { startPrintTimelineRecording } from '@/plugins/printTimeline'
+import { startLayoutPolling } from '@/store/gui/layoutPoll'
 
 const app = createApp(App)
 
@@ -46,6 +47,7 @@ use([SVGRenderer, LineChart, BarChart, LegendComponent, PieChart, DatasetCompone
 app.component('EChart', ECharts)
 
 startPrintTimelineRecording(store)
+startLayoutPolling(store)
 
 const initLoad = async () => {
     try {

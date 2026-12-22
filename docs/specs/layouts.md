@@ -118,13 +118,17 @@ slot), `src/components/mixins/dashboardLayouts.ts`, `dashboardPanelDensity.ts`, 
    ("reloads instead of saving when another window switched the layout").
 5. An edit may only name the actions in `editableActions`; `saveSetting` is not one of them, so an edit cannot write an
    arbitrary key (`editRefusal`).
+6. **Live sync.** `startLayoutPolling` (`src/store/gui/layoutPoll.ts`) reads the stored `dashboard` and `shellHome` every
+   5 s, and at once when the page becomes visible or the connection returns, and replaces the local copy when it
+   differs. It waits while the page is hidden, a layout is edited, a layout action runs, a dialog or menu is open, or a
+   settings tab with layouts is shown, so rule 4 still decides about edits made on an older copy. The active layout is
+   shared by all windows. Collapsed panels (`dashboard.nonExpandPanels`) are not taken over. Tests:
+   `tests/store/gui/layoutPoll.spec.ts`, `cypress/demo/live-layouts.cy.ts`.
 
 ### Known limits
 
-- **There is no live push between windows.** No code listens for Moonraker's database change notification (a search of
-  `src/` for `notify_db_update` finds nothing). A second window learns of a change when it does its next layout action
-  (the sync above) or when it reloads, and until then it keeps showing its old layout. Not tested beyond the two
-  Cypress cases above.
+- **A change shows in other windows after up to about 5 s**, not at once: Moonraker sends no notification when its
+  database changes, so each window polls (see above).
 - The ordering argument that justifies the read-after-lost-write rule is a comment in `layoutSync.ts` that cites
   Moonraker source files and line numbers. **Unverified here**: those lines were not checked against Moonraker.
 - A refused or failed action tells the user in a toast; the exact copy is under `Dashboard.Layouts` in `en.json`.

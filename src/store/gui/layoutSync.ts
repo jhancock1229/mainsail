@@ -32,7 +32,8 @@ export const readStoredSetting = async (key: string): Promise<{ value: unknown }
             { timeout: LAYOUT_REPLY_TIMEOUT }
         )
 
-        return { value: result.value }
+        // a stored value is never undefined, so such an answer is malformed
+        return result.value === undefined ? null : { value: result.value }
     } catch (error) {
         return isNotFound(error) ? { value: undefined } : null
     }
@@ -48,11 +49,15 @@ export const withStoredValues = <T>(defaults: T, stored: unknown): T => {
 }
 
 let pending: Promise<unknown> = Promise.resolve()
+let running = 0
+
+export const isLayoutActionRunning = (): boolean => running > 0
 
 // One at a time: a read answered while an earlier change is being written would undo it locally. A task must not call
 // inOrder itself: it would wait for itself.
 export const inOrder = <T>(task: () => Promise<T>): Promise<T> => {
-    const run = pending.then(task, task)
+    running += 1
+    const run = pending.then(task, task).finally(() => (running -= 1))
     pending = run.catch(() => undefined)
 
     return run

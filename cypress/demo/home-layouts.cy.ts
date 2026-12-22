@@ -531,10 +531,9 @@ describe('Home layouts: named layouts', () => {
     it('reloads instead of saving when another window switched the layout', () => {
         openShell('/', ['spool', 'home-layouts/named'])
         switchTo('Workshop')
-        cy.request(`${Cypress.env('demoUrl')}/home-layouts/named`)
-
         startEdit()
         cy.get('.shell-home-editor__title').should('contain', 'Workshop')
+        cy.request(`${Cypress.env('demoUrl')}/home-layouts/named`)
         addBlock(1, 'spool')
         cy.contains(sel.toast, 'switched in another window')
         cy.get('.shell-home-editor__title').should('contain', 'Everyday')
