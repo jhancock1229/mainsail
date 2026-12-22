@@ -25,7 +25,7 @@ class MarkdownPreview extends Vue {
         const base = previewDocument.createElement('base')
         base.href = this.sourceUrl
         previewDocument.head.appendChild(base)
-        previewDocument.body.appendChild(fragment)
+        if (fragment) previewDocument.body.appendChild(fragment)
 
         previewDocument.querySelectorAll<HTMLAnchorElement>('a[href]').forEach((link) => {
             link.setAttribute('href', link.href)
