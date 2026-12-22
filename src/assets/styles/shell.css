@@ -231,6 +231,12 @@ html.shell-new.theme--light ::-webkit-scrollbar-thumb {
 
 /* Helm on narrow screens: one column of a page at a time, picked by the section row. */
 @media (max-width: 959px) {
+    /* the controls are at the bottom; the top bar with Stop stays free */
+    html.shell-new .v-toast--bottom {
+        top: 40px;
+        flex-direction: column;
+    }
+
     .shell.shell--helm {
         height: 100vh;
         height: 100dvh;
