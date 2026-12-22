@@ -1,5 +1,3 @@
-export type ThemeMode = 'dark' | 'light' | 'auto'
-
 export const systemPrefersDarkQuery = '(prefers-color-scheme: dark)'
 
 export const resolveDarkMode = (mode: string | undefined, systemPrefersDark: boolean): boolean => {

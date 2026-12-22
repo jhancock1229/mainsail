@@ -56,4 +56,24 @@ export default class ShellPrintMixin extends mixins(ShellMixin) {
     get printShortFilename(): string {
         return this.printFilename.slice(this.printFilename.lastIndexOf('/') + 1)
     }
+
+    pauseJob(): void {
+        this.$socket.emit('printer.print.pause', {}, { loading: 'statusPrintPause' })
+    }
+
+    resumeJob(): void {
+        this.$socket.emit('printer.print.resume', {}, { loading: 'statusPrintResume' })
+    }
+
+    cancelJob(): void {
+        this.$socket.emit('printer.print.cancel', {}, { loading: 'statusPrintCancel' })
+    }
+
+    clearJob(): void {
+        this.$socket.emit('printer.gcode.script', { script: 'SDCARD_RESET_FILE' }, { loading: 'statusPrintClear' })
+    }
+
+    reprintJob(): void {
+        this.$socket.emit('printer.print.start', { filename: this.printFilename }, { loading: 'statusPrintReprint' })
+    }
 }

@@ -85,14 +85,6 @@ class ShellHomeError extends mixins(ShellPrintMixin) {
     onRequestedView(view: string | null): void {
         if (view !== null) this.view = view
     }
-
-    clearJob(): void {
-        this.$socket.emit('printer.gcode.script', { script: 'SDCARD_RESET_FILE' }, { loading: 'statusPrintClear' })
-    }
-
-    reprintJob(): void {
-        this.$socket.emit('printer.print.start', { filename: this.printFilename }, { loading: 'statusPrintReprint' })
-    }
 }
 export default toNative(ShellHomeError)
 </script>

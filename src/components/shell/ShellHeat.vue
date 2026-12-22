@@ -17,13 +17,14 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, mixins, toNative } from 'vue-facing-decorator'
+import { Component, mixins, toNative } from 'vue-facing-decorator'
 import BaseMixin from '@/components/mixins/base'
 import TemperatureCardsMixin from '@/components/mixins/temperatureCards'
 import { formatShellTemperature, resolveHeatStatus, resolveSensorTrend } from '@/plugins/shellStatus'
 
 const TREND_SAMPLE_MS = 5000
 const TREND_SAMPLES = 6
+const MAX_ROWS = 4
 
 interface HeatRow {
     name: string
@@ -35,13 +36,11 @@ interface HeatRow {
 
 @Component
 class ShellHeat extends mixins(BaseMixin, TemperatureCardsMixin) {
-    @Prop({ type: Number, default: 4 }) declare readonly max: number
-
     samples: Record<string, number>[] = []
     sampleTimer: number | null = null
 
     get rows(): HeatRow[] {
-        return this.visibleTemperatureCardObjects.slice(0, this.max).map((name) => {
+        return this.visibleTemperatureCardObjects.slice(0, MAX_ROWS).map((name) => {
             const object = this.$store.state.printer[name] ?? {}
             const temperature: number = object.temperature ?? 0
             const hasTarget = 'target' in object

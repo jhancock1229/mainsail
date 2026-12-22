@@ -80,6 +80,7 @@ import { mdiExitToApp, mdiLockOutline, mdiMagnify, mdiWeatherNight, mdiWeatherSu
 import ShellMixin from '@/components/mixins/shell'
 import KioskMixin from '@/components/mixins/kiosk'
 import CommandPaletteMixin from '@/components/mixins/commandPalette'
+import ShellBarMixin from '@/components/mixins/shellBar'
 import TheCommandPalette from '@/components/TheCommandPalette.vue'
 import TheNotificationMenu from '@/components/notifications/TheNotificationMenu.vue'
 import TheTopCornerMenu from '@/components/TheTopCornerMenu.vue'
@@ -87,7 +88,6 @@ import AboutDialog from '@/components/dialogs/AboutDialog.vue'
 import EmergencyStopDialog from '@/components/dialogs/EmergencyStopDialog.vue'
 import PrinterSelector from '@/components/ui/PrinterSelector.vue'
 import { resolveShellLocation, shellPages } from '@/plugins/shellNavigation'
-import { systemPrefersDarkQuery, toggledThemeMode } from '@/plugins/themeMode'
 import { exposedShellPages } from '@/plugins/kiosk'
 
 @Component({
@@ -100,7 +100,7 @@ import { exposedShellPages } from '@/plugins/kiosk'
         TheTopCornerMenu,
     },
 })
-class ShellRail extends mixins(ShellMixin, CommandPaletteMixin, KioskMixin) {
+class ShellRail extends mixins(ShellMixin, CommandPaletteMixin, KioskMixin, ShellBarMixin) {
     @Prop({ type: Boolean, default: false }) declare readonly compact: boolean
 
     mdiExitToApp = mdiExitToApp
@@ -108,8 +108,6 @@ class ShellRail extends mixins(ShellMixin, CommandPaletteMixin, KioskMixin) {
     mdiMagnify = mdiMagnify
     mdiWeatherNight = mdiWeatherNight
     mdiWeatherSunny = mdiWeatherSunny
-
-    showEmergencyStopDialog = false
 
     @Ref() readonly palette!: InstanceType<typeof TheCommandPalette>
 
@@ -133,48 +131,12 @@ class ShellRail extends mixins(ShellMixin, CommandPaletteMixin, KioskMixin) {
         return this.paletteSettings.enabled && !this.shellTouchMode
     }
 
-    get printerName(): string {
-        const name: string = this.$store.state.gui.general.printername ?? ''
-
-        if (name.length) return name
-
-        return this.$store.state.printer.hostname ?? this.$store.state.socket.hostname ?? ''
-    }
-
-    get showModeToggle(): boolean {
-        return this.$store.state.gui.uiSettings.showModeToggle ?? true
-    }
-
-    get modeToggleLabel(): string {
-        const key = this.$vuetify.theme.global.current.dark
-            ? 'App.TopBar.SwitchToLightMode'
-            : 'App.TopBar.SwitchToDarkMode'
-
-        return this.$t(key).toString()
-    }
-
     leaveTouchMode(): void {
         this.leaveKiosk()
     }
 
     openPalette(): void {
         this.palette.open()
-    }
-
-    toggleMode(): void {
-        const systemPrefersDark = window.matchMedia?.(systemPrefersDarkQuery).matches ?? true
-        const mode = toggledThemeMode(this.$store.state.gui.uiSettings.mode, systemPrefersDark)
-
-        this.$store.dispatch('gui/saveSetting', { name: 'uiSettings.mode', value: mode })
-    }
-
-    btnEmergencyStop(): void {
-        if (this.$store.state.gui.uiSettings.confirmOnEmergencyStop) {
-            this.showEmergencyStopDialog = true
-            return
-        }
-
-        this.$socket.emit('printer.emergency_stop', {}, { loading: 'topbarEmergencyStop' })
     }
 }
 export default toNative(ShellRail)

@@ -390,14 +390,6 @@ class HelmPrintScreen extends mixins(ShellPrintMixin) {
         this.stopListening?.()
     }
 
-    pauseJob(): void {
-        this.$socket.emit('printer.print.pause', {}, { loading: 'statusPrintPause' })
-    }
-
-    resumeJob(): void {
-        this.$socket.emit('printer.print.resume', {}, { loading: 'statusPrintResume' })
-    }
-
     askCancelJob(): void {
         if (this.state === 'printing' || this.$store.state.gui.uiSettings.confirmOnCancelJob) {
             this.showCancelJobDialog = true
@@ -405,18 +397,6 @@ class HelmPrintScreen extends mixins(ShellPrintMixin) {
         }
 
         this.cancelJob()
-    }
-
-    cancelJob(): void {
-        this.$socket.emit('printer.print.cancel', {}, { loading: 'statusPrintCancel' })
-    }
-
-    clearJob(): void {
-        this.$socket.emit('printer.gcode.script', { script: 'SDCARD_RESET_FILE' }, { loading: 'statusPrintClear' })
-    }
-
-    reprintJob(): void {
-        this.$socket.emit('printer.print.start', { filename: this.printFilename }, { loading: 'statusPrintReprint' })
     }
 }
 export default toNative(HelmPrintScreen)

@@ -105,7 +105,6 @@ const COLUMN_HEIGHT_WITH_ACTION_ROW = 511
 const COLUMN_HEIGHT = 600
 
 export const homeLayoutStates: HomeLayoutState[] = ['idle', 'printing', 'finished', 'error']
-export const homeColumnModes: HomeColumnMode[] = ['tabs', 'split']
 
 const everyState = homeLayoutStates
 const afterStart: HomeLayoutState[] = ['printing', 'finished', 'error']
