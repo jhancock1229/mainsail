@@ -50,7 +50,7 @@ class ConsoleTableEntry extends mixins(BaseMixin) {
         const link = (event.target as Element).closest('a.command')
         if (!link) return
 
-        this.$emit('command-click', this.event?.type === 'command' ? this.event.message : link.textContent)
+        this.$emit('command-click', this.event.type === 'command' ? this.event.message : link.textContent)
     }
 }
 export default toNative(ConsoleTableEntry)
