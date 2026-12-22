@@ -1,4 +1,4 @@
-import { menusClosed, openShell } from './support'
+import { menusClosed, noneVisible, openShell } from './support'
 import {
     HomeArrangement,
     HomeBlockId,
@@ -495,6 +495,7 @@ describe('Home layouts: named layouts', () => {
         blocksIn(1, (ids) => expect(ids).to.deep.equal(['camera']))
         homeDoesNotScroll()
 
+        noneVisible('.command-palette')
         cy.get('body').type(`${mod}k`)
         cy.get(`${sel.activeDialog}.command-palette .command-palette__input`).type('Edit Home')
         cy.contains(`${sel.activeDialog}.command-palette .command-palette-row--selected`, 'Edit Home')
@@ -502,6 +503,7 @@ describe('Home layouts: named layouts', () => {
         cy.get(`${sel.activeDialog}.command-palette`).should('not.exist')
         cy.get('.shell-home-editor__title').should('contain', 'At a glance')
 
+        noneVisible('.command-palette')
         cy.get('body').type(`${mod}k`)
         cy.get(`${sel.activeDialog}.command-palette .command-palette__input`).type('Dashboard layout')
         cy.get(`${sel.activeDialog}.command-palette`).should('not.contain', 'Dashboard layout:')
