@@ -9,11 +9,14 @@ const input = () => cy.get(`${paletteDialog} .command-palette__input`)
 // the shortcut must not be typed while a closing overlay still holds the focus (see menusClosed in support.ts)
 const openPalette = () => {
     menusClosed()
-    noneVisible('.settings-menu-dialog')
+    noneVisible('.settings-menu-dialog, .command-palette')
     cy.get('body').type(`${mod}k`)
     input().should('be.focused')
 }
-const paletteIsClosed = () => cy.get(paletteDialog).should('not.exist')
+const paletteIsClosed = () => {
+    cy.get(paletteDialog).should('not.exist')
+    noneVisible('.command-palette')
+}
 const search = (text: string) => input().clear().type(text)
 const selectedRow = () => cy.get(`${paletteDialog} .command-palette-row--selected`)
 const sectionTitles = (check: (titles: string[]) => void) =>
