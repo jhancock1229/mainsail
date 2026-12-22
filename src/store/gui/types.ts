@@ -269,7 +269,6 @@ export interface GuiStateDashboard {
     panelDensity?: Record<string, string>
     namedLayouts?: {
         active: string
-        switching?: boolean
         items: Record<string, { name: string; order: number; snapshot?: unknown }>
     }
     showLayoutBar?: boolean

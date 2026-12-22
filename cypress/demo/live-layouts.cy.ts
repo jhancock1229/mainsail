@@ -1,19 +1,21 @@
 import { columnPanels, demo, openDashboard, openDashboardSettings, openShell } from './support'
 import { sel } from './selectors'
 
+// as in src/store/gui/layoutPoll.ts
+const LAYOUT_POLL_INTERVAL = 3000
 const SYNCED = { timeout: 15000 }
 
 const store = (key: string, value: unknown) =>
     demo(`dbset?key=${key}&value=${encodeURIComponent(JSON.stringify(value))}`)
 
-// Asks for a poll. A poll is two reads in a row, so its answers are here before the third request sent after it.
-const poll = () =>
-    cy.get('#app').then(async ($app) => {
-        const { $socket } = (
-            $app[0] as unknown as { __vue__: { $socket: { emitAndWait: (method: string) => Promise<unknown> } } }
-        ).__vue__
-        $app[0].ownerDocument.dispatchEvent(new Event('visibilitychange'))
-        for (let request = 0; request < 3; request++) await $socket.emitAndWait('server.info')
+// Every poll ends by timing the next one. The first may have read before the change, the next two have not.
+const waitForPolls = () =>
+    cy.window().then((win) => {
+        const timers = Cypress.sinon.spy(win, 'setTimeout')
+        cy.wrap(timers, SYNCED).should(() => {
+            const polls = timers.withArgs(Cypress.sinon.match.func, LAYOUT_POLL_INTERVAL)
+            expect(polls.callCount).to.be.at.least(3)
+        })
     })
 
 // a reload would remove the mark
@@ -34,7 +36,7 @@ describe('Layout changes from another window', () => {
         cy.get(`${sel.activeMenu} .shell-home-menu__edit`).click()
         cy.get('.shell-home-editor__title').should('contain', 'Workshop')
         store('shellHome.active', 'glance')
-        poll()
+        waitForPolls()
         cy.get('.shell-home-editor__title').should('contain', 'Workshop')
 
         cy.get('.shell-home-editor__done').click()
@@ -58,7 +60,7 @@ describe('Layout changes from another window', () => {
 
         cy.get('.dashboard-layout-bar__edit').click()
         showTemperatures(true)
-        poll()
+        waitForPolls()
         temperatures().should('have.class', 'dashboard-slot--hidden')
 
         cy.get('.dashboard-layout-editor__done').click()

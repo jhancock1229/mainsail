@@ -7,17 +7,13 @@ import { dashboardEditBus } from '@/plugins/dashboardEditBus'
 import { isRecord } from '@/plugins/helpers'
 import { shellHomeEdit } from '@/plugins/shellHomeEdit'
 
-export const LAYOUT_POLL_INTERVAL = 5_000
+export const LAYOUT_POLL_INTERVAL = 3_000
 
 // The new interface edits layouts on a settings page, not in a dialog.
 const BUSY_ELEMENTS = '.v-dialog.v-overlay--active, .v-menu.v-overlay--active, .shell-settings .layout-list'
 
-// A moved panel loses its half-typed text. inputmode "none" is a select, which keeps its value and the focus.
-const isTyping = (): boolean => {
-    const field = document.activeElement as HTMLInputElement | null
-
-    return field?.matches(':read-write:not([inputmode="none"])') === true && Boolean(field.value)
-}
+const isTyping = (): boolean =>
+    document.activeElement instanceof HTMLTextAreaElement && document.activeElement.value !== ''
 
 const isBusy = (): boolean =>
     document.hidden ||
@@ -27,9 +23,19 @@ const isBusy = (): boolean =>
     isTyping() ||
     document.querySelector(BUSY_ELEMENTS) !== null
 
-const pollSetting = async ({ commit, state }: Store<RootState>, key: 'dashboard' | 'shellHome'): Promise<void> => {
+const isReady = (state: RootState): boolean =>
+    state.socket?.isConnected === true && state.socket.initializationList.length === 0
+
+const pollSetting = async (
+    { commit, state }: Store<RootState>,
+    key: 'dashboard' | 'shellHome',
+    lastReads: Map<string, string>
+): Promise<void> => {
+    const lastRead = lastReads.get(key)
+    lastReads.delete(key)
+
     const gui = state.gui
-    if (gui === undefined || isBusy()) return
+    if (gui === undefined || !isReady(state) || isBusy()) return
 
     const before = JSON.stringify(gui[key])
     const stored = await readStoredSetting(key)
@@ -37,32 +43,44 @@ const pollSetting = async ({ commit, state }: Store<RootState>, key: 'dashboard'
     // a local change made during the read is newer than the answer
     if (isBusy() || JSON.stringify(gui[key]) !== before) return
 
+    // A layout switch is many writes: only a value read twice in a row is taken over, not the mix in between.
+    const read = JSON.stringify(stored)
+    lastReads.set(key, read)
+    if (read !== lastRead) return
+
     const fresh = withStoredValues(getDefaultState()[key] as Partial<GuiStateDashboard>, stored.value)
-    if (key === 'dashboard') {
-        if (fresh.namedLayouts?.switching) return
-        // collapsed panels stay as they are in this window
-        fresh.nonExpandPanels = gui.dashboard.nonExpandPanels
-    }
+    // collapsed panels stay as they are in this window
+    if (key === 'dashboard') fresh.nonExpandPanels = gui.dashboard.nonExpandPanels
     if (JSON.stringify(fresh) !== before) commit('gui/replaceSetting', { name: key, value: fresh })
 }
 
 export const startLayoutPolling = (store: Store<RootState>): void => {
-    let polling = false
-    const isReady = (): boolean =>
-        store.state.socket?.isConnected === true && store.state.socket.initializationList.length === 0
-    const poll = async (): Promise<void> => {
-        if (polling || !isReady()) return
+    const lastReads = new Map<string, string>()
+    // undefined while a poll runs
+    let timer: number | undefined
 
-        polling = true
+    // Timed from the last answer, so that two reads are a full interval apart.
+    const schedule = (): void => {
+        timer = window.setTimeout(poll, LAYOUT_POLL_INTERVAL)
+    }
+    const poll = async (): Promise<void> => {
+        timer = undefined
         try {
-            await pollSetting(store, 'dashboard')
-            await pollSetting(store, 'shellHome')
+            await pollSetting(store, 'dashboard', lastReads)
+            await pollSetting(store, 'shellHome', lastReads)
         } finally {
-            polling = false
+            schedule()
         }
     }
+    const pollNow = (): void => {
+        if (timer === undefined) return
 
-    window.setInterval(poll, LAYOUT_POLL_INTERVAL)
-    document.addEventListener('visibilitychange', poll)
-    store.watch(isReady, poll)
+        window.clearTimeout(timer)
+        lastReads.clear()
+        poll()
+    }
+
+    schedule()
+    document.addEventListener('visibilitychange', pollNow)
+    store.watch(isReady, pollNow)
 }

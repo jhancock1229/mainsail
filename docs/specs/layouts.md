@@ -119,18 +119,20 @@ slot), `src/components/mixins/dashboardLayouts.ts`, `dashboardPanelDensity.ts`, 
 5. An edit may only name the actions in `editableActions`; `saveSetting` is not one of them, so an edit cannot write an
    arbitrary key (`editRefusal`).
 6. **Live sync.** `startLayoutPolling` (`src/store/gui/layoutPoll.ts`) reads the stored `dashboard` and `shellHome` every
-   5 s, and at once when the page becomes visible or the connection returns, and replaces the local copy when it
-   differs. It waits while the page is hidden, a layout is edited, a layout action runs, a dialog or menu is open, the
-   layout settings are shown, or a text field with content has the focus, so rule 4 still decides about edits made on an
-   older copy. `dashboard.namedLayouts.switching` is stored while a switch writes its keys, and a poll skips the
-   dashboard until it is gone; after an interrupted switch the next completed one removes it. The active layout is
+   3 s, and at once when the page becomes visible or the connection returns. It replaces the local copy when two reads in
+   a row, a full interval apart, give the same new value: a layout switch is many writes, and a read between them is not
+   taken over. It waits while the page is hidden, a layout is edited, a layout action runs, a dialog or menu is open, the
+   layout settings are shown, or a text area with content (the console) has the focus, so rule 4 still decides about edits
+   made on an older copy. The active layout is
    shared by all windows. Collapsed panels (`dashboard.nonExpandPanels`) are not taken over. Tests:
    `tests/store/gui/layoutPoll.spec.ts`, `cypress/demo/live-layouts.cy.ts`.
 
 ### Known limits
 
-- **A change shows in other windows after up to about 5 s**, not at once: Moonraker sends no notification when its
+- **A change shows in other windows after up to about 6 s**, not at once: Moonraker sends no notification when its
   database changes, so each window polls (see above).
+- On a link so slow that a running layout switch leaves the stored value unchanged for a whole interval, two reads can
+  still give the same half-written layout. The next polls correct it, unless an edit started in between.
 - The ordering argument that justifies the read-after-lost-write rule is a comment in `layoutSync.ts` that cites
   Moonraker source files and line numbers. **Unverified here**: those lines were not checked against Moonraker.
 - A refused or failed action tells the user in a toast; the exact copy is under `Dashboard.Layouts` in `en.json`.

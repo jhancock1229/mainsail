@@ -228,12 +228,11 @@ describe('named dashboard layouts', () => {
         expect(await result).toEqual({ refused: 'unavailable' })
         expect(layoutNames(store)).toEqual([''])
         expect(activeId(store)).toBe('default')
-        // the materialized entry of the default layout and the switching mark are deleted as well
+        // the materialized entry of the default layout is deleted as well
         const deleted = socket.emitAndWait.mock.calls
             .filter(([method]) => method === 'server.database.delete_item')
             .map(([, params]) => String(params.key))
-        const others = ['dashboard.namedLayouts.items.default', 'dashboard.namedLayouts.switching']
-        expect(deleted.filter((key) => !others.includes(key))).toHaveLength(1)
+        expect(deleted.filter((key) => key !== 'dashboard.namedLayouts.items.default')).toHaveLength(1)
         expect(deleted).toContainEqual(expect.stringMatching(/^dashboard\.namedLayouts\.items\.(?!default$)/))
         vi.useRealTimers()
     })
@@ -360,14 +359,9 @@ describe('named dashboard layouts', () => {
         const mark = emit.mock.calls.length
 
         await expect(store.dispatch('gui/createDashboardLayout', { name: 'Calibration' })).rejects.toThrow('store bug')
-        const deleted = emit.mock.calls
-            .slice(mark)
-            .filter(([method]) => method === 'server.database.delete_item')
-            .map(([, params]) => (params as { key: string }).key)
-        expect(deleted).toEqual([
-            'dashboard.namedLayouts.switching',
-            expect.stringMatching(/^dashboard\.namedLayouts\.items\.(?!default$)/),
-        ])
+        const deleted = emit.mock.calls.slice(mark).filter(([method]) => method === 'server.database.delete_item')
+        expect(deleted).toHaveLength(1)
+        expect(String((deleted[0][1] as { key: string }).key)).toMatch(/^dashboard\.namedLayouts\.items\.(?!default$)/)
     })
 
     it('refuses each layout change while the socket is closed, and writes nothing', async () => {
