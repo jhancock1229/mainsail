@@ -18,6 +18,8 @@ import { getDefaultState } from './index'
 import { excludeKeys, themeDir } from '@/store/variables'
 import { deletePath, isRecord } from '@/plugins/helpers'
 import { getSocket } from '@/plugins/socket'
+import { toast } from '@/plugins/toast'
+import i18n from '@/plugins/i18n'
 
 // Settings that Moonraker keeps in a namespace of their own, not under a key of the mainsail namespace. Backup, restore and
 // reset read and write each of them as a whole namespace.
@@ -358,61 +360,55 @@ export const actions: ActionTree<GuiState, RootState> = {
         document.body.removeChild(element)
     },
 
-    async restoreMoonrakerDB({ rootGetters }, payload) {
-        const baseUrl = rootGetters['socket/getUrl'] + '/server/database/item'
-        const mainsailUrl = baseUrl + '?namespace=mainsail'
-        const responseNamespaces = await fetch(rootGetters['socket/getUrl'] + '/server/database/list')
-        const objectsNamespaces = await responseNamespaces.json()
-        const namespacesArray = objectsNamespaces?.result?.namespaces ?? []
-        let mainsailArray: string[] = []
-
-        if (namespacesArray.includes('mainsail')) {
-            const responseMainsail = await fetch(mainsailUrl)
-            const objectsMainsail = await responseMainsail.json()
-            mainsailArray = Object.keys(objectsMainsail?.result?.value ?? {})
+    async restoreMoonrakerDB({ rootGetters }, { dbCheckboxes, restoreObjects }) {
+        const invalid = dbCheckboxes.filter((name: string) => !isRecord(restoreObjects[name]))
+        if (invalid.length > 0) {
+            toast.error(
+                i18n.global.t('Settings.GeneralTab.RestoreInvalid', { sections: invalid.join(', ') }).toString()
+            )
+            return
         }
 
-        for (const key of payload.dbCheckboxes) {
-            if (ownNamespaces.includes(key)) {
-                if (namespacesArray.includes(key)) {
-                    const url = baseUrl + '?namespace=' + key
-                    const response = await fetch(url)
-                    const objects = await response.json()
-                    if (objects?.result?.value) {
-                        for (const item of Object.keys(objects?.result?.value)) {
-                            await fetch(url + '&key=' + item, { method: 'DELETE' })
-                        }
-                    }
+        const baseUrl = rootGetters['socket/getUrl'] + '/server/database/item'
+        const request = async (url: string, init?: RequestInit) => {
+            const response = await fetch(url, init)
+            if (!response.ok) throw new Error(`HTTP ${response.status}`)
+            return response.json()
+        }
+        const post = (namespace: string, key: string, value: unknown) =>
+            request(baseUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ namespace, key, value }),
+            })
+
+        try {
+            const { result } = await request(rootGetters['socket/getUrl'] + '/server/database/list')
+
+            for (const section of dbCheckboxes) {
+                const values = restoreObjects[section]
+                if (!ownNamespaces.includes(section)) {
+                    await post('mainsail', section, values)
+                    continue
                 }
 
-                for (const key2 of Object.keys(payload.restoreObjects[key])) {
-                    const value = payload.restoreObjects[key][key2]
-                    await fetch(baseUrl, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                        },
-                        body: JSON.stringify({
-                            namespace: key,
-                            key: key2,
-                            value,
-                        }),
-                    })
+                for (const key of Object.keys(values)) await post(section, key, values[key])
+                if (!result.namespaces.includes(section)) continue
+
+                // Moonraker stores a dotted key inside the item named by its first segment
+                const kept = new Set(Object.keys(values).map((key) => key.split('.')[0]))
+                const url = `${baseUrl}?namespace=${section}`
+                const stored = await request(url)
+                for (const key of Object.keys(stored.result.value)) {
+                    if (!kept.has(key)) await request(`${url}&key=${encodeURIComponent(key)}`, { method: 'DELETE' })
                 }
-            } else {
-                if (mainsailArray.includes(key)) await fetch(mainsailUrl + '&key=' + key, { method: 'DELETE' })
-                await fetch(mainsailUrl, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({
-                        namespace: 'mainsail',
-                        key,
-                        value: payload.restoreObjects[key],
-                    }),
-                })
             }
+        } catch (error) {
+            window.console.error('Restore failed', error)
+            toast.error(i18n.global.t('Settings.GeneralTab.RestoreFailed').toString())
+            return
         }
 
         window.location.reload()

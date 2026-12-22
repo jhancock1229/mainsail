@@ -1884,6 +1884,8 @@
             "Reset": "reset",
             "Restore": "Restore",
             "RestoreDialog": "Please select all the sections you want to restore:",
+            "RestoreFailed": "The restore failed and was stopped. Some sections may already be restored.",
+            "RestoreInvalid": "Nothing was restored: the backup file is damaged. Invalid sections: {sections}",
             "TimeFormat": "Time Format"
         },
         "HeightmapTab": {

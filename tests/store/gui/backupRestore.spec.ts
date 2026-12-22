@@ -1,13 +1,22 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { componentOptions } from '../../setup/mount'
+import GeneralRestore from '@/components/settings/General/GeneralRestore.vue'
 import { actions } from '@/store/gui/actions'
+import { mutations } from '@/store/socket/mutations'
+import { toast } from '@/plugins/toast'
+
+vi.mock('@/plugins/toast', () => ({ toast: { error: vi.fn() } }))
+vi.mock('@/plugins/i18n', () => ({
+    default: { global: { t: (key: string, values: object = {}) => [key, ...Object.values(values)].join(' ') } },
+}))
 
 const API = 'http://printer.test'
 
 type Database = Record<string, Record<string, unknown>>
 
 // in-memory stand-in for the endpoints that backup and restore use
-const moonraker = (database: Database) =>
+const moonraker = (database: Database, failingPosts: string[] = []) =>
     vi.fn(async (input: string, init: { method?: string; body?: string } = {}) => {
         const url = new URL(input)
         const method = init.method ?? 'GET'
@@ -20,7 +29,10 @@ const moonraker = (database: Database) =>
 
         if (method === 'POST') {
             const { namespace, key, value } = JSON.parse(init.body ?? '{}')
-            database[namespace] = { ...(database[namespace] ?? {}), [key]: value }
+            if (failingPosts.includes(key)) return json(500, { error: { code: 500 } })
+            const [item, field] = key.split('.')
+            const stored = field ? { ...(database[namespace]?.[item] as object), [field]: value } : value
+            database[namespace] = { ...(database[namespace] ?? {}), [item]: stored }
             return json(200, { result: { namespace, key, value } })
         }
 
@@ -98,5 +110,92 @@ describe('gui database backup and restore', () => {
         await run('restoreMoonrakerDB', { dbCheckboxes: ['general', 'maintenance'], restoreObjects: backup })
 
         expect(database).toEqual(before)
+    })
+
+    describe('restore dialog', () => {
+        const backup = {
+            general: { printername: 'Restored' },
+            maintenance: { 'entry-2': maintenanceEntry },
+            webcams: { 'cam-1': { name: 'Restored' }, 'cam-2': { name: 'New' } },
+        }
+
+        /** runs the restore button of the dialog, returns the loadings during and after the restore */
+        async function restore(restoreObjects: object) {
+            const state = { loadings: [] as string[] }
+            const loadings: string[][] = []
+            const dispatch = async (name: string, payload: unknown) => {
+                if (name === 'socket/addLoading') mutations.addLoading(state as never, payload)
+                if (name === 'socket/removeLoading') mutations.removeLoading(state as never, payload)
+                loadings.push([...state.loadings])
+                if (name === 'gui/restoreMoonrakerDB') await run('restoreMoonrakerDB', payload)
+            }
+            await componentOptions<Record<string, () => Promise<void>>>(GeneralRestore).methods.restoreDbAction.call({
+                $store: { dispatch },
+                restoreCheckboxes: Object.keys(backup),
+                restoreObjects,
+            } as never)
+            return loadings.slice(1)
+        }
+
+        beforeEach(() => {
+            vi.mocked(toast.error).mockClear()
+            vi.spyOn(window.console, 'error').mockImplementation(() => undefined)
+        })
+
+        it.each([
+            ['general', ['general'], {}],
+            ['maintenance', ['entry-2'], { general: backup.general }],
+            [
+                'webcams',
+                ['cam-2'],
+                {
+                    general: backup.general,
+                    maintenance: backup.maintenance,
+                    webcams: { 'cam-0': { name: 'Old' }, 'cam-1': { name: 'Restored' } },
+                },
+            ],
+        ])('stops without losing an entry when a write to %s fails', async (_section, failingPosts, written) => {
+            database.webcams['cam-0'] = { name: 'Old' }
+            const { general, ...namespaces } = { general: database.mainsail.general, ...written }
+            const expected = structuredClone({
+                ...database,
+                ...namespaces,
+                mainsail: { ...database.mainsail, general },
+            })
+            vi.stubGlobal('fetch', moonraker(database, failingPosts))
+
+            expect(await restore(backup)).toEqual([['restoreMainsail'], []])
+            expect(database).toEqual(expected)
+            expect(toast.error).toHaveBeenCalledWith('Settings.GeneralTab.RestoreFailed')
+            expect(window.location.reload).not.toHaveBeenCalled()
+        })
+
+        it.each([[null], [['Belts']], ['Belts'], [undefined]])(
+            'touches nothing when a selected section is %j',
+            async (value) => {
+                const before = structuredClone(database)
+
+                expect(await restore({ ...backup, maintenance: value })).toEqual([['restoreMainsail'], []])
+                expect(database).toEqual(before)
+                expect(toast.error).toHaveBeenCalledWith('Settings.GeneralTab.RestoreInvalid maintenance')
+                expect(window.location.reload).not.toHaveBeenCalled()
+            }
+        )
+
+        it('keeps the item a dotted key is written into', async () => {
+            database.webcams.a = { name: 'Old' }
+            await restore({ ...backup, webcams: { 'a.name': 'New' } })
+
+            expect(database.webcams).toEqual({ a: { name: 'New' } })
+        })
+
+        it('replaces the selected sections, ignores a malformed other one and reloads', async () => {
+            await restore({ ...backup, timelapse: null })
+
+            const { general, ...namespaces } = backup
+            expect(database).toEqual({ mainsail: { initVersion: '2.19.0', general }, ...namespaces })
+            expect(toast.error).not.toHaveBeenCalled()
+            expect(window.location.reload).toHaveBeenCalledTimes(1)
+        })
     })
 })

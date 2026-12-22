@@ -120,13 +120,14 @@ class SettingsGeneralTabRestoreDatabase extends mixins(BaseMixin, SettingsGenera
         this.showDialog = false
     }
 
-    restoreDbAction() {
-        this.$store.dispatch('socket/addLoading', 'restoreDbAction')
+    async restoreDbAction() {
+        this.$store.dispatch('socket/addLoading', { name: 'restoreMainsail' })
 
-        this.$store.dispatch('gui/restoreMoonrakerDB', {
+        await this.$store.dispatch('gui/restoreMoonrakerDB', {
             dbCheckboxes: this.restoreCheckboxes,
             restoreObjects: this.restoreObjects,
         })
+        this.$store.dispatch('socket/removeLoading', { name: 'restoreMainsail' })
     }
 }
 export default toNative(SettingsGeneralTabRestoreDatabase)
