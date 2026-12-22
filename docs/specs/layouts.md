@@ -120,8 +120,10 @@ slot), `src/components/mixins/dashboardLayouts.ts`, `dashboardPanelDensity.ts`, 
    arbitrary key (`editRefusal`).
 6. **Live sync.** `startLayoutPolling` (`src/store/gui/layoutPoll.ts`) reads the stored `dashboard` and `shellHome` every
    5 s, and at once when the page becomes visible or the connection returns, and replaces the local copy when it
-   differs. It waits while the page is hidden, a layout is edited, a layout action runs, a dialog or menu is open, or a
-   settings tab with layouts is shown, so rule 4 still decides about edits made on an older copy. The active layout is
+   differs. It waits while the page is hidden, a layout is edited, a layout action runs, a dialog or menu is open, the
+   layout settings are shown, or a text field with content has the focus, so rule 4 still decides about edits made on an
+   older copy. `dashboard.namedLayouts.switching` is stored while a switch writes its keys, and a poll skips the
+   dashboard until it is gone; after an interrupted switch the next completed one removes it. The active layout is
    shared by all windows. Collapsed panels (`dashboard.nonExpandPanels`) are not taken over. Tests:
    `tests/store/gui/layoutPoll.spec.ts`, `cypress/demo/live-layouts.cy.ts`.
 

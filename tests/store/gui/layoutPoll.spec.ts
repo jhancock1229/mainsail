@@ -18,6 +18,8 @@ type PollStore = Store<{ gui: GuiState; socket: { isConnected: boolean; initiali
 const remoteDashboard = () => ({ desktopLayout1: [{ name: 'webcam', visible: true }] })
 const remoteHome = () => ({ active: 'b', items: { b: { name: 'B', order: 1 } } })
 
+const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value))
+
 let database: Record<string, unknown>
 let socket: LayoutSocket
 let store: PollStore
@@ -27,6 +29,12 @@ let hidden: boolean
 const gui = (): GuiState => store.state.gui
 const reads = (): string[] => socket.emitAndWait.mock.calls.map(([, params]) => params.key)
 const nextPoll = () => vi.advanceTimersByTimeAsync(LAYOUT_POLL_INTERVAL)
+
+const show = (html: string) => (document.body.innerHTML = html)
+const focus = (html: string) => {
+    show(html)
+    ;(document.body.firstElementChild as HTMLElement).focus()
+}
 
 const holdReads = (): ((value: unknown) => void) => {
     let answer: (value: unknown) => void = () => {}
@@ -51,7 +59,8 @@ beforeEach(() => {
                 (node, part) => (node[part] ??= {}) as Record<string, unknown>,
                 database
             )
-            target[last] = value
+            if (value === undefined) delete target[last]
+            else target[last] = value
         }
     )
     setSocket(socket as unknown as WebSocketClient)
@@ -122,27 +131,29 @@ describe('live layout sync', () => {
 
     it.each([
         ['a failed read', () => Promise.reject({ code: 500 })],
-        ['an answer without a value', () => Promise.resolve({})],
         ['a value that is not an object', () => Promise.resolve({ value: 'broken' })],
         ['a null value', () => Promise.resolve({ value: null })],
     ])('changes nothing after %s', async (_name, answer) => {
+        await nextPoll()
+        commits.length = 0
         socket.emitAndWait.mockImplementation(answer)
         await nextPoll()
 
-        expect(reads()).toHaveLength(2)
+        expect(reads()).toHaveLength(4)
         expect(commits).toEqual([])
     })
 
     it.each([
         ['the dashboard is edited', () => startDashboardEdit('idle'), stopDashboardEdit],
         ['Home is edited', () => startShellHomeEdit('idle'), stopShellHomeEdit],
-        ...['v-dialog v-overlay--active', 'v-menu v-overlay--active', 'layout-list'].map(
-            (classes): [string, () => void, () => void] => [
-                `"${classes}" is shown`,
-                () => (document.body.innerHTML = `<div class="${classes}"></div>`),
-                () => (document.body.innerHTML = ''),
-            ]
-        ),
+        ['a dialog is open', () => show('<div class="v-dialog v-overlay--active"></div>'), () => show('')],
+        ['a menu is open', () => show('<div class="v-menu v-overlay--active"></div>'), () => show('')],
+        [
+            'the settings page shows layouts',
+            () => show('<div class="shell-settings"><div class="layout-list"></div></div>'),
+            () => show(''),
+        ],
+        ['a half-typed text has the focus', () => focus('<textarea>G1 X10</textarea>'), () => focus('<textarea>')],
         ['the page is hidden', () => (hidden = true), () => (hidden = false)],
     ])('waits while %s', async (_name, start, stop) => {
         start()
@@ -152,6 +163,41 @@ describe('live layout sync', () => {
         stop()
         await nextPoll()
         expect(gui().shellHome?.active).toBe('b')
+    })
+
+    it.each([
+        ['a closed settings dialog that stays mounted', '<div class="v-dialog"><div class="layout-list"></div></div>'],
+        ['a focused checkbox', '<input type="checkbox" value="on">'],
+        ['a focused select', '<input type="text" inputmode="none" value="Chosen">'],
+    ])('does not wait for %s', async (_name, html) => {
+        focus(html)
+        await nextPoll()
+
+        expect(gui().shellHome?.active).toBe('b')
+    })
+
+    it('never takes over a half-written layout switch, so an edit after it is refused', async () => {
+        await store.dispatch('gui/createDashboardLayout', { name: 'Other' })
+        const other = gui().dashboard.namedLayouts?.active
+        await store.dispatch('gui/switchDashboardLayout', 'default')
+        const old = clone(gui().dashboard)
+
+        const steps: unknown[] = []
+        socket.sent.mockImplementation(() => steps.push(clone(database.dashboard)))
+        await store.dispatch('gui/switchDashboardLayout', other)
+        const switched = clone(database.dashboard)
+        expect(steps.length).toBeGreaterThan(10)
+
+        for (const step of steps) {
+            store.commit('gui/replaceSetting', { name: 'dashboard', value: clone(old) })
+            database.dashboard = step
+            await nextPoll()
+            expect(gui().dashboard).toEqual(old)
+
+            database.dashboard = clone(switched)
+            const edit = { action: 'setDashboardPanelDensity', payload: { name: 'webcam', density: 'compact' } }
+            expect(await store.dispatch('gui/editDashboardLayout', edit)).toBe('stale')
+        }
     })
 
     it('drops an answer that arrives after an edit has started', async () => {

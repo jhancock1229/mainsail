@@ -32,8 +32,7 @@ export const readStoredSetting = async (key: string): Promise<{ value: unknown }
             { timeout: LAYOUT_REPLY_TIMEOUT }
         )
 
-        // a stored value is never undefined, so such an answer is malformed
-        return result.value === undefined ? null : { value: result.value }
+        return { value: result.value }
     } catch (error) {
         return isNotFound(error) ? { value: undefined } : null
     }

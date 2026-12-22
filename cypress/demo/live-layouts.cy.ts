@@ -1,4 +1,4 @@
-import { columnPanels, demo, openDashboard, openShell } from './support'
+import { columnPanels, demo, openDashboard, openDashboardSettings, openShell } from './support'
 import { sel } from './selectors'
 
 const SYNCED = { timeout: 15000 }
@@ -65,6 +65,17 @@ describe('Layout changes from another window', () => {
         temperatures().should('not.have.class', 'dashboard-slot--hidden')
         columnPanels(2, (titles) => expect(titles).to.deep.equal(['Temperatures', 'Console']))
         samePage()
+    })
+
+    it('goes on after the layout settings were closed', () => {
+        openDashboard()
+        openDashboardSettings()
+        cy.get(`${sel.activeDialog} .layout-list`)
+        cy.get('.settings-menu-dialog .panel-toolbar button').last().click()
+        cy.get(sel.activeDialog).should('not.exist')
+
+        demo('layouts/named')
+        cy.contains('.dashboard-layout-bar__switcher', 'Everyday', SYNCED)
     })
 
     it('works in touch mode without a PIN prompt and keeps the hidden panels hidden', () => {

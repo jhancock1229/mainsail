@@ -1,4 +1,5 @@
 import { Store } from 'vuex'
+import { GuiStateDashboard } from '@/store/gui/types'
 import { RootState } from '@/store/types'
 import { getDefaultState } from './index'
 import { isLayoutActionRunning, readStoredSetting, withStoredValues } from './layoutSync'
@@ -8,14 +9,22 @@ import { shellHomeEdit } from '@/plugins/shellHomeEdit'
 
 export const LAYOUT_POLL_INTERVAL = 5_000
 
-// `.layout-list` is in both settings tabs that edit layouts.
-const BUSY_ELEMENTS = '.v-dialog.v-overlay--active, .v-menu.v-overlay--active, .layout-list'
+// The new interface edits layouts on a settings page, not in a dialog.
+const BUSY_ELEMENTS = '.v-dialog.v-overlay--active, .v-menu.v-overlay--active, .shell-settings .layout-list'
+
+// A moved panel loses its half-typed text. inputmode "none" is a select, which keeps its value and the focus.
+const isTyping = (): boolean => {
+    const field = document.activeElement as HTMLInputElement | null
+
+    return field?.matches(':read-write:not([inputmode="none"])') === true && Boolean(field.value)
+}
 
 const isBusy = (): boolean =>
     document.hidden ||
     dashboardEditBus.editing ||
     shellHomeEdit.editing ||
     isLayoutActionRunning() ||
+    isTyping() ||
     document.querySelector(BUSY_ELEMENTS) !== null
 
 const pollSetting = async ({ commit, state }: Store<RootState>, key: 'dashboard' | 'shellHome'): Promise<void> => {
@@ -28,9 +37,12 @@ const pollSetting = async ({ commit, state }: Store<RootState>, key: 'dashboard'
     // a local change made during the read is newer than the answer
     if (isBusy() || JSON.stringify(gui[key]) !== before) return
 
-    const fresh = withStoredValues({ ...getDefaultState()[key] }, stored.value)
-    // collapsed panels stay as they are in this window
-    if ('nonExpandPanels' in fresh) fresh.nonExpandPanels = gui.dashboard.nonExpandPanels
+    const fresh = withStoredValues(getDefaultState()[key] as Partial<GuiStateDashboard>, stored.value)
+    if (key === 'dashboard') {
+        if (fresh.namedLayouts?.switching) return
+        // collapsed panels stay as they are in this window
+        fresh.nonExpandPanels = gui.dashboard.nonExpandPanels
+    }
     if (JSON.stringify(fresh) !== before) commit('gui/replaceSetting', { name: key, value: fresh })
 }
 
