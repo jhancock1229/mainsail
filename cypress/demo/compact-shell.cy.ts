@@ -253,6 +253,36 @@ describe('Small-screen shell: layout', () => {
     })
 })
 
+describe('Small-screen shell: pausing stays in reach', () => {
+    const isUncovered = (button: HTMLElement) => {
+        const { left, top, width, height } = button.getBoundingClientRect()
+
+        return [0.1, 0.5, 0.9].every((part) =>
+            button.contains(button.ownerDocument.elementFromPoint(left + width * part, top + height / 2))
+        )
+    }
+
+    ;['reset', 'helm'].forEach((shell) => {
+        ;[...sizes, [390, 664], [375, 553]].forEach(([width, height]) => {
+            it(`keeps Pause, Cancel and Stop free on ${width}x${height} when a print starts (${shell})`, () => {
+                demoRequest('reset')
+                demoRequest(shell)
+                cy.viewport(width, height)
+                cy.visit('/')
+                cy.get('.shell', { timeout: 15000 })
+                demoRequest('print')
+                cy.contains(sel.toastItem, 'Print started')
+                ;['Pause', 'Cancel', '.emergency-button'].forEach((name) =>
+                    (name.startsWith('.') ? cy.get(`.shell ${name}`) : cy.contains('.shell button', name)).should(
+                        ($button) => expect(isUncovered($button[0]), `${name} is uncovered`).to.equal(true)
+                    )
+                )
+                cy.get(sel.toastItem)
+            })
+        })
+    })
+})
+
 describe('Small-screen shell: nothing scrolls', () => {
     const states: [string, string[], string][] = [
         ['idle', ['spool'], 'idle'],

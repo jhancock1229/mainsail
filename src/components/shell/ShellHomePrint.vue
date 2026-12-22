@@ -424,9 +424,13 @@ export default toNative(ShellHomePrint)
     padding: 4px 0;
 }
 
+/* stays in reach while the figures scroll on a small screen */
 .shell-job__actions {
+    position: sticky;
+    bottom: 0;
     display: flex;
     gap: 10px;
+    background: var(--shell-bg);
 }
 
 .shell-job__main {

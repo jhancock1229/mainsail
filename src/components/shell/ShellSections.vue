@@ -24,7 +24,6 @@ import { shellCompactState } from '@/plugins/shellCompactState'
 import { SWIPE_IGNORED_TARGETS, swipeDirection } from '@/plugins/kiosk'
 
 const COLUMN_SELECTOR = '.sh-col, .sh-host'
-const BARS_HEIGHT_PROPERTY = '--shell-compact-bars'
 const SWIPE_IGNORED = `${SWIPE_IGNORED_TARGETS}, .v-window, .sh-jog`
 
 @Component
@@ -93,7 +92,6 @@ class ShellSections extends mixins(ShellMixin) {
         this.main?.removeEventListener('touchend', this.onTouchEnd)
         window.removeEventListener('resize', this.schedule)
         shellCompactState.homeView = null
-        document.documentElement.style.removeProperty(BARS_HEIGHT_PROPERTY)
     }
 
     label(entry: ShellSectionEntry): string {
@@ -122,8 +120,6 @@ class ShellSections extends mixins(ShellMixin) {
     }
 
     apply(): void {
-        this.reserveBars()
-
         const container = this.main?.querySelector<HTMLElement>('.sh-columns')
         if (!container) return
 
@@ -142,13 +138,6 @@ class ShellSections extends mixins(ShellMixin) {
         const page = this.main?.querySelector<HTMLElement>('.sh-page')
         const section = active?.dataset.section ?? ''
         if (page && page.dataset.compactSection !== section) page.dataset.compactSection = section
-    }
-
-    reserveBars(): void {
-        if (this.main === null) return
-
-        const height = Math.max(0, Math.round(window.innerHeight - this.main.getBoundingClientRect().bottom))
-        document.documentElement.style.setProperty(BARS_HEIGHT_PROPERTY, `${height}px`)
     }
 
     onTouchStart(event: TouchEvent): void {

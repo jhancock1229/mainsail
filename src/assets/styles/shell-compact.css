@@ -153,6 +153,7 @@ html.shell-new.shell-compact {
 
 .shell--compact .sh-columns > .sh-col[data-compact='active'] {
     display: flex;
+    overflow-y: auto; /* a phone in a browser is shorter than the content */
 }
 
 .shell--compact .sh-columns > .sh-host[data-compact='active'] {
@@ -213,10 +214,6 @@ html.shell-new.shell-compact {
 
 .shell.shell--compact .sh-columns--ruled-bottom {
     border-bottom: 0;
-}
-
-html.shell-compact .v-toast--bottom {
-    bottom: var(--shell-compact-bars, 104px);
 }
 
 html.shell-compact .v-menu > .v-overlay__content .v-list-item {
