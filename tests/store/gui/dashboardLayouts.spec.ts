@@ -226,7 +226,7 @@ describe('gui/hasCustomStateLayout', () => {
     })
 })
 
-// The socket the layout writes go through. Every write is acknowledged, so the calls it receives are the writes, in order.
+// every write is acknowledged, so the calls it receives are the writes, in order
 const ackingSocket = () => {
     const emitAndWait = vi.fn<(method: string, params: { key: string; value?: unknown }) => Promise<object>>(
         async () => ({})

@@ -58,7 +58,7 @@ import { canResetKioskPin, entersTouchModeByItself } from '@/plugins/kiosk'
 import { kioskPinLockout, kioskSession, settleKioskPin, submitKioskPin } from '@/plugins/kioskSession'
 
 const MS_PER_SECOND = 1000
-// Set on the page while the prompt is open, so the emergency stops above the darkened page stay reachable
+// keeps the emergency stops reachable above the darkened page
 const PROMPT_OPEN_CLASS = 'kiosk-pin-open'
 
 @Component({
@@ -87,7 +87,7 @@ class KioskPinDialog extends mixins(KioskMixin) {
     }
 
     get recoveryThisDevice(): string {
-        // Clearing the browser data only helps where nothing re-applies touch mode on this screen
+        // clearing the browser data only helps where nothing re-applies touch mode
         const key = entersTouchModeByItself(this.kioskSettings.smallScreens, kioskSession)
             ? 'RecoveryAutoApplied'
             : 'RecoveryThisDevice'
@@ -165,7 +165,7 @@ export default toNative(KioskPinDialog)
     text-decoration: underline;
 }
 
-/* On a short screen the whole prompt fits above the page without scrolling: the spacing is tightened */
+/* the whole prompt must fit without scrolling */
 @media (max-height: 520px) {
     .kiosk-pin-dialog__heading {
         padding-top: 8px !important;

@@ -48,13 +48,10 @@ const WAIST = 8
 const TAPER = 0.35
 const ELLIPSE_RATIO = 0.3
 
-/**
- * The model fills up as it prints. With the slicer's thumbnail the picture is revealed from the bottom up;
- * without one, a generic stack of layers is drawn instead.
- */
+/** The model fills up from the bottom as it prints; a generic stack of layers stands in for a missing thumbnail. */
 @Component
 class HelmModelPreview extends Vue {
-    /** Share of the print that is done, 0 to 100. */
+    /** 0 to 100 */
     @Prop({ type: Number, required: true }) declare readonly percent: number
     @Prop({ type: Boolean, default: false }) declare readonly finished: boolean
     @Prop({ type: String, default: '' }) declare readonly thumbnail: string
@@ -72,7 +69,6 @@ class HelmModelPreview extends Vue {
         return this.finished ? 100 : helmPreviewReveal(this.percent)
     }
 
-    /** A thin line marks the layer being printed; it is not needed before the first layer or after the last. */
     get showEdge(): boolean {
         return !this.finished && this.reveal > 0 && this.reveal < 100
     }
@@ -173,7 +169,7 @@ export default toNative(HelmModelPreview)
     fill: color-mix(in srgb, var(--shell-accent) 42%, var(--shell-raised));
 }
 
-/* Browsers without color-mix() (Safari before 16.2) keep the plain layer colour. */
+/* Safari before 16.2 lacks color-mix() */
 @supports not (color: color-mix(in srgb, red, blue)) {
     .helm-preview__layer-shape,
     .helm-preview__layer-shape--odd {

@@ -1,18 +1,14 @@
 #!/usr/bin/env node
-// Lists events a component emits with $emit() but does not declare in `@Component({ emits: [...] })`.
-// In Vue 3 an undeclared event is also bound to the component's root element as a native listener, so
-// `@submit` on a component whose root is a <form> runs the handler twice: once with the payload and once with
-// the SubmitEvent (the same for click, input, change, focus ...). eslint's vue/require-explicit-emits does not
-// read vue-facing-decorator classes, hence this check.
+// Lists events a component emits but does not declare in `@Component({ emits: [...] })`. Vue 3 also binds an undeclared
+// event to the root element as a native listener, so the handler can run twice. eslint's vue/require-explicit-emits
+// does not read vue-facing-decorator classes.
 //   node scripts/checks/check-emits.mjs [path...]   (default: src)
-// The exit code is 1 when anything is found.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parse } from '@vue/compiler-sfc'
 
-// files that may not be edited right now, with the events they still emit undeclared. Remove an entry once the file
-// declares its events; an entry that no longer matches a finding is reported too.
+// known undeclared events per file; an entry that no longer matches a finding is reported too
 export const PENDING = {}
 
 const EMIT_RE = /\$emit\(\s*(['"`])([^'"`]*)\1/g
@@ -20,7 +16,7 @@ const DYNAMIC_EMIT_RE = /\$emit\(\s*(?!['"`])/g
 
 const lineOf = (source, offset) => source.slice(0, offset).split('\n').length
 
-/** the events a vue-facing-decorator class declares: `emits`, @VModel and @Emit */
+/** declared by `emits`, @VModel and @Emit */
 export function declaredEmits(script) {
     const declared = new Set()
     const componentArgs = script.match(/@Component\(\s*\{([\s\S]*?)\}\s*\)\s*(?:export\s+default\s+)?class\b/)
@@ -69,7 +65,6 @@ export function checkSource(source, file) {
     return findings
 }
 
-/** checks every .vue file under the paths; returns [{ file, line, event, message }] */
 export function checkPaths(targets, pending = PENDING) {
     const findings = []
     const files = targets.flatMap(walk).sort()

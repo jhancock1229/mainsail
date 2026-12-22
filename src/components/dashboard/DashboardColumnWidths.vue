@@ -42,8 +42,7 @@ class DashboardColumnWidths extends mixins(BaseMixin) {
     dragStartX = 0
     dragStartWidths: number[] = []
     dragWidths: number[] | null = null
-    // The widths of the last nudge that is not saved yet. Each edit is synced with the server before it is applied, so
-    // the widths prop lags behind a second key press, which then builds on this instead of on the old widths.
+    // Widths of the last unsaved nudge: the prop lags until the server has synced, so a second key press uses these.
     pendingWidths: number[] | null = null
 
     get shownWidths(): number[] {

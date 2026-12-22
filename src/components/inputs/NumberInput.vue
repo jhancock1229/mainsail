@@ -169,7 +169,6 @@ export default toNative(NumberInput)
     margin-bottom: -6px;
 }
 
-/* Vuetify 2 `.v-input--has-state` */
 .v-input--error {
     margin-bottom: -18px !important;
 }

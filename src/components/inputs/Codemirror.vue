@@ -42,7 +42,6 @@ class Codemirror extends mixins(BaseMixin, ThemeMixin) {
     @Prop({ required: false, default: '' })
     declare readonly code: string
 
-    // `v-model` in Vue 3: `modelValue` / `update:modelValue` (Vue 2: `value` / `input`)
     @Prop({ required: false, default: '' })
     declare modelValue: string
 
@@ -73,8 +72,7 @@ class Codemirror extends mixins(BaseMixin, ThemeMixin) {
     }
 
     initialize() {
-        // markRaw: a reactive proxy around the view breaks CodeMirror's identity checks (no syntax highlighting) and
-        // slows every access down
+        // markRaw: a reactive proxy breaks CodeMirror's identity checks (no syntax highlighting) and is slow
         this.codemirror = markRaw(
             new EditorView({
                 parent: this.editor,

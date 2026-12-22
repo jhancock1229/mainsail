@@ -14,7 +14,6 @@
                 @blur="value = target"
                 @focus="$event.target.select()" />
         </form>
-        <!-- Vuetify 2 `offset-y left`: below the button, right edges aligned -->
         <v-menu v-if="presets" location="bottom end" title="Preheat">
             <template #activator="{ props }">
                 <v-btn
@@ -133,7 +132,6 @@ export default toNative(TemperatureInput)
 </script>
 
 <style scoped>
-/* Vuetify 2 `.v-input__slot { min-height: 1rem; padding: 0 8px }` and 4px input padding */
 ._temp-input :deep(.v-field) {
     --v-input-control-height: 1rem;
     --v-input-padding-top: 0px;

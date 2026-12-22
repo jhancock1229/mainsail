@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import i18n, { setAndLoadLocale } from '@/plugins/i18n'
 
-// German loads slowly and succeeds, French loads slowly and fails; each is released by the test.
+// German succeeds, French fails; the test releases each
 const gates = vi.hoisted(() => {
     const gate = () => {
         let open: () => void = () => undefined

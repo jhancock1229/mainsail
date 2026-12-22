@@ -256,7 +256,7 @@ describe('resolveInterfaceShell', () => {
     })
 
     it('uses the new interface on phone-width screens outside touch mode, in its compact layout', () => {
-        // no screen width picks the shell any more: the width only decides the layout of New
+        // the width only decides the layout of New
         expect(resolveShellLayout({ width: 400, touchMode: false })).toBe('compact')
         expect(resolveShellLayout({ width: 959, touchMode: false })).toBe('compact')
         expect(resolveInterfaceShell(undefined)).toBe('new')

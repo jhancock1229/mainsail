@@ -39,15 +39,12 @@ import BaseMixin from '@/components/mixins/base'
 import { mdiHelpCircle } from '@mdi/js'
 import { ConfigFileSection } from '@/store/files/types'
 
-/**
- * The file structure sidebar of the editor. It is a component of its own so that the editor re-rendering on every
- * keystroke does not re-render the tree: it updates only when its props change.
- */
+/** A component of its own, so the editor's re-render on every keystroke does not re-render the tree. */
 @Component({ emits: ['select-line', 'update:opened'] })
 class EditorFileStructure extends mixins(BaseMixin) {
     mdiHelpCircle = mdiHelpCircle
 
-    // set by a click on an item: an activation without a click (from the cursor position) must not move the cursor
+    // an activation without a click (from the cursor position) must not move the cursor
     itemClick = false
 
     @Prop({ type: Array, required: true }) declare readonly items: ConfigFileSection[]

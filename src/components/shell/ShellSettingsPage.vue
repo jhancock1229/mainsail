@@ -114,7 +114,7 @@ export default toNative(ShellSettingsPage)
     grid-template-columns: 232px minmax(0, 1fr);
 }
 
-/* The tab heights are chosen so that all tabs (Home and Kiosk included) fit without scrolling at each window height. */
+/* Heights are chosen so that all tabs fit without scrolling at each window height. */
 .shell-settings__tabs {
     padding: 12px;
     gap: 2px;

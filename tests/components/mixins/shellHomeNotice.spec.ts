@@ -8,7 +8,7 @@ import { mountMixin } from '../../setup/mount'
 
 const toast = { info: vi.fn(), error: vi.fn(), success: vi.fn() }
 
-// Looks the key up in the English strings and fills in its values, as the page does, so the tests read the real text.
+// uses the English strings, so the tests read the real text
 const lookup = (key: string): string => {
     const found = key.split('.').reduce<unknown>((node, part) => (node as Record<string, unknown>)?.[part], en)
 
@@ -18,10 +18,10 @@ const translate = (key: string, values: Record<string, unknown> = {}) => ({
     toString: () => lookup(key).replace(/\{(\w+)\}/g, (_match, name: string) => String(values[name] ?? `{${name}}`)),
 })
 
-// Each stored layout has its own id, because a notice is said only once per session for each id, state and kind.
+// each stored layout has its own id, because a notice is said once per id, state and kind
 const shellHome = (active: string, items: Record<string, unknown>) => ({ active, showMenu: true, items })
 const broken = { states: { idle: 'broken' } }
-// Two columns stored: the third is filled in, so column 3 is the one that is adjusted.
+// the third column is filled in on read
 const partial = {
     states: {
         idle: [
@@ -30,7 +30,7 @@ const partial = {
         ],
     },
 }
-// The first column is a split of start and ready, which is too tall; it cannot be tabs either, so column 1 is adjusted.
+// column 1 (start and ready) fits neither as a split nor as tabs
 const tallColumn = {
     states: {
         idle: [
@@ -49,7 +49,6 @@ const instanceWith = (home: unknown, printer = PRINTER) => {
         state: { gui: { shellHome: home } },
         getters: { 'socket/getUrl': () => printer },
     })
-    // The mixin is a component: mounting it with the store gives it the same $store a mounted page has.
     const { vm: instance } = mountMixin<ShellHomeLayoutsMixin>(ShellHomeLayoutsMixin, {
         plugins: [store],
         global: { mocks: { $toast: toast, $t: translate } },
@@ -58,7 +57,6 @@ const instanceWith = (home: unknown, printer = PRINTER) => {
     return { instance, store }
 }
 
-// A device's localStorage, as far as the notices use it. Each test starts with an empty one.
 const memoryStorage = () => {
     const data = new Map<string, string>()
 
@@ -217,7 +215,6 @@ describe('noticing a Home layout that was changed to be read', () => {
         const { store } = instanceWith(shellHome('switch-a', items))
         expect(toast.info).not.toHaveBeenCalled()
 
-        // The layout menu, the command palette and settings all end up changing the stored active id the same way.
         store.state.gui.shellHome = shellHome('switch-b', items)
         await nextTick()
 
@@ -233,7 +230,6 @@ describe('noticing a repair that arrives while Home is open', () => {
         const { store } = instanceWith(shellHome('late-a', { 'late-a': { name: 'A', order: 0 } }))
         expect(toast.info).not.toHaveBeenCalled()
 
-        // A save from this session, or from another one, stores the repaired column's state while the page is open.
         store.state.gui.shellHome = shellHome('late-a', { 'late-a': { name: 'A', order: 0, layout: partial } })
         await nextTick()
 
@@ -244,7 +240,7 @@ describe('noticing a repair that arrives while Home is open', () => {
     })
 
     it('says each column repair of the same state, because each column has its own notice', async () => {
-        // Column 1 is too tall as a split and cannot be tabs, so it is adjusted first.
+        // column 1 fits neither as a split nor as tabs
         const { instance, store } = instanceWith(
             shellHome('two-a', { 'two-a': { name: 'A', order: 0, layout: tallColumn } })
         )
@@ -253,7 +249,7 @@ describe('noticing a repair that arrives while Home is open', () => {
             'Idle: column 1 was adjusted to what can be shown. Other screens were kept.'
         )
 
-        // Then column 2 is too tall as a split and too wide as tabs, so it is adjusted, and column 1 is not.
+        // now column 2 does not fit, and column 1 does
         const second = {
             states: {
                 idle: [
@@ -286,7 +282,7 @@ describe('keying the notices by what was repaired', () => {
     const start = { mode: 'split', blocks: ['start'] }
     const ready = { mode: 'split', blocks: ['ready'] }
     const withColumn3 = (column: unknown) => ({ states: { idle: [start, ready, column] } })
-    // Printing with column 3 unusable: a plain repair of that column, with no block dropped.
+    // column 3 is unusable: a plain repair, no block dropped
     const plainPrinting = {
         states: {
             printing: [
@@ -296,7 +292,7 @@ describe('keying the notices by what was repaired', () => {
             ],
         },
     }
-    // The same printing layout read with a block dropped from column 3 to make room for job: columns 2 and 3 change.
+    // a block is dropped from column 3 to make room for job: columns 2 and 3 change
     const droppedPrinting = {
         states: {
             printing: [
@@ -372,7 +368,7 @@ describe('keying the notices by what was repaired', () => {
         pruneHomeNoticesOnce(stored, PRINTER)
         expect(savedNotices()).toEqual(['v2:kept-p:idle:repaired:3:abc', 'v2:other-r:idle:reset:abc'])
 
-        // A key for a deleted layout that appears later is not removed: the prune has already run for this app load.
+        // kept: the prune has already run for this app load
         localStorage.setItem(noticeKey(), JSON.stringify(['v2:gone-s:idle:reset:abc']))
         pruneHomeNoticesOnce(stored, PRINTER)
         expect(savedNotices()).toEqual(['v2:gone-s:idle:reset:abc'])
@@ -388,7 +384,6 @@ describe('keying the notices by what was repaired', () => {
         pruneHomeNoticesOnce(same, PRINTER)
         expect(savedNotices()).toEqual(['v2:kept-p:idle:repaired:3:abc'])
 
-        // The address is the new printer's: the key for a layout that was deleted is removed, the keys of its layouts are kept.
         localStorage.setItem(
             noticeKey(OTHER),
             JSON.stringify(['v2:kept-p:idle:reset:abc', 'v2:gone-r:idle:reset:abc', 'v2:other-s:idle:reset:abc'])
@@ -396,7 +391,7 @@ describe('keying the notices by what was repaired', () => {
         pruneHomeNoticesOnce(same, OTHER)
         expect(savedNotices(OTHER)).toEqual(['v2:kept-p:idle:reset:abc', 'v2:other-s:idle:reset:abc'])
 
-        // The same address again is not pruned twice: a key that appears later for a deleted layout is kept.
+        // kept: the same address is not pruned twice
         localStorage.setItem(noticeKey(OTHER), JSON.stringify(['v2:gone-t:idle:reset:abc']))
         pruneHomeNoticesOnce(same, OTHER)
         expect(savedNotices(OTHER)).toEqual(['v2:gone-t:idle:reset:abc'])
@@ -453,7 +448,6 @@ describe('keeping the notices on the device', () => {
         first.instance.noticeHomeResets()
         expect(toast.info).toHaveBeenCalledTimes(1)
 
-        // Printer B has no layout 'default' in its own list, so pruning it removes only its own keys.
         pruneSavedHomeNotices(new Set(['b-only']), 'printer-b')
         const back = instanceWith(repaired('default'), 'printer-a')
         back.instance.noticeHomeResets()
@@ -488,7 +482,6 @@ describe('keeping the notices on the device', () => {
         const first = instanceWith(repaired('again-d'))
         first.instance.noticeHomeResets()
 
-        // The user edits the column, so the stored state reads as it should, and the notice is forgotten.
         const edited = instanceWith(valid('again-d'))
         edited.instance.noticeHomeResets()
 
@@ -516,16 +509,14 @@ describe('keeping the notices on the device', () => {
         expect(() => pruneSavedHomeNotices(new Set(['blocked-a']), PRINTER)).not.toThrow()
         expect(() => first.instance.noticeHomeResets()).not.toThrow()
         expect(() => first.instance.noticeHomeResets()).not.toThrow()
-        // The page still renders: the active layout reads as its stored states, with the repaired one included.
         expect(first.instance.activeHomeLayout.states.idle).toHaveLength(3)
         expect(toast.info).toHaveBeenCalledTimes(1)
 
-        // A change to the stored layouts while the page is open goes through the same guarded path.
         first.store.state.gui.shellHome = repaired('blocked-a')
         await nextTick()
         expect(toast.info).toHaveBeenCalledTimes(1)
 
-        // A second mount says the repair once more, since nothing could be saved on the device.
+        // nothing could be saved on the device, so a second mount says it again
         const second = instanceWith(repaired('blocked-a'))
         expect(() => second.instance.noticeHomeResets()).not.toThrow()
         expect(toast.info).toHaveBeenCalledTimes(2)

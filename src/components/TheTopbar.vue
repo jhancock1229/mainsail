@@ -1,6 +1,6 @@
 <template>
     <div>
-        <!-- order -1 puts the bar above the drawer in Vuetify 3's layout, as `clipped` did in Vuetify 2 -->
+        <!-- order -1 puts the bar above the drawer -->
         <v-app-bar scroll-behavior="elevate" :height="topbarHeight" :order="-1" class="topbar pa-0">
             <v-app-bar-nav-icon rounded="0" @click.stop="naviDrawer = !naviDrawer" />
             <router-link to="/">
@@ -253,7 +253,6 @@ class TheTopbar extends mixins(BaseMixin, ThemeMixin) {
     }
 
     mounted() {
-        //this.naviDrawer = this.$vuetify.display.lgAndUp
         switch (this.defaultNavigationStateSetting) {
             case 'alwaysClosed':
                 this.naviDrawer = false

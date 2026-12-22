@@ -39,7 +39,7 @@ const write = (key: string, value: unknown): void => {
     else target[parts[parts.length - 1]] = clone(value)
 }
 
-// Replaces how the socket answers the requests that match. Anything else is answered by the socket as it is.
+// requests that do not match are answered by the socket as usual
 const answerWhen = (
     matches: (method: string, params: LayoutWrite) => boolean,
     respond: () => Promise<unknown>
@@ -52,7 +52,7 @@ const answerWhen = (
     })
 }
 
-// The first write that matches is held until the returned function is called, then it is answered as the socket answers.
+// holds the first matching write until the returned function is called
 const holdFirst = (matches: (key: string) => boolean): (() => void) => {
     let release: () => void = () => {}
     const gate = new Promise<void>((resolve) => {
@@ -72,7 +72,7 @@ const holdFirst = (matches: (key: string) => boolean): (() => void) => {
     return release
 }
 
-// Lets the queued work reach the socket.
+// lets the queued work reach the socket
 const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0))
 
 const createStore = (prepare: (state: GuiState) => void = () => {}): GuiStore => {
@@ -104,12 +104,11 @@ describe('a write that the server refuses after it was sent', () => {
             active: 'a',
             items: { a: { name: 'A', order: 0, layout: { actions: ['macros', 'speed', 'console', 'limits'] } } },
         }
-        // The screen holds the same active layout as the server, so the read on the edit's start does not report a change.
+        // the same active layout as the server, so the sync does not report a change
         const store = createStore(
             (state) => (state.shellHome = { active: 'a', showMenu: true, items: { a: { name: 'A', order: 0 } } })
         )
-        // The first write of the reset is refused. Its state was not stored, so putting it back is a delete of a nested key that
-        // is missing: the socket answers that with 404, as Moonraker does, which is the state the rollback wants.
+        // refused: its state was not stored, so the rollback's delete is answered with 404
         const refused = 'shellHome.items.a.layout.states.printing'
         answerWhen(
             (method, params) => method === 'server.database.post_item' && params.key === refused,
@@ -156,7 +155,7 @@ describe('a write that the server refuses after it was sent', () => {
 describe('two Home changes made before the first is saved', () => {
     it('keeps both removals, so neither block comes back', async () => {
         const store = createStore()
-        // The first write of the first change is held, so the second change is made before it is acknowledged.
+        // held, so the second change is made before the first is acknowledged
         const release = holdFirst((key) => key.startsWith('shellHome.'))
 
         const first = store.dispatch('gui/saveHomeEdit', {
@@ -256,7 +255,7 @@ describe('a write whose reply comes too late', () => {
         vi.useFakeTimers()
         const store = createStore()
         let lost = false
-        // The server stores the write and its reply is lost. Once only: the put-back is answered.
+        // stored, but the reply is lost, once
         socket.loseReply = (method, params) => {
             if (lost || params.key !== KEY) return false
             lost = true
@@ -331,7 +330,6 @@ describe('a Home edit is written to the layout it was made on', () => {
                 }) as unknown as GuiState['shellHome']
         )
 
-        // Two edits are made on X before either is applied.
         const first = store.dispatch('gui/saveHomeEdit', {
             layoutId: 'x',
             edit: { kind: 'remove', state: 'idle', index: 2, id: 'last' },
@@ -340,7 +338,6 @@ describe('a Home edit is written to the layout it was made on', () => {
             layoutId: 'x',
             edit: { kind: 'remove', state: 'idle', index: 2, id: 'spool' },
         })
-        // Another device deletes X and makes Y active before the edits are applied.
         database.shellHome = { active: 'y', items: { y: { name: 'Y', order: 1 } } }
 
         expect(await first).toBe('stale')
@@ -359,7 +356,7 @@ describe('a rollback that finds a value another device wrote', () => {
 
     const context = (state: Record<string, unknown>) => ({ commit: vi.fn(), state })
 
-    // Drops the first write to the key, so its reply is never sent. The write is not applied.
+    // drops the first write to the key: neither applied nor answered
     const dropFirstWriteTo = (key: string): void => {
         let dropped = false
         socket.dropWhere = (method, params) => {
@@ -370,7 +367,7 @@ describe('a rollback that finds a value another device wrote', () => {
         }
     }
 
-    // Every request for a write to the key, answered or not: an answer that replaces the socket's is still a request made.
+    // every request to write the key, answered or not
     const writesTo = (key: string): string[] =>
         socket.emitAndWait.mock.calls
             .filter(([method, params]) => method !== 'server.database.get_item' && params.key === key)
@@ -379,7 +376,7 @@ describe('a rollback that finds a value another device wrote', () => {
     it('does not put back a key another device wrote while a delete was refused, and reports stale', async () => {
         database.dashboard = { panelDensity: { webcam: 'compact' } }
         const ctx = context({ dashboard: { panelDensity: { webcam: 'compact' } } })
-        // The other device writes the key while this delete is answered 404: the confirming read sees its value.
+        // the other device writes the key while this delete is answered 404
         answerWhen(
             (method, params) => method === 'server.database.delete_item' && params.key === DENSITY_KEY,
             () => {
@@ -395,11 +392,9 @@ describe('a rollback that finds a value another device wrote', () => {
         })
 
         expect(outcome).toEqual({ failed: 'stale' })
-        // The key is not written back: the only write to it is the refused delete.
         expect(writesTo(DENSITY_KEY)).toEqual(['server.database.delete_item'])
         expect(read(DENSITY_KEY)).toBe('OTHER')
         expect(ctx.commit).toHaveBeenCalledWith('replaceSetting', { name: DENSITY_KEY, value: 'OTHER' })
-        // The key this operation wrote before is put back as usual.
         expect(read(COLUMNS_KEY)).toBeUndefined()
     })
 
@@ -423,7 +418,7 @@ describe('a rollback that finds a value another device wrote', () => {
         vi.useFakeTimers()
         const ctx = context({})
         dropFirstWriteTo(DENSITY_KEY)
-        // Between the timeout and the read, another client writes X. The read sees X, which is neither the old value nor the new.
+        // another client writes X between the timeout and the read
         answerWhen(
             (method, params) => method === 'server.database.get_item' && params.key === DENSITY_KEY,
             () => {
@@ -441,13 +436,12 @@ describe('a rollback that finds a value another device wrote', () => {
         expect(read(DENSITY_KEY)).toBe('X')
     })
 
-    // The guarantee writeTogether cites: the server answers a connection's requests in the order it received them. A write that
-    // lands after its timeout therefore lands before the read sent after it is answered, and the read sees it.
+    // Requests are answered in order, so a write that lands after its timeout still lands before the read.
     it('reads a lost write that lands after its timeout, before the read that follows it, as landed, and reports unavailable', async () => {
         vi.useFakeTimers()
         const ctx = context({})
         dropFirstWriteTo(DENSITY_KEY)
-        // The lost write is applied when the read reaches the server, after the timeout and before the read is answered.
+        // the lost write is applied after the timeout, before the read is answered
         answerWhen(
             (method, params) => method === 'server.database.get_item' && params.key === DENSITY_KEY,
             () => {
@@ -461,7 +455,7 @@ describe('a rollback that finds a value another device wrote', () => {
         await vi.runAllTimersAsync()
 
         expect(await outcome).toEqual({ failed: 'unavailable' })
-        // The landed value is put back: the key was absent before the operation.
+        // absent before the operation
         expect(read(DENSITY_KEY)).toBeUndefined()
         expect(ctx.commit).toHaveBeenLastCalledWith('deleteSetting', { name: DENSITY_KEY })
     })
@@ -470,7 +464,7 @@ describe('a rollback that finds a value another device wrote', () => {
         vi.useFakeTimers()
         const store = createStore()
         dropFirstWriteTo(DENSITY_KEY)
-        // Only the first read of the key fails. The read made for the rollback succeeds.
+        // only the first read fails; the rollback's read succeeds
         let failed = false
         const answer = socket.emitAndWait.getMockImplementation() as Answer
         socket.emitAndWait.mockImplementation(async (method, params, options) => {
@@ -505,7 +499,7 @@ describe("a Home edit refused after this device's own queued change", () => {
                     items: { x: { name: 'X', order: 0 }, y: { name: 'Y', order: 1 } },
                 }) as unknown as GuiState['shellHome']
         )
-        // The switch to Y is held until it is released, so the edit made on X is queued behind it.
+        // held, so the edit made on X is queued behind the switch to Y
         const release = holdFirst((key) => key === 'shellHome.active')
 
         const switching = store.dispatch('gui/switchHomeLayout', 'y')

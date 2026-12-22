@@ -6,7 +6,7 @@ type Accessor = { get: (this: unknown) => unknown; set: (this: unknown, value: u
 
 const computed = componentOptions(TimelapseFilesPanel).computed as Record<'sortBy' | 'sortDesc', Accessor>
 
-// The accessors as the component compiles them, run against a stand-in for `this` that holds only the GUI view settings.
+// Run against a stand-in for `this` that holds only the GUI view settings.
 const panel = (view: Record<string, unknown>) => {
     const dispatch = vi.fn()
     return { self: { $store: { state: { gui: { view } }, dispatch } }, dispatch }

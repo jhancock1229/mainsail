@@ -47,8 +47,7 @@ export default toNative(KioskBottomBar)
     box-sizing: content-box;
 }
 
-/* only the bar grows by the safe area: Vuetify 3's reset makes every element inherit box-sizing, and content-box
-   buttons with a side padding overflowed the bar by that padding */
+/* content-box, which Vuetify's reset makes every element inherit, would let padded buttons overflow the bar */
 .kiosk-bottom-bar :deep(.v-bottom-navigation__content) {
     box-sizing: border-box;
 }

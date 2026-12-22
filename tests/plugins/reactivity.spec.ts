@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { isProxy, reactive, readonly, shallowReactive, watch as vueWatch } from 'vue'
 import { cloneState, del, set } from '@/plugins/reactivity'
 
-// Watches an expression and records how often it fires (sync, so no ticks needed).
+// sync, so no ticks needed
 const watch = (expression: () => unknown) => {
     const spy = vi.fn()
     vueWatch(expression, spy, { flush: 'sync' })
@@ -55,7 +55,7 @@ describe('reactivity seam', () => {
 })
 
 describe('cloneState', () => {
-    // structuredClone() throws a DataCloneError on a Vue proxy: editing a temperature preset failed with it
+    // structuredClone() throws a DataCloneError on a Vue proxy
     it('copies reactive state, which structuredClone() refuses', () => {
         const preset = reactive({ id: 'a', name: 'PLA', values: { extruder: { bool: true, value: 210 } }, list: [1] })
         expect(() => structuredClone(preset)).toThrow()

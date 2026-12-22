@@ -111,7 +111,7 @@
             </v-row>
         </v-card-text>
         <v-divider class="mb-3" />
-        <!-- a server table: the panel filters, sorts and pages the entries itself, see sortedEntries -->
+        <!-- the panel filters, sorts and pages the entries itself, see sortedEntries -->
         <v-data-table-server
             v-model="selectedJobsTable"
             v-model:page="page"
@@ -431,7 +431,7 @@ class HistoryListPanel extends mixins(BaseMixin, HistoryMixin, HistoryStatsMixin
 
     get tableHeaders() {
         return this.filteredHeaders.map((header) => ({
-            // the thumbnail column has no value; a data table column needs a key
+            // a data table column needs a key
             key: header.value || 'thumbnail',
             title: header.text,
             align: 'start' as const,
@@ -452,7 +452,6 @@ class HistoryListPanel extends mixins(BaseMixin, HistoryMixin, HistoryStatsMixin
         ]
     }
 
-    // an entry matches when one of the visible searchable columns contains the search (Vuetify 2 custom-filter)
     get filteredEntries(): HistoryListPanelRow[] {
         const search = this.search?.trim()
         if (!search) return this.entries

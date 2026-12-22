@@ -264,7 +264,7 @@ class SettingsKioskTab extends mixins(KioskNavigationMixin, DashboardMixin) {
         return `${window.location.origin}/?kiosk=1`
     }
 
-    /** True when the interface is one of the shell layouts (New or Helm), which the descriptions below refer to. */
+    /** the shell layouts are New and Helm */
     get newShell(): boolean {
         const shell = resolveInterfaceShell(this.$store.state.gui.uiSettings.interfaceShell)
 
@@ -348,7 +348,7 @@ class SettingsKioskTab extends mixins(KioskNavigationMixin, DashboardMixin) {
         return panels.map((name) => ({ name, title: this.getPanelName(name).toString() }))
     }
 
-    // The settings are the way back to these rules, so they can ask for the PIN but never be blocked
+    // The settings are the way back to these rules, so they can ask for the PIN but never be blocked.
     get ruleItems(): { value: KioskActionRule; text: string }[] {
         return kioskActionRules.map((value) => ({ value, text: this.ruleLabel(value) }))
     }
@@ -358,8 +358,7 @@ class SettingsKioskTab extends mixins(KioskNavigationMixin, DashboardMixin) {
     }
 
     get actionRows(): ActionRow[] {
-        // The settings rule is not chosen: they are never blocked and always ask for the PIN when one is set. The row
-        // shows that effective rule as text, so a stored 'block' for them is never displayed.
+        // The settings row shows its effective rule as text, so a stored 'block' is never displayed.
         return kioskActions.map((name) => ({
             name,
             title: this.$t(`Kiosk.Actions.${name}`).toString(),
@@ -372,7 +371,7 @@ class SettingsKioskTab extends mixins(KioskNavigationMixin, DashboardMixin) {
         return !this.kioskHasPin && kioskActions.some((action) => this.kioskSettings.actions[action] === 'pin')
     }
 
-    // The rule is chosen further up in a long, scrolling dialog: bring the warning into view so it is not missed.
+    // The rule is chosen further up in a long dialog: bring the warning into view.
     @Watch('pinRuleWithoutPin')
     async onPinRuleWithoutPinChanged(missing: boolean): Promise<void> {
         if (!missing) return
@@ -390,7 +389,7 @@ class SettingsKioskTab extends mixins(KioskNavigationMixin, DashboardMixin) {
         else withLocalKioskChange(() => setKioskDeviceMode('on'))
     }
 
-    // a Vuetify 3 checkbox sends null when it is cleared
+    // a cleared checkbox sends null
     setExposed(list: 'hiddenPages' | 'hiddenPanels', name: string, exposed: boolean | null): void {
         const hidden = this.kioskSettings[list].filter((entry) => entry !== name)
         if (!exposed) hidden.push(name)
@@ -444,12 +443,8 @@ export default toNative(SettingsKioskTab)
 </script>
 
 <style scoped>
-/*
- * The lists of the selects are attached to the wrapper around each select, not to the select itself. Inside the field a
- * click on the list also reaches the field's own mousedown handler, which toggles the list closed again (a multiple
- * select closed after every pick), and every Vuetify 3 field is a stacking context (`contain: layout`), so the fields
- * below were painted over an open list.
- */
+/* The select lists are attached to a wrapper: inside the field a click on the list also toggles it closed, and each
+   field is a stacking context (`contain: layout`), so the fields below would paint over the list. */
 .kiosk-section-title {
     font-weight: bold;
 }

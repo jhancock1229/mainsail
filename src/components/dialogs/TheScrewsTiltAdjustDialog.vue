@@ -80,8 +80,7 @@ class TheScrewsTiltAdjustDialog extends mixins(BaseMixin, ControlMixin) {
         // don't display the dialog, if the user add the MAX_DEVIATION attribute to the SCREWS_TILT_CALCULATE command
         if (this.max_deviation !== null) return false
 
-        // a boolean, not the count: Vuetify 3's overlay renders a falsy number model-value as the text "0", which adds a
-        // line below the app and makes the document taller than the viewport
+        // a boolean: VOverlay renders a falsy number as the text "0", which makes the document taller than the viewport
         return Boolean(this.error) || Object.keys(this.results).length > 0
     }
 

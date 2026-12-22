@@ -65,7 +65,7 @@ class TheShell extends mixins(ShellMixin, SpoolTrackerMixin) {
 
     private stopListening: (() => void)[] = []
 
-    /** A small landscape display (a 5 in or 3.5 in touchscreen) shows the dedicated print screen while a print runs. */
+    /** small landscape displays (5 in, 3.5 in) */
     get showPrintScreen(): boolean {
         return (
             this.helm &&
@@ -75,14 +75,14 @@ class TheShell extends mixins(ShellMixin, SpoolTrackerMixin) {
         )
     }
 
-    /** The compact layout of the new interface (narrow screens or touch mode). Helm has its own small-screen layout. */
+    /** New only: Helm has its own small-screen layout. */
     get compactShell(): boolean {
         return !this.helm && this.shellCompact
     }
 
     get shellClasses(): Record<string, boolean> {
         const page = `shell--${this.shellLocation.page}`
-        // Helm keeps its own small-screen classes, so the compact rules of the new interface do not reach its layout
+        // keeps the compact rules of the new interface off Helm
         if (this.helm) return { [page]: true, 'shell--helm': true, 'shell--kiosk': this.kiosk }
 
         return { [page]: true, 'shell--compact': this.shellCompact }

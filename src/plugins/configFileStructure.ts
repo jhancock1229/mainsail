@@ -2,10 +2,6 @@ import { ConfigFileSection } from '@/store/files/types'
 
 const LINE_REGEX = /^[^#\S]*?(\[(?<section>.*?)]|(?<name>\w+)\s*?[:=])/i
 
-/**
- * The sections of a Klipper / Moonraker config file and the option names in them, with their line numbers, for the
- * file structure sidebar of the editor.
- */
 export function parseConfigFileStructure(source: string): ConfigFileSection[] {
     const lines = source.split(/\n/)
     const structure: ConfigFileSection[] = []
@@ -27,10 +23,7 @@ export function parseConfigFileStructure(source: string): ConfigFileSection[] {
     return structure
 }
 
-/**
- * A key that changes only when the structure changes: most edits (typing a value, a comment) keep it, so the editor
- * keeps the same array and the tree view does not rebuild.
- */
+/** Changes only when the structure changes, so most edits do not rebuild the tree view. */
 export function configFileStructureKey(structure: ConfigFileSection[]): string {
     return JSON.stringify(structure)
 }

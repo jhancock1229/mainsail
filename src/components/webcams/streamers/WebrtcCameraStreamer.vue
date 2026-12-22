@@ -44,9 +44,7 @@ class WebrtcCameraStreamer extends mixins(BaseMixin, WebcamMixin) {
     aspectRatio: null | number = null
     status: string = 'connecting'
     restartTimer: number | null = null
-    // Counts the connection attempts. Every step of an attempt runs after an await, so it checks that its attempt is still
-    // the current one: an attempt that was stopped (unmount, collapse, url change, restart) must not create a peer
-    // connection, send a request or schedule a restart.
+    // Counts the connection attempts. Every step runs after an await, so it checks that its attempt is still current.
     attempt = 0
     unmounted = false
 
@@ -114,7 +112,6 @@ class WebrtcCameraStreamer extends mixins(BaseMixin, WebcamMixin) {
             return
         }
 
-        // a running attempt is replaced by this one
         this.terminate()
         const attempt = this.attempt
 
@@ -288,7 +285,6 @@ class WebrtcCameraStreamer extends mixins(BaseMixin, WebcamMixin) {
         this.stop()
     }
 
-    // Stops the current attempt and any pending restart.
     stop() {
         if (this.restartTimer) {
             window.clearTimeout(this.restartTimer)
@@ -298,7 +294,7 @@ class WebrtcCameraStreamer extends mixins(BaseMixin, WebcamMixin) {
         this.terminate()
     }
 
-    // Closes the peer connection and ends the current attempt: its pending steps see that they are stale.
+    // Pending steps of the attempt see that they are stale.
     terminate() {
         this.log('Terminating stream')
         this.attempt++
@@ -306,8 +302,7 @@ class WebrtcCameraStreamer extends mixins(BaseMixin, WebcamMixin) {
         this.pc = null
     }
 
-    // Restarts the stream after a delay. A step of an attempt passes its attempt: once that attempt was stopped, it does not
-    // restart anything.
+    // A stale attempt does not restart anything.
     restartStream(delay = 500, attempt: number | null = null) {
         if (this.unmounted) return
         if (attempt !== null && !this.isCurrent(attempt)) return

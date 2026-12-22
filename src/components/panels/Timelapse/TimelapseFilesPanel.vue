@@ -83,7 +83,7 @@
                 </v-row>
             </v-card-text>
             <v-divider class="mb-3"></v-divider>
-            <!-- a server table: the panel filters, sorts (directories first) and pages the files itself -->
+            <!-- the panel filters, sorts (directories first) and pages the files itself -->
             <v-data-table-server
                 v-model="selectedFiles"
                 v-model:page="page"
@@ -585,7 +585,6 @@ class TimelapseFilesPanel extends mixins(BaseMixin) {
         )
     }
 
-    // the search matches a file when one of the text columns contains it (Vuetify 2 custom-filter)
     get filteredFiles(): FileStateFile[] {
         const search = this.search?.trim()
         if (!search) return this.displayFiles

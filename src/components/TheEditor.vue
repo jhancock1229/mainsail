@@ -205,8 +205,7 @@ class TheEditor extends mixins(BaseMixin) {
     markdownEditing = false
     structureActive: number[] = []
     structureOpen: number[] = []
-    // kept in data and replaced only when the structure changes: rebuilding it on every keystroke made the tree view
-    // re-render and typing slow
+    // replaced only when the structure changes: rebuilding it on every keystroke makes typing slow
     configFileStructure: ConfigFileSection[] = []
     structureKey = ''
 
@@ -455,7 +454,7 @@ class TheEditor extends mixins(BaseMixin) {
     }
 
     lineChanges(line: number) {
-        // called for every selection change (each keystroke): only touch the tree view when its state changes
+        // runs on every keystroke: only touch the tree view when its state changes
         const section = this.configFileStructure.find(
             (item) => item.line === line || item.children.some((child) => child.line === line)
         )

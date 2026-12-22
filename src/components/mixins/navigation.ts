@@ -144,7 +144,7 @@ export default class NavigationMixin extends mixins(BaseMixin) {
             this.customNaviLinks.push({
                 title: item.title ?? 'Unknown',
                 icon: item.icon ?? mdiLinkVariant,
-                // .theme/navi.json is a file in the config directory: no javascript: or data: links
+                // .theme/navi.json is user-editable: no javascript: or data: links
                 href: safeUrl(item.href, { allowRelative: true }) ?? '#',
                 target: item.target ?? undefined,
                 position: item.position ?? 999,

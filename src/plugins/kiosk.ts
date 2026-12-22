@@ -114,10 +114,8 @@ export const parseDeviceMode = (stored: string | null | undefined): KioskDeviceM
     return stored === 'on' || stored === 'off' ? stored : null
 }
 
-// A stored 'off' is kept as the owner's choice, whatever else the device holds. Builds before the choice was recorded
-// left 'off' when the owner entered the PIN and left touch mode, and that is a choice too. Trade-off: a device that was
-// never in touch mode but has an 'off' from an earlier build (?kiosk=off wrote one then) stays off until the owner
-// changes the setting.
+// A stored 'off' is always the owner's choice. Trade-off: one written by an earlier build's ?kiosk=off counts too,
+// until the owner changes the setting.
 export const storedDeviceMode = (stored: string | null | undefined): KioskDeviceMode => parseDeviceMode(stored)
 
 export const isSmallTouchScreen = (screen: { width: number; height: number; touch: boolean }): boolean => {
@@ -129,26 +127,22 @@ export const resolveKioskMode = (input: {
     smallScreens: KioskSmallScreens
     smallTouchScreen: boolean
 }): { active: boolean; suggest: boolean } => {
-    // A choice made on this device wins over the screen. Touch mode that a small screen applied by itself is stored as
-    // the device's choice (see TheKiosk), so growing the viewport, zooming or requesting the desktop site does not
-    // switch it off; leaving it then goes through the PIN.
+    // The device's choice wins, so zooming or a larger viewport cannot leave touch mode without the PIN.
     if (input.deviceMode !== null) return { active: input.deviceMode === 'on', suggest: false }
     if (!input.smallTouchScreen) return { active: false, suggest: false }
 
     return { active: input.smallScreens === 'apply', suggest: input.smallScreens === 'suggest' }
 }
 
-// Touch mode that is on while this device has no stored choice becomes the device's choice, so it stays on when the
-// viewport grows, on a zoom or on the desktop site. Returns the value to store, or null when nothing is to be stored.
+// Touch mode without a stored choice becomes the choice. Returns the value to store, or null.
 export const deviceModeToRemember = (active: boolean, deviceMode: KioskDeviceMode): 'on' | null => {
     return active && deviceMode === null ? 'on' : null
 }
 
 export type UrlKioskRequest = 'enable' | 'leave' | null
 
-// What a ?kiosk= parameter asks for. ?kiosk=off only ever leaves touch mode that is on. Where touch mode has never
-// applied on this device there is nothing to leave, so nothing is stored: a stored 'off' would otherwise keep a small
-// screen from entering touch mode by itself later. A decline made in the suggestion is a choice of its own and is kept.
+// ?kiosk=off only leaves touch mode that is on. Otherwise nothing is stored: an 'off' would keep a small screen from
+// entering touch mode by itself later.
 export const urlKioskRequest = (requested: 'on' | 'off' | null, active: boolean): UrlKioskRequest => {
     if (requested === 'on') return 'enable'
     if (requested === 'off' && active) return 'leave'
@@ -156,10 +150,10 @@ export const urlKioskRequest = (requested: 'on' | 'off' | null, active: boolean)
     return null
 }
 
-// While touch mode is active on this device the PIN is the only way out, so a reset of a forgotten PIN is not offered
+// In touch mode the PIN is the only way out, so no reset of a forgotten PIN is offered.
 export const canResetKioskPin = (active: boolean): boolean => !active
 
-// True where clearing this browser's data brings touch mode back by itself, because the screen applies it on its own
+// True where clearing this browser's data brings touch mode back, because the screen applies it on its own.
 export const entersTouchModeByItself = (
     smallScreens: KioskSmallScreens,
     screen: { width: number; height: number; touch: boolean }
@@ -196,8 +190,7 @@ export const pinLockoutRemaining = (failedAttempts: number, lastFailureAt: numbe
 }
 
 export const effectiveActionRule = (action: KioskAction, settings: KioskSettings): KioskActionRule => {
-    // The settings hold these rules and the way back to touch mode, so they are never blocked: with a PIN they ask
-    // for it, without one they are open. A stored 'block' for them is ignored.
+    // The settings are the way back to these rules, so they are never blocked: a stored 'block' is ignored.
     if (action === 'settings') return hasPin(settings.pin) ? 'pin' : 'allow'
 
     const rule = settings.actions[action]
@@ -207,13 +200,12 @@ export const effectiveActionRule = (action: KioskAction, settings: KioskSettings
     return rule
 }
 
-// The rule a row of the kiosk settings shows. The settings are never chosen: they follow the PIN, so a stored 'block'
-// for them is not shown.
+// The settings row follows the PIN, so a stored 'block' is not shown.
 export const shownActionRule = (action: KioskAction, settings: KioskSettings): KioskActionRule => {
     return action === 'settings' ? effectiveActionRule('settings', settings) : settings.actions[action]
 }
 
-// `in` also finds Object.prototype members such as "toString", so the tables are checked as own properties only
+// `in` also finds Object.prototype members such as "toString"
 const hasOwn = (table: object, key: string): boolean => Object.prototype.hasOwnProperty.call(table, key)
 
 export const CONFIG_ROOT = 'config'
@@ -222,9 +214,7 @@ export const MACRO_DEPTH_LIMIT = 6
 type RequestParams = Record<string, unknown>
 type RequestClassifier = (params: RequestParams) => KioskAction[]
 
-// Requests the tables do not classify, and gcode that cannot be resolved, are guarded by every protected action.
-// Wherever a PIN is set they ask for it, and wherever an action is blocked they are blocked. This is the fail-closed
-// choice: a request nobody listed is never allowed by default.
+// Fail closed: a request nobody listed, or gcode that cannot be resolved, is guarded by every protected action.
 const unclassified = (): KioskAction[] => [...kioskActions]
 
 const inConfigRoot = (value: unknown): boolean => {
@@ -315,12 +305,10 @@ export const unguardedRequests: Record<string, string> = {
     'server.database.list': READS,
     'server.database.get_item': READS,
     'server.database.item': PREFERENCES,
-    // Deliberate gap: the kiosk.pin entry lives in the Moonraker database, so a direct RPC to post_item or delete_item
-    // can change or remove the PIN without the guard seeing it. The guard is client-side only and is not a security
-    // boundary. The threat model is stated in the UI ("Pin.Honesty" in en.json): the PIN stops accidental taps and
-    // casual use, not someone who can reach the printer on the network. The test for this gap is kept on purpose.
+    // Deliberate gap: a direct RPC can change or remove kiosk.pin unseen. The guard is client-side only and not a
+    // security boundary: it stops accidental taps, not someone on the network ("Pin.Honesty" in en.json).
     'server.database.post_item': PREFERENCES,
-    // Same deliberate gap as post_item above: deleting kiosk.pin over RPC removes the PIN.
+    // the same deliberate gap as post_item
     'server.database.delete_item': PREFERENCES,
     'server.files.list': READS,
     'server.files.get_directory': READS,
@@ -345,7 +333,7 @@ const gcodeActions: Record<string, KioskAction[]> = {
     SDCARD_RESET_FILE: ['cancelPrint'],
     FIRMWARE_RESTART: ['restart'],
     RESTART: ['restart'],
-    // SAVE_CONFIG writes the config and then restarts Klipper, so both rules apply
+    // writes the config and then restarts Klipper
     SAVE_CONFIG: ['configEdit', 'restart'],
 }
 
@@ -357,9 +345,9 @@ const remoteMethodActions: Record<string, KioskAction[]> = {
 export interface KioskMacros {
     bodies: Record<string, string>
     renamed: Record<string, string>
-    // The names of the gcode_shell_command sections, whatever they are called and whatever keys they hold
+    // names of the gcode_shell_command sections
     shell: string[]
-    // false until the printer configuration has been read: the cache is empty then, so a macro cannot be looked up
+    // false until the printer configuration has been read: no macro can be looked up before
     loaded: boolean
 }
 
@@ -376,7 +364,7 @@ export const buildKioskMacros = (config: unknown): KioskMacros => {
     Object.entries(config).forEach(([section, values]) => {
         if (!isObject(values)) return
 
-        // A shell command section has a command and no gcode key, so it is read before the gcode check below
+        // a shell command section has no gcode key, so it is read before the gcode check below
         if (section.toLowerCase().startsWith(SHELL_PREFIX)) {
             macros.shell.push(section.slice(SHELL_PREFIX.length).trim().toUpperCase())
             return
@@ -407,20 +395,12 @@ const delayedKey = (line: string): string | null => {
     return id ? DELAYED_KEY + id[1].toUpperCase() : null
 }
 
-// Command words known without a macro. Known means only that the word is not guarded by itself: gcodeActions, a macro
-// of the configuration and remote calls still decide what a line does. The list is exact, so a macro named like one of
-// these, and a word of a family, is read as known only once the configuration has loaded (see isKnownCommand).
-//
-// Only two kinds of word are listed: Klipper's own commands, and the commands Mainsail sends that an owner does not
-// usually define as a macro. A word that an owner's configuration commonly defines as its own macro (a homing or
-// heat-wait wrapper, a pause, a filament or nozzle action) is NOT listed: before the configuration loads a macro of that
-// name cannot be read, so it is guarded by every action. After it loads, the body of a macro of that name decides, and
-// the builtin of the same name (see builtinsAfterLoad) is known only when no macro replaces it. The test "the commands
-// Mainsail sends are all listed" greps the sources for the literals and fails on one that is neither listed here nor in
-// the test's own guarded list, so a new name cannot go unclassified. Words that come from a variable, such as a preset
-// the owner wrote or a tool's command, cannot be listed; they are guarded until the configuration holds them.
+// Command words known without a macro: Klipper's own and those Mainsail sends. Known only means not guarded by itself;
+// gcodeActions, macros and remote calls still decide. A word that owners often define as a macro (homing, pause,
+// filament or nozzle actions) is NOT listed, because its macro cannot be read before the configuration loads. The test
+// "the commands Mainsail sends are all listed" fails on a new name that is not classified.
 const listedCommands = new Set([
-    // sent by Mainsail: printer control, moves and the Z offset
+    // printer control, moves and the Z offset
     'G1',
     'G90',
     'M84',
@@ -466,7 +446,7 @@ const listedCommands = new Set([
     'ACCEPT',
     'ADJUSTED',
     'TESTZ',
-    // AFC and MMU integrations. The filament and nozzle names that owners define themselves are not here (see above)
+    // AFC and MMU integrations, without names that owners define themselves (see above)
     'AFC_CALIBRATION',
     'AFC_BRUSH',
     'AFC_PARK',
@@ -538,7 +518,7 @@ const listedCommands = new Set([
     'M221',
     'M400',
     'ECHO',
-    // listed, but guarded by its own rule: what it runs is the delayed gcode it names, see classifyWord
+    // guarded by the delayed gcode it names, see classifyWord
     'UPDATE_DELAYED_GCODE',
     'STATUS',
     'HELP',
@@ -560,15 +540,11 @@ const listedCommands = new Set([
     'SYNC_EXTRUDER_MOTION',
 ])
 const klipperCommandPrefixes = ['SET_', 'GET_', 'QUERY_', 'DUMP_', 'BED_MESH_']
-// G, M and T codes, with an optional decimal part
 const gcodeWord = /^[GMT]\d+(\.\d+)?$/
-// Klipper builtins that an owner often replaces with a macro of the same name. Not listed, so they are guarded until the
-// configuration loads; after it, one with no macro of its name is the builtin, and a macro of that name is read by its body.
+// Builtins that owners often replace with a macro of the same name: guarded until the configuration loads.
 const builtinsAfterLoad = new Set(['PAUSE', 'RESUME', 'PROBE'])
 
-// Before the configuration has loaded only the listed words are known, so a macro that the cache does not hold yet, a
-// G/M/T code or a family word cannot pass as known. Once it has loaded, families and codes are known, and a macro of the
-// same name is read by its body before this is asked (see classifyWord).
+// Families and G/M/T codes count only once the configuration has loaded: a macro of that name may exist.
 const isKnownCommand = (command: string, loaded: boolean): boolean => {
     if (listedCommands.has(command)) return true
     if (!loaded) return false
@@ -580,22 +556,17 @@ const isKnownCommand = (command: string, loaded: boolean): boolean => {
     )
 }
 
-// Shell execution: RUN_SHELL_COMMAND, any command whose name says SHELL_COMMAND, and every gcode_shell_command section
-// (whatever its name, such as QUERY_DISK or SET_WIFI, which a family would otherwise allow), runs a program on the host.
-// A PIN on restart must not be bypassed by running a program instead, so these are guarded by every action. Other names
-// with SHELL in them (a printer's own SET_SHELLY_PLUG, say) are not.
+// Shell commands run a program on the host, which could bypass a PIN on restart, so they are guarded by every action.
+// Not every name with SHELL is one (SET_SHELLY_PLUG).
 const shellWord = /SHELL_COMMAND/
 
-// Jinja block tags that open a body (their end tag closes it) and the text of the tags themselves
 const jinjaTag = /(\{%.*?%\})/
 const jinjaBlockOpen = /^\{%-?\s*(if|for|macro|call|filter|with|raw)\b/i
 const jinjaBlockClose = /^\{%-?\s*end\w+/i
 
-// The words that may start a line once the template is rendered, each with the text it comes from. Text inside a jinja
-// block may not be rendered, so a word there can start the line. Text that comes after unconditional text on the line
-// cannot: it follows that text and is only a parameter or a message of the command. So the first word of every branch
-// counts when nothing unconditional comes before it (M117 a in {% if %}M117 a{% else %}FIRMWARE_RESTART{% endif %}, and
-// FIRMWARE_RESTART in the else branch), while the words after 'M117 ' in M117 {% if x %}Heating{% endif %} do not.
+// The words that may start a line once the template is rendered, each with the text it comes from. A jinja block may
+// not be rendered, so the first word of every branch counts until unconditional text comes before it: 'Heating' does
+// not count in M117 {% if x %}Heating{% endif %}.
 const lineStartWords = (line: string): { word: string; text: string }[] => {
     const starts: { word: string; text: string }[] = []
     let depth = 0
@@ -622,9 +593,7 @@ const lineStartWords = (line: string): { word: string; text: string }[] => {
     return starts
 }
 
-// Functions that only compute a value or write a message, so a call to one of them is not guarded. The list is small on
-// purpose: any other callee is guarded. range is for loops, action_respond_info and action_log write a message to the
-// interface, get reads a dictionary value, and the rest are conversions and arithmetic.
+// Functions that only compute a value or write a message. Any other callee is guarded, so keep the list small.
 const safeCallees = [
     'range',
     'action_respond_info',
@@ -640,13 +609,12 @@ const safeCallees = [
     'round',
     'abs',
 ]
-// Words that precede a parenthesis without calling it, as in x if (a) else y
+// precede a parenthesis without calling it, as in x if (a) else y
 const groupingKeywords = ['if', 'elif', 'else', 'and', 'or', 'not', 'in', 'is', 'for', 'while']
 
-// A call in a {...} is guarded when its callee runs gcode or code of unknown effect: a name with gcode, run_script or
-// action_call in its path, a name that is not in safeCallees, or a callee that is not a name at all (a subscript such
-// as printer.gcode['run' ~ '_script_from_command'](...), or a call of a call). Filters such as |default(200) are not
-// calls: the pipe in front is read as a capture, so no lookbehind is needed (Safari before 16.4 cannot parse one).
+// Guarded: a path with gcode, run_script or action_call, a name not in safeCallees, or a callee that is not a name
+// (printer.gcode['run' ~ '_script_from_command'](...)). The pipe of a filter such as |default(200) is read as a
+// capture, because Safari before 16.4 has no lookbehind.
 const isGuardedCallee = (callee: string): boolean => {
     if (callee === ']' || callee === ')' || callee === "'" || callee === '"') return true
     if (groupingKeywords.includes(callee)) return false
@@ -657,13 +625,11 @@ const isGuardedCallee = (callee: string): boolean => {
 const hasCall = (brace: string): boolean =>
     [...brace.matchAll(/(\|\s*)?([\w.]+|[\])'"])\s*\(/g)].some((m) => m[1] === undefined && isGuardedCallee(m[2]))
 
-// A {...} that calls a guarded function, or reads run_script, is guarded by every action, whatever the command word. It
-// runs code whose effect is not known here.
+// The effect of a guarded call is unknown, so it is guarded by every action, whatever the command word.
 const runsCode = (text: string): boolean =>
     [...text.matchAll(/\{[^{}]*\}/g)].some((brace) => /run_script/i.test(brace[0]) || hasCall(brace[0]))
 
-// A Jinja string with an escaped line break, such as "\n" inside {...}, is a new line once the template renders. The text
-// shows the command after it on the same line, so the body cannot be read as written and is guarded by every action.
+// An escaped line break inside {...} becomes a new line once rendered, so the body cannot be read as written.
 const escapedLineBreak = /\\(?:[nr]|x0[ad]|u000[ad]|01[25])/i
 const hasEscapedLineBreak = (text: string): boolean =>
     [...text.matchAll(/\{[^{}]*\}/g)].some((brace) => escapedLineBreak.test(brace[0]))
@@ -677,9 +643,8 @@ export const classifyGcode = (
     const found = new Set<KioskAction>()
     const guardAll = (): void => unclassified().forEach((action) => found.add(action))
 
-    // The command word of one statement. A word that is a template, or a shell command, is guarded by every action. A
-    // template in a parameter (M104 S{params.T}, SET_PIN ... VALUE={params.V}) does not reach here: the command is still
-    // known, and the parameters only feed values into it.
+    // A word that is a template or a shell command is guarded by every action. A template in a parameter (M104
+    // S{params.T}) does not reach here.
     const classifyWord = (command: string, text: string): void => {
         if (command.includes('{') || shellWord.test(command) || macros.shell.includes(command)) {
             guardAll()
@@ -690,14 +655,13 @@ export const classifyGcode = (
         if (hasOwn(gcodeActions, original)) gcodeActions[original].forEach((action) => found.add(action))
         if (hasOwn(gcodeActions, command)) gcodeActions[command].forEach((action) => found.add(action))
 
-        // UPDATE_DELAYED_GCODE runs the body of the delayed gcode it names, and only then. Without a readable body, what
-        // it runs is not known.
+        // runs the body of the delayed gcode it names; unknown without a readable body
         const delayed = command === DELAYED_KEY.trim()
         const key = delayed ? delayedKey(text) : command
         if (key !== null && hasOwn(macros.bodies, key)) {
             if (path.includes(key)) return
 
-            // A chain deeper than the limit is not followed, so what it runs is unknown and is guarded by every action
+            // a deeper chain is not followed, so what it runs is unknown
             if (depth >= MACRO_DEPTH_LIMIT) {
                 guardAll()
                 return
@@ -711,17 +675,14 @@ export const classifyGcode = (
             return
         }
 
-        // A word that is not known: a macro the configuration does not hold (the cache starts empty until the
-        // configuration has loaded), a typo, or a command of an extension. What it runs is not known, so it is guarded
-        // by every action. Renamed macros, the gcodeActions above and the listed commands are known and not guarded.
+        // An unloaded macro, a typo or an extension's command: guarded by every action.
         const known =
             hasOwn(macros.renamed, command) || hasOwn(gcodeActions, command) || isKnownCommand(command, macros.loaded)
         if (!known) guardAll()
     }
 
     script.split('\n').forEach((raw) => {
-        // Every remote call on the line is read. One the table does not list is not known to be harmless, so it is
-        // guarded by every action, the same as an unlisted request.
+        // an unlisted remote call is guarded by every action, the same as an unlisted request
         const remoteCalls = raw.match(/action_call_remote_method\([^)]*\)/gi) ?? []
         remoteCalls.forEach((call) => {
             const name = /^action_call_remote_method\(\s*["'](\w+)["']/i.exec(call)
@@ -732,7 +693,7 @@ export const classifyGcode = (
             }
         })
 
-        // Only a resolved remote call is removed. A remote call left in any other form is unresolved.
+        // a remote call left in any other form is unresolved
         const stripped = raw.replace(/\{\s*action_call_remote_method\([^)]*\)\s*\}/gi, ' ')
         if (/action_call_remote_method/i.test(stripped) || runsCode(stripped) || hasEscapedLineBreak(stripped)) {
             guardAll()
@@ -780,7 +741,7 @@ export const httpRequestMethod = (verb: string, path: string): string | null => 
     if (upper === 'DELETE' && clean === DIRECTORY_PATH) return 'server.files.delete_directory'
     if (upper === 'DELETE' && clean.startsWith(FILES_PATH)) return 'server.files.delete_file'
     if (upper === 'POST' && clean === DIRECTORY_PATH) return 'server.files.post_directory'
-    // the http path differs from the websocket method name, which is what the table classifies
+    // the http path differs from the websocket method name the table classifies
     if (upper === 'POST' && clean === DEVICE_POWER_PATH) return 'machine.device_power.post_device'
 
     return clean.replace(/^\/+/, '').replace(/\//g, '.')

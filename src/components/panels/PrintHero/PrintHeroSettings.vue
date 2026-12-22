@@ -1,6 +1,6 @@
 <template>
     <v-menu location="bottom end" :close-on-content-click="false" content-class="print-hero-settings" eager>
-        <!-- eager keeps the menu content in the DOM once it was closed, as Vuetify 2 did -->
+        <!-- eager keeps the menu content in the DOM once it was closed -->
         <template #activator="{ props }">
             <v-btn
                 icon

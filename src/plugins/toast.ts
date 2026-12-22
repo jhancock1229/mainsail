@@ -6,14 +6,10 @@ type ToastMethod = 'success' | 'error' | 'info' | 'warning'
 type ToastType = ToastMethod | 'default'
 
 /**
- * vue-toast-notification renders the message with innerHTML. Messages carry file names, Moonraker errors and other
- * server strings, so every toast goes through this wrapper:
- * - `success/error/info/warning/default(text)` and `open(text)` show the text as plain text (escaped, with its line
- *   breaks kept),
- * - `open({ message })` is for a message that is meant to be HTML: it is sanitised with `sanitizeHtml`, so the
- *   caller still escapes the server strings it puts into it.
+ * vue-toast-notification renders messages with innerHTML, and they carry file names and server strings. Plain strings
+ * are escaped; `open({ message })` is sanitised HTML, and its caller still escapes the server strings in it.
  */
-/** a plain text message as toast HTML: escaped, with its line breaks kept */
+/** escaped, with its line breaks kept */
 const textMessage = (message: unknown): string => escapeHtml(String(message ?? '')).replace(/\r\n|\r|\n/g, '<br>')
 
 export function createSafeToast(globalProps: Partial<ToastProps> = {}): ToastPluginApi {
@@ -38,11 +34,11 @@ export function createSafeToast(globalProps: Partial<ToastProps> = {}): ToastPlu
     }
 }
 
-/** Installs the escaping wrapper as `$toast`, in place of vue-toast-notification's own `ToastPlugin`. */
+/** installs the escaping wrapper as `$toast` */
 export const SafeToastPlugin: Plugin<[Partial<ToastProps>?]> = {
     install(app: App, globalProps: Partial<ToastProps> = {}) {
         const api = createSafeToast(globalProps)
-        // $toast is declared readonly for components; this is where it is set
+        // $toast is declared readonly for components
         Object.assign(app.config.globalProperties, { $toast: api })
         app.provide('$toast', api)
     },
@@ -50,11 +46,7 @@ export const SafeToastPlugin: Plugin<[Partial<ToastProps>?]> = {
 
 let api: ToastPluginApi | null = null
 
-/**
- * Toasts for code outside components (store actions, plugins), in place of the static `Vue.$toast` of Vue 2.
- * `useToast()` mounts its own container and needs no app instance. It is created on first use, so importing
- * this module has no side effect.
- */
+/** Toasts for code outside components. Created on first use, because `useToast()` mounts its own container. */
 function get(): ToastPluginApi {
     if (!api) api = createSafeToast({ duration: 3000 })
     return api

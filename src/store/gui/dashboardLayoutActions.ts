@@ -43,8 +43,7 @@ type Context = ActionContext<GuiState, RootState>
 
 const ITEMS_KEY = 'dashboard.namedLayouts.items'
 
-// Every action that takes a slot in the layout queue. An edit that dispatched one of them from inside the queue would
-// wait for a slot that only it can free, so these are refused as edits.
+// Refused as edits: dispatched from inside the queue, one would wait for the slot it holds.
 const queuedActions = [
     'editDashboardLayout',
     'createDashboardLayout',
@@ -60,8 +59,7 @@ const queuedActions = [
     'resetHomeArrangement',
 ]
 
-// The only actions an edit may name. Anything else is unknown and refused, not saved. saveSetting is not one of them:
-// an edit that could write any key would bypass the checks of the named edits.
+// The only actions an edit may name. saveSetting is left out: it could write any key and bypass the checks.
 const editableActions = [
     'saveStateLayout',
     'resetStateLayout',
@@ -70,8 +68,7 @@ const editableActions = [
     'setDashboardPanelDensity',
 ]
 
-// Why an edit cannot name an action: a queued action would wait on the queue the edit is already in, and anything
-// that is not an edit is unknown. Null when the edit may run.
+// null when the edit may run
 export const editRefusal = (action: string): 'queued' | 'unknown' | null => {
     if (queuedActions.includes(action)) return 'queued'
     if (!editableActions.includes(action)) return 'unknown'
@@ -81,7 +78,6 @@ export const editRefusal = (action: string): 'queued' | 'unknown' | null => {
 
 const isSame = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b)
 
-// Every dashboard.* setting a snapshot holds, as the writes that store it.
 const snapshotWrites = (snapshot: DashboardLayoutSnapshot): { name: string; value: unknown }[] => [
     ...Object.keys(snapshot.panels).map((key) => ({ name: `dashboard.${key}`, value: snapshot.panels[key] })),
     ...customLayoutStates.map((layoutState) => ({
@@ -92,7 +88,6 @@ const snapshotWrites = (snapshot: DashboardLayoutSnapshot): { name: string; valu
     { name: 'dashboard.panelDensity', value: snapshot.density },
 ]
 
-// Every write goes through the log: each is acknowledged by the server before it is applied, in order.
 const applySnapshot = async (log: LayoutWrites, snapshot: DashboardLayoutSnapshot): Promise<void> => {
     for (const { name, value } of snapshotWrites(snapshot)) await log.set(name, value)
 }
@@ -122,9 +117,8 @@ const syncDashboard = async ({ commit, state }: Pick<Context, 'commit' | 'state'
     return resolveNamedLayouts(fresh.namedLayouts).activeId === activeBefore ? 'updated' : 'active-changed'
 }
 
-// The writes of a switch to a stored layout: the outgoing layout is written whole, with its panels as they are now, then the
-// active pointer, then the incoming snapshot. Dashboard exception to the Home rule of writing only what changed: the dashboard
-// keeps one snapshot object per layout, so the outgoing layout's stored copy is rewritten in full on a switch.
+// Writes the outgoing layout, then the active pointer, then the incoming snapshot. The dashboard keeps one snapshot per
+// layout, so the outgoing copy is rewritten in full.
 const writeSwitch = async (log: LayoutWrites, context: Context, named: NamedLayouts, id: string): Promise<void> => {
     const { state } = context
     const fallback = getDefaultSnapshot()
@@ -145,7 +139,7 @@ const writeSwitch = async (log: LayoutWrites, context: Context, named: NamedLayo
 const switchLayout = async (context: Context, id: string): Promise<LayoutSaveResult> => {
     if (!isConnected()) return 'unavailable'
     if ((await syncDashboard(context)) === 'unavailable') return 'unavailable'
-    // The sync waits on the socket, which may have closed since the check above: checked again before the first write.
+    // the socket may have closed during the await
     if (!isConnected()) return 'unavailable'
 
     const named = resolveNamedLayouts(context.state.dashboard.namedLayouts)
@@ -157,10 +151,8 @@ const switchLayout = async (context: Context, id: string): Promise<LayoutSaveRes
     return 'failed' in outcome ? outcome.failed : 'saved'
 }
 
-// What a create writes, and what a failure puts back: the new layout's entry under items.<id>, and, when this dashboard never
-// had a stored layout, the entry and the active pointer of its only layout. When it is activated, the switch writes follow.
-// A refused create that wrote nothing returns before any write. A failure after the first write puts every write back, so
-// the new entry is removed by an acknowledged delete, and the pointer and panels return to what they were.
+// On a dashboard without stored layouts it also writes the entry and pointer of the only layout. A failure after the
+// first write puts every write back.
 const createLayout = async (
     context: Context,
     payload: { name: string; snapshot?: DashboardLayoutSnapshot; sourceId?: string; activate?: boolean }
@@ -174,11 +166,10 @@ const createLayout = async (
     if (requestedName === '') return { refused: 'name' }
     if (named.layouts.length >= MAX_NAMED_LAYOUTS) return { refused: 'limit' }
 
-    // When the new layout is also to be made active, the stored copy is read before anything is written. A failed read
-    // refuses the create with nothing written.
+    // read before anything is written, so a failed read refuses the create with nothing written
     const activate = payload.activate ?? true
     if (activate && (await readStoredSetting('dashboard')) === null) return { refused: 'unavailable' }
-    // The awaits above wait on the socket, which may have closed since the check at the top: checked before the first write.
+    // the socket may have closed during the awaits
     if (!isConnected()) return { refused: 'unavailable' }
 
     const fallback = getDefaultSnapshot()
@@ -235,7 +226,7 @@ const deleteLayout = async (context: Context, id: string): Promise<LayoutSaveRes
     if (index === -1 || named.layouts.length < 2) return 'saved'
 
     const outcome = await writeTogether(context, async (log) => {
-        // A deleted active layout is switched away from first, so the pointer never names a layout that is removed.
+        // switch away first, so the pointer never names a removed layout
         if (id === named.activeId) {
             const next = named.layouts[index + 1] ?? named.layouts[index - 1]
             await writeSwitch(log, context, named, next.id)
@@ -246,7 +237,6 @@ const deleteLayout = async (context: Context, id: string): Promise<LayoutSaveRes
     return 'failed' in outcome ? outcome.failed : 'saved'
 }
 
-// The writes that set the columns of a viewport to count. Every column the count changes is planned from the state read here.
 export const columnCountWrites = (state: GuiState, viewport: DashboardViewport, count: number): PlannedWrite[] => {
     const writes: PlannedWrite[] = []
     const keys = getAllColumnKeys(viewport)
@@ -280,8 +270,7 @@ export const columnCountWrites = (state: GuiState, viewport: DashboardViewport, 
     return writes
 }
 
-// The writes that remove one panel from every dashboard layout that holds it: the columns, the printer state layouts, its
-// density and each named layout's snapshot. Planned from the state read here, so a removal is one acknowledged operation.
+// Covers the columns, printer state layouts, density and each named layout's snapshot.
 export const panelRemovalWrites = (state: GuiState, panelName: string): PlannedWrite[] => {
     const writes: PlannedWrite[] = []
     const layouts = dashboardViewports.flatMap((viewport) => getAllColumnKeys(viewport))
@@ -323,9 +312,7 @@ export const panelRemovalWrites = (state: GuiState, panelName: string): PlannedW
     return writes
 }
 
-// Runs a plan of writes in the queue, for an action outside the dashboard edits (a macro group's removal). The dashboard is
-// synced first, and `plan` is called after the sync, so the writes are planned from the state as it is then: never from a copy
-// read before an earlier edit in the queue was acknowledged.
+// `plan` is called after the sync, so it never plans from a copy read before an earlier edit was acknowledged.
 export const planInOrder = (
     context: { commit: Context['commit']; state: GuiState },
     plan: (state: GuiState) => PlannedWrite[]
@@ -337,8 +324,6 @@ export const planInOrder = (
     })
 
 export const dashboardLayoutActions: ActionTree<GuiState, RootState> = {
-    // Every edit runs in the queue. Its writes are acknowledged one by one; the outcome is the one the edit reports, so a
-    // dropped write is a failure here and not 'saved'.
     editDashboardLayout(context, edit: { action: string; payload: unknown }): Promise<LayoutSaveResult> {
         if (editRefusal(edit.action) !== null) return Promise.resolve('invalid')
 
@@ -387,7 +372,7 @@ export const dashboardLayoutActions: ActionTree<GuiState, RootState> = {
         return writePlan(context, columnCountWrites(context.state, viewport, count))
     },
 
-    // Widths that are not valid are refused, not replaced: the caller shows the refusal.
+    // Invalid widths are refused, not replaced: the caller shows the refusal.
     setDashboardColumnWidths(context, payload: { viewport: string; widths: number[] }): Promise<LayoutSaveResult> {
         const viewport = payload.viewport
         if (!isDashboardViewport(viewport)) return Promise.resolve('invalid')

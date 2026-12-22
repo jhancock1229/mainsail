@@ -124,7 +124,7 @@ class MjpegstreamerAdaptive extends mixins(BaseMixin, WebcamMixin) {
     }
 
     refreshFrame() {
-        // the img element is gone after unmount, and a timer queued before it can still fire
+        // a timer queued before unmount can still fire
         if (!this.isVisible || !this.image) return
 
         if (this.timer !== null) {
@@ -139,7 +139,7 @@ class MjpegstreamerAdaptive extends mixins(BaseMixin, WebcamMixin) {
     }
 
     onLoad() {
-        // a load or error event can still arrive after unmount, when Vue 3 has set the template ref to null
+        // a load or error event can still arrive after unmount
         if (!this.image) return
 
         if (this.status !== 'connected') {

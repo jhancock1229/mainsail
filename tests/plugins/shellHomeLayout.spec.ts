@@ -62,7 +62,7 @@ import { buildShellSettingsTabs } from '@/components/shell/settingsTabs'
 
 const names = (columns: HomeArrangement | null): HomeBlockId[][] => (columns ?? []).map((column) => column.blocks)
 
-// mulberry32: a small seeded generator, so a randomised test is the same on every run.
+// mulberry32: seeded, so a randomised test is the same on every run
 const mulberry32 = (seed: number) => (): number => {
     seed = (seed + 0x6d2b79f5) | 0
     let t = Math.imul(seed ^ (seed >>> 15), seed | 1)
@@ -207,14 +207,13 @@ describe('normalizeArrangement', () => {
         expect(normalizeArrangement('idle', undefined)).toEqual(defaultHomeArrangement('idle'))
         expect(normalizeArrangement('idle', 'broken')).toEqual(defaultHomeArrangement('idle'))
         expect(normalizeArrangement('idle', [{ blocks: ['start'] }])).toEqual(defaultHomeArrangement('idle'))
-        // a repeated block is dropped and the empty columns take the default blocks of their positions
         expect(normalizeArrangement('printing', [{ blocks: ['job'] }, { blocks: ['job'] }, {}])).toEqual(
             defaultHomeArrangement('printing')
         )
     })
 
     it('keeps the valid columns when the one that is bad holds a required block', () => {
-        // the example from review: problem is required in error and cannot share a column, so column 1 becomes problem alone
+        // problem is required in error and cannot share a column
         const result = repairArrangement('error', [
             { mode: 'split', blocks: ['heat'] },
             { mode: 'tabs', blocks: ['problem', 'console'] },
@@ -308,7 +307,7 @@ describe('normalizeArrangement', () => {
             },
         })
 
-        // idle keeps its first column; the second and third were missing and are filled in
+        // idle's second and third columns were missing and are filled in
         expect(report.repairs).toEqual([
             {
                 state: 'idle',
@@ -387,8 +386,7 @@ describe('normalizeArrangement', () => {
     })
 
     it('places a required block by moving an optional block out of the way when no column has room', () => {
-        // Every column is valid, but problem scrolls and cannot share a column, so none can take it as it is. One block
-        // moves, the fewest possible: camera joins heat, and the column it leaves becomes problem alone.
+        // Problem cannot share a column, so camera joins heat and problem takes the freed column.
         const result = repairArrangement('error', [
             { mode: 'split', blocks: ['heat'] },
             { mode: 'split', blocks: ['events'] },
@@ -455,7 +453,7 @@ describe('normalizeArrangement', () => {
     })
 
     it('fits a stored tab strip that is too wide for its column: a split when the split fits', () => {
-        // events, console and heat are too wide as tabs in the narrowest column, and fit as a split of the error screen
+        // events, console and heat are too wide as tabs, and fit as a split of the error screen
         const stored: HomeArrangement = [
             { mode: 'tabs', blocks: ['events', 'console', 'heat'] },
             { mode: 'split', blocks: ['problem'] },
@@ -478,7 +476,7 @@ describe('normalizeArrangement', () => {
     })
 
     it('drops the block that overflows a stored tab strip that cannot be a split, and keeps the rest', () => {
-        // start and ready are too tall as a split and too wide as tabs, so ready, which overflows, is dropped
+        // neither a split nor tabs fit, so ready, which overflows, is dropped
         const strip: HomeArrangement = [
             { mode: 'split', blocks: ['last'] },
             { mode: 'tabs', blocks: ['start', 'ready'] },
@@ -510,8 +508,7 @@ describe('normalizeArrangement', () => {
     })
 
     it('reads a split that is too tall and cannot be tabs as a column that can be saved, so a later edit succeeds', () => {
-        // The example from review: start and ready are too tall as a split and too wide as tabs. The column is repaired,
-        // and the state then accepts an edit to another column.
+        // start and ready fit neither as a split nor as tabs
         const stored: HomeArrangement = [
             { mode: 'split', blocks: ['start', 'ready'] },
             { mode: 'split', blocks: ['camera'] },
@@ -535,7 +532,6 @@ describe('normalizeArrangement', () => {
     })
 
     it('never reads an arrangement that the save check would refuse, and reading it again changes nothing', () => {
-        // A seeded generator, so that every run reads the same random stored values, in every state.
         const random = mulberry32(20260612)
         const pick = <T>(items: readonly T[]): T => items[Math.floor(random() * items.length)]
         const allIds: string[] = [...homeBlocks.map((block) => block.id), 'nonsense']
@@ -627,8 +623,7 @@ describe('making room for a required block on read', () => {
     ]
 
     it('keeps the six blocks of a review print that lacks its job by dropping one optional block, and names its column', () => {
-        // The job cannot share a column with any other block, and no placement of all seven keeps them. The last optional
-        // block in reading order, events in column 3, is dropped, and the repair reports the columns that changed.
+        // Job cannot share a column, so the last optional block (events in column 3) is dropped.
         const result = repairArrangement('printing', review)
 
         expect(result.reset).toBe(false)
@@ -706,7 +701,6 @@ describe('the placement search', () => {
             job.height = height
         }
 
-        // The catalogue is back as it was, and the same input reads the same result as before the change.
         expect(repairArrangement('printing', review)).toEqual(first)
     })
 })
@@ -745,7 +739,7 @@ describe('editing an arrangement', () => {
     it('adds a block as a split when it fits and as tabs when it does not', () => {
         expect(addBlock('idle', idle, 0, 'heat')?.[0]).toEqual({ mode: 'split', blocks: ['start', 'heat'] })
         expect(addBlock('idle', idle, 1, 'heat')?.[1]).toEqual({ mode: 'tabs', blocks: ['ready', 'heat'] })
-        // four tabs do not fit the narrowest column, and a split of them would be too tall
+        // neither tabs nor a split of four fit
         expect(addBlock('idle', idle, 2, 'heat')).toBeNull()
     })
 
@@ -783,7 +777,7 @@ describe('editing an arrangement', () => {
 
         expect(setColumnMode('printing', printing, 1, 'split')?.[1].mode).toBe('split')
         expect(setColumnMode('printing', printing, 1, 'tabs')?.[1].mode).toBe('tabs')
-        // heat, spool and events as tabs are about 270px wide, more than the narrowest column has
+        // as tabs about 270px wide, more than the narrowest column has
         expect(setColumnMode('printing', printing, 2, 'tabs')).toBeNull()
 
         const crowded: HomeArrangement = [
@@ -819,8 +813,8 @@ describe('listColumnChoices', () => {
     })
 
     it('offers the tab strips that fit the narrowest column, and not the ones that do not', () => {
-        // camera and console: 6 + 7 letters. 13 x 8px x 1.3 = 135.2px, plus 2 x 28px of padding and a 4px gap = 195.2px
-        // start and ready: 13 + 9 letters. 22 x 8px x 1.3 = 228.8px, plus 2 x 28px and a 4px gap = 288.8px, over 259px
+        // camera and console: 13 letters x 8px x 1.3 + 2 x 28px padding + 4px gap = 195.2px start and ready: 22 x 8px x
+        // 1.3 + 2 x 28px + 4px = 288.8px, over 259px
         const offered = listColumnChoices('idle', 'tabs').map((blocks) => [...blocks].sort().join())
 
         expect(offered).toContain('camera,console')
@@ -829,7 +823,6 @@ describe('listColumnChoices', () => {
     })
 
     it('measures each tab label from the English strings', () => {
-        // the label lengths are the ones in en.json, so a label that changes there is noticed here
         homeBlocks.forEach((block) => {
             const label = en.Shell.Home.Blocks[block.id as keyof typeof en.Shell.Home.Blocks]
             expect(homeLabelLengths[block.id], block.id).toBe(label.length)
@@ -982,7 +975,7 @@ describe('export and import', () => {
     })
 
     it('exports a layout that was repaired on read, and imports it back as the same repaired layout', () => {
-        // idle's second column is a tab strip that is too wide and too tall as a split, so it is repaired on read
+        // neither tabs nor a split of idle's second column fit, so it is repaired on read
         const stored = resolveHomeLayouts({
             items: {
                 a: {
@@ -1020,7 +1013,7 @@ describe('export and import', () => {
 
         const result = importOf(data)
 
-        // The tab strip of start and ready is too wide, and a split of them is too tall, so column 2 keeps its first block.
+        // neither tabs nor a split fit, so column 2 keeps its first block
         expect(result).toEqual({
             ok: true,
             name: 'Calibration',
@@ -1068,27 +1061,23 @@ describe('export and import', () => {
     })
 
     it('imports an arrangement the way the screen reads it: what can be shown is kept and the rest is repaired', () => {
-        // a split that is too tall becomes tabs, as it does on read
         const tooTall = exported()
         tooTall.layout.states.idle[0] = { mode: 'split', blocks: ['ready', 'spool'] }
         const imported = importOf(tooTall)
         expect(imported).toMatchObject({ ok: true, repairs: [{ state: 'idle', reset: false, columns: [1] }] })
         expect(imported.ok && imported.layout.states.idle[0]).toEqual({ mode: 'tabs', blocks: ['ready', 'spool'] })
 
-        // an unknown block is dropped, and the column is repaired
         const unknown = exported()
         unknown.layout.states.idle[0] = { mode: 'split', blocks: ['<script>'] }
         expect(importOf(unknown)).toMatchObject({ ok: true, repairs: [{ state: 'idle', reset: false, columns: [1] }] })
 
-        // an extra key of a column is not part of the arrangement, so nothing is repaired
         const extraKey = exported()
         extraKey.layout.states.idle[0] = { mode: 'split', blocks: ['ready'], onclick: 'x' }
         expect(importOf(extraKey)).toMatchObject({ ok: true, repairs: [] })
     })
 
     it('imports a print whose job is missing with the job placed and one optional block dropped, as the screen reads it', () => {
-        // The default printing arrangement with its job column replaced by macros: the job has no column of its own, so
-        // the last optional block in reading order (events) is dropped to make room, and the import keeps the rest.
+        // the job has no column, so the last optional block (events) is dropped to make room
         const missingJob = exported()
         missingJob.layout.states.printing[0] = { mode: 'split', blocks: ['macros'] }
 
@@ -1113,7 +1102,6 @@ describe('export and import', () => {
     })
 
     it('imports a state stored as null as not stored: the default is kept and nothing is refused or reported', () => {
-        // The screen shows the default for a state that is null, so the import does the same.
         const missing = exported()
         missing.layout.states.error = null
 

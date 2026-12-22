@@ -225,23 +225,16 @@ export const classicPathFor = (path: string): string | null => {
     return legacy ?? '/'
 }
 
-/**
- * Only the Interface setting chooses the shell. No screen width forces Classic: phones and other narrow screens get New
- * in its compact layout (see resolveShellLayout), and Helm keeps its own small-screen layout.
- */
+/** Only the Interface setting chooses the shell: no screen width forces Classic (see resolveShellLayout). */
 export const resolveInterfaceShell = (setting: unknown): InterfaceShell => {
     if (setting === 'helm') return 'helm'
 
     return setting === 'classic' ? 'classic' : DEFAULT_INTERFACE_SHELL
 }
 
-/** The new interfaces share the shell tokens, styles and page content. */
 export const usesShellStyles = (shell: InterfaceShell): boolean => shell !== 'classic'
 
-/**
- * Helm keeps five destinations in the bar (Miller, Serial Position: Home first,
- * the rarely used Machine last) and puts Settings behind a gear at the far end.
- */
+/** Machine is last because it is rarely used; Settings sits behind a gear at the far end. */
 export const helmDockPages = ['home', 'print', 'tune', 'fix', 'machine'] as const
 export type HelmDockPageId = (typeof helmDockPages)[number]
 

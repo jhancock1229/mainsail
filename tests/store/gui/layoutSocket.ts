@@ -2,14 +2,12 @@ import { vi, type Mock } from 'vitest'
 import { ReplyTimeoutError } from '@/plugins/replyTimeout'
 import { isRecord } from '@/plugins/helpers'
 
-// A stand-in for the socket with the behaviour of the real client, so a test can drop what the real client would drop.
-//  - emit sends silently: a message is dropped without a sign when the socket is closed or the test drops it.
-//  - Like Moonraker, a delete of a nested key that is not stored is answered with 404, and a delete of a top-level key that is
-//    not stored succeeds. A get of a missing key is answered with 404 too.
-//  - emitAndWait rejects at once when the socket is closed. When the test drops a request, or loses its reply, it never settles
-//    on its own: it rejects with a ReplyTimeoutError only when the caller's timeout runs out, as the real client does. Such a
-//    test uses fake timers.
-// Every write the store sends is recorded in `sent`, dropped or not, so an assertion sees what the store attempted.
+// Stand-in for the socket with the behaviour of the real client and Moonraker:
+//  - emit drops a message silently when the socket is closed.
+//  - a get, or a delete of a nested key, that is not stored is answered with 404; a delete of a top-level key succeeds.
+//  - emitAndWait rejects when the socket is closed. A dropped request or lost reply rejects with a ReplyTimeoutError
+//    only when the timeout runs out, so such a test uses fake timers.
+// `sent` records every write, dropped or not.
 export interface LayoutWrite {
     key: string
     value?: unknown
@@ -20,19 +18,18 @@ export interface LayoutSocket {
     emitAndWait: Mock<(method: string, params: LayoutWrite, options?: { timeout?: number }) => Promise<unknown>>
     sent: Mock<(method: string, params: LayoutWrite) => void>
     isConnected: () => boolean
-    // true closes the socket: emit drops every message and emitAndWait rejects.
+    // true closes the socket: emit drops every message and emitAndWait rejects
     closed: boolean
-    // Decides whether a write is dropped, from its method and params. Null drops nothing. A test that drops one write keeps its
-    // own flag, so the restore that follows is not dropped too.
+    // Null drops nothing. A test that drops one write keeps its own flag, so the restore is not dropped too.
     dropWhere: ((method: string, params: LayoutWrite) => boolean) | null
-    // Decides whether a write is applied but its reply is lost: the server stored it, the caller hears nothing.
+    // the write is applied, but its reply is lost
     loseReply: ((method: string, params: LayoutWrite) => boolean) | null
 }
 
-// Applies a write that got through, to whatever stands in for the database. Local state is changed by the store itself.
+// applies a write that got through to the stand-in database
 export type WriteApplier = (method: string, params: LayoutWrite) => void
 
-// The value stored at a dotted key: the first part is read as `read` reads a top-level key, and the rest is walked in it.
+// `read` answers a top-level key; the rest of the dotted key is walked in its value
 const storedAt = (read: (key: string) => unknown, key: string): unknown => {
     const [root, ...rest] = key.split('.')
 
@@ -50,7 +47,7 @@ export const layoutSocket = (read: (key: string) => unknown, apply: WriteApplier
         loseReply: null,
     }
 
-    // Records the write, then applies it unless the test drops it. Returns false when it was dropped.
+    // Returns false when the write was dropped.
     const transmit = (method: string, params: LayoutWrite): boolean => {
         socket.sent(method, params)
         if (socket.dropWhere?.(method, params) === true) return false

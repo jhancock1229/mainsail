@@ -841,7 +841,7 @@ class ConfigFilesPanel extends mixins(BaseMixin, ThemeMixin) {
         ]
     }
 
-    // The rows are sorted in `sortedFiles` (directories first), so the table must keep the order it receives.
+    // rows arrive sorted from `sortedFiles` (directories first), so the table must keep their order
     get presortedKeySort() {
         return { filename: () => 0, size: () => 0, modified: () => 0 }
     }
@@ -987,7 +987,7 @@ class ConfigFilesPanel extends mixins(BaseMixin, ThemeMixin) {
                 .then((svg) => {
                     this.dialogImage.show = true
                     this.dialogImage.item.name = item.filename
-                    // an SVG file from the config directory can carry scripts and event handlers
+                    // an SVG file can carry scripts and event handlers
                     this.dialogImage.item.svg = sanitizeSvgMarkup(svg)
                 })
 

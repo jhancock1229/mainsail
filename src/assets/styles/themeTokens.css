@@ -1,7 +1,5 @@
-/* Vuetify 3 teleports overlays (dialogs, menus, snackbars) out of .v-application into a .v-overlay-container on the
-   body, so their rules are keyed on the html attribute alone. A dialog's box is the .v-overlay__content child of the
-   .v-dialog overlay, with the card inside it. The token variables are set on .v-application, which the teleported
-   overlays are not inside, so their rules fall back to Vuetify's own 4px until the variables reach the html element. */
+/* Overlays are teleported out of .v-application, so their rules are keyed on the html attribute alone and fall back to
+   Vuetify's 4px where the token variables are missing. */
 html[data-theme-radius] .v-application .v-card {
     border-radius: var(--theme-radius);
 }
@@ -28,8 +26,7 @@ html[data-theme-radius] .v-application .command-palette__card {
     border-radius: var(--theme-radius) !important;
 }
 
-/* Vuetify 3 has no fab and no tile button: rounded="0" (tile) and named roundings are rounded-<value> classes, and
-   rounded="true" is .v-btn--rounded. Buttons inside a group take the group's corners. */
+/* rounded="0" (tile) and named roundings are rounded-<value> classes. Buttons in a group take the group's corners. */
 html[data-theme-radius]
     .v-application
     .v-btn:not(.v-btn--icon):not(.v-btn--rounded):not([class*='rounded-']):not(
@@ -38,7 +35,7 @@ html[data-theme-radius]
     border-radius: var(--theme-radius-control);
 }
 
-/* An outlined or solo field draws its outline from the .v-field's own radius, which the outline parts inherit. */
+/* The outline parts inherit the .v-field's radius. */
 html[data-theme-radius] .v-application ._btn-group,
 html[data-theme-radius] .v-application .v-btn-group,
 html[data-theme-radius] .v-application .v-btn-toggle,

@@ -9,13 +9,12 @@
             :height="panelToolbarHeight"
             class="panel-toolbar"
             :style="toolbarStyle">
-            <!-- no `density` here: Vuetify 3 subtracts 16px from `height` for density="compact" (Vuetify 2 `dense`
-                 was 48px), so the default density keeps the 48px toolbar -->
+            <!-- no `density`: Vuetify subtracts 16px from `height` for density="compact" -->
             <slot name="buttons-left" />
             <v-toolbar-title class="d-flex align-center">
                 <slot v-if="hasIconSlot" name="icon" />
                 <v-icon v-if="icon !== null && !hasIconSlot" start>{{ icon }}</v-icon>
-                <!-- `subheading` is a Mainsail hook (shell.css, demo specs); text-subtitle-1 is the Vuetify 3 type style -->
+                <!-- `subheading` is a Mainsail hook (shell.css, demo specs) -->
                 <!-- eslint-disable-next-line vuetify/no-deprecated-typography -- a Mainsail hook class, not Vuetify typography -->
                 <span v-if="title" class="subheading text-subtitle-1">{{ title }}</span>
             </v-toolbar-title>
@@ -84,10 +83,7 @@ class Panel extends mixins(BaseMixin) {
         return output
     }
 
-    /**
-     * Vuetify 3 applies the `height` prop to `.v-toolbar__content` only, so the light theme's border made the toolbar
-     * 49px. The height on the toolbar itself (border-box) keeps the Vuetify 2 size.
-     */
+    /** Vuetify sets `height` on `.v-toolbar__content` only, so a border would make the toolbar 49px. */
     get toolbarStyle() {
         const style: Record<string, string> = { height: `${this.panelToolbarHeight}px` }
         if (!this.$vuetify.theme.global.current.dark) style.borderBottom = '1px solid #A8A8A8'
@@ -123,7 +119,6 @@ export default toNative(Panel)
 </style>
 
 <style>
-/* Vuetify 2 spacing: 16px start padding on the content (none at the end here), no margin and no growth on the title */
 .v-card.panel .v-toolbar__content {
     padding-left: 16px;
     padding-right: 0;

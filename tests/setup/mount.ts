@@ -2,21 +2,13 @@ import { mount, type ComponentMountingOptions } from '@vue/test-utils'
 import { defineComponent, h, type Component, type Plugin } from 'vue'
 import { toNative } from 'vue-facing-decorator'
 
-/**
- * Test helpers for Vue 3 components (B1). They replace the Vue 2 patterns the specs used before:
- * `new X({ propsData })`, `new Vue({ render }).$mount()` and `X.options.methods`.
- */
-
 type Options = {
     methods?: Record<string, (...args: never[]) => unknown>
     computed?: Record<string, unknown>
     extends?: Options
 }
 
-/**
- * The options object of a compiled component (what `toNative` returns), with the methods and computed of the class and
- * of the classes it extends merged in, so a spec can call a method against a stand-in for `this`.
- */
+/** The options of a compiled component, inherited methods and computed included, to call with a stand-in for `this`. */
 export function componentOptions<M = Record<string, (...args: never[]) => unknown>>(
     component: unknown
 ): { methods: M; computed: Record<string, unknown> } {
@@ -29,9 +21,7 @@ export function componentOptions<M = Record<string, (...args: never[]) => unknow
     return { methods: methods as M, computed }
 }
 
-/**
- * Mounts a component with @vue/test-utils. `plugins` are installed on the test app (store, i18n stand-ins and so on).
- */
+/** `plugins` are installed on the test app. */
 export function mountComponent<T extends Component>(
     component: T,
     options: ComponentMountingOptions<T> & { plugins?: Plugin[] } = {}
@@ -43,9 +33,7 @@ export function mountComponent<T extends Component>(
     } as ComponentMountingOptions<T>)
 }
 
-/**
- * Mounts a decorated mixin class on its own, as a renderless component, and returns its instance.
- */
+/** Mounts a mixin class on its own, as a renderless component, and returns its instance. */
 export function mountMixin<T>(
     mixin: unknown,
     options: ComponentMountingOptions<Component> & { plugins?: Plugin[] } = {}

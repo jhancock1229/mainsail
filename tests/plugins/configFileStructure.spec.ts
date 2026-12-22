@@ -43,7 +43,7 @@ describe('parseConfigFileStructure', () => {
 })
 
 describe('configFileStructureKey', () => {
-    // the editor keeps its tree when the key is unchanged, so typing a value must not change it
+    // the editor keeps its tree while the key is unchanged
     it('stays the same when only values change and changes with the structure', () => {
         const key = configFileStructureKey(parseConfigFileStructure(cfg))
 

@@ -10,7 +10,7 @@ describe('SliderCommit', () => {
         return { commit, slider: new SliderCommit(commit, 250) }
     }
 
-    // Vuetify 3 emits no `end` for the keyboard, so arrow keys only send update:modelValue
+    // Vuetify emits no `end` for the keyboard
     it('commits each key press by default, like the change event of Vuetify 2', () => {
         const commit = vi.fn()
         const slider = new SliderCommit(commit)
@@ -58,7 +58,7 @@ describe('SliderCommit', () => {
         expect(commit).not.toHaveBeenCalled()
     })
 
-    // a click on the track moves the thumb (update:modelValue) before Vuetify emits `start` with the new value
+    // update:modelValue comes before `start`
     it('commits a click on the track once', () => {
         const commit = vi.fn()
         const slider = new SliderCommit(commit)

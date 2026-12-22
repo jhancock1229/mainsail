@@ -3,8 +3,7 @@ import { createI18n } from 'vue-i18n'
 const locale = (import.meta.env.VUE_APP_I18N_LOCALE as string) || 'en'
 export const fallbackLocale = (import.meta.env.VUE_APP_I18N_FALLBACK_LOCALE as string) || 'en'
 
-// Composition mode with global injection: `$t` stays available in every component (vue-i18n 11
-// deprecates the Legacy API and removes `$tc`).
+// Composition mode: vue-i18n 11 deprecates the Legacy API.
 const i18n = createI18n({
     legacy: false,
     globalInjection: true,
@@ -16,7 +15,7 @@ const i18n = createI18n({
 
 export default i18n
 
-// One lazily loaded chunk per locale file.
+// one lazily loaded chunk per locale file
 const localeLoaders = import.meta.glob<{ default: Record<string, unknown> }>('../locales/*.json')
 
 const loadedLocales = new Set<string>()
@@ -34,10 +33,8 @@ async function loadLocaleMessages(lang: string): Promise<void> {
 }
 
 /**
- * Loads the messages of a locale and selects it. The fallback locale (English) is always loaded as well: a key that the
- * selected locale lacks is shown in English, not as the key. A locale that cannot be loaded (unknown, or its chunk failed
- * to load) is not selected: the fallback locale is used instead. Returns the locale that is now selected.
- * Only the latest call selects a locale: an earlier call that completes later (a slower chunk) changes nothing.
+ * Loads a locale and selects it, or the fallback locale when it fails to load. The fallback is always loaded for
+ * missing keys. Only the latest call selects a locale. Returns the selected locale.
  */
 let latestRequest = 0
 
@@ -57,14 +54,14 @@ export async function setAndLoadLocale(lang: string): Promise<string> {
         selected = fallbackLocale
     }
 
-    // a newer call was made meanwhile: its result stands, success or failure of this one alike
+    // a newer call was made meanwhile: its result stands
     if (request !== latestRequest) return i18n.global.locale.value
 
     i18n.global.locale.value = selected
     return selected
 }
 
-// Tests only: forget which locales were loaded.
+// tests only
 export function resetLoadedLocales(): void {
     loadedLocales.forEach((lang) => i18n.global.setLocaleMessage(lang, {}))
     loadedLocales.clear()

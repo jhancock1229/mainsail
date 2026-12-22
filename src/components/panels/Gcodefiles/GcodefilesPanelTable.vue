@@ -16,7 +16,7 @@
         show-select
         @update:sort-by="updateSortBy"
         @update:items-per-page="countPerPage = $event">
-        <!-- a server table: the panel filters, sorts (directories first) and pages the files itself, see sortedFiles -->
+        <!-- the panel filters, sorts and pages the files itself, see sortedFiles -->
         <template #no-data>
             <div class="text-center">{{ $t('Files.Empty') }}</div>
         </template>
@@ -100,7 +100,7 @@ class GcodefilesPanelTable extends mixins(BaseMixin, GcodefilesMixin) {
 
     get tableHeaders() {
         return this.filteredHeaders.map((header) => ({
-            // the thumbnail column has no value; a data table column needs a key
+            // a data table column needs a key
             key: header.value || 'thumbnail',
             title: header.text,
             sortable: header.sortable ?? true,
@@ -114,7 +114,7 @@ class GcodefilesPanelTable extends mixins(BaseMixin, GcodefilesMixin) {
         return [{ key: this.sortBy, order: this.sortDesc ? ('desc' as const) : ('asc' as const) }]
     }
 
-    // the search matches a file when one of the visible text columns contains every word (Vuetify 2 custom-filter)
+    // every word must be found in one of the visible text columns
     get filteredFiles(): FileStateGcodefile[] {
         const search = this.search?.trim()
         if (!search) return this.files

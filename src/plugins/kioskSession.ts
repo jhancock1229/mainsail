@@ -30,7 +30,7 @@ const readDeviceMode = (): KioskDeviceMode => {
     }
 }
 
-// Another tab changed the stored choice: the guard reads the new mode from the next request on
+// another tab changed the stored choice
 export const onKioskStorage = (event: { key: string | null }): void => {
     if (event.key === null || event.key === DEVICE_MODE_KEY) {
         kioskSession.deviceMode = readDeviceMode()
@@ -59,8 +59,7 @@ const storePinAttempts = (): void => {
     }
 }
 
-// The session is created when the module loads. Modules that import it are also loaded where there is no window, such as
-// the unit tests that run in node, so the module must load there too.
+// this module is also loaded without a window (unit tests in node)
 const hasWindow = typeof window !== 'undefined'
 
 const detectTouch = (): boolean => {
@@ -96,15 +95,14 @@ export const setKioskDeviceMode = (mode: 'on' | 'off'): void => {
     }
 }
 
-// Touch mode that is on while this device has no stored choice is remembered as the choice (see deviceModeToRemember)
+// see deviceModeToRemember
 export const rememberKioskApplied = (active: boolean): void => {
     const remembered = deviceModeToRemember(active, kioskSession.deviceMode)
     if (remembered !== null) setKioskDeviceMode(remembered)
 }
 
-// Reads ?kiosk= once per page load. Returns what it asked for, so the caller can wait for a leave that needs the PIN.
-// ?kiosk=on can enable touch mode without the PIN, because whoever set the URL is the owner. Leaving touch mode from the
-// URL (?kiosk=off) still goes through the PIN, see urlKioskRequest.
+// Reads ?kiosk= once per page load. ?kiosk=on needs no PIN: whoever set the URL is the owner. For off, see
+// urlKioskRequest.
 export const takeKioskUrlRequest = (search: string, active: boolean): UrlKioskRequest => {
     if (kioskSession.urlParameterApplied) return null
     kioskSession.urlParameterApplied = true

@@ -137,10 +137,6 @@ class HelmBar extends mixins(ShellPrintMixin, CommandPaletteMixin) {
 
     @Ref() readonly palette!: InstanceType<typeof TheCommandPalette>
 
-    /**
-     * Each destination pairs its label with a picture of what it is: a house for Home, a printer for Print, and so on
-     * (Jakob's Law: people recognise these from other tools). The label stays, so nothing has to be learned.
-     */
     mdiHomeOutline = mdiHomeOutline
     mdiFolderOutline = mdiFolderOutline
     mdiPrinter3d = mdiPrinter3d
@@ -156,7 +152,6 @@ class HelmBar extends mixins(ShellPrintMixin, CommandPaletteMixin) {
         }))
     }
 
-    /** Goal-Gradient and Doherty: progress stays visible on every page, not only on Home. */
     get showJob(): boolean {
         return this.klipperState === 'ready' && ['printing', 'paused'].includes(this.shellHomeState)
     }
@@ -165,7 +160,7 @@ class HelmBar extends mixins(ShellPrintMixin, CommandPaletteMixin) {
         return this.$t('Shell.States.' + this.shellHomeState).toString()
     }
 
-    /** Empty while warming up, because there is no real progress or estimate yet. */
+    /** Empty while warming up: there is no real progress or estimate yet. */
     get jobProgress(): string {
         if (this.printIsWarmingUp) return ''
 
@@ -231,7 +226,6 @@ export default toNative(HelmBar)
 .helm-bar {
     position: relative;
     display: grid;
-    /* The name takes what is left; the destinations and the tools are as wide as they need to be, so they never overlap. */
     grid-template-columns: minmax(0, 1fr) auto auto auto;
     align-items: center;
     gap: 16px;
@@ -245,7 +239,6 @@ export default toNative(HelmBar)
     align-items: center;
     gap: 4px;
     min-width: 0;
-    /* Anything too wide for the column is clipped here and never reaches the dock. */
     overflow: hidden;
     overflow: clip;
     overflow-clip-margin: 4px;
@@ -415,7 +408,6 @@ export default toNative(HelmBar)
     display: none;
 }
 
-/* The emergency stop sits in the top right corner, the easiest place to hit (Fitts). */
 .helm-bar__stop {
     min-height: 48px;
     min-width: 96px;
@@ -437,7 +429,6 @@ export default toNative(HelmBar)
     opacity: 0.5;
 }
 
-/* Narrow windows: the search shrinks to an icon and the chip drops the state word. */
 @media (max-width: 1180px) {
     .helm-bar {
         gap: 8px;
@@ -473,7 +464,7 @@ export default toNative(HelmBar)
         display: none;
     }
 
-    /* Hidden visually but still read aloud; a paused print keeps its state word. */
+    /* hidden visually but still read aloud */
     .helm-bar__job:not(.helm-bar__job--paused) .helm-bar__job-state:not(:last-child) {
         position: absolute;
         width: 1px;
@@ -484,10 +475,7 @@ export default toNative(HelmBar)
     }
 }
 
-/*
- * Narrow screens: the destinations move to a bar at the bottom, where a thumb reaches them (Fitts), the
- * emergency stop stays in the top corner, and the rarely used tools are left to Settings.
- */
+/* Narrow screens: the destinations move to a bar at the bottom, within reach of a thumb. */
 @media (max-width: 959px) {
     .helm-bar {
         grid-template-columns: minmax(0, 1fr) auto auto;
@@ -506,7 +494,7 @@ export default toNative(HelmBar)
         font-size: 14px;
     }
 
-    /* In the stacked layout the chip cannot reach the dock, so it need not be clipped; this widens its tap area. */
+    /* Not clipped: this widens the tap area. */
     .helm-bar__name {
         overflow: visible;
     }
@@ -561,7 +549,7 @@ export default toNative(HelmBar)
     }
 }
 
-/* Small landscape displays: the name and the chip share a row, and the bars give height back to the page. */
+/* small landscape displays */
 @media (max-width: 959px) and (orientation: landscape) {
     .helm-bar__name {
         flex-direction: row;
@@ -598,7 +586,7 @@ export default toNative(HelmBar)
     }
 }
 
-/* A 320 x 240 or 480 x 272 display: every pixel of height counts, so the bars give back a few more. */
+/* 320x240 and 480x272 displays */
 @media (max-width: 959px) and (max-height: 300px) {
     .helm-bar__tools :deep(.v-btn),
     .helm-bar__settings {
@@ -648,7 +636,7 @@ export default toNative(HelmBar)
     font-size: 20px;
 }
 
-/* On a phone the destinations stack their picture above the label, so five fit across the bottom bar. */
+/* phones: picture above the label, so five fit */
 @media (max-width: 959px) {
     .helm-bar__dock .helm-bar__link {
         flex-direction: column;
@@ -656,10 +644,7 @@ export default toNative(HelmBar)
     }
 }
 
-/*
- * Between 960 and 1599 px the top bar is full: its destinations and its Stop button keep their labels and lose their
- * pictures, so the tools keep their 44 px targets (the Settings button was 20 px wide with the pictures).
- */
+/* The bar is full here: dropping the pictures keeps the tools at their 44px targets. */
 @media (min-width: 960px) and (max-width: 1599px) {
     .helm-bar__dock .helm-bar__link-icon,
     .helm-bar__stop-icon {
@@ -667,14 +652,13 @@ export default toNative(HelmBar)
     }
 }
 
-/* The icons are SVGs that Vuetify draws at 24 px; set the SVG itself, not only the wrapper. */
+/* Vuetify draws the SVG itself at 24px. */
 .helm-bar__link-icon :deep(svg),
 .helm-bar__stop-icon :deep(svg) {
     width: 20px;
     height: 20px;
 }
 
-/* On the smallest screens (320 px wide) the Stop button keeps its word and loses its picture, so it fits. */
 @media (max-width: 359px) {
     .helm-bar__stop-icon {
         display: none;

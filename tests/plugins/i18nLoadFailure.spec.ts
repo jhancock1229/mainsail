@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import i18n, { setAndLoadLocale } from '@/plugins/i18n'
 import en from '@/locales/en.json'
 
-// The German chunk fails to load (a network error while fetching it, for example).
 vi.mock('@/locales/de.json', () => {
     throw new Error('Failed to fetch dynamically imported module')
 })

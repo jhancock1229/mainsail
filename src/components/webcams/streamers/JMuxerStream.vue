@@ -83,7 +83,7 @@ class JMuxerStreamer extends mixins(BaseMixin, WebcamMixin) {
             })
         )
 
-        // the events of a websocket that was replaced or closed are ignored: its frames must not reach the new muxer
+        // ignore events of a replaced websocket: its frames must not reach the new muxer
         const ws = markRaw(new WebSocket(this.url))
         this.ws = ws
         ws.binaryType = 'arraybuffer'
@@ -103,7 +103,6 @@ class JMuxerStreamer extends mixins(BaseMixin, WebcamMixin) {
         })
     }
 
-    // closes the websocket and the muxer of the running stream
     stop() {
         if (this.ws !== null) {
             this.ws.close()

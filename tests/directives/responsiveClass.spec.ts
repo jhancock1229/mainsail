@@ -68,7 +68,6 @@ describe('responsive-class directive', () => {
 
     it('uses the conditions of the latest render', async () => {
         const limit = ref(100)
-        // each render binds a new function that holds the limit of that render
         const wrapper = mountWith(() => {
             const current = limit.value
             return { wide: (rect) => rect.width > current }

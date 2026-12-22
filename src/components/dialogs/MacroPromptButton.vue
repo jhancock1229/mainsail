@@ -28,10 +28,7 @@ class MacroPromptButton extends mixins(BaseMixin) {
         return this.splits[2]?.trim() ?? ''
     }
 
-    /**
-     * Any color TinyColor can parse (HEX with or without "#", CSS names, rgb(), hsl(), ...)
-     * is used as such. Anything else is kept as a Vuetify theme color name (primary, error, ...).
-     */
+    /** null for anything TinyColor cannot parse, which is kept as a Vuetify theme color name (primary, error, ...). */
     get tinyColor(): TinyColor | null {
         if (!this.rawColor) return null
 

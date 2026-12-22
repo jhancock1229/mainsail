@@ -1,7 +1,6 @@
 <template>
     <div class="kiosk-dashboard">
-        <!-- not mandatory: Vuetify 3 would otherwise select the first tab, and write it back, while the tab of the
-             panel that just opened (the print progress) is not registered yet -->
+        <!-- not mandatory: Vuetify would select the first tab before the opened panel's tab is registered -->
         <v-tabs
             v-model="selected"
             :mandatory="false"
@@ -113,7 +112,7 @@ class KioskDashboardFrame extends mixins(DashboardMixin, KioskMixin) {
     }
 
     set selected(name: string | null | undefined) {
-        // a click on the open tab deselects it in a group that is not mandatory; the panel stays open
+        // clicking the open tab deselects it; the panel stays open
         if (name) kioskSession.dashboardPanel = name
     }
 

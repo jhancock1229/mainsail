@@ -1,16 +1,8 @@
-// Browser floor gate (library): checks a build output directory against the Safari 15.4 / iOS 15.4 floor.
-// check.mjs is the command line; tests/scripts/browserFloor.spec.ts runs this module against synthetic dist folders.
-//
-//   1. Syntax: parses every JS file of the build (dist/assets/*.js, dist/sw.js, dist/workbox-*.js) with acorn and
-//      fails on syntax Safari 15.4 cannot parse, including regular expressions it cannot compile.
-//   2. APIs: fails on a use of a built-in or web API Safari 15.4 lacks (apis.json) unless it is installed by
-//      src/polyfills.ts or by a core-js chunk (polyfills-*.js, only present when @vitejs/plugin-legacy is added back;
-//      both run in jsdom after deleting the APIs there), or
-//      allowed-apis.json names the chunk, the number of uses and the guard that keeps them safe. Worker chunks
-//      (dist/sw.js, workbox-*.js, *.worker-*.js and files passed to `new Worker()`) load neither polyfill, so
-//      every use there needs an allow-list entry.
-//   3. CSS: runs doiuse over dist/assets/*.css and dist/css/**/*.css (the theme files) for the floor and fails
-//      when a feature is used more often than css-baseline.json allows. Lower counts pass and are reported.
+// Checks a build output directory against the Safari 15.4 / iOS 15.4 floor.
+//   1. Syntax: every JS file must parse, regular expressions included.
+//   2. APIs: a use of an API in apis.json fails unless src/polyfills.ts or a core-js chunk installs it, or
+//      allowed-apis.json lists the chunk, count and guard. Workers load no polyfills, so they need an entry.
+//   3. CSS: doiuse counts per feature may not exceed css-baseline.json.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -53,13 +45,10 @@ const listTree = (dir, filter) => {
     return out.sort()
 }
 
-// ---------------------------------------------------------------------------------------------------------------
 // 1. Syntax newer than Safari 15.4 (first Safari version in brackets, from @mdn/browser-compat-data)
-// ---------------------------------------------------------------------------------------------------------------
 const REGEX_LOOKBEHIND = /\(\?<[=!]/
 const REGEX_MODIFIERS = /\(\?(?:[a-z]+(?:-[a-z]*)?|-[a-z]+):/
 
-/** Findings for one regular expression: its pattern as source text and its flags. */
 function regexFindings(pattern, flags) {
     const what = []
     const source = pattern.replace(/\\./g, '') // an escaped parenthesis is not a group
@@ -90,7 +79,7 @@ export function syntaxFindings(ast) {
 
 function regexCall(node, ancestors, add) {
     if (node.callee.type !== 'Identifier' || node.callee.name !== 'RegExp') return
-    // `try { RegExp('(?<=1)') } catch {}` is a feature test (marked): the pattern is never needed
+    // `try { RegExp('(?<=1)') } catch {}` is a feature test
     if (ancestors.some((a, i) => a.type === 'TryStatement' && a.block === ancestors[i + 1])) return
     const [pattern, flags] = node.arguments
     if (pattern?.type !== 'Literal' || typeof pattern.value !== 'string') return
@@ -111,9 +100,7 @@ export function parse(source) {
     }
 }
 
-// ---------------------------------------------------------------------------------------------------------------
 // 2. APIs Safari 15.4 lacks
-// ---------------------------------------------------------------------------------------------------------------
 const GLOBAL_OBJECTS = new Set(['window', 'self', 'globalThis', 'global'])
 
 const propertyName = (node) =>
@@ -150,11 +137,8 @@ const literalString = (node) => {
 }
 
 /**
- * Uses of the APIs in one AST. A "global" is an identifier that is read (not declared, not a property key), or a
- * property of window/self/globalThis. A "member" is a property access by name, which also matches unrelated objects
- * with a member of that name; the polyfill check decides whether such a match matters. A "static" is
- * `Object.member` (also through window/self/globalThis), a "constructor" is `new X()` or `class extends X`. The
- * operand of `typeof` is a feature test, not a use. Also returns the files passed to `new Worker()`.
+ * Uses of the APIs in one AST, and the files passed to `new Worker()`. A "member" is matched by name only, so it can
+ * hit unrelated objects. The operand of `typeof` is a feature test, not a use.
  */
 export function apiUses(ast, apis) {
     const uses = new Map()
@@ -217,7 +201,6 @@ export function apiUses(ast, apis) {
     return { uses, workers }
 }
 
-/** Bundles src/polyfills.ts (the app's own polyfills, first import of src/main.ts) into a script for jsdom. */
 async function bundleAppPolyfills(file) {
     const { rolldown } = await import('rolldown')
     const bundle = await rolldown({ input: file, platform: 'browser', logLevel: 'silent' })
@@ -229,10 +212,7 @@ async function bundleAppPolyfills(file) {
     }
 }
 
-/**
- * Runs the check. Paths default to the repository's dist/ and the JSON files next to this module.
- * Returns { failures, lines } and never exits the process.
- */
+/** Returns { failures, lines } and never exits the process. */
 export async function checkBrowserFloor(options = {}) {
     const {
         dist: distOption = path.join(repoRoot, 'dist'),
@@ -265,7 +245,7 @@ export async function checkBrowserFloor(options = {}) {
     ]
     const rel = (file) => path.relative(dist, file)
 
-    // ---- 1. syntax
+    // 1. syntax
     const asts = new Map()
     for (const file of jsFiles) {
         const source = fs.readFileSync(file, 'utf8')
@@ -283,7 +263,7 @@ export async function checkBrowserFloor(options = {}) {
     }
     log(`browser-floor: syntax checked in ${asts.size} of ${jsFiles.length} JS files`)
 
-    // ---- 2. APIs
+    // 2. APIs
     const apis = readJson(apisFile).apis
     const allowedList = readJson(allowedFile).allowed
     const polyfillFile = jsFiles.find((f) => /^polyfills-/.test(path.basename(f)))
@@ -291,7 +271,7 @@ export async function checkBrowserFloor(options = {}) {
     const perFile = new Map()
     const workerNames = new Set()
     for (const [file, { ast }] of asts) {
-        // the core-js chunk (@vitejs/plugin-legacy) is the polyfill itself: its references are feature tests
+        // the core-js chunk is the polyfill itself: its references are feature tests
         if (file === polyfillFile) continue
         const { uses, workers } = apiUses(ast, apis)
         perFile.set(file, uses)
@@ -309,8 +289,8 @@ export async function checkBrowserFloor(options = {}) {
             failures.push(`api: the first import of ${path.relative(repoRoot, mainEntry)} must be ${expected}`)
     }
 
-    // Which APIs do the core-js chunk and src/polyfills.ts install? Run them in a jsdom window with all APIs
-    // deleted first. jsdom gives them a window in its own realm, so deleting built-ins does not touch Node's.
+    // Run the polyfills in jsdom with all APIs deleted to see what they install. jsdom has its own realm, so Node's
+    // built-ins are not touched.
     const byCoreJs = new Set()
     const byApp = new Set()
     {
@@ -327,7 +307,7 @@ export async function checkBrowserFloor(options = {}) {
         const stillThere = apis.filter(exists).map((a) => a.name)
         if (stillThere.length) failures.push(`api: could not remove ${stillThere.join(', ')} in jsdom (fix apis.json)`)
 
-        // the core-js chunk of @vitejs/plugin-legacy is optional: a build that needs no core-js has none
+        // only present with @vitejs/plugin-legacy
         if (polyfillFile) {
             try {
                 run(asts.get(polyfillFile).source)
@@ -371,7 +351,7 @@ export async function checkBrowserFloor(options = {}) {
     const report = []
     const seenAllowed = new Set()
     for (const api of apis) {
-        // count per chunk name (hash stripped); worker chunks are kept apart because no polyfill reaches them
+        // worker chunks are kept apart because no polyfill reaches them
         const chunks = new Map()
         let total = 0
         for (const [file, uses] of perFile) {
@@ -438,7 +418,7 @@ export async function checkBrowserFloor(options = {}) {
     )
     log(report.join('\n') || '  none')
 
-    // ---- 3. CSS (doiuse, caniuse data)
+    // 3. CSS (doiuse, caniuse data)
     if (!cssFiles.length)
         failures.push(`css: no CSS files in ${rel(assets) || 'assets'} or css/ (is the build complete?)`)
     const counts = {}
@@ -464,7 +444,7 @@ export async function checkBrowserFloor(options = {}) {
     } else {
         const baseline = readJson(baselineFile).features
         const rows = []
-        // per feature: a rise in one feature fails even when another feature fell by the same amount
+        // per feature: a rise in one fails even when another fell by the same amount
         for (const feature of new Set([...Object.keys(baseline), ...Object.keys(sorted)])) {
             const now = sorted[feature] ?? 0
             const allowedCount = baseline[feature] ?? 0

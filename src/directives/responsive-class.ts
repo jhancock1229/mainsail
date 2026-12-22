@@ -3,10 +3,7 @@ import type { Directive } from 'vue'
 
 type ResponsiveConditions = Record<string, (rect: DOMRectReadOnly) => boolean>
 
-/**
- * v-responsive-class="{ className: (contentRect) => boolean }": toggles each class from a ResizeObserver.
- * Registered in main.ts.
- */
+/** v-responsive-class="{ className: (contentRect) => boolean }": toggles each class from a ResizeObserver */
 interface ResponsiveClassState {
     conditions: ResponsiveConditions
     observer: ResizeObserver
@@ -17,7 +14,7 @@ const states = new WeakMap<HTMLElement, ResponsiveClassState>()
 
 export const ResponsiveClass: Directive<HTMLElement, ResponsiveConditions> = {
     mounted(el, binding) {
-        // Vue 3 passes a new binding on every render: the conditions of the latest render are kept on the state
+        // Vue passes a new binding on every render: read the latest conditions
         const handleResize = throttle((entries: ResizeObserverEntry[]) => {
             const conditions = states.get(el)?.conditions
             if (!conditions) return

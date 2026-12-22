@@ -61,9 +61,7 @@ export const actions: ActionTree<GuiMacrosState, RootState> = {
         dispatch('groupUpload', payload.id)
     },
 
-    // The panels that hold the group are removed from the dashboard, and the group is removed, as one acknowledged plan. The
-    // plan runs in the dashboard queue, after the dashboard is synced, so it is planned from what is stored when it runs. A write
-    // that is not acknowledged puts every write back, the group included, and the caller shows the result.
+    // One acknowledged plan in the dashboard queue: a failed write puts everything back, the group included.
     groupDelete({ commit, rootState }, id: string): Promise<LayoutSaveResult> {
         const context = {
             state: rootState.gui as GuiState,

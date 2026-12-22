@@ -1,6 +1,4 @@
-/**
- * Calls handler with the current match and again whenever it changes, and returns a function that stops listening.
- */
+/** Calls handler with the current match and on every change. Returns a function that stops listening. */
 export const listenToMedia = (query: string, handler: (matches: boolean) => void): (() => void) => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return () => undefined
 

@@ -20,7 +20,7 @@ type GuiStore = Store<{ gui: GuiState }>
 
 let emit: ReturnType<typeof vi.fn>
 let socket: LayoutSocket
-// The store the test is using: reads from the socket answer with what it holds, as the server would.
+// reads from the socket answer with what this store holds
 let mounted: GuiStore | null = null
 
 const createStore = (prepare: (state: GuiState) => void = () => {}): GuiStore => {
@@ -40,7 +40,7 @@ const active = (store: GuiStore) => home(store).layouts.find((entry) => entry.id
 const layoutNames = (store: GuiStore) => home(store).layouts.map((entry) => entry.name)
 const idOf = (result: unknown): string => (result as { id: string }).id
 
-// The idle arrangement after the user removes 'last' from the default one: the edit every test below makes.
+// removes 'last' from the default idle arrangement
 const trimIdle: HomeEditIntent = { kind: 'remove', state: 'idle', index: 2, id: 'last' }
 const customIdle: HomeArrangement = [
     { mode: 'split', blocks: ['start'] },
@@ -78,7 +78,6 @@ describe('Home layouts in the store', () => {
 
     it('refuses an arrangement that would scroll or lose required controls', async () => {
         const store = createStore()
-        // A block that is already in the arrangement, and a printing state without its job, are refused.
         const duplicate = { kind: 'add', state: 'idle', index: 2, id: 'start' } as const
         const noJob = { kind: 'remove', state: 'printing', index: 0, id: 'job' } as const
 
@@ -178,7 +177,7 @@ describe('Home layouts in the store', () => {
         vi.useFakeTimers()
         const store = createStore()
         let dropped = false
-        // The pointer write to the new layout is dropped once. The default layout's pointer is not the one dropped.
+        // the pointer write to the new layout is dropped once
         socket.dropWhere = (method, params) => {
             if (dropped || method !== 'server.database.post_item' || params.key !== 'shellHome.active') return false
             if (params.value === 'default') return false
@@ -204,7 +203,7 @@ describe('Home layouts in the store', () => {
         vi.useFakeTimers()
         const store = createStore()
         const before = JSON.parse(JSON.stringify(store.state.gui.shellHome))
-        // The second write of the edit (the state) is dropped; the first (the layout's entry) is acknowledged.
+        // the second write (the state) is dropped; the first (the entry) is acknowledged
         let sent = 0
         socket.dropWhere = () => {
             sent += 1
@@ -361,8 +360,7 @@ describe('Home layouts in the store', () => {
 })
 
 describe('saving over a repaired column', () => {
-    // Printing: the job is first, the middle column is macros, and the third is a tab strip too wide for its column, so it
-    // is shown with its first three blocks. The stored third column keeps all four blocks.
+    // The third column is a tab strip too wide for its column, so it is shown with three of its four stored blocks.
     const storedPrinting: unknown[] = [
         { mode: 'split', blocks: ['job'] },
         { mode: 'split', blocks: ['macros'] },
@@ -394,7 +392,7 @@ describe('saving over a repaired column', () => {
 
         const written = storedStates(store).printing
         expect(written[1]).toEqual({ mode: 'split', blocks: ['events'] })
-        // The column the user did not touch is written back exactly as it was stored, and not as it reads
+        // written back as stored, not as it reads
         expect(written[2]).toEqual(storedPrinting[2])
         expect(active(store)?.layout.states.printing).toEqual(edited)
     })
@@ -415,8 +413,7 @@ describe('saving over a repaired column', () => {
     })
 
     it('writes the edited arrangement whole when the stored columns would not read back as it', async () => {
-        // Start is in the first column, and the third column also lists it, so the third column reads as heat alone. Taking
-        // start out of the first column would let the third column read as heat and start, which is not what was shown.
+        // Column 3 lists start too, so it reads as heat alone; without start in column 1 it would reappear there.
         const store = createStore((state) => {
             state.shellHome = {
                 active: 'default',

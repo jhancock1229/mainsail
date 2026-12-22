@@ -3,8 +3,7 @@ import { createVuetify } from 'vuetify'
 import { aliases, mdi } from 'vuetify/iconsets/mdi-svg'
 import { Ripple, Touch } from 'vuetify/directives'
 
-// Keeps the Vuetify 2 breakpoints and the 768px mobile breakpoint (plan 4.6).
-// Theme variations generate the `--v-theme-<color>-lighten-N` / `-darken-N` variables (plan 4.3).
+// Mainsail's own breakpoints. Variations generate the `--v-theme-<color>-lighten-N` / `-darken-N` variables.
 export default createVuetify({
     directives: { Ripple, Touch },
     theme: {

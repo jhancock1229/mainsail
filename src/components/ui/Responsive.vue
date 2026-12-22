@@ -18,8 +18,8 @@ class Responsive extends mixins(ResponsiveMixin) {
 
     init = false
 
-    // ResponsiveMixin already has a `mounted` hook, which the typing of `mixins()` does not let a subclass redeclare.
-    // A tick after `created` is after the first mount, which is when the Vue 2 version set the flag.
+    // The typing of `mixins()` does not let a subclass redeclare ResponsiveMixin's `mounted` hook; a tick after
+    // `created` is after the first mount.
     created() {
         this.$nextTick(() => (this.init = true))
     }

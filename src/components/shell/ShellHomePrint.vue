@@ -366,7 +366,7 @@ export default toNative(ShellHomePrint)
     margin-top: 6px;
 }
 
-/* A 1024x600 printer display: a smaller percentage and tighter rows keep the print column on screen. */
+/* 1024x600 printer displays: keeps the print column on screen */
 @media (max-height: 640px) {
     .shell-job__percent {
         font-size: 48px;
@@ -480,22 +480,18 @@ export default toNative(ShellHomePrint)
     display: none;
 }
 
-/*
- * Between 960 and 1239 px the job column is too narrow for an icon beside each action (Resume is wider than Pause),
- * so the words stand alone and fit.
- */
+/* The job column is too narrow here for an icon beside each action. */
 @media (min-width: 960px) and (max-width: 1239px) {
     .v-icon.shell-job__icon {
         display: none;
     }
 
-    /* At the narrowest width the two actions may wrap rather than run past the column. */
     .shell-job__actions {
         flex-wrap: wrap;
     }
 }
 
-/* Icons take the colour of their label, which Vuetify would otherwise colour by theme. */
+/* icons take the colour of their label, not the theme's */
 .v-icon.shell-job__icon {
     color: inherit;
     flex: none;

@@ -40,7 +40,7 @@ class SettingsRow extends mixins(BaseMixin) {
     @Prop({ required: false, default: false }) readonly mobileSecondRow!: boolean
     @Prop({ default: false }) readonly dense!: boolean
 
-    // Vuetify 3 renders the grid classes itself (v-col-6, v-col-md-6), so the column widths are props
+    // Vuetify renders the grid classes itself, so the column widths are props
     get firstColSizes(): ColSizes {
         if (this.dynamicSlotWidth) return {}
         if (this.mobileSecondRow) return { cols: 12, md: 6 }

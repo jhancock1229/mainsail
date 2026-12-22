@@ -1,6 +1,5 @@
 #!/usr/bin/env node
-// Compiles every SFC template under src/ with the Vue 3 compiler and lists the errors with their location.
-// The build stops at the first few; this shows all of them at once.
+// Lists all template compile errors under src/; the build stops at the first few.
 //   node scripts/checks/compile-templates.mjs [dir]
 import fs from 'node:fs'
 import path from 'node:path'

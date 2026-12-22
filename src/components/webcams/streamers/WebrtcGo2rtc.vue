@@ -40,7 +40,7 @@ class WebrtcGo2rtc extends mixins(BaseMixin, WebcamMixin) {
     @Prop({ type: String, default: null }) readonly page!: string | null
     @Ref() readonly video!: HTMLVideoElement
 
-    // the immediate expanded watcher runs before the video element exists: the stream is started here
+    // the immediate expanded watcher runs before the video element exists
     mounted() {
         if (this.expanded) this.start()
     }
@@ -152,7 +152,6 @@ class WebrtcGo2rtc extends mixins(BaseMixin, WebcamMixin) {
     start() {
         if (this.unmounted) return
 
-        // a running connection and a pending restart are replaced by this one
         this.stop()
 
         if (!this.video) {
@@ -177,8 +176,7 @@ class WebrtcGo2rtc extends mixins(BaseMixin, WebcamMixin) {
         })
         this.video.srcObject = new MediaStream(localTracks)
 
-        // the events of a websocket that was replaced or closed by terminate() are ignored: a close it reports later must
-        // not restart the stream
+        // ignore events of a replaced websocket: a late close must not restart the stream
         const ws = markRaw(new WebSocket(this.url))
         this.ws = ws
         ws.addEventListener('open', () => {
@@ -204,7 +202,7 @@ class WebrtcGo2rtc extends mixins(BaseMixin, WebcamMixin) {
         const ws = this.ws
         if (pc === null || ws === null) return
 
-        // the peer connection of this websocket only: once it was replaced, its events and its offer are dropped
+        // false once the connection was replaced: its events and offer are dropped
         const isCurrent = () => this.pc === pc && this.ws === ws
 
         pc.addEventListener('icecandidate', (ev) => {
@@ -265,7 +263,6 @@ class WebrtcGo2rtc extends mixins(BaseMixin, WebcamMixin) {
         }
     }
 
-    // Stops the current connection and any pending restart.
     stop() {
         if (this.restartTimeout !== null) {
             clearTimeout(this.restartTimeout)

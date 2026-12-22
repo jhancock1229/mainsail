@@ -1,6 +1,6 @@
 <template>
     <v-card ref="filesGcodeCard" class="filesGcodeCard" flat>
-        <!-- gcodeFiles is sorted and limited already, and the rows are this panel's own, so there is no header -->
+        <!-- already sorted and limited -->
         <v-data-table
             :items="gcodeFiles"
             :headers="headers"

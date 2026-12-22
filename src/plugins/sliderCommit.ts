@@ -1,19 +1,10 @@
 /**
- * Commits a v-slider value once per user change, like Vuetify 2's `change` event did.
- *
- * Vuetify 3 emits `end` only when a pointer drag ends, so arrow keys, Home/End and Page Up/Down change the value
- * (`update:modelValue`) without an `end`. Bind all three events:
+ * Commits a v-slider value once per user change. Vuetify emits `end` only for pointer drags, so bind all three events:
  *
  *     <v-slider v-model="value" @update:model-value="commit.update" @start="commit.start" @end="commit.end" />
  *
- * - while the pointer is down, the steps of the drag are ignored and the value is committed once on `end`
- *   (only when it differs from the value at `start`)
- * - a keyboard change is committed on its own, after `idleMs` (default 0: each key press, as Vuetify 2 did; the
- *   callers debounce the command they send)
- *
- * A click on the track emits `update:modelValue` (with the new value) before `start`, in the same event handler, so
- * `start` takes over the pending commit and `end` then commits even though the value did not change during the drag.
- * That is why even a 0 ms commit goes through a timer.
+ * A keyboard change is committed after `idleMs`. A click on the track emits `update:modelValue` before `start` in the
+ * same event handler, so `start` must take over the pending commit: even a 0 ms commit needs a timer.
  */
 export class SliderCommit {
     private dragging = false
@@ -52,7 +43,7 @@ export class SliderCommit {
         if (changed) this.commitValue(value)
     }
 
-    /** drops a pending keyboard commit; call it from beforeUnmount */
+    /** call it from beforeUnmount */
     cancel(): void {
         if (this.timer === null) return
 

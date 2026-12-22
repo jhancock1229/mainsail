@@ -360,8 +360,7 @@ class Viewer extends mixins(BaseMixin) {
     fileData: string = ''
 
     resizeObserver: ResizeObserver | null = null
-    // mounted() is async: the router can unmount this instance (a deep link mounts the page twice during startup)
-    // before it is done, and the second instance then owns the canvas and the viewer
+    // the router can unmount this instance before the async mounted() is done; the next one then owns the viewer
     isUnmounted = false
 
     @Prop({ type: String, default: '', required: false }) declare filename: string

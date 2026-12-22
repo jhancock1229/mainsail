@@ -58,7 +58,7 @@ const createStore = (prepare: (state: GuiState) => void = () => {}): GuiStore =>
     }) as unknown as GuiStore
 }
 
-// A read that fails for a reason other than "nothing stored yet" (404), such as a dropped connection.
+// other than "nothing stored yet" (404)
 const failingReads = (): void => {
     socket.emitAndWait.mockImplementation(async (method: string) => {
         if (method === 'server.database.get_item') throw { code: 500, message: 'connection lost' }
@@ -227,7 +227,7 @@ describe('dashboard layouts with a second session', () => {
 })
 
 describe('Home layouts with a second session', () => {
-    // The idle arrangement after the user removes 'last' from the default one: the edit every test below makes.
+    // removes 'last' from the default idle arrangement
     const trimIdle: HomeEditIntent = { kind: 'remove', state: 'idle', index: 2, id: 'last' }
     const custom: HomeArrangement = [
         { mode: 'split', blocks: ['start'] },
@@ -308,7 +308,7 @@ describe('Home layouts with a second session', () => {
         expect(resolveHomeLayouts(store.state.gui.shellHome).layouts.map((entry) => entry.id)).toEqual(['a', 'b'])
     })
 
-    // idle has a column that is too wide for its tabs, so it is repaired on read; the stored copy must not change.
+    // a column too wide for its tabs is repaired on read; the stored copy must not change
     const repairedOnRead = () => ({
         states: {
             idle: [
@@ -427,7 +427,7 @@ describe('layout refusals when the stored copy cannot be read', () => {
     // Reads: 1 is the sync of the create, 2 the probe before anything is written, 3 the read of the switch.
     it('does not write a create at all when the read after the sync fails', async () => {
         let reads = 0
-        // The first read finds nothing stored; the second, the probe, fails.
+        // the second read is the probe
         const emitAndWait = vi.fn(async () => {
             reads += 1
             if (reads > 1) throw { code: 500, message: 'connection lost' }
@@ -588,8 +588,7 @@ describe('review round 3: Home layouts', () => {
     })
 
     it('duplicates a Home layout by writing its stored JSON unchanged', async () => {
-        // Reading this layout repairs it (the printing state is broken and the idle columns do not fit), so a copy made
-        // from the normalized layout would not be the same bytes as the stored one.
+        // repaired on read, so a copy of the normalized layout would differ from the stored one
         const stored = {
             states: {
                 idle: [

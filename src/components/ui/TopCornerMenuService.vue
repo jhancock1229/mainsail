@@ -8,7 +8,7 @@
                 <span>{{ state }} ({{ subState }})</span>
             </v-tooltip>
         </v-list-item-title>
-        <!-- Vuetify 3 puts default-slot children in the content column; the actions belong in `append` -->
+        <!-- default-slot children would land in the content column -->
         <template #append>
             <v-list-item-action class="my-0 d-flex flex-row" style="min-width: auto">
                 <v-btn v-if="state === 'inactive'" icon size="small" @click="clickStart">

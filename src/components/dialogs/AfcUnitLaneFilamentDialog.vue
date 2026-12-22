@@ -96,7 +96,7 @@ class AfcUnitLaneFilamentDialog extends mixins(BaseMixin, AfcMixin) {
         return !this.material || !this.weight || !this.color
     }
 
-    // the picker emits a hex string in the bound format, with the alpha part only when it is below 1
+    // hex, with the alpha part only when it is below 1
     @Debounce(500)
     setColor(newColor: string) {
         this.color = clearColorObject(newColor)

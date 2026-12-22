@@ -7,7 +7,7 @@ import { layoutNotice } from '@/plugins/layoutRefusals'
 
 @Component
 export default class BaseMixin extends Vue {
-    // Shows why a layout change was refused or reloaded; saved changes say nothing.
+    // saved changes say nothing
     notifyLayoutResult(result: LayoutSaveResult | LayoutCreateResult, max: number): void {
         const notice = layoutNotice(result)
         if (notice === null) return
@@ -172,7 +172,7 @@ export default class BaseMixin extends Vue {
 
         try {
             const url = new URL(baseurl)
-            // the Spoolman address is opened with window.open() and links: only http(s)
+            // opened with window.open() and links: only http(s)
             if (!['http:', 'https:'].includes(url.protocol)) return undefined
             if (['localhost', '127.0.0.1', '::1'].includes(url.hostname)) {
                 url.hostname = this.$store.state.socket.hostname

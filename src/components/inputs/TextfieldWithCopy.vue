@@ -9,7 +9,7 @@
         :model-value="value">
         <template #append-inner>
             <v-icon @click="copy">{{ mdiContentCopy }}</v-icon>
-            <!-- shown by copy() only; Vuetify 3 places it beside the icon (Vuetify 2 needed position-x/-y and CSS) -->
+            <!-- shown by copy() only -->
             <v-tooltip
                 v-model="isShowTooltip"
                 activator="parent"

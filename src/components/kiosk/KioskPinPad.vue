@@ -171,7 +171,7 @@ export default toNative(KioskPinPad)
     grid-row: 4;
 }
 
-/* On a short screen the keys go in two rows of six, so the whole prompt fits above the page without scrolling */
+/* two rows of six, so the whole prompt fits without scrolling */
 @media (max-height: 520px) {
     .kiosk-pin-pad__dots {
         height: 20px !important;

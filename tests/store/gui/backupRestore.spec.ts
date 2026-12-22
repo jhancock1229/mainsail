@@ -6,7 +6,7 @@ const API = 'http://printer.test'
 
 type Database = Record<string, Record<string, unknown>>
 
-// Moonraker's database endpoints, as far as backup and restore use them, on an in-memory database.
+// in-memory stand-in for the endpoints that backup and restore use
 const moonraker = (database: Database) =>
     vi.fn(async (input: string, init: { method?: string; body?: string } = {}) => {
         const url = new URL(input)

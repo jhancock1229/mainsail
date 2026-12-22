@@ -51,7 +51,6 @@ import {
 
 const settingsWith = (overrides: Record<string, unknown>) => resolveKioskSettings(overrides)
 const pin = createPinRecord('4821', 'a1b2c3d4')
-// A printer configuration as the cache holds it once it has loaded
 const loadedMacros = buildKioskMacros({
     'gcode_macro RESET_ALL': { gcode: 'RESTART' },
     'delayed_gcode reboot_soon': { gcode: 'FIRMWARE_RESTART' },
@@ -113,7 +112,7 @@ describe('resolveKioskMode', () => {
         })
     })
 
-    // Each visit reads the stored mode and then remembers an applied one, as TheKiosk does on mount and on change
+    // as TheKiosk does on mount and on change
     describe('touch mode once applied stays on', () => {
         const visit = (
             device: { deviceMode: KioskDeviceMode },
@@ -162,8 +161,7 @@ describe('resolveKioskMode', () => {
         expect(deviceModeToRemember(false, null)).toBeNull()
     })
 
-    // Rule: ?kiosk=off only leaves touch mode that is on. Where it never applied on this device nothing is stored,
-    // so a stored 'off' cannot keep a small screen from entering touch mode by itself later.
+    // A stored 'off' would keep a small screen from entering touch mode by itself later.
     it('acts on the kiosk url parameter', () => {
         expect(urlKioskRequest('on', false)).toBe('enable')
         expect(urlKioskRequest('on', true)).toBe('enable')
@@ -591,7 +589,7 @@ describe('classifyGcode', () => {
     it('follows a delayed gcode that a macro schedules', () => {
         expect(classifyGcode('LATER', macros)).toEqual(['restart'])
         expect(classifyGcode('UPDATE_DELAYED_GCODE ID=reboot_soon DURATION=1', macros)).toEqual(['restart'])
-        // The delayed gcode is not in the cache, so what it runs cannot be read
+        // not in the cache, so what it runs cannot be read
         expect(classifyGcode('UPDATE_DELAYED_GCODE ID=unknown DURATION=1', macros)).toEqual(kioskActions)
     })
 
@@ -652,8 +650,7 @@ describe('classifyGcode', () => {
 
     it('reads the macros of a request to run a script', () => {
         expect(classifyRequest('printer.gcode.script', { script: 'G28\nABORT' }, macros)).toEqual(['cancelPrint'])
-        // Without the printer configuration the macro is not known, so it is guarded like any unknown word. ABORT is not
-        // used here: it is a command Mainsail sends, so it is listed and known before the configuration loads.
+        // not ABORT: Mainsail sends it, so it is known before the configuration loads
         expect(classifyRequest('printer.gcode.script', { script: 'PARK' })).toEqual(kioskActions)
     })
 
@@ -830,8 +827,7 @@ describe('unknown command words', () => {
 })
 
 describe('the configuration before and after it loads', () => {
-    // The cache starts empty. Before it has loaded, a macro with a name of a code or of a family is not looked up, so
-    // its body cannot show what it runs: the word is unknown and is guarded by every action.
+    // A macro named like a code or a family cannot be looked up before the cache has loaded.
     it('guards a macro named like a code or a family while the cache is empty, whatever its body', () => {
         ;['M600', 'SET_X', 'GET_X', 'QUERY_X', 'DUMP_X', 'BED_MESH_X', 'UPDATE_DELAYED_GCODE'].forEach((word) => {
             expect(classifyGcode(`${word} ID=x`), word).toEqual(kioskActions)
@@ -874,7 +870,6 @@ describe('the configuration before and after it loads', () => {
 })
 
 describe('the commands Mainsail itself sends', () => {
-    // Each one of these is sent by Mainsail, so it is listed and not guarded by itself
     const sent = [
         'EXCLUDE_OBJECT NAME=part_1',
         'Z_OFFSET_APPLY_PROBE',
@@ -904,13 +899,9 @@ describe('the commands Mainsail itself sends', () => {
         expect(classifyGcode('SAVE_CONFIG')).toEqual(['restart', 'configEdit'])
     })
 
-    // The grep covers the literals in the sources, by the form they take. The forms of the first group are a command
-    // word of a gcode string sent by a script call, sendGcode or doSend, a gcode push or assignment, a command constant,
-    // a return of a command name. The second group reads every literal of a macroName or value key (its value may be a
-    // conditional), of an array of candidate names, and of a command assignment, and a literal joined to another with +.
-    // Those words must contain an underscore or be a G, M or T code, so a value such as 'ON' is not read as a command.
-    // Words sent from a variable cannot be read this way, and a word without an underscore under a value key (PAUSE)
-    // is not read by the second group; PAUSE has its own test in the owner-named describe.
+    // Two groups of literals are read from the sources: command words that are sent, pushed, assigned or returned, and
+    // any literal under a macroName or value key, in a list of candidate names or joined with +. The second needs an
+    // underscore or a G/M/T code, so 'ON' is not read as a command. Words sent from a variable cannot be found.
     it('knows every command word Mainsail sends as a literal, so a new one cannot go unlisted', () => {
         const sourceRoot = path.resolve(__dirname, '../../src')
         const sourceFiles = (directory: string): string[] =>
@@ -921,7 +912,7 @@ describe('the commands Mainsail itself sends', () => {
                 return /\.(vue|ts)$/.test(entry.name) ? [full] : []
             })
 
-        // A quoted or template literal, with the text after its opening quote up to the closing one
+        // the text of a quoted or template literal
         const literal = '(["\'`])((?:(?!\\1)[^\\\\\\n]|\\\\.)*)\\1'
         const sending = [
             new RegExp(`script:\\s*${literal}`, 'g'),
@@ -931,13 +922,13 @@ describe('the commands Mainsail itself sends', () => {
             new RegExp(`[A-Z_]*COMMAND\\s*=\\s*${literal}`, 'g'),
             new RegExp(`\\[\\s*(['"\`])([A-Z][A-Z0-9]*_[A-Z0-9_]+)\\1\\s*,\\s*['"\`]`, 'g'),
         ]
-        // A mixin returns the name of the command it sends (the Z offset), which no other call site shows
+        // a mixin returns the Z offset command, which no other call site shows
         const returned = new RegExp(`return\\s+(['"\`])([A-Z][A-Z0-9]*_[A-Z0-9_]+)\\1`, 'g')
         const literalText = new RegExp(literal, 'g')
         const joined = new RegExp(`${literal}\\s*\\+`, 'g')
         const commandAssigned = new RegExp(`\\bcommand\\s*=\\s*${literal}`, 'g')
         const words = new Set<string>()
-        // A word that ends in an underscore is a prefix such as SET_ in the source of the guard, not a command
+        // a trailing underscore is a prefix such as SET_, not a command
         const wordOf = (text: string): string | null => {
             const word = /^(_?[A-Za-z][A-Za-z0-9_]*|[GMT]\d+)/.exec(text)?.[1]
             if (word === undefined || word !== word.toUpperCase() || word.endsWith('_')) return null
@@ -968,7 +959,7 @@ describe('the commands Mainsail itself sends', () => {
                 if (word !== null && isCommandShape(word)) words.add(word)
             })
         }
-        // The theme preview draws its chart lines as SVG path data ('M0 22 C ...'), which reads as the G-code word M0
+        // SVG path data ('M0 22 C ...') reads as the G-code word M0
         const svgPreviewFile = `${path.sep}settings${path.sep}Appearance${path.sep}ThemeClassicPreview.vue`
         sourceFiles(sourceRoot).forEach((file) => {
             if (file.endsWith(svgPreviewFile)) return
@@ -978,8 +969,7 @@ describe('the commands Mainsail itself sends', () => {
             if (file.includes(`${path.sep}mixins${path.sep}`)) addWords(text, [returned])
         })
 
-        // Guard against a grep that finds nothing, which would make the check below pass for any list, and check that
-        // the words the second group reads are found in the sources
+        // a grep that finds nothing would make the check below pass for any list
         expect(words.size).toBeGreaterThan(60)
         expect([...words]).toEqual(
             expect.arrayContaining([
@@ -1003,22 +993,19 @@ describe('the commands Mainsail itself sends', () => {
             ])
         )
 
-        // Each word is either classified before the configuration loads, by its own rule or by the list, or it is one of
-        // the names an owner's configuration commonly defines, which is guarded until the configuration has loaded.
+        // each word is classified before the configuration loads, or is one that owners commonly define
         const guarded = Object.keys(guardedBeforeLoad)
         const unclassified = [...words].filter(
             (word) => !guarded.includes(word) && classifyGcode(word).length === kioskActions.length
         )
         expect(unclassified).toEqual([])
-        // And a name in the guarded list must still be guarded, or the list is out of date
+        // else the list is out of date
         expect(guarded.filter((word) => classifyGcode(word).length !== kioskActions.length)).toEqual([])
     })
 })
 
-// The names that are guarded by every action when no macro of their name is read: the names an owner's configuration
-// commonly defines as its own macro, until the configuration loads, and UPDATE_DELAYED_GCODE, which its own rule guards
-// without an ID. The grep test above reads the sent ones from the sources; a name here is in the list whether or not the
-// grep finds it sent.
+// Guarded by every action while no macro of the name is read: names that owners commonly define, and
+// UPDATE_DELAYED_GCODE without an ID.
 const guardedBeforeLoad: Record<string, string> = {
     UPDATE_DELAYED_GCODE:
         'listed, but without an ID its own rule guards it, since the delayed gcode it runs is not known',
@@ -1041,8 +1028,7 @@ const guardedBeforeLoad: Record<string, string> = {
 }
 
 describe('owner-named commands before the configuration loads', () => {
-    // Commonly defined by an owner's config as a macro of the same name, so the cache cannot say what they run until it
-    // has loaded. Before that every action guards them; after it the body of a macro of that name decides.
+    // The body of a macro of that name decides once the cache has loaded.
     const ownerNamed = [
         'LOAD_FILAMENT',
         'UNLOAD_FILAMENT',
@@ -1169,10 +1155,7 @@ describe('stored device mode', () => {
         expect(storedDeviceMode('on')).toBe('on')
     })
 
-    // Decision: a stored off with no touch-mode flags is the owner's choice and is kept, not ignored. A build before the
-    // flags existed left it when the owner entered the PIN and left touch mode, so the device stays out of touch mode.
-    // Trade-off: a device that was never in touch mode but has an off from an earlier build (?kiosk=off wrote one then)
-    // stays off until the owner changes the setting.
+    // The trade-off is described at storedDeviceMode.
     it('keeps a stored off that has no touch-mode flags, so a small screen does not re-enter touch mode', () => {
         expect(storedDeviceMode('off')).toBe('off')
 
@@ -1487,7 +1470,7 @@ describe('pages of the new interface', () => {
 
 describe('the pin prompt above the top bar and the stop', () => {
     const css = fs.readFileSync(path.resolve(__dirname, '../../src/assets/styles/kiosk.css'), 'utf8')
-    // The declarations of one rule, found by its selector. Only a plain selector is looked up.
+    // plain selectors only
     const ruleBody = (selector: string): string | null => {
         const match = new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\{([^}]*)\\}`).exec(css)
 
@@ -1500,15 +1483,13 @@ describe('the pin prompt above the top bar and the stop', () => {
         return value ? Number(value[1]) : null
     }
 
-    // The dialog layer of the installed Vuetify (3.x): every overlay gets an inline z-index from the overlay stack, which
-    // starts at the zIndex prop of the component. VDialog sets its own default (2400) over VOverlay's (2000), so the
-    // dialog's default is read, and VOverlay's only if VDialog stops setting one
+    // The inline z-index starts at VDialog's zIndex default (2400), or VOverlay's (2000) if it sets none.
     const vuetifyCss = fs.readFileSync(path.resolve(__dirname, '../../node_modules/vuetify/dist/vuetify.css'), 'utf8')
     const vuetifyOverlayJs = fs.readFileSync(
         path.resolve(__dirname, '../../node_modules/vuetify/lib/components/VOverlay/VOverlay.js'),
         'utf8'
     )
-    // The pin card: Vuetify 3 puts the dialog's content-class on the .v-overlay__content child of the .v-dialog overlay
+    // v-dialog puts the content-class on .v-overlay__content
     const PIN_CARD = '.kiosk-pin-open .v-dialog > .v-overlay__content.kiosk-pin-dialog'
     const vuetifyDialogJs = fs.readFileSync(
         path.resolve(__dirname, '../../node_modules/vuetify/lib/components/VDialog/VDialog.js'),
@@ -1517,11 +1498,11 @@ describe('the pin prompt above the top bar and the stop', () => {
     const vuetifyDialogLayer = Number(
         /zIndex:\s*(\d+)/.exec(vuetifyDialogJs)?.[1] ?? /zIndex:\s*\{[^}]*default:\s*(\d+)/.exec(vuetifyOverlayJs)?.[1]
     )
-    // Geometry in px, from the values of kiosk.css: the strip, the card margin, and the stop's bottom edge
+    // px, from kiosk.css: the strip, the card margin, and the stop's bottom edge
     const STRIP = 48
     const MARGIN = 4
     const STOP_BOTTOM = 44
-    // Top and bottom edges of a card of height h, centred in a wrapper of height H, with the margins of the rule above
+    // edges of a card of height h, centred in a viewport of height H
     const cardEdges = (viewport: number, height: number): { top: number; bottom: number } => {
         const marginTop = STRIP + MARGIN
         const marginBottom = MARGIN
@@ -1531,7 +1512,7 @@ describe('the pin prompt above the top bar and the stop', () => {
     }
 
     it('keeps the pin card below the top bar without a selector that older browsers lack', () => {
-        // The has selector is not in Safari before 15.4 or Firefox before 121, where a rule that uses it is dropped entirely
+        // Firefox before 121 lacks the has selector and drops the rule
         expect(css).not.toContain(':has(')
         expect(ruleBody(PIN_CARD)).toMatch(/margin-top:\s*calc\(var\(--kiosk-pin-top-strip\)/)
         expect(ruleBody('.kiosk-pin-open')).toMatch(/--kiosk-pin-top-strip:\s*48px/)
@@ -1540,20 +1521,18 @@ describe('the pin prompt above the top bar and the stop', () => {
     it('sets the max-height of the pin card to the viewport less the strip and the margins, at a higher specificity', () => {
         expect(ruleBody(PIN_CARD)).toMatch(/max-height:\s*calc\(100%\s*-\s*var\(--kiosk-pin-top-strip\)\s*-\s*8px\)/)
         expect(ruleBody(PIN_CARD)).toMatch(/margin:\s*4px;/)
-        // Vuetify's rule is .v-dialog > .v-overlay__content, two classes. The card rule has four, so it wins a tie
+        // Vuetify's rule has two classes and the card rule four, so source order does not matter
         expect(vuetifyCss).toContain('.v-dialog > .v-overlay__content {\n  max-height: calc(100% - 48px);')
         expect(PIN_CARD.match(/\.[\w-]+/g)).toHaveLength(4)
     })
 
     it('keeps the pin card inside the strip and above the bottom at 800x480 and 480x320', () => {
-        // The card at its max-height is H - 56 tall, which the test computes from the strip and the margins
         ;[480, 320].forEach((viewport) => {
             const maxHeight = viewport - STRIP - 2 * MARGIN
             const { top, bottom } = cardEdges(viewport, maxHeight)
             expect(top, `top at H=${viewport}`).toBeGreaterThanOrEqual(STRIP + MARGIN)
             expect(bottom, `bottom at H=${viewport}`).toBeLessThanOrEqual(viewport - MARGIN)
             expect(top).toBeGreaterThan(STOP_BOTTOM)
-            // A shorter card moves its top edge down and its bottom edge up, so it stays inside too
             const shorter = cardEdges(viewport, maxHeight - 100)
             expect(shorter.top).toBeGreaterThanOrEqual(STRIP + MARGIN)
             expect(shorter.bottom).toBeLessThanOrEqual(viewport - MARGIN)
@@ -1563,14 +1542,13 @@ describe('the pin prompt above the top bar and the stop', () => {
     })
 
     it('lifts the stop and the top bar above the dialog layer, and lowers toasts beneath the stop', () => {
-        // the layer is read from the installed Vuetify
         expect(vuetifyDialogLayer).toBeGreaterThan(0)
         const stopLayer = zIndexOf('.kiosk-pin-open .shell--compact .shell-rail__stop') as number
         expect(stopLayer).toBeGreaterThan(vuetifyDialogLayer)
         expect(zIndexOf('body.kiosk-pin-open header.topbar')).toBeGreaterThan(vuetifyDialogLayer)
         expect(zIndexOf('body.kiosk-pin-open .v-toast')).toBe(0)
         expect(stopLayer).toBeGreaterThan(zIndexOf('body.kiosk-pin-open .v-toast') as number)
-        // The Cypress block of the kiosk demo does not raise a toast, so this rule is checked here only
+        // no Cypress spec raises a toast here
         expect(css).toContain('body.kiosk-pin-open .v-toast')
     })
 })

@@ -337,7 +337,7 @@ class TemperaturePanelListItem extends mixins(BaseMixin) {
         this.$socket.emit('printer.gcode.script', { script: gcode })
     }
 }
-// the class itself, for components that extend it with mixins() (a toNative value cannot be extended)
+// a toNative value cannot be extended with mixins()
 export { TemperaturePanelListItem as TemperaturePanelListItemClass }
 export default toNative(TemperaturePanelListItem)
 </script>

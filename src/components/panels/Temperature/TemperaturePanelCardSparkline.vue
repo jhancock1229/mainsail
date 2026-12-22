@@ -39,7 +39,7 @@ import {
 import { PrinterTempHistoryStateSourceEntry } from '@/store/printer/tempHistory/types'
 
 const MILLISECONDS = 1000
-// ids are global in the document, and object names do not make unique ids (top_cover, top-cover)
+// ids are global, and object names do not make unique ones (top_cover, top-cover)
 let sparklineCount = 0
 
 @Component
@@ -88,7 +88,7 @@ export default toNative(TemperaturePanelCardSparkline)
 </script>
 
 <style scoped>
-/* in the flow, the proportions of the viewBox would set the height of the card */
+/* in the flow, the viewBox would set the height of the card */
 .temperature-sparkline {
     position: absolute;
     top: 0;

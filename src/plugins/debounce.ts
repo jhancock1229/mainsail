@@ -1,9 +1,6 @@
 type DebounceOptions = number | { time: number }
 
-/**
- * Method decorator: delays the call by `time` ms and drops earlier pending calls.
- * The timer is kept per instance (WeakMap), so two component instances never cancel each other.
- */
+/** Method decorator: delays the call by `time` ms and drops earlier pending calls. The timer is kept per instance. */
 export function Debounce(options: DebounceOptions) {
     const time = typeof options === 'number' ? options : options.time
 

@@ -8,8 +8,7 @@ import JMuxerStream from '@/components/webcams/streamers/JMuxerStream.vue'
 import JanusStreamer from '@/components/webcams/streamers/JanusStreamer.vue'
 import { mountComponent } from '../setup/mount'
 
-// What every streamer is checked for: what it leaves open (peer connections, websockets, sessions) and whether it
-// keeps reconnecting after it was unmounted or collapsed.
+// Checks what every streamer leaves open, and whether it keeps reconnecting after unmount or collapse.
 
 class FakePeerConnection {
     static instances: FakePeerConnection[] = []
@@ -56,7 +55,7 @@ class FakeWebSocket extends EventTarget {
         FakeWebSocket.instances.push(this)
     }
 
-    // A socket closed while it is still connecting reports an unclean close, as browsers do.
+    // browsers report an unclean close for a socket that is still connecting
     close() {
         if (this.closed) return
         this.closed = true
@@ -112,7 +111,7 @@ vi.mock('typed_janus_js', () => {
             createSession() {
                 const session = {
                     destroyed: false,
-                    // the request is sent at once (destroyed); the server answers later, as Janus does
+                    // the server answers later, as Janus does
                     destroy() {
                         session.destroyed = true
                         return new Promise<void>((resolve) => setTimeout(resolve, 50))
@@ -242,7 +241,7 @@ describe('WebrtcCameraStreamer', () => {
         requests[0].resolve(response(404))
         await flush()
 
-        // collapsed and expanded again before the pending restart ran
+        // before the pending restart ran
         expanded.value = false
         await flush()
         expanded.value = true
@@ -259,7 +258,7 @@ describe('WebrtcCameraStreamer', () => {
 })
 
 describe('WebrtcGo2rtc', () => {
-    // the Farm page passes no page, the settings preview passes "settings": neither follows the dashboard webcam panel
+    // the Farm page passes no page, the settings preview passes "settings"
     it.each([
         ['no page', { page: undefined }],
         ['a page other than the dashboard', { page: 'settings' }],
@@ -297,7 +296,6 @@ describe('WebrtcGo2rtc', () => {
         expect(FakeWebSocket.instances.length).toBeLessThanOrEqual(1)
         expect(FakeWebSocket.open()).toHaveLength(0)
         expect(FakePeerConnection.open()).toHaveLength(0)
-        // no restart timer keeps running
         expect(vi.getTimerCount()).toBe(0)
     })
 
@@ -359,7 +357,7 @@ describe('JanusStreamer', () => {
         await flush()
     }
 
-    // a url change waits for the old session to be destroyed; a second change in that time must not leave a session behind
+    // the url change waits for the old session to be destroyed
     it('keeps one session when the url changes twice while the old session is destroyed', async () => {
         const { wrapper } = mountStreamer(JanusStreamer, props)
         await flush()
