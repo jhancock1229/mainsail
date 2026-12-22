@@ -55,6 +55,7 @@ the G-code viewer, are only tested on newer versions.
 
 Visit [docs.mainsail.xyz](https://docs.mainsail.xyz) to view the full documentation.  
 You can find the latest release notes [here](https://github.com/mainsail-crew/mainsail/releases).
+Specifications of the features of this fork (shell, layouts, touch mode, Helm, themes, notifications) are in [docs/specs](docs/specs/README.md).
 
 ## Screenshots
 
