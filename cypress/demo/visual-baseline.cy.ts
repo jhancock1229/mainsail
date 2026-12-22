@@ -1,9 +1,7 @@
 import { openDashboard, openShell } from './support'
 import { sel } from './selectors'
 
-// Screenshots only. This spec asserts nothing about the interface: it records how every page, the settings
-// tabs and the main dialogs look before the Vue 3 / Vuetify 3 migration, so that each migration phase can be
-// compared against it. CI uploads the cypress screenshots folder as an artifact.
+// Screenshots only: records how every page, settings tab and main dialog looks. CI uploads them as an artifact.
 const mod = Cypress.platform === 'darwin' ? '{meta}' : '{ctrl}'
 const viewports = [
     { name: 'wide', width: 1500, height: 1100 },
@@ -17,14 +15,12 @@ const shot = (viewport: string, name: string) => {
     cy.screenshot(`${viewport}/${name}`, { capture: 'viewport', overwrite: true })
 }
 
-// The new shell switches to its compact layout below this width (SHELL_MIN_WIDTH in src/plugins/shellNavigation.ts).
-// There the page tabs are hidden and replaced by the section bar, and the settings tab list is only shown on the
-// first section of the settings page.
+// Below SHELL_MIN_WIDTH (src/plugins/shellNavigation.ts) the section bar replaces the page tabs, and the settings tab
+// list only shows on the first section.
 const compactWidth = 960
 
-// attribute values of the visible elements matching a selector, read at once so that a loop can then click them one
-// by one. Resolves to an empty list when nothing is visible, so a page or tab bar that does not exist at this viewport
-// is skipped instead of failing.
+// Read at once, so a loop can click the elements one by one. Empty when nothing is visible, so a missing tab bar is
+// skipped.
 const visibleValues = (selector: string, attribute: string) =>
     cy.get('body').then(($body) =>
         $body
@@ -39,8 +35,7 @@ const openRailPage = (page: string) => {
     cy.get('.shell__main .sh-page', { timeout: 10000 })
 }
 
-// like openDashboardSettings in support.ts, but the narrow layout shows the dialog tabs as a scrolling bar whose arrow can
-// cover the Dashboard tab, so the click is forced here (a screenshot step does not depend on the click being real)
+// forced: in the narrow layout the arrow of the tab bar can cover the Dashboard tab
 const openDashboardSettings = () => {
     cy.get(`${sel.appBar} button`).eq(-2).click()
     cy.contains(`${sel.activeDialog} ${sel.tab}, ${sel.activeDialog} ${sel.listItem}`, /^\s*Dashboard\s*$/i).click({
@@ -67,10 +62,10 @@ viewports.forEach(({ name, width, height }) => {
                 openRailPage(page)
                 shot(name, `shell-${page}`)
 
-                // the home and settings pages have no page tabs (settings has its own test below)
+                // no page tabs; settings has its own test below
                 if (page === 'home' || page === 'settings') return
 
-                // wide: the page tabs; compact: the page tabs are hidden and the section bar is used instead
+                // wide: the page tabs; compact: the section bar
                 const bars = [
                     { selector: '.sh-page__tabs [data-tab]', attribute: 'data-tab' },
                     { selector: '.shell-sections [data-entry]', attribute: 'data-entry' },
@@ -98,7 +93,7 @@ viewports.forEach(({ name, width, height }) => {
             cy.get('.shell-settings__tabs').should('be.visible')
             visibleValues('.shell-settings__tabs [data-tab]', 'data-tab').then((tabs) => {
                 tabs.forEach((tab, index) => {
-                    // compact: opening a tab replaces the tab list, so go back to the list of the settings page
+                    // compact: opening a tab replaces the tab list
                     if (index > 0 && width < compactWidth) {
                         openRailPage('settings')
                         cy.get('.shell-settings__tabs').should('be.visible')
@@ -126,13 +121,11 @@ viewports.forEach(({ name, width, height }) => {
             openDashboardSettings()
             shot(name, 'classic-dialog-settings')
 
-            // only the tabs of the dialog, not the list items of the tab content. The narrow layout shows them as a
-            // horizontal bar that scrolls, so they can be out of view
+            // only the tabs of the dialog, which can be scrolled out of view in the narrow layout
             const tabs = `${sel.activeDialog} ${sel.tab}`
             cy.get(tabs).then(($tabs) => {
                 const count = $tabs.length
 
-                // every tab starts from a freshly opened dialog
                 for (let index = 0; index < count; index++) {
                     if (index > 0) openDashboardSettings()
                     cy.get(tabs).eq(index).scrollIntoView().click({ force: true })

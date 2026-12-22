@@ -20,11 +20,11 @@ const noPageScroll = () =>
         expect(win.document.documentElement.scrollHeight, 'document height').to.be.at.most(win.innerHeight)
     })
 
-/** The element must sit above the bottom bar, not behind it. Visibility alone does not catch that. */
+/** Above the bottom bar, not behind it: a visibility check does not catch that. */
 const aboveTheDock = (selector: string) =>
     cy.get('.helm-bar__dock').then(($dock) => {
         const dockTop = $dock[0].getBoundingClientRect().top
-        // A hidden element has a zero-size rect, which would pass the position check on its own.
+        // a hidden element has a zero-size rect, which would pass the position check
         cy.get(selector)
             .should('be.visible')
             .should(($el) => {

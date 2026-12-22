@@ -398,8 +398,7 @@ describe('Touch and kiosk mode', () => {
     })
 })
 
-// Emergency stop under the touch-mode PIN prompt. The prompt darkens the page, so the stop must be the element hit at
-// its centre, not merely visible. Not run in this change: the suite was not run, see the commit report.
+// The prompt darkens the page, so the stop must be the element hit at its centre, not merely visible.
 describe('Emergency stop under the PIN prompt', () => {
     const SALT = 'a1b2c3d4'
     const pinRecord = { salt: SALT, hash: sha256(`${SALT}:${PIN}`), iterations: 1 }

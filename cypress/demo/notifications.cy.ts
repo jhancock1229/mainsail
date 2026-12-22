@@ -65,7 +65,7 @@ const stubBrowser = (win: Cypress.AUTWindow, permission: Permission) => {
 const expectStubs = (check: (stubs: StubbedWindow) => void) =>
     cy.window().should((win) => check(win as unknown as StubbedWindow))
 
-// the service worker serves the page from its cache, past Cypress and so without the stubs
+// the service worker serves the page from its cache, so Cypress cannot add the stubs
 const withoutServiceWorker = (win: Cypress.AUTWindow) => {
     delete (Object.getPrototypeOf(win.navigator) as { serviceWorker?: unknown }).serviceWorker
 }

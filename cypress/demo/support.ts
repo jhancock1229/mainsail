@@ -10,8 +10,8 @@ export const demo = (command: string) => {
     return command === 'reset' ? demoRequest('classic') : request
 }
 
-// Stubbed after the page has loaded: a page served by the service worker does not run Cypress' before-load hooks.
-// The app looks at the screen again on every resize.
+// Stubbed after the load, because a page served by the service worker does not run Cypress' before-load hooks. The app
+// looks at the screen again on every resize.
 export const useTouchScreen = () => {
     cy.window().then((win) => {
         Object.defineProperty(win.navigator, 'maxTouchPoints', { value: 5, configurable: true })
@@ -19,10 +19,8 @@ export const useTouchScreen = () => {
     })
 }
 
-// Vuetify 3 removes a menu's content when its leave transition ends. A key typed or a click made while it runs goes to
-// the focused element inside it, which can be removed between two key events (Cypress types Ctrl and K 10 ms apart),
-// and the rest of the keys never reach the window. Wait for every menu to be gone (or hidden, for an eager one) before
-// the next step. noneVisible does the same for other overlays, by their content class.
+// Keys typed while a menu's leave transition runs go to the focused element inside it and never reach the window, so
+// wait until every menu is gone, or hidden for an eager one.
 export const noneVisible = (selector: string) =>
     cy
         .get('body')

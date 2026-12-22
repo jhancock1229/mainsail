@@ -103,7 +103,7 @@ describe('Theming system', () => {
         cy.get('.mode-toggle-button').click()
         cy.get(sel.application).should('have.class', sel.themeLight)
         cy.get('html').should('have.attr', 'data-theme-surface', 'elevated')
-        // Vuetify 3 keeps the primary colour as an "r,g,b" triplet (Vuetify 2: the hex --v-primary-base)
+        // --v-theme-primary holds an "r,g,b" triplet
         cy.get(sel.application).should(($app) =>
             expect(getComputedStyle($app[0]).getPropertyValue('--v-theme-primary').trim()).to.equal('226,98,42')
         )

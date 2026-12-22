@@ -106,10 +106,7 @@ export const camelize = (str: string): string => {
         .replace(/\s+/g, '')
 }
 
-/**
- * Console output as HTML. The message is untrusted (G-code files and macros can echo anything): it goes through the
- * strict console profile, and command links (`options.commands`) are added afterwards from the clean text.
- */
+/** The message is untrusted: it goes through the strict console profile, and command links are added afterwards. */
 export function formatConsoleMessage(message: string, options: ConsoleHtmlOptions = {}): string {
     // remove !! at error msg start
     message = message.replace(/^!! /g, '')
@@ -594,18 +591,8 @@ export function generateTimestamp(date: Date = new Date()): string {
 }
 
 /**
- * Returns the filament colors of a G-code file, preferring `extruder_colors` over `filament_colors`.
- *
- * Moonraker extracts both arrays from the slicer config block (`extruder_colour` / `filament_colour`),
- * but their meaning differs between slicers:
- * - PrusaSlicer (and forks): `extruder_colour` is the per-slot color the user selected in the project,
- *   `filament_colour` is only the default color of the filament preset. `extruder_colour` is the correct one.
- * - OrcaSlicer: writes `extruder_colour` with the value of `filament_colour`, so both are identical.
- * - BambuStudio (and older OrcaSlicer versions): `extruder_colour` is missing or empty,
- *   `filament_colour` is the only source.
- *
- * @param file - The G-code file object containing `filament_colors` and/or `extruder_colors`.
- * @returns Array of color strings (hex format, e.g. `#FF3232`), one per tool/slot. Empty if none are available.
+ * Filament colors (hex) of a G-code file, one per tool. `extruder_colors` come first: in PrusaSlicer they are the
+ * colors chosen in the project, while `filament_colors` are preset defaults. BambuStudio only writes `filament_colors`.
  */
 export function getFileFilamentColors(file: FileStateGcodefile): string[] {
     const extruder = file.extruder_colors ?? []

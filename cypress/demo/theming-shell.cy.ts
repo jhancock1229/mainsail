@@ -47,8 +47,7 @@ const store = () =>
     })
 const appVariable = (name: string, check: (value: string) => void) =>
     cy.get(sel.application).should(($app) => check(getComputedStyle($app[0]).getPropertyValue(name).trim()))
-// Vuetify 3 keeps a theme colour as an "r,g,b" triplet in --v-theme-<name> (Vuetify 2: a hex --v-<name>-base). It is
-// read back as hex, so the checks stay the same
+// --v-theme-<name> holds an "r,g,b" triplet
 const tripletToHex = (triplet: string) =>
     '#' +
     triplet
