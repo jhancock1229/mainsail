@@ -118,13 +118,14 @@ const syncDashboard = async ({ commit, state }: Pick<Context, 'commit' | 'state'
 }
 
 // Writes the outgoing layout, then the active pointer, then the incoming snapshot. The dashboard keeps one snapshot per
-// layout, so the outgoing copy is rewritten in full.
+// layout, so the outgoing copy is rewritten in full. While `switching` is stored, a poll does not take the mix over.
 const writeSwitch = async (log: LayoutWrites, context: Context, named: NamedLayouts, id: string): Promise<void> => {
     const { state } = context
     const fallback = getDefaultSnapshot()
     const outgoing = named.layouts.find((layout) => layout.id === named.activeId)
     const previous = captureSnapshot(state.dashboard, fallback)
 
+    await log.set('dashboard.namedLayouts.switching', true)
     await log.set(`${ITEMS_KEY}.${named.activeId}`, {
         name: outgoing?.name ?? '',
         order: outgoing?.order ?? 0,
@@ -134,6 +135,7 @@ const writeSwitch = async (log: LayoutWrites, context: Context, named: NamedLayo
     const incoming = getStoredSnapshot(state.dashboard.namedLayouts, id, fallback)
     await log.set('dashboard.namedLayouts.active', id)
     await applySnapshot(log, incoming)
+    await log.remove('dashboard.namedLayouts.switching')
 }
 
 const switchLayout = async (context: Context, id: string): Promise<LayoutSaveResult> => {
