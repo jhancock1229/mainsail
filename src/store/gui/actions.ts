@@ -21,8 +21,7 @@ import { getSocket } from '@/plugins/socket'
 import { toast } from '@/plugins/toast'
 import i18n from '@/plugins/i18n'
 
-// Settings that Moonraker keeps in a namespace of their own, not under a key of the mainsail namespace. Backup, restore and
-// reset read and write each of them as a whole namespace.
+// Moonraker keeps these in namespaces of their own, so they are read and written as a whole.
 const ownNamespaces = ['maintenance', 'timelapse', 'webcams']
 
 export const actions: ActionTree<GuiState, RootState> = {
@@ -447,8 +446,7 @@ export const actions: ActionTree<GuiState, RootState> = {
         })
     },
 
-    // The edits below are named by editDashboardLayout, which runs them in the queue. They return the planned writes as one
-    // acknowledged operation, so an edit that a write did not reach the server is reported, and not shown as saved.
+    // Named by editDashboardLayout, which runs them in the queue: the returned writes are one acknowledged operation.
     saveStateLayout(
         context,
         payload: { layoutState: DashboardLayoutState; viewport: string; column: number; value: GuiStateLayoutoption[] }

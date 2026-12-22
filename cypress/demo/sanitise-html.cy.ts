@@ -1,13 +1,13 @@
 import { demo } from './support'
 import { sel } from './selectors'
 
-// /demo/xss stores XSS payloads in the newest history job (note and slicer metadata) and in an announcement. Each
-// payload sets window.__xss when it runs. The texts must still show, the payloads must not run or reach the DOM.
+// /demo/xss stores payloads in the newest history job and an announcement; each sets window.__xss when it runs. The
+// texts must show, but no payload may run or reach the DOM.
 
 type XssWindow = Cypress.AUTWindow & { __xss?: string }
 
 const payloadsDidNotRun = () => {
-    // an <img onerror> fires once the image fails to load: give it the time to do so
+    // an <img onerror> only fires once the image fails to load
     cy.wait(1000)
     cy.window().should((win) => expect((win as XssWindow).__xss, 'a payload ran').to.equal(undefined))
 }
@@ -30,13 +30,11 @@ describe('Server-provided HTML is sanitised', () => {
         cy.visit('/history')
         newestJob().should('exist')
 
-        // the slicer cell shows the metadata as text, markup included
         const slicerCell = () => newestJob().contains('td', 'DemoSlicer')
         slicerCell().should('contain', `<img src=x onerror="window.__xss='slicer'">DemoSlicer`)
         expectNoActiveContent(slicerCell())
 
-        // the note is plain text from a textarea: it shows in the tooltip of its icon as typed, markup included, with
-        // its line break and a link for the URL
+        // the note shows in the tooltip of its icon
         newestJob().find('td.text-right').find(sel.icon).first().trigger('mouseenter')
         cy.get(sel.activeTooltip)
             .should('contain', 'Job note <b>bold</b>')
@@ -64,13 +62,12 @@ describe('Server-provided HTML is sanitised', () => {
         description().should('contain', 'javascript link').find('b').should('have.text', 'bold')
         expectNoActiveContent(description())
 
-        // a bare URL in the text becomes a link that opens in a new tab without access to Mainsail
         description()
             .find('a[href="https://docs.mainsail.xyz/"]')
             .should('have.attr', 'target', '_blank')
             .and('have.attr', 'rel', 'noopener noreferrer')
 
-        // the title is not a link: its javascript: URL is dropped
+        // the javascript: URL of the title is dropped
         cy.contains(sel.activeMenu, 'XSS announcement').closest('a').should('not.exist')
 
         payloadsDidNotRun()

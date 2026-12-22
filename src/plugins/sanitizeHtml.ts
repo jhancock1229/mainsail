@@ -1,19 +1,11 @@
 import DOMPurify, { type Config, type DOMPurify as DOMPurifyInstance } from 'dompurify'
 
 /**
- * The one place where server- or user-provided strings become HTML. Every `v-html` and every other HTML sink in
- * Mainsail renders the result of one of these helpers (or of `sanitizeSvg` for SVG files); the check script
- * `scripts/checks/check-html-sinks.mjs` keeps it that way.
- *
- * - `escapeHtml(text)`: plain text to HTML, nothing is interpreted.
- * - `sanitizeHtml(html)`: HTML that may carry basic formatting and links (notes, announcements, translations).
- * - `sanitizeHtmlWithLinks(html)`: as above, plus bare http(s) URLs in the text become links.
- * - `textToHtml(text)`: plain text to HTML with line breaks and bare http(s) URLs as links.
- * - `sanitizeConsoleHtml(html)`: console output (G-code responses, macro echoes) with a stricter profile; command
- *   links are added by Mainsail afterwards, from the clean text.
+ * The one place where server- or user-provided strings become HTML, enforced by scripts/checks/check-html-sinks.mjs.
+ * SVG files go through `sanitizeSvg`.
  */
 
-/** Inline formatting, paragraphs, lists and links. No images, media, forms, tables, styles or scripts. */
+/** no images, media, forms, tables, styles or scripts */
 export const ALLOWED_HTML_TAGS = [
     'a',
     'b',
@@ -39,15 +31,15 @@ export const ALLOWED_HTML_TAGS = [
     'ul',
 ]
 
-/** `rel` and `class` are not taken from the input: the link hook below sets them. */
+/** `rel` and `class` are set by the link hook, never taken from the input */
 export const ALLOWED_HTML_ATTRIBUTES = ['href', 'target', 'title']
 
-/** Absolute http(s) and mailto links only: no javascript:, data:, vbscript:, relative or protocol-relative URLs. */
+/** no javascript:, data:, vbscript:, relative or protocol-relative URLs */
 export const SAFE_URL_PATTERN = /^(?:https?:\/\/|mailto:)/i
 
 const LINK_REL = 'noopener noreferrer'
 const CLASS_LIST_PATTERN = /^[\w\s-]*$/
-// a bare URL in text; trailing punctuation belongs to the sentence, not to the link
+// trailing punctuation belongs to the sentence, not to the link
 const TEXT_URL_PATTERN = /\bhttps?:\/\/[^\s<>"'`]*[^\s<>"'`.,;:!?)\]}]/gi
 
 const htmlEntities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
@@ -55,7 +47,7 @@ const htmlEntities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '
 export const escapeHtml = (text: string): string => text.replace(/[&<>"']/g, (char) => htmlEntities[char])
 
 export interface SanitizeHtmlOptions {
-    /** classes added to every link, e.g. `text-info` */
+    /** added to every link, e.g. `text-info` */
     linkClass?: string
 }
 
@@ -63,7 +55,7 @@ const config: Config = {
     ALLOWED_TAGS: ALLOWED_HTML_TAGS,
     ALLOWED_ATTR: ALLOWED_HTML_ATTRIBUTES,
     ALLOWED_URI_REGEXP: SAFE_URL_PATTERN,
-    // DOMPurify tests every attribute value against ALLOWED_URI_REGEXP unless it is "URI safe": only href is a URL here
+    // DOMPurify tests every other attribute value against ALLOWED_URI_REGEXP, but only href is a URL here
     ADD_URI_SAFE_ATTR: ['target', 'title'],
     ALLOW_DATA_ATTR: false,
     ALLOW_ARIA_ATTR: false,
@@ -73,10 +65,7 @@ const config: Config = {
 let purifier: DOMPurifyInstance | null = null
 let currentLinkClass = ''
 
-/**
- * A DOMPurify instance of its own, so the link hook does not touch other DOMPurify users (Markdown preview,
- * console). Created on first use: importing this module in a test without a DOM has no side effect.
- */
+/** Its own instance: its link hook must not affect others. Created on first use: tests may have no DOM. */
 function getPurifier(): DOMPurifyInstance {
     if (purifier) return purifier
 
@@ -85,7 +74,7 @@ function getPurifier(): DOMPurifyInstance {
         if (node.nodeName !== 'A') return
 
         const link = node as Element
-        // only a new browsing context is a target the user may give; _self, _parent, _top or a named frame are not
+        // a new browsing context is the only target the input may give
         if (link.hasAttribute('target') && link.getAttribute('target') !== '_blank') link.removeAttribute('target')
         link.setAttribute('rel', LINK_REL)
         if (currentLinkClass !== '') link.setAttribute('class', currentLinkClass)
@@ -94,7 +83,7 @@ function getPurifier(): DOMPurifyInstance {
     return purifier
 }
 
-/** Sanitises HTML with the conservative profile above. Returns an empty string for anything that is not a string. */
+/** Returns an empty string for anything that is not a string. */
 export function sanitizeHtml(html: unknown, options: SanitizeHtmlOptions = {}): string {
     if (typeof html !== 'string' || html === '') return ''
 
@@ -107,19 +96,11 @@ export function sanitizeHtml(html: unknown, options: SanitizeHtmlOptions = {}): 
     }
 }
 
-/**
- * Console output is whatever a G-code file, a macro or the printer echoes (`M118`, `RESPOND`): line breaks, emphasis,
- * links and text colours, nothing else. The forbid lists repeat what the allow lists leave out, so a later change to
- * one of them cannot let these through.
- */
+/** The forbid lists below repeat what these leave out, so a later change here cannot let those through. */
 export const CONSOLE_HTML_TAGS = ['a', 'b', 'br', 'code', 'em', 'i', 'span', 'strong', 'u']
 export const CONSOLE_HTML_ATTRIBUTES = ['class', 'href']
 
-/**
- * The only classes console output may carry, on a `<span>`: Vuetify 3 text colours. Every other class token is
- * dropped, so a message can never carry `command`. (The Vuetify 2 colour names are not mapped: check:vue2-classes
- * keeps them out of src.)
- */
+/** The only classes allowed, on a `<span>`. Any other is dropped, so a message can never carry `command`. */
 export const CONSOLE_COLOUR_CLASSES: ReadonlyMap<string, string> = new Map([
     ['text-success', 'text-success'],
     ['text-warning', 'text-warning'],
@@ -130,16 +111,16 @@ export const CONSOLE_COLOUR_CLASSES: ReadonlyMap<string, string> = new Map([
     ['text-disabled', 'text-disabled'],
 ])
 
-/** Block elements are dropped but keep their text; a line break separates them from what is next to them. */
+/** dropped, but their text stays, separated by line breaks */
 const CONSOLE_BLOCK_TAGS = new Set(
     'address article aside blockquote dd details div dl dt figcaption figure footer h1 h2 h3 h4 h5 h6 header hr li main nav ol p pre section summary table tbody tfoot thead tr ul'.split(
         ' '
     )
 )
-/** table cells are separated by a space */
+/** separated by a space */
 const CONSOLE_CELL_TAGS = new Set(['td', 'th'])
 
-/** a sibling that shows something: not missing, not a line break and not whitespace only */
+/** not a line break and not whitespace only */
 const hasContent = (node: Node | null): boolean =>
     node !== null && node.nodeName !== 'BR' && !(node.nodeType === Node.TEXT_NODE && node.textContent?.trim() === '')
 
@@ -166,8 +147,7 @@ const consoleConfig: Config = {
         'textarea',
         'video',
     ],
-    // `class="command"` makes a link fill the console input: a class is kept on a <span> only, filtered through
-    // CONSOLE_COLOUR_CLASSES by the hook below; command links are made by Mainsail after sanitising
+    // `class="command"` makes a link fill the console input, so the hook below filters every class
     FORBID_ATTR: ['id', 'style'],
     ALLOW_DATA_ATTR: false,
     ALLOW_ARIA_ATTR: false,
@@ -176,18 +156,18 @@ const consoleConfig: Config = {
 
 let consolePurifier: DOMPurifyInstance | null = null
 
-/** A DOMPurify instance of its own for the console profile: links open in a new tab without access to Mainsail. */
+/** Its own instance: the hooks apply to the console profile only. */
 function getConsolePurifier(): DOMPurifyInstance {
     if (consolePurifier) return consolePurifier
 
     consolePurifier = DOMPurify(window)
-    // runs before a block element is removed (its text stays): the line breaks are new <br> elements, nothing more
+    // runs before a block element is removed; only adds new <br> elements or spaces
     consolePurifier.addHook('uponSanitizeElement', (node, data) => {
         const tag = data.tagName
         const parent = node.parentNode
         if (!parent || (!CONSOLE_BLOCK_TAGS.has(tag) && !CONSOLE_CELL_TAGS.has(tag))) return
 
-        // created in the document DOMPurify parses into, as plain nodes without attributes
+        // the document DOMPurify parses into
         const doc = node.ownerDocument ?? document
         const separator = () => (CONSOLE_CELL_TAGS.has(tag) ? doc.createTextNode(' ') : doc.createElement('br'))
         if (hasContent(node.previousSibling)) parent.insertBefore(separator(), node)
@@ -218,15 +198,15 @@ function getConsolePurifier(): DOMPurifyInstance {
 }
 
 export interface ConsoleHtmlOptions {
-    /** words in the clean text that become command links, which fill the console input when clicked */
+    /** words in the clean text that become links, which fill the console input when clicked */
     commands?: string[]
-    /** classes added to those links next to `command`, e.g. `text-primary` */
+    /** added next to `command`, e.g. `text-primary` */
     commandClass?: string
 }
 
 const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-/** Sanitises console output with the console profile, then turns the given command words into command links. */
+/** Command links are added after sanitising, from the clean text. */
 export function sanitizeConsoleHtml(html: unknown, options: ConsoleHtmlOptions = {}): string {
     if (typeof html !== 'string' || html === '') return ''
 
@@ -274,7 +254,6 @@ export function sanitizeConsoleHtml(html: unknown, options: ConsoleHtmlOptions =
     return template.innerHTML
 }
 
-/** Splits text into text nodes and links for each bare http(s) URL. */
 function linkifyTextNode(node: Text): void {
     const text = node.data
     const matches = [...text.matchAll(TEXT_URL_PATTERN)]
@@ -298,7 +277,7 @@ function linkifyTextNode(node: Text): void {
     node.replaceWith(fragment)
 }
 
-/** `sanitizeHtml`, then turns bare http(s) URLs outside of existing links into links that open in a new tab. */
+/** Bare http(s) URLs outside of existing links become links that open in a new tab. */
 export function sanitizeHtmlWithLinks(html: unknown, options: SanitizeHtmlOptions = {}): string {
     const clean = sanitizeHtml(html)
     if (clean === '') return ''
@@ -314,16 +293,16 @@ export function sanitizeHtmlWithLinks(html: unknown, options: SanitizeHtmlOption
     }
     textNodes.forEach(linkifyTextNode)
 
-    // sanitised once more: the result is what gets rendered, so it goes through the same profile and link hook
+    // sanitised once more, because this result is what gets rendered
     return sanitizeHtml(template.innerHTML, options)
 }
 
 export interface TextToHtmlOptions extends SanitizeHtmlOptions {
-    /** turn line breaks into `<br>`; leave off where the element keeps them with `white-space: pre-line` */
+    /** line breaks become `<br>`; turn off where the element has `white-space: pre-line` */
     breaks?: boolean
 }
 
-/** Plain text to HTML: everything is escaped, bare http(s) URLs become links and line breaks become `<br>`. */
+/** Escapes everything and links bare http(s) URLs. */
 export function textToHtml(text: unknown, options: TextToHtmlOptions = {}): string {
     if (typeof text !== 'string' || text === '') return ''
 
@@ -342,8 +321,8 @@ export function textToHtml(text: unknown, options: TextToHtmlOptions = {}): stri
 }
 
 /**
- * Returns the URL when it is an absolute http(s) URL (or, with `allowRelative`, a relative path), else undefined.
- * For `href`, `src` and `window.open()` values that come from the server or from config files.
+ * Undefined unless the URL is absolute http(s) or, with `allowRelative`, a relative path. For `href`, `src` and
+ * `window.open()` values from the server or config files.
  */
 export function safeUrl(url: unknown, { allowRelative = false }: { allowRelative?: boolean } = {}): string | undefined {
     if (typeof url !== 'string') return undefined
@@ -357,8 +336,7 @@ export function safeUrl(url: unknown, { allowRelative = false }: { allowRelative
     if (/^https?:\/\//i.test(compact)) return trimmed
     if (!allowRelative) return undefined
 
-    // a relative path, a query or a fragment, but not a scheme (javascript:, data:) or a protocol-relative URL
-    // (browsers read a backslash as a slash, so `/\host` is protocol-relative too)
+    // not a scheme (javascript:, data:) or a protocol-relative URL; browsers read a backslash as a slash
     if (/^[a-z][a-z0-9+.-]*:/i.test(compact) || /^[\\/]{2}/.test(compact) || compact.startsWith('\\')) return undefined
 
     return trimmed

@@ -28,7 +28,7 @@ const saveAs = (name: string) => {
     switcher().should('contain', name)
     noneVisible('.layout-name-dialog')
 }
-// the stored layouts arrive with the settings, after the printer state: wait for the active one before using the menu
+// the stored layouts arrive after the printer state
 const openSeeded = (seed: string, active: string) => {
     demo('reset')
     demo(`layouts/${seed}`)
@@ -47,8 +47,8 @@ const columnWidths = (check: (widths: number[]) => void) =>
         check($columns.toArray().map((column) => Math.round((column.getBoundingClientRect().width / total) * 100)))
     })
 
-// SortableJS in fallback mode follows pointer events and looks up the element below the pointer, so both
-// panels have to be inside the window and the page must not scroll in between
+// SortableJS's fallback mode looks up the element below the pointer, so both panels must be in the window and the page
+// must not scroll in between
 const dragPanelOnto = (name: string, target: string) => {
     const pointer = { pointerType: 'mouse', force: true, scrollBehavior: false } as const
 
