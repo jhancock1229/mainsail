@@ -21,7 +21,6 @@ export const sel = {
     activeMenu: '.v-menu.v-overlay--active > .v-overlay__content',
     activeTooltip: '.v-tooltip.v-overlay--active > .v-overlay__content',
     menuContent: '.v-menu > .v-overlay__content',
-    tooltipContent: '.v-tooltip',
     toast: '.v-toast',
     toastItem: '.v-toast__item',
     alert: '.v-alert',

@@ -6,7 +6,7 @@ import DOMPurify, { type Config, type DOMPurify as DOMPurifyInstance } from 'dom
  */
 
 /** no images, media, forms, tables, styles or scripts */
-export const ALLOWED_HTML_TAGS = [
+const ALLOWED_HTML_TAGS = [
     'a',
     'b',
     'blockquote',
@@ -32,10 +32,10 @@ export const ALLOWED_HTML_TAGS = [
 ]
 
 /** `rel` and `class` are set by the link hook, never taken from the input */
-export const ALLOWED_HTML_ATTRIBUTES = ['href', 'target', 'title']
+const ALLOWED_HTML_ATTRIBUTES = ['href', 'target', 'title']
 
 /** no javascript:, data:, vbscript:, relative or protocol-relative URLs */
-export const SAFE_URL_PATTERN = /^(?:https?:\/\/|mailto:)/i
+const SAFE_URL_PATTERN = /^(?:https?:\/\/|mailto:)/i
 
 const LINK_REL = 'noopener noreferrer'
 const CLASS_LIST_PATTERN = /^[\w\s-]*$/
@@ -46,7 +46,7 @@ const htmlEntities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '
 
 export const escapeHtml = (text: string): string => text.replace(/[&<>"']/g, (char) => htmlEntities[char])
 
-export interface SanitizeHtmlOptions {
+interface SanitizeHtmlOptions {
     /** added to every link, e.g. `text-info` */
     linkClass?: string
 }
@@ -97,11 +97,11 @@ export function sanitizeHtml(html: unknown, options: SanitizeHtmlOptions = {}): 
 }
 
 /** The forbid lists below repeat what these leave out, so a later change here cannot let those through. */
-export const CONSOLE_HTML_TAGS = ['a', 'b', 'br', 'code', 'em', 'i', 'span', 'strong', 'u']
-export const CONSOLE_HTML_ATTRIBUTES = ['class', 'href']
+const CONSOLE_HTML_TAGS = ['a', 'b', 'br', 'code', 'em', 'i', 'span', 'strong', 'u']
+const CONSOLE_HTML_ATTRIBUTES = ['class', 'href']
 
 /** The only classes allowed, on a `<span>`. Any other is dropped, so a message can never carry `command`. */
-export const CONSOLE_COLOUR_CLASSES: ReadonlyMap<string, string> = new Map([
+const CONSOLE_COLOUR_CLASSES: ReadonlyMap<string, string> = new Map([
     ['text-success', 'text-success'],
     ['text-warning', 'text-warning'],
     ['text-error', 'text-error'],
@@ -206,21 +206,8 @@ export interface ConsoleHtmlOptions {
 
 const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-/** Command links are added after sanitising, from the clean text. */
-export function sanitizeConsoleHtml(html: unknown, options: ConsoleHtmlOptions = {}): string {
-    if (typeof html !== 'string' || html === '') return ''
-
-    const clean = getConsolePurifier().sanitize(html, consoleConfig) as string
-    const commands = [...new Set(options.commands ?? [])].filter((command) => command !== '')
-    if (commands.length === 0) return clean
-
-    // longest first, so a command is not cut short by another that starts the same way
-    const alternatives = commands.sort((a, b) => b.length - a.length).map(escapeRegExp)
-    // a whole word only (group 1 is what comes before it); no lookbehind, which older Safari versions lack
-    const pattern = new RegExp(`(^|\\W)(${alternatives.join('|')})(?!\\w)`, 'g')
-    const commandClass = options.commandClass ?? ''
-    const linkClass = ['command', CLASS_LIST_PATTERN.test(commandClass) ? commandClass.trim() : ''].join(' ').trim()
-
+/** Turns each match in the text outside of existing links into a link. The label is group 2, or else the whole match. */
+function linkMatches(clean: string, pattern: RegExp, attributes: (label: string) => Record<string, string>): string {
     // a <template> is inert: nothing in it loads or runs while it is parsed
     const template = document.createElement('template')
     template.innerHTML = clean
@@ -238,14 +225,16 @@ export function sanitizeConsoleHtml(html: unknown, options: ConsoleHtmlOptions =
         const fragment = document.createDocumentFragment()
         let last = 0
         for (const match of matches) {
-            const start = (match.index ?? 0) + match[1].length
+            const label = match[2] ?? match[0]
+            const end = (match.index ?? 0) + match[0].length
+            const start = end - label.length
             if (start > last) fragment.append(text.slice(last, start))
 
             const link = document.createElement('a')
-            link.className = linkClass
-            link.textContent = match[2]
+            Object.entries(attributes(label)).forEach(([name, value]) => link.setAttribute(name, value))
+            link.textContent = label
             fragment.append(link)
-            last = start + match[2].length
+            last = end
         }
         if (last < text.length) fragment.append(text.slice(last))
         node.replaceWith(fragment)
@@ -254,27 +243,22 @@ export function sanitizeConsoleHtml(html: unknown, options: ConsoleHtmlOptions =
     return template.innerHTML
 }
 
-function linkifyTextNode(node: Text): void {
-    const text = node.data
-    const matches = [...text.matchAll(TEXT_URL_PATTERN)]
-    if (matches.length === 0) return
+/** Command links are added after sanitising, from the clean text. */
+export function sanitizeConsoleHtml(html: unknown, options: ConsoleHtmlOptions = {}): string {
+    if (typeof html !== 'string' || html === '') return ''
 
-    const fragment = document.createDocumentFragment()
-    let last = 0
-    for (const match of matches) {
-        const start = match.index ?? 0
-        if (start > last) fragment.append(text.slice(last, start))
+    const clean = getConsolePurifier().sanitize(html, consoleConfig) as string
+    const commands = [...new Set(options.commands ?? [])].filter((command) => command !== '')
+    if (commands.length === 0) return clean
 
-        const link = document.createElement('a')
-        link.setAttribute('href', match[0])
-        link.setAttribute('target', '_blank')
-        link.textContent = match[0]
-        fragment.append(link)
-        last = start + match[0].length
-    }
-    if (last < text.length) fragment.append(text.slice(last))
+    // longest first, so a command is not cut short by another that starts the same way
+    const alternatives = commands.sort((a, b) => b.length - a.length).map(escapeRegExp)
+    // a whole word only (group 1 is what comes before it); no lookbehind, which older Safari versions lack
+    const pattern = new RegExp(`(^|\\W)(${alternatives.join('|')})(?!\\w)`, 'g')
+    const commandClass = options.commandClass ?? ''
+    const linkClass = ['command', CLASS_LIST_PATTERN.test(commandClass) ? commandClass.trim() : ''].join(' ').trim()
 
-    node.replaceWith(fragment)
+    return linkMatches(clean, pattern, () => ({ class: linkClass }))
 }
 
 /** Bare http(s) URLs outside of existing links become links that open in a new tab. */
@@ -282,22 +266,13 @@ export function sanitizeHtmlWithLinks(html: unknown, options: SanitizeHtmlOption
     const clean = sanitizeHtml(html)
     if (clean === '') return ''
 
-    // a <template> is inert: nothing in it loads or runs while it is parsed
-    const template = document.createElement('template')
-    template.innerHTML = clean
-
-    const walker = document.createTreeWalker(template.content, NodeFilter.SHOW_TEXT)
-    const textNodes: Text[] = []
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-        if (!node.parentElement?.closest('a')) textNodes.push(node as Text)
-    }
-    textNodes.forEach(linkifyTextNode)
+    const linked = linkMatches(clean, TEXT_URL_PATTERN, (url) => ({ href: url, target: '_blank' }))
 
     // sanitised once more, because this result is what gets rendered
-    return sanitizeHtml(template.innerHTML, options)
+    return sanitizeHtml(linked, options)
 }
 
-export interface TextToHtmlOptions extends SanitizeHtmlOptions {
+interface TextToHtmlOptions extends SanitizeHtmlOptions {
     /** line breaks become `<br>`; turn off where the element has `white-space: pre-line` */
     breaks?: boolean
 }
