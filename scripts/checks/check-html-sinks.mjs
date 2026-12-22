@@ -23,7 +23,7 @@ export const REVIEWED = {
         {
             sink: 'v-html',
             expr: 'event.formatMessage',
-            safe: 'formatConsoleMessage (DOMPurify)',
+            safe: 'formatConsoleMessage (sanitizeConsoleHtml, strict console profile)',
             via: 'src/plugins/helpers.ts',
         },
     ],

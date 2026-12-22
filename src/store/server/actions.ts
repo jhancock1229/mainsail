@@ -258,7 +258,11 @@ export const actions: ActionTree<ServerState, RootState> = {
         else if ('result' in payload) message = payload.result
         else if ('error' in payload) message = message.error.message
 
-        let formatMessage = formatConsoleMessage(message)
+        // command links in the message (an autocomplete list) are named by the caller, never taken from the message
+        let formatMessage = formatConsoleMessage(message, {
+            commands: Array.isArray(payload.commands) ? payload.commands : [],
+            commandClass: 'font-weight-bold',
+        })
         if (type === 'response') {
             if (message.startsWith('// action:')) type = 'action'
             else if (message.startsWith('// debug:')) type = 'debug'

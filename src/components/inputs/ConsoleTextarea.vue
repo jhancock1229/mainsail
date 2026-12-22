@@ -132,12 +132,11 @@ class ConsoleTextarea extends mixins(BaseMixin, ConsoleMixin) {
             return strLongestEqual(acc, val.command)
         }, commands[0].command)
 
-        let output = ''
-        commands.forEach(
-            (command) => (output += `<a class="command font-weight-bold">${command.command}</a>: ${command.help}<br />`)
-        )
+        // plain text: the console sanitises the help texts and turns the command names into links
+        const output = commands.map((command) => `${command.command}: ${command.help}`).join('\n')
+        const names = commands.map((command) => command.command)
 
-        this.$store.dispatch('server/addEvent', { message: output, type: 'autocomplete' })
+        this.$store.dispatch('server/addEvent', { message: output, type: 'autocomplete', commands: names })
 
         this.updateGcode(longestCommon, lastNewlineIndex, currentPosition)
     }

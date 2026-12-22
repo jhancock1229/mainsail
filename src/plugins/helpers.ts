@@ -12,7 +12,7 @@ import {
     mdiScale,
     mdiThermometer,
 } from '@mdi/js'
-import DOMPurify from 'dompurify'
+import { sanitizeConsoleHtml, type ConsoleHtmlOptions } from '@/plugins/sanitizeHtml'
 import { set } from '@/plugins/reactivity'
 
 export const isRecord = (value: unknown): value is Record<string, unknown> => {
@@ -106,7 +106,11 @@ export const camelize = (str: string): string => {
         .replace(/\s+/g, '')
 }
 
-export function formatConsoleMessage(message: string): string {
+/**
+ * Console output as HTML. The message is untrusted (G-code files and macros can echo anything): it goes through the
+ * strict console profile, and command links (`options.commands`) are added afterwards from the clean text.
+ */
+export function formatConsoleMessage(message: string, options: ConsoleHtmlOptions = {}): string {
     // remove !! at error msg start
     message = message.replace(/^!! /g, '')
     // remove !! after \n new line
@@ -123,7 +127,7 @@ export function formatConsoleMessage(message: string): string {
     message = message.replace('\n// ', '<br>')
     message = message.replace(/\r\n|\r|\n/g, '<br>')
     // remove all dirty HTML code
-    message = DOMPurify.sanitize(message)
+    message = sanitizeConsoleHtml(message, options)
 
     return message.trim()
 }
