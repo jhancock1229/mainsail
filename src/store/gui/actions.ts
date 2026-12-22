@@ -384,35 +384,30 @@ export const actions: ActionTree<GuiState, RootState> = {
                 body: JSON.stringify({ namespace, key, value }),
             })
 
-        let [section] = dbCheckboxes
         try {
             const { result } = await request(rootGetters['socket/getUrl'] + '/server/database/list')
-            const staleItems: [string, string][] = []
 
-            for (section of dbCheckboxes) {
+            for (const section of dbCheckboxes) {
                 const values = restoreObjects[section]
                 if (!ownNamespaces.includes(section)) {
                     await post('mainsail', section, values)
                     continue
                 }
 
-                if (result.namespaces.includes(section)) {
-                    const existing = await request(`${baseUrl}?namespace=${section}`)
-                    for (const key of Object.keys(existing.result.value)) {
-                        if (!(key in values)) staleItems.push([section, key])
-                    }
-                }
                 for (const key of Object.keys(values)) await post(section, key, values[key])
-            }
+                if (!result.namespaces.includes(section)) continue
 
-            // last, so a failed write loses nothing (a POST replaces an existing item)
-            for (const [namespace, key] of staleItems) {
-                section = namespace
-                await request(`${baseUrl}?namespace=${namespace}&key=${key}`, { method: 'DELETE' })
+                // Moonraker stores a dotted key inside the item named by its first segment
+                const kept = new Set(Object.keys(values).map((key) => key.split('.')[0]))
+                const url = `${baseUrl}?namespace=${section}`
+                const stored = await request(url)
+                for (const key of Object.keys(stored.result.value)) {
+                    if (!kept.has(key)) await request(`${url}&key=${encodeURIComponent(key)}`, { method: 'DELETE' })
+                }
             }
         } catch (error) {
             window.console.error('Restore failed', error)
-            toast.error(i18n.global.t('Settings.GeneralTab.RestoreFailed', { section }).toString())
+            toast.error(i18n.global.t('Settings.GeneralTab.RestoreFailed').toString())
             return
         }
 

@@ -1884,7 +1884,7 @@
             "Reset": "reset",
             "Restore": "Restore",
             "RestoreDialog": "Please select all the sections you want to restore:",
-            "RestoreFailed": "Restoring the section \"{section}\" failed and the restore was stopped. Sections before it may already be restored.",
+            "RestoreFailed": "The restore failed and was stopped. Some sections may already be restored.",
             "RestoreInvalid": "Nothing was restored: the backup file is damaged. Invalid sections: {sections}",
             "TimeFormat": "Time Format"
         },

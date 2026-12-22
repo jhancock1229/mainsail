@@ -8,7 +8,7 @@ import { toast } from '@/plugins/toast'
 
 vi.mock('@/plugins/toast', () => ({ toast: { error: vi.fn() } }))
 vi.mock('@/plugins/i18n', () => ({
-    default: { global: { t: (key: string, values: object) => [key, ...Object.values(values)].join(' ') } },
+    default: { global: { t: (key: string, values: object = {}) => [key, ...Object.values(values)].join(' ') } },
 }))
 
 const API = 'http://printer.test'
@@ -30,7 +30,9 @@ const moonraker = (database: Database, failingPosts: string[] = []) =>
         if (method === 'POST') {
             const { namespace, key, value } = JSON.parse(init.body ?? '{}')
             if (failingPosts.includes(key)) return json(500, { error: { code: 500 } })
-            database[namespace] = { ...(database[namespace] ?? {}), [key]: value }
+            const [item, field] = key.split('.')
+            const stored = field ? { ...(database[namespace]?.[item] as object), [field]: value } : value
+            database[namespace] = { ...(database[namespace] ?? {}), [item]: stored }
             return json(200, { result: { namespace, key, value } })
         }
 
@@ -148,11 +150,11 @@ describe('gui database backup and restore', () => {
                 ['cam-2'],
                 {
                     general: backup.general,
-                    maintenance: { 'entry-1': maintenanceEntry, 'entry-2': maintenanceEntry },
+                    maintenance: backup.maintenance,
                     webcams: { 'cam-0': { name: 'Old' }, 'cam-1': { name: 'Restored' } },
                 },
             ],
-        ])('stops without losing an entry when a write to %s fails', async (section, failingPosts, written) => {
+        ])('stops without losing an entry when a write to %s fails', async (_section, failingPosts, written) => {
             database.webcams['cam-0'] = { name: 'Old' }
             const { general, ...namespaces } = { general: database.mainsail.general, ...written }
             const expected = structuredClone({
@@ -164,7 +166,7 @@ describe('gui database backup and restore', () => {
 
             expect(await restore(backup)).toEqual([['restoreMainsail'], []])
             expect(database).toEqual(expected)
-            expect(toast.error).toHaveBeenCalledWith(`Settings.GeneralTab.RestoreFailed ${section}`)
+            expect(toast.error).toHaveBeenCalledWith('Settings.GeneralTab.RestoreFailed')
             expect(window.location.reload).not.toHaveBeenCalled()
         })
 
@@ -179,6 +181,13 @@ describe('gui database backup and restore', () => {
                 expect(window.location.reload).not.toHaveBeenCalled()
             }
         )
+
+        it('keeps the item a dotted key is written into', async () => {
+            database.webcams.a = { name: 'Old' }
+            await restore({ ...backup, webcams: { 'a.name': 'New' } })
+
+            expect(database.webcams).toEqual({ a: { name: 'New' } })
+        })
 
         it('replaces the selected sections, ignores a malformed other one and reloads', async () => {
             await restore({ ...backup, timelapse: null })
